@@ -1,0 +1,275 @@
+import { useEffect, useRef, useState } from "react";
+import Image from "next/image";
+import Link from "next/link";
+import { useRouter } from "next/router";
+import { Bell, Camera, DollarSign, Plus, Search } from "lucide-react";
+import { useMockAuth } from "@shared/mocks/mockAuth";
+
+const navLinks = [
+  { href: "/discover", label: "Discover" },
+  { href: "/editorial", label: "Editorial" },
+  { href: "/pricing", label: "Pricing" },
+];
+
+export const SiteHeader = () => {
+  const router = useRouter();
+  const { isLoggedIn, user, login } = useMockAuth();
+  const [isScrolled, setIsScrolled] = useState(false);
+  const [isSearchOpen, setIsSearchOpen] = useState(false);
+  const desktopInputRef = useRef<HTMLInputElement>(null);
+  const mobileInputRef = useRef<HTMLInputElement>(null);
+  const sidebarPrefixes = [
+    "/homepage",
+    "/messages",
+    "/portfolio",
+    "/custom-website",
+    "/events",
+    "/inventory",
+    "/artist-management",
+    "/contact-management",
+    "/marketing-email",
+    "/private-views",
+    "/promotions",
+    "/refer-and-earn",
+    "/manage-plan",
+    "/sales/records",
+    "/sales/transactions",
+    "/profile",
+  ];
+  const marketingRoutes = ["/", "/discover", "/editorial", "/pricing"];
+  const isMarketingRoute = marketingRoutes.includes(router.pathname);
+  const shouldShowSearch = sidebarPrefixes.some((prefix) =>
+    router.asPath === prefix || router.asPath.startsWith(`${prefix}/`),
+  );
+  const isSearchVisible = shouldShowSearch && isSearchOpen;
+
+  useEffect(() => {
+    const handleScroll = () => {
+      setIsScrolled(window.scrollY > 16);
+    };
+
+    handleScroll();
+    window.addEventListener("scroll", handleScroll, { passive: true });
+    return () => window.removeEventListener("scroll", handleScroll);
+  }, []);
+
+  useEffect(() => {
+    if (!isSearchOpen) {
+      return;
+    }
+
+    const handleKeyDown = (event: KeyboardEvent) => {
+      if (event.key === "Escape") {
+        setIsSearchOpen(false);
+      }
+    };
+
+    window.addEventListener("keydown", handleKeyDown);
+    return () => window.removeEventListener("keydown", handleKeyDown);
+  }, [isSearchOpen]);
+
+  useEffect(() => {
+    if (!isSearchOpen) {
+      return;
+    }
+
+    const isMobile = window.matchMedia("(max-width: 767px)").matches;
+    const targetInput = isMobile ? mobileInputRef.current : desktopInputRef.current;
+    targetInput?.focus();
+  }, [isSearchOpen]);
+
+  const headerClasses = [
+    "sticky top-0 z-50 transition-all duration-300 backdrop-blur-2xl backdrop-saturate-150",
+    isScrolled
+      ? "bg-white border-b border-slate-200 shadow-sm"
+      : isMarketingRoute
+        ? "bg-transparent border-b border-transparent"
+        : "bg-white/70 border-b border-white/40 shadow-[0_6px_20px_rgba(15,23,42,0.06)]",
+  ].join(" ");
+
+  const desktopSearchClasses = [
+    "hidden md:flex items-center overflow-hidden transition-all duration-300",
+    isSearchVisible
+      ? "ml-3 w-[360px] opacity-100"
+      : "ml-0 w-0 opacity-0 pointer-events-none",
+  ].join(" ");
+
+  const mobileSearchClasses = [
+    "md:hidden overflow-hidden transition-all duration-300",
+    isSearchVisible ? "max-h-24 opacity-100" : "max-h-0 opacity-0 pointer-events-none",
+  ].join(" ");
+
+  return (
+    <header
+      className={headerClasses}
+      style={{
+        fontFamily: '"ABC Monument Grotesk", "Segoe UI", Tahoma, sans-serif',
+      }}
+    >
+      <div className="mx-auto flex min-h-20 w-full flex-wrap items-center justify-between gap-4 px-6 py-4 sm:px-4 lg:px-6">
+        <div className="flex min-w-0 flex-wrap items-center gap-6">
+          <Link href="/" className="flex items-center">
+            <Image
+              src="/images/logo/logo-and-text-light-mode.png"
+              alt="Artium"
+              width={140}
+              height={36}
+              className="h-7 w-auto sm:h-8"
+              priority
+            />
+          </Link>
+          <nav className="flex flex-wrap items-center gap-4 text-[0.7rem] font-normal uppercase tracking-[0.2em] text-slate-600 sm:text-xs">
+            {navLinks.map((link) => {
+              const isActive = router.pathname === link.href;
+              return (
+                <Link
+                  key={link.href}
+                  href={link.href}
+                  className={`border-b-2 pb-1 transition-colors ${
+                    isActive
+                      ? "border-slate-900 text-slate-900"
+                      : "border-transparent text-slate-600 hover:text-slate-900"
+                  }`}
+                >
+                  {link.label}
+                </Link>
+              );
+            })}
+          </nav>
+          {shouldShowSearch ? (
+            <>
+              {!isSearchVisible ? (
+                <button
+                  type="button"
+                  aria-label="Toggle search"
+                  aria-expanded={isSearchVisible}
+                  onClick={() => setIsSearchOpen(true)}
+                  className="inline-flex h-11 w-11 items-center justify-center rounded-full border border-slate-200 bg-white/80 text-slate-700 shadow-sm transition hover:border-slate-300 hover:text-slate-900"
+                >
+                  <Search className="h-4 w-4" />
+                </button>
+              ) : null}
+              <div className={desktopSearchClasses}>
+                <div className="flex h-11 w-full items-center gap-3 rounded-full border border-slate-200 bg-white/90 px-4 text-sm text-slate-900 shadow-sm focus-within:border-slate-300 focus-within:ring-2 focus-within:ring-slate-200">
+                  <button
+                    type="button"
+                    aria-label="Close search"
+                    onClick={() => setIsSearchOpen(false)}
+                    className="text-slate-500 transition hover:text-slate-700"
+                  >
+                    <Search className="h-4 w-4" />
+                  </button>
+                  <input
+                    ref={desktopInputRef}
+                    type="search"
+                    placeholder='Try "Dreamy" artworks'
+                    className="h-full flex-1 bg-transparent text-sm text-slate-900 placeholder:text-slate-400 focus:outline-none"
+                  />
+                  <button
+                    type="button"
+                    aria-label="Visual search"
+                    className="text-slate-500 transition hover:text-slate-700"
+                  >
+                    <Camera className="h-4 w-4" />
+                  </button>
+                </div>
+              </div>
+            </>
+          ) : null}
+        </div>
+        <div className="flex items-center gap-2 sm:gap-3">
+          {isLoggedIn ? (
+            <>
+              <button
+                type="button"
+                className="inline-flex items-center gap-2 rounded-full bg-blue-600 px-5 py-2.5 text-sm font-semibold text-white shadow-sm transition hover:bg-blue-700"
+              >
+                <DollarSign className="h-4 w-4" />
+                Quick Sell
+              </button>
+              <button
+                type="button"
+                aria-label="Create"
+                className="inline-flex h-11 w-11 items-center justify-center rounded-full border border-slate-200 bg-white text-slate-700 shadow-sm transition hover:border-slate-300 hover:text-slate-900"
+              >
+                <Plus className="h-4 w-4" />
+              </button>
+              <button
+                type="button"
+                aria-label="Notifications"
+                className="inline-flex h-11 w-11 items-center justify-center rounded-full border border-slate-200 bg-white text-slate-700 shadow-sm transition hover:border-slate-300 hover:text-slate-900"
+              >
+                <Bell className="h-4 w-4" />
+              </button>
+              <Link
+                href={`/profile/${user.username}`}
+                className="hidden items-center gap-2 text-sm font-semibold text-slate-700 hover:text-slate-900 sm:inline-flex"
+              >
+                <span>@{user.username}</span>
+              <Image
+                src={user.avatarUrl}
+                alt={user.username}
+                width={40}
+                height={40}
+                className="h-10 w-10 rounded-full border border-slate-200 object-cover"
+              />
+              </Link>
+            </>
+          ) : (
+            <>
+              <button
+                type="button"
+                onClick={() => {
+                  login();
+                  router.push("/");
+                }}
+                className="rounded-full border border-slate-200 bg-white px-5 py-2.5 text-sm font-semibold text-slate-800 shadow-sm transition hover:border-slate-300"
+              >
+                Login
+              </button>
+              <button
+                type="button"
+                onClick={() => {
+                  login();
+                  router.push("/");
+                }}
+                className="rounded-full bg-blue-600 px-5 py-2.5 text-sm font-semibold text-white shadow-sm transition hover:bg-blue-700"
+              >
+                Get Started
+              </button>
+            </>
+          )}
+        </div>
+      </div>
+      {shouldShowSearch ? (
+        <div className={mobileSearchClasses}>
+          <div className="px-6 pb-4 sm:px-8 lg:px-12">
+            <div className="flex h-11 w-full items-center gap-3 rounded-full border border-slate-200 bg-white/90 px-4 text-sm text-slate-900 shadow-sm focus-within:border-slate-300 focus-within:ring-2 focus-within:ring-slate-200">
+              <button
+                type="button"
+                aria-label="Close search"
+                onClick={() => setIsSearchOpen(false)}
+                className="text-slate-500 transition hover:text-slate-700"
+              >
+                <Search className="h-4 w-4" />
+              </button>
+              <input
+                ref={mobileInputRef}
+                type="search"
+                placeholder='Try "Dreamy" artworks'
+                className="h-full flex-1 bg-transparent text-sm text-slate-900 placeholder:text-slate-400 focus:outline-none"
+              />
+              <button
+                type="button"
+                aria-label="Visual search"
+                className="text-slate-500 transition hover:text-slate-700"
+              >
+                <Camera className="h-4 w-4" />
+              </button>
+            </div>
+          </div>
+        </div>
+      ) : null}
+    </header>
+  );
+};

@@ -1,0 +1,453 @@
+services:
+
+  # ---------------------------
+  # PostgreSQL Databases
+  # ---------------------------
+  db-identity:
+    image: postgres:17
+    container_name: db-identity
+    environment:
+      POSTGRES_USER: identity_user
+      POSTGRES_PASSWORD: "1"
+      POSTGRES_DB: identity_db
+      TZ: Asia/Ho_Chi_Minh
+    ports:
+      - "5432:5432"
+    volumes:
+      - postgres_identity_data:/var/lib/postgresql/data
+    healthcheck:
+      test: ["CMD-SHELL", "pg_isready -U identity_user -d identity_db"]
+      interval: 10s
+      timeout: 5s
+      retries: 5
+    restart: unless-stopped
+    deploy:
+      resources:
+        limits:
+          cpus: "0.50"
+          memory: "768M"
+        reservations:
+          cpus: "0.50"
+          memory: "512M"
+    networks:
+      - infra_network
+
+  db-notifications:
+    image: postgres:17
+    container_name: db-notifications
+    environment:
+      POSTGRES_USER: notifications_user
+      POSTGRES_PASSWORD: "1"
+      POSTGRES_DB: notifications_db
+      TZ: Asia/Ho_Chi_Minh
+    ports:
+      - "5433:5432"
+    volumes:
+      - postgres_notifications_data:/var/lib/postgresql/data
+    healthcheck:
+      test: ["CMD-SHELL", "pg_isready -U notifications_user -d notifications_db"]
+      interval: 10s
+      timeout: 5s
+      retries: 5
+    restart: unless-stopped
+    deploy:
+      resources:
+        limits:
+          cpus: "0.50"
+          memory: "768M"
+        reservations:
+          cpus: "0.50"
+          memory: "512M"
+    networks:
+      - infra_network
+
+  db-artwork:
+    image: postgres:17
+    container_name: db-artwork
+    environment:
+      POSTGRES_USER: artwork_user
+      POSTGRES_PASSWORD: "1"
+      POSTGRES_DB: artwork_db
+      TZ: Asia/Ho_Chi_Minh
+    ports:
+      - "5434:5432"
+    volumes:
+      - postgres_artwork_data:/var/lib/postgresql/data
+    healthcheck:
+      test: ["CMD-SHELL", "pg_isready -U artwork_user -d artwork_db"]
+      interval: 10s
+      timeout: 5s
+      retries: 5
+    restart: unless-stopped
+    deploy:
+      resources:
+        limits:
+          cpus: "0.50"
+          memory: "768M"
+        reservations:
+          cpus: "0.50"
+          memory: "512M"
+    networks:
+      - infra_network
+
+  db-messaging:
+    image: postgres:17
+    container_name: db-messaging
+    environment:
+      POSTGRES_USER: messaging_user
+      POSTGRES_PASSWORD: "1"
+      POSTGRES_DB: messaging_db
+      TZ: Asia/Ho_Chi_Minh
+    ports:
+      - "5435:5432"
+    volumes:
+      - postgres_messaging_data:/var/lib/postgresql/data
+    healthcheck:
+      test: ["CMD-SHELL", "pg_isready -U messaging_user -d messaging_db"]
+      interval: 10s
+      timeout: 5s
+      retries: 5
+    restart: unless-stopped
+    deploy:
+      resources:
+        limits:
+          cpus: "0.50"
+          memory: "768M"
+        reservations:
+          cpus: "0.50"
+          memory: "512M"
+    networks:
+      - infra_network
+
+  db-payments:
+    image: postgres:17
+    container_name: db-payments
+    environment:
+      POSTGRES_USER: payments_user
+      POSTGRES_PASSWORD: "1"
+      POSTGRES_DB: payments_db
+      TZ: Asia/Ho_Chi_Minh
+    ports:
+      - "5436:5432"
+    volumes:
+      - postgres_payments_data:/var/lib/postgresql/data
+    healthcheck:
+      test: ["CMD-SHELL", "pg_isready -U payments_user -d payments_db"]
+      interval: 10s
+      timeout: 5s
+      retries: 5
+    restart: unless-stopped
+    deploy:
+      resources:
+        limits:
+          cpus: "0.50"
+          memory: "768M"
+        reservations:
+          cpus: "0.50"
+          memory: "512M"
+    networks:
+      - infra_network
+
+  # ---------------------------
+  # Messaging & Cache
+  # ---------------------------
+  rabbitmq:
+    image: dgpthinh/rabbitmq:v1
+    container_name: rabbitmq
+    environment:
+      RABBITMQ_DEFAULT_USER: myuser
+      RABBITMQ_DEFAULT_PASS: mypassword
+      TZ: Asia/Ho_Chi_Minh
+    ports:
+      - "5672:5672"
+      - "15672:15672"
+    volumes:
+      - rabbitmq_data:/var/lib/rabbitmq
+    healthcheck:
+      test: ["CMD", "rabbitmq-diagnostics", "-q", "ping"]
+      interval: 30s
+      timeout: 10s
+      retries: 5
+      start_period: 20s
+    restart: unless-stopped
+    deploy:
+      resources:
+        limits:
+          cpus: "0.50"
+          memory: "768M"
+        reservations:
+          cpus: "0.40"
+          memory: "384M"
+    networks:
+      - infra_network
+
+  redis:
+    image: redis:8.2-alpine
+    container_name: med-redis
+    ports:
+      - "6379:6379"
+    volumes:
+      - redis_data:/data
+    restart: unless-stopped
+    deploy:
+      resources:
+        limits:
+          cpus: "0.50"
+          memory: "256M"
+        reservations:
+          cpus: "0.25"
+          memory: "128M"
+    networks:
+      - infra_network
+
+  mailhog:
+    image: mailhog/mailhog:latest
+    container_name: med-mailhog
+    ports:
+      - "1025:1025"
+      - "8025:8025"
+    restart: unless-stopped
+    deploy:
+      resources:
+        limits:
+          cpus: "0.25"
+          memory: "128M"
+    networks:
+      - infra_network
+
+  # ---------------------------
+  # Microservices
+  # ---------------------------
+  identity-service:
+    container_name: identity-service
+    build:
+      context: .
+      dockerfile: ./apps/identity-service/Dockerfile
+    image: dgpthinh/identity-service:v1
+    command: yarn start
+    ports:
+      - "3001:3001"
+    environment:
+      DB_HOST: db-identity
+      DB_PORT: 5432
+      DB_USER: identity_user
+      DB_PASS: "1"
+      DB_NAME: identity_db
+      REDIS_HOST: redis
+      REDIS_PORT: 6379
+      JWT_SECRET: REMOVED_SECRET
+      JWT_EXPIRES_IN: 1d
+      GOOGLE_CLIENT_ID: 873456140774-gi4pt3aq0m3gpd5f10uv4ivv59lvbgej.apps.googleusercontent.com
+      GOOGLE_CLIENT_SECRET: REMOVED_SECRET
+      RABBITMQ_URI: amqp://myuser:mypassword@rabbitmq:5672
+      TZ: Asia/Ho_Chi_Minh
+    volumes:
+      - ./apps/identity-service:/app
+      - identity_node_modules:/app/node_modules
+    depends_on:
+      - db-identity
+      - rabbitmq
+      - redis
+    deploy:
+      resources:
+        limits:
+          cpus: "0.30"
+          memory: "384M"
+        reservations:
+          cpus: "0.25"
+          memory: "256M"
+    networks:
+      - infra_network
+      - services_network
+
+  notifications-service:
+    container_name: notifications-service
+    build:
+      context: .
+      dockerfile: ./apps/notifications-service/Dockerfile
+    image: dgpthinh/notifications-service:v1
+    command: yarn start
+    ports:
+      - "3002:3002"
+    environment:
+      DB_HOST: db-notifications
+      DB_PORT: 5433
+      DB_USER: notifications_user
+      DB_PASS: "1"
+      DB_NAME: notifications_db
+      REDIS_HOST: redis
+      REDIS_PORT: 6379
+      GOOGLE_CLIENT_ID: 873456140774-gi4pt3aq0m3gpd5f10uv4ivv59lvbgej.apps.googleusercontent.com
+      GOOGLE_CLIENT_SECRET: REMOVED_SECRET
+      RABBITMQ_URI: amqp://myuser:mypassword@rabbitmq:5672
+      TZ: Asia/Ho_Chi_Minh
+    volumes:
+      - ./apps/notifications-service:/app
+      - notifications_node_modules:/app/node_modules
+    depends_on:
+      db-identity:
+        condition: service_healthy
+      rabbitmq:
+        condition: service_healthy
+      redis:
+        condition: service_started
+    deploy:
+      resources:
+        limits:
+          cpus: "0.30"
+          memory: "384M"
+        reservations:
+          cpus: "0.25"
+          memory: "256M"
+    networks:
+      - infra_network
+      - services_network
+
+  artwork-service:
+    container_name: artwork-service
+    build:
+      context: .
+      dockerfile: ./apps/artwork-service/Dockerfile
+    image: dgpthinh/artwork-service:v1
+    command: yarn start
+    ports:
+      - "3003:3003"
+    environment:
+      DB_HOST: db-artwork
+      DB_PORT: 5434
+      DB_USER: artwork_user
+      DB_PASS: "1"
+      DB_NAME: artwork_db
+      REDIS_HOST: redis
+      REDIS_PORT: 6379
+      RABBITMQ_URI: amqp://myuser:mypassword@rabbitmq:5672
+      TZ: Asia/Ho_Chi_Minh
+    volumes:
+      - ./apps/artwork-service:/app
+      - artwork_node_modules:/app/node_modules
+    depends_on:
+      db-artwork:
+        condition: service_healthy
+      rabbitmq:
+        condition: service_healthy
+      redis:
+        condition: service_started
+    deploy:
+      resources:
+        limits:
+          cpus: "0.30"
+          memory: "384M"
+        reservations:
+          cpus: "0.25"
+          memory: "256M"
+    networks:
+      - infra_network
+      - services_network
+
+  messaging-service:
+    container_name: messaging-service
+    build:
+      context: .
+      dockerfile: ./apps/messaging-service/Dockerfile
+    image: dgpthinh/messaging-service:v1
+    command: yarn start
+    ports:
+      - "3004:3004"
+    environment:
+      DB_HOST: db-messaging
+      DB_PORT: 5435
+      DB_USER: messaging_user
+      DB_PASS: "1"
+      DB_NAME: messaging_db
+      REDIS_HOST: redis
+      REDIS_PORT: 6379
+      RABBITMQ_URI: amqp://myuser:mypassword@rabbitmq:5672
+      TZ: Asia/Ho_Chi_Minh
+    volumes:
+      - ./apps/messaging-service:/app
+      - messaging_node_modules:/app/node_modules
+    depends_on:
+      db-messaging:
+        condition: service_healthy
+      rabbitmq:
+        condition: service_healthy
+      redis:
+        condition: service_started
+    deploy:
+      resources:
+        limits:
+          cpus: "0.30"
+          memory: "384M"
+        reservations:
+          cpus: "0.25"
+          memory: "256M"
+    networks:
+      - infra_network
+      - services_network
+
+  payments-service:
+    container_name: payments-service
+    build:
+      context: .
+      dockerfile: ./apps/payments-service/Dockerfile
+    image: dgpthinh/payments-service:v1
+    command: yarn start
+    ports:
+      - "3005:3005"
+    environment:
+      DB_HOST: db-payments
+      DB_PORT: 5436
+      DB_USER: payments_user
+      DB_PASS: "1"
+      DB_NAME: payments_db
+      REDIS_HOST: redis
+      REDIS_PORT: 6379
+      RABBITMQ_URI: amqp://myuser:mypassword@rabbitmq:5672
+      TZ: Asia/Ho_Chi_Minh
+    volumes:
+      - ./apps/payments-service:/app
+      - payments_node_modules:/app/node_modules
+    depends_on:
+      db-payments:
+        condition: service_healthy
+      rabbitmq:
+        condition: service_healthy
+      redis:
+        condition: service_started
+    deploy:
+      resources:
+        limits:
+          cpus: "0.30"
+          memory: "384M"
+        reservations:
+          cpus: "0.25"
+          memory: "256M"
+    networks:
+      - infra_network
+      - services_network
+
+volumes:
+  postgres_identity_data:
+  postgres_notifications_data:
+  postgres_artwork_data:
+  postgres_messaging_data:
+  postgres_payments_data:
+
+  identity_node_modules:
+  notifications_node_modules:
+  artwork_node_modules:
+  messaging_node_modules:
+  payments_node_modules:
+
+  rabbitmq_data:
+  redis_data:
+
+# ===========================
+# Networks
+# ===========================
+networks:
+  infra_network:
+    driver: bridge
+
+  services_network:
+    driver: bridge

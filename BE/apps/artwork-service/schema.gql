@@ -1,0 +1,182 @@
+# ------------------------------------------------------
+# THIS FILE WAS AUTOMATICALLY GENERATED (DO NOT MODIFY)
+# ------------------------------------------------------
+
+type ArtworkFolderObject {
+  children: [ArtworkFolderObject!]
+  id: ID!
+  name: String!
+  parentId: String
+  sellerId: String!
+}
+
+type ArtworkImage {
+  altText: String
+  createdAt: DateTime
+  folder: String
+  format: String
+  height: Float
+  id: String!
+  isPrimary: Boolean
+  order: Float
+  publicId: String!
+  resourceType: String
+  secureUrl: String!
+  size: Float
+  url: String!
+  width: Float
+}
+
+input ArtworkImageInput {
+  altText: String
+  folder: String
+  format: String
+  height: Float
+  isPrimary: Boolean
+  order: Float
+  publicId: String!
+  resourceType: String
+  secureUrl: String!
+  size: Float
+  url: String!
+  width: Float
+}
+
+type ArtworkObject {
+  createdAt: DateTime!
+  creationYear: Int
+  currency: String
+  description: String
+  dimensions: JSONObject
+  editionRun: String
+  folder: ArtworkFolderObject
+  id: String!
+  images: [ArtworkImage!]
+  isPublished: Boolean!
+  location: [String!]
+  materials: String
+  price: Float
+  quantity: Int!
+  sellerId: String!
+  status: ArtworkStatus!
+  tags: [Tag!]
+  title: String!
+  updatedAt: DateTime!
+  weight: JSONObject
+}
+
+"""
+Artwork lifecycle status (DRAFT, ACTIVE, SOLD, RESERVED, INACTIVE, DELETED, PENDING_REVIEW)
+"""
+enum ArtworkStatus {
+  ACTIVE
+  DELETED
+  DRAFT
+  INACTIVE
+  PENDING_REVIEW
+  RESERVED
+  SOLD
+}
+
+input CreateArtworkInput {
+  creationYear: Int
+  currency: String
+  description: String
+  dimensions: [Float!]
+  editionRun: String
+  folderId: String
+  images: [ArtworkImageInput!]
+  isPublished: Boolean! = false
+  location: String
+  materials: String
+  price: Float
+  quantity: Int! = 1
+  sellerId: String!
+  status: ArtworkStatus! = DRAFT
+  tagIds: [String!]
+  title: String!
+  weight: [Float!]
+}
+
+input CreateTagInput {
+  name: String!
+  sellerId: String
+  status: String
+}
+
+"""
+A date-time string at UTC, such as 2019-12-03T09:54:33Z, compliant with the date-time format.
+"""
+scalar DateTime
+
+input FindManyArtworkInput {
+  """Maximum price"""
+  maxPrice: Int
+
+  """Minimum price"""
+  minPrice: Int
+  q: String
+  sellerId: String
+  skip: Int
+  status: ArtworkStatus
+  take: Int
+}
+
+"""JSON custom scalar type"""
+scalar JSONObject
+
+type Mutation {
+  addImagesToArtwork(id: String!, images: [ArtworkImageInput!]!): ArtworkObject
+  createArtwork(input: CreateArtworkInput!): ArtworkObject!
+  createTag(input: CreateTagInput!): Tag!
+  deleteArtwork(id: String!): Boolean!
+  deleteTag(id: String!): Boolean!
+  markArtworkAsSold(id: String!, quantity: Int): ArtworkObject
+  removeImagesFromArtwork(id: String!, imageIds: [String!]!): ArtworkObject
+  updateArtwork(id: String!, input: UpdateArtworkInput!): ArtworkObject
+  updateArtworkImages(id: String!, images: [ArtworkImageInput!]!): ArtworkObject
+  updateTag(id: String!, input: UpdateTagInput!): Tag!
+}
+
+type Query {
+  artwork(id: String!): ArtworkObject
+  artworkCountsByStatus(sellerId: String!): String!
+  artworks(options: FindManyArtworkInput): [ArtworkObject!]!
+  artworksByTags(match: String, sellerId: String!, skip: Int, tagIds: [String!]!, take: Int): [ArtworkObject!]!
+  searchArtworks(q: String!, sellerId: String!, skip: Int, take: Int): [ArtworkObject!]!
+  searchTags(limit: Float, q: String!, sellerId: String): [Tag!]!
+  tag(id: String!): Tag
+  tags(sellerId: String, skip: Float, status: String, take: Float): [Tag!]!
+}
+
+type Tag {
+  id: ID!
+  name: String!
+  sellerId: String
+  status: String!
+}
+
+input UpdateArtworkInput {
+  creationYear: Int
+  currency: String
+  description: String
+  dimensions: [Float!]
+  editionRun: String
+  folderId: String
+  images: [ArtworkImageInput!]
+  isPublished: Boolean = false
+  location: String
+  materials: String
+  price: Float
+  quantity: Int = 1
+  sellerId: String
+  status: ArtworkStatus = DRAFT
+  tagIds: [String!]
+  title: String
+  weight: [Float!]
+}
+
+input UpdateTagInput {
+  name: String
+  status: String
+}
