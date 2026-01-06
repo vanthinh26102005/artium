@@ -1,5 +1,5 @@
 import { Metadata } from "@/components/SEO/Metadata";
-import { MomentsSection } from "@domains/profile/components/MomentsSection";
+import { ProfileMomentsMasonry } from "@domains/profile/components/ProfileMomentsMasonry";
 import { ProfileHero } from "@domains/profile/components/ProfileHero";
 import { ProfileTabs } from "@domains/profile/components/ProfileTabs";
 import { profileOverviewData } from "@domains/profile/constants/mockProfileData";
@@ -36,12 +36,15 @@ export const ProfileMomentsPageView = ({ username: _username }: ProfileMomentsPa
           />
         </div>
         <div className="container py-6">
-          <MomentsSection
-            moments={profileData.moments}
-            showSeeAll={false}
-            title="Moments"
-            subtitle="All moments by this artist"
-          />
+          <div className="flex items-center justify-between gap-3 mb-6">
+            <div>
+              <h2 className="text-[20px] font-semibold leading-[1.2] text-kokushoku-black lg:text-[28px]">
+                Moments
+              </h2>
+              <p className="text-sm text-slate-500">All moments by this artist</p>
+            </div>
+          </div>
+          <ProfileMomentsMasonry moments={profileData.moments} />
         </div>
       </div>
     </>

@@ -1,5 +1,6 @@
 import Image from "next/image";
 import Link from "next/link";
+import { Heart, MessageCircle } from "lucide-react";
 import { ProfileMoment } from "@domains/profile/types";
 import { cn } from "@shared/lib/utils";
 
@@ -53,24 +54,29 @@ export const MomentsSection = ({
         {visibleMoments.map((moment) => (
           <div
             key={moment.id}
-            className="min-w-[220px] max-w-[240px] flex-shrink-0 bg-white border border-slate-200 rounded-xl shadow-sm hover:shadow-md transition-shadow"
+            className="min-w-[200px] max-w-[220px] flex-shrink-0 bg-white border border-slate-200 rounded-xl shadow-sm hover:shadow-md transition-shadow"
           >
-            <div className="relative aspect-[4/5] overflow-hidden rounded-t-xl bg-slate-100">
+            <div className="relative aspect-square overflow-hidden rounded-t-xl bg-slate-100">
               <Image
                 src={moment.imageUrl}
                 alt={moment.title}
                 fill
-                sizes="(min-width: 1280px) 240px, (min-width: 1024px) 220px, (min-width: 640px) 60vw, 90vw"
+                sizes="(min-width: 1280px) 220px, (min-width: 1024px) 200px, (min-width: 640px) 50vw, 90vw"
                 className="object-cover"
               />
             </div>
-            <div className="p-4 space-y-3">
+            <div className="p-3 space-y-2">
               <div className="flex items-center gap-3 text-xs text-slate-600">
-                <StatPill label="Likes" value={moment.likes} />
-                <StatPill label="Comments" value={moment.comments} />
-                <StatPill label="Shares" value={moment.shares} />
+                <span className="inline-flex items-center gap-1">
+                  <Heart className="h-3.5 w-3.5" />
+                  {moment.likes}
+                </span>
+                <span className="inline-flex items-center gap-1">
+                  <MessageCircle className="h-3.5 w-3.5" />
+                  {moment.comments}
+                </span>
               </div>
-              <p className="text-sm text-slate-800 leading-snug">{moment.title}</p>
+              <p className="text-sm text-slate-800 leading-snug line-clamp-2">{moment.title}</p>
             </div>
           </div>
         ))}
@@ -78,10 +84,3 @@ export const MomentsSection = ({
     </section>
   );
 };
-
-const StatPill = ({ label, value }: { label: string; value: number }) => (
-  <span className="inline-flex items-center gap-1 rounded-full bg-slate-100 px-2 py-1 font-semibold">
-    <span className="text-slate-900">{value}</span>
-    <span className="text-slate-500">{label.toLowerCase()}</span>
-  </span>
-);
