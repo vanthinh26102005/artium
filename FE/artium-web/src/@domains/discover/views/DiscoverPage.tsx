@@ -9,12 +9,20 @@ import { InspireGrid } from "@domains/discover/components/inspire/InspireGrid";
 import { MomentsGrid } from "@domains/discover/components/moments/MomentsGrid";
 import { NearbySection } from "@domains/discover/components/nearby/NearbySection";
 import { ProfilesGrid } from "@domains/discover/components/profiles/ProfilesGrid";
-import { TopPicksMasonry } from "@domains/discover/components/topPicks/TopPicksMasonry";
+import dynamic from "next/dynamic";
 import {
   DISCOVER_TABS,
   type DiscoverTabKey,
 } from "@domains/discover/constants/discoverTabs";
 import { useDiscoverState } from "@domains/discover/state/useDiscoverState";
+
+const TopPicksMasonry = dynamic(
+  () =>
+    import("@domains/discover/components/topPicks/TopPicksMasonry").then(
+      (mod) => mod.TopPicksMasonry,
+    ),
+  { ssr: false },
+);
 
 const DEFAULT_TAB_KEY = DISCOVER_TABS[0].key;
 
