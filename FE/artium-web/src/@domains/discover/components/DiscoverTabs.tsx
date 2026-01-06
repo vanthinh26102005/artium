@@ -1,0 +1,46 @@
+import React from "react";
+import {
+  DISCOVER_TABS,
+  type DiscoverTabKey,
+} from "@domains/discover/constants/discoverTabs";
+
+interface DiscoverTabsProps {
+  activeTabKey: DiscoverTabKey;
+  onTabChange: (tabKey: DiscoverTabKey) => void;
+}
+
+const baseTabClasses =
+  "inline-flex h-9 shrink-0 items-center justify-center rounded-full border px-4 text-xs font-semibold uppercase tracking-wide transition-colors";
+const activeTabClasses = "border-black bg-black text-white";
+const inactiveTabClasses =
+  "border-slate-200 bg-white text-slate-600 hover:border-slate-300 hover:text-slate-800";
+
+export const DiscoverTabs: React.FC<DiscoverTabsProps> = ({
+  activeTabKey,
+  onTabChange,
+}) => {
+  return (
+    <div className="w-full overflow-x-auto">
+      <div className="flex w-max flex-nowrap items-center gap-2" role="tablist">
+        {DISCOVER_TABS.map((tab) => {
+          const isActive = tab.key === activeTabKey;
+
+          return (
+            <button
+              key={tab.key}
+              type="button"
+              role="tab"
+              aria-selected={isActive}
+              className={`${baseTabClasses} ${
+                isActive ? activeTabClasses : inactiveTabClasses
+              }`}
+              onClick={() => onTabChange(tab.key)}
+            >
+              {tab.label}
+            </button>
+          );
+        })}
+      </div>
+    </div>
+  );
+};
