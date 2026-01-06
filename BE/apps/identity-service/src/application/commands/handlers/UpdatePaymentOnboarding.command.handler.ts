@@ -35,7 +35,6 @@ export class UpdatePaymentOnboardingHandler
 
       this.logger.debug(`Updating payment onboarding for profile: ${profileId}`);
 
-      // Find the existing profile
       const existingProfile = await this.sellerProfileRepository.findById(profileId);
       if (!existingProfile) {
         this.logger.warn(`Seller profile not found: ${profileId}`);
@@ -64,7 +63,6 @@ export class UpdatePaymentOnboardingHandler
         this.logger.log(`PayPal onboarding updated for profile: ${profileId}`);
       }
 
-      // Fetch updated profile
       const updatedProfile = await this.sellerProfileRepository.findById(profileId);
 
       if (!updatedProfile) {
@@ -80,12 +78,10 @@ export class UpdatePaymentOnboardingHandler
     } catch (error) {
       this.logger.error(`Failed to update payment onboarding: ${error.message}`, error.stack);
 
-      // Re-throw known errors
       if (error instanceof BadRequestException || error instanceof NotFoundException) {
         throw error;
       }
 
-      // Log unexpected errors and throw generic message
       throw new BadRequestException('Failed to update payment onboarding');
     }
   }

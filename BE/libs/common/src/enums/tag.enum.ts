@@ -1,9 +1,5 @@
 import { registerEnumType } from "@nestjs/graphql";
 
-/**
- * Tag visibility and management status
- * Used in: Tag.status
- */
 export enum TagStatus {
   /** Platform-managed tag, available to all users */
   SYSTEM = "SYSTEM",

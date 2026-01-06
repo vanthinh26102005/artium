@@ -71,7 +71,7 @@ export class CreateSellerProfileHandler
         isFeatured: false,
       });
 
-      this.logger.log(`Seller profile created successfully: ${sellerProfile.profileId} for user: ${userId}`);
+      this.logger.log(`Seller profile created successfully: ${sellerProfile.id} for user: ${userId}`);
 
       // TODO: Emit SellerProfileCreatedEvent for other services to consume
       // this.eventBus.publish(new SellerProfileCreatedEvent(sellerProfile));

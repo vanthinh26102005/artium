@@ -1,40 +1,42 @@
-import { Field, ObjectType } from '@nestjs/graphql';
+import { ObjectType } from '@nestjs/graphql';
+import { ApiProperty } from '@nestjs/swagger';
 import { UserPayload } from './payload';
 
 @ObjectType()
 export class LoginResponse {
-  @Field()
+  @ApiProperty()
   accessToken: string;
 
-  @Field()
+  @ApiProperty()
   refreshToken: string;
 
-  @Field(() => UserPayload)
+  @ApiProperty({ type: () => UserPayload })
   user: UserPayload;
 }
 
 @ObjectType()
 export class RequestOtpResponse {
-  @Field()
+  @ApiProperty()
   success: boolean;
 
-  @Field()
+  @ApiProperty()
   message: string;
 }
+
 @ObjectType()
 export class RequestPasswordResetResponse {
-  @Field()
+  @ApiProperty()
   success: boolean;
 
-  @Field()
+  @ApiProperty()
   message: string;
 }
 
 @ObjectType()
 export class VerifyPasswordResetResponse {
-  @Field()
-  success: boolean;
-
-  @Field({ description: 'Token tạm thời để xác nhận mật khẩu mới' })
+  @ApiProperty({ description: 'Token tạm thời để xác nhận mật khẩu mới' })
   resetToken: string;
+
+  @ApiProperty()
+  success: boolean;
 }

@@ -1,17 +1,13 @@
-import { ApolloDriver, ApolloDriverConfig } from '@nestjs/apollo';
+import { ITransactionService, TransactionService } from '@app/common';
 import { CacheModule } from '@nestjs/cache-manager';
 import { Logger, Module, OnApplicationBootstrap } from '@nestjs/common';
 import { ConfigModule, ConfigService } from '@nestjs/config';
 import { CqrsModule } from '@nestjs/cqrs';
-import { GraphQLModule } from '@nestjs/graphql';
 import { JwtModule } from '@nestjs/jwt';
 import { TypeOrmModule } from '@nestjs/typeorm';
 import * as redisStore from 'cache-manager-redis-store';
 import { OAuth2Client } from 'google-auth-library';
 import { OutboxEntity, OutboxModule } from 'libs/outbox';
-import { join } from 'path';
-import { IRefreshTokenRepository, ISellerProfileRepository, IUserRepository, OtpService, RefreshToken, RegistrationService, SellerProfile, SellerWebsite, TokenService, User } from './domain';
-import { RefreshTokenRepository, SellerProfileRepository, UserRepository } from './infrastructure';
 import {
   CompleteUserRegistrationHandler,
   ConfirmNewPasswordHandler,
@@ -33,10 +29,11 @@ import {
   UpdateVerificationStatusHandler,
   VerifyPasswordResetHandler
 } from './application';
-import { HealthController, SellerProfilesController, SellerProfilesResolver, UsersController, UsersResolver } from './presentation';
-import { ITransactionService, TransactionService } from '@app/common';
 import { SeederModule } from './db/seeder.module';
 import { SeederService } from './db/seeder.service';
+import { IRefreshTokenRepository, ISellerProfileRepository, IUserRepository, OtpService, RefreshToken, RegistrationService, SellerProfile, SellerWebsite, TokenService, User } from './domain';
+import { RefreshTokenRepository, SellerProfileRepository, UserRepository } from './infrastructure';
+import { HealthController, SellerProfilesController, UsersController } from './presentation';
 
 export const CommandHandlers = [
   InitiateUserRegistrationHandler,
@@ -77,10 +74,6 @@ export const InfrastructureServices = [
   TokenService,
   RegistrationService
 ];
-export const Resolvers = [
-  UsersResolver,
-  SellerProfilesResolver
-];
 export const Controllers = [
   UsersController,
   SellerProfilesController,
@@ -98,14 +91,6 @@ export const Services = [
     ConfigModule.forRoot({
       isGlobal: true,
       envFilePath: './apps/identity-service/.env.local',
-    }),
-
-    GraphQLModule.forRoot<ApolloDriverConfig>({
-      driver: ApolloDriver,
-      autoSchemaFile: join(process.cwd(), 'apps/identity-service/schema.gql'),
-      sortSchema: true,
-      path: '/graphql',
-      playground: true,
     }),
 
     TypeOrmModule.forRootAsync({
@@ -172,7 +157,6 @@ export const Services = [
     ...QueryHandlers,
     ...Repositories,
     ...InfrastructureServices,
-    ...Resolvers,
     ...Strategies,
     ...Services,
     {

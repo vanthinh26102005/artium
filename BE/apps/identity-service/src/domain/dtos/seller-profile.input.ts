@@ -1,13 +1,12 @@
 import { ProfileType } from "@app/common";
-import { Field, InputType } from '@nestjs/graphql';
+import { ApiProperty } from "@nestjs/swagger";
 import { IsBoolean, IsEnum, IsNotEmpty, IsNumber, IsOptional, IsString, IsUrl, MaxLength, Min } from 'class-validator';
 import { SellerProfile } from "../entities/seller_profiles.entity";
-import { BusinessAddress } from "./bussiness-addess.object";
 import { BusinessAddressInput } from "./input";
 
 export type CreateSellerProfileInput = Omit<
   SellerProfile,
-  | "profileId"
+  | "id"
   | "createdAt"
   | "updatedAt"
   | "artworkCount"
@@ -23,7 +22,7 @@ export type CreateSellerProfileInput = Omit<
 export type UpdateSellerProfileInput = Partial<
   Omit<
     SellerProfile,
-    | "profileId"
+    | "id"
     | "userId"
     | "createdAt"
     | "updatedAt"
@@ -38,308 +37,247 @@ export type UpdateSellerProfileInput = Partial<
   >
 >;
 
-@InputType()
 export class CreateSellerProfileInputType {
-  @Field(() => ProfileType)
+  @ApiProperty({ enum: ProfileType })
   @IsEnum(ProfileType)
   @IsNotEmpty()
   profileType: ProfileType;
 
-  @Field()
+  @ApiProperty()
   @IsString()
   @IsNotEmpty()
   @MaxLength(255)
   displayName: string;
 
-  @Field()
+  @ApiProperty()
   @IsString()
   @IsNotEmpty()
   @MaxLength(255)
   slug: string;
 
-  @Field({ nullable: true })
+  @ApiProperty({ required: false })
   @IsString()
   @IsOptional()
   bio?: string;
 
-  @Field({ nullable: true })
+  @ApiProperty({ required: false })
   @IsUrl()
   @IsOptional()
   profileImageUrl?: string;
 
-  @Field({ nullable: true })
-  @IsUrl()
-  @IsOptional()
-  coverImageUrl?: string;
-
-  @Field({ nullable: true })
-  @IsUrl()
-  @IsOptional()
-  websiteUrl?: string;
-
-  @Field({ nullable: true })
-  @IsString()
-  @IsOptional()
-  @MaxLength(255)
-  location?: string;
-
-  @Field({ nullable: true })
-  @IsUrl()
-  @IsOptional()
-  instagramUrl?: string;
-
-  @Field({ nullable: true })
-  @IsUrl()
-  @IsOptional()
-  facebookUrl?: string;
-
-  @Field({ nullable: true })
-  @IsUrl()
-  @IsOptional()
-  twitterUrl?: string;
-
-  @Field({ nullable: true })
-  @IsUrl()
-  @IsOptional()
-  linkedinUrl?: string;
-
-  @Field({ nullable: true })
-  @IsString()
-  @IsOptional()
-  @MaxLength(255)
-  businessRegistration?: string;
-
-  @Field({ nullable: true })
-  @IsString()
-  @IsOptional()
-  @MaxLength(255)
-  taxId?: string;
-
-  @Field({ nullable: true })
-  @IsString()
-  @IsOptional()
-  @MaxLength(50)
-  businessPhone?: string;
-
-  @Field(() => BusinessAddressInput, { nullable: true })
+  @ApiProperty({ type: () => BusinessAddressInput, required: false })
   @IsOptional()
   businessAddress?: BusinessAddressInput | null;
 
-  // SEO fields
-  @Field({ nullable: true })
+  @ApiProperty({ required: false })
   @IsString()
   @IsOptional()
   @MaxLength(500)
   metaDescription?: string;
 
-  @Field(() => [String], { nullable: true })
+  @ApiProperty({ required: false, type: [String] })
   @IsOptional()
   tags?: string[];
 }
 
-@InputType()
 export class UpdateSellerProfileInputType {
-  @Field(() => ProfileType, { nullable: true })
+  @ApiProperty({ enum: ProfileType, required: false })
   @IsEnum(ProfileType)
   @IsOptional()
   profileType?: ProfileType;
 
-  @Field({ nullable: true })
+  @ApiProperty({ required: false })
   @IsString()
   @IsOptional()
   @MaxLength(255)
   displayName?: string;
 
-  @Field({ nullable: true })
+  @ApiProperty({ required: false })
   @IsString()
   @IsOptional()
   @MaxLength(255)
   slug?: string;
 
-  @Field({ nullable: true })
+  @ApiProperty({ required: false })
   @IsString()
   @IsOptional()
   bio?: string;
 
-  @Field({ nullable: true })
+  @ApiProperty({ required: false })
   @IsUrl()
   @IsOptional()
   profileImageUrl?: string;
 
-  @Field({ nullable: true })
+  @ApiProperty({ required: false })
   @IsUrl()
   @IsOptional()
   coverImageUrl?: string;
 
-  @Field({ nullable: true })
+  @ApiProperty({ required: false })
   @IsUrl()
   @IsOptional()
   websiteUrl?: string;
 
-  @Field({ nullable: true })
+  @ApiProperty({ required: false })
   @IsString()
   @IsOptional()
   @MaxLength(255)
   location?: string;
 
-  @Field({ nullable: true })
+  @ApiProperty({ required: false })
   @IsUrl()
   @IsOptional()
   instagramUrl?: string;
 
-  @Field({ nullable: true })
+  @ApiProperty({ required: false })
   @IsUrl()
   @IsOptional()
   facebookUrl?: string;
 
-  @Field({ nullable: true })
+  @ApiProperty({ required: false })
   @IsUrl()
   @IsOptional()
   twitterUrl?: string;
 
-  @Field({ nullable: true })
+  @ApiProperty({ required: false })
   @IsUrl()
   @IsOptional()
   linkedinUrl?: string;
 
-  @Field({ nullable: true })
+  @ApiProperty({ required: false })
   @IsString()
   @IsOptional()
   @MaxLength(255)
   businessRegistration?: string;
 
-  @Field({ nullable: true })
+  @ApiProperty({ required: false })
   @IsString()
   @IsOptional()
   @MaxLength(255)
   taxId?: string;
 
-  @Field({ nullable: true })
+  @ApiProperty({ required: false })
   @IsString()
   @IsOptional()
   @MaxLength(50)
   businessPhone?: string;
 
-  @Field(() => BusinessAddressInput, { nullable: true })
+  @ApiProperty({ type: () => BusinessAddressInput, required: false })
   @IsOptional()
   businessAddress?: BusinessAddressInput | null;
 
-  @Field({ nullable: true })
+  @ApiProperty({ required: false })
   @IsBoolean()
   @IsOptional()
   isActive?: boolean;
 
-  @Field({ nullable: true })
+  @ApiProperty({ required: false })
   @IsString()
   @IsOptional()
   @MaxLength(500)
   metaDescription?: string;
 
-  @Field(() => [String], { nullable: true })
+  @ApiProperty({ type: [String], required: false })
   @IsOptional()
   tags?: string[];
 }
 
-@InputType()
 export class UpdatePaymentOnboardingInput {
-  @Field({ nullable: true })
+  @ApiProperty({ required: false })
   @IsString()
   @IsOptional()
   stripeAccountId?: string;
 
-  @Field({ nullable: true })
+  @ApiProperty({ required: false })
   @IsBoolean()
   @IsOptional()
   stripeOnboardingComplete?: boolean;
 
-  @Field({ nullable: true })
+  @ApiProperty({ required: false })
   @IsString()
   @IsOptional()
   paypalMerchantId?: string;
 
-  @Field({ nullable: true })
+  @ApiProperty({ required: false })
   @IsBoolean()
   @IsOptional()
   paypalOnboardingComplete?: boolean;
 }
 
-@InputType()
 export class UpdateVerificationStatusInput {
-  @Field()
+  @ApiProperty()
   @IsBoolean()
   @IsNotEmpty()
   isVerified: boolean;
 
-  @Field({ nullable: true })
+  @ApiProperty({ required: false })
   @IsString()
   @IsOptional()
   @MaxLength(500)
   verificationNotes?: string;
 }
 
-@InputType()
 export class UpdateProfileVisibilityInput {
-  @Field()
+  @ApiProperty()
   @IsBoolean()
   @IsNotEmpty()
   isActive: boolean;
 
-  @Field({ nullable: true })
+  @ApiProperty({ required: false })
   @IsBoolean()
   @IsOptional()
   isFeatured?: boolean;
 }
 
-@InputType()
 export class ListSellerProfilesInput {
-  @Field(() => ProfileType, { nullable: true })
+  @ApiProperty({ enum: ProfileType, required: false })
   @IsEnum(ProfileType)
   @IsOptional()
   profileType?: ProfileType;
 
-  @Field({ nullable: true })
+  @ApiProperty({ required: false })
   @IsBoolean()
   @IsOptional()
   isActive?: boolean;
 
-  @Field({ nullable: true })
+  @ApiProperty({ required: false })
   @IsBoolean()
   @IsOptional()
   isVerified?: boolean;
 
-  @Field({ nullable: true })
+  @ApiProperty({ required: false })
   @IsBoolean()
   @IsOptional()
   isFeatured?: boolean;
 
-  @Field({ nullable: true })
+  @ApiProperty({ required: false })
   @IsString()
   @IsOptional()
   location?: string;
 
-  @Field({ nullable: true })
+  @ApiProperty({ required: false })
   @IsString()
   @IsOptional()
   searchQuery?: string;
 
-  @Field({ nullable: true, defaultValue: 0 })
+  @ApiProperty({ required: false, default: 0 })
   @IsNumber()
   @Min(0)
   @IsOptional()
   skip?: number;
 
-  @Field({ nullable: true, defaultValue: 20 })
+  @ApiProperty({ required: false, default: 20 })
   @IsNumber()
   @Min(1)
   @IsOptional()
   take?: number;
 
-  @Field({ nullable: true, defaultValue: 'createdAt' })
+  @ApiProperty({ required: false, default: 'createdAt' })
   @IsString()
   @IsOptional()
   sortBy?: string;
 
-  @Field({ nullable: true, defaultValue: 'DESC' })
+  @ApiProperty({ required: false, default: 'DESC' })
   @IsString()
   @IsOptional()
   sortOrder?: 'ASC' | 'DESC';

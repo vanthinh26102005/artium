@@ -1,236 +1,206 @@
-import { ProfileType } from '@app/common';
-import { Field, ObjectType, registerEnumType } from '@nestjs/graphql';
+import { ApiProperty } from '@nestjs/swagger';
 import { IsOptional } from 'class-validator';
+import { ProfileType } from '@app/common';
 import { BusinessAddress } from './bussiness-addess.object';
 
-// Register enum for GraphQL if not already registered
-registerEnumType(ProfileType, {
-  name: 'ProfileType',
-  description: 'The type of seller profile',
-});
-
-/**
- * GraphQL ObjectType for SellerProfile responses
- * Excludes sensitive internal fields
- */
-@ObjectType()
 export class SellerProfilePayload {
-  @Field()
+  @ApiProperty()
   profileId: string;
 
-  @Field()
+  @ApiProperty()
   userId: string;
 
-  @Field(() => ProfileType)
+  @ApiProperty({ enum: ProfileType })
   profileType: ProfileType;
 
-  @Field()
+  @ApiProperty()
   displayName: string;
 
-  @Field()
+  @ApiProperty()
   slug: string;
 
-  @Field(() => String, { nullable: true })
+  @ApiProperty({ required: false })
+  @IsOptional()
   bio?: string | null;
 
-  @Field(() => String, { nullable: true })
+  @ApiProperty({ required: false })
+  @IsOptional()
   profileImageUrl?: string | null;
 
-  @Field(() => String, { nullable: true })
+  @ApiProperty({ required: false })
+  @IsOptional()
   coverImageUrl?: string | null;
 
-  @Field(() => String, { nullable: true })
+  @ApiProperty({ required: false })
+  @IsOptional()
   websiteUrl?: string | null;
 
-  @Field(() => String, { nullable: true })
+  @ApiProperty({ required: false })
+  @IsOptional()
   location?: string | null;
 
-  // Payment status (hide sensitive IDs)
-  @Field()
+  @ApiProperty()
   stripeOnboardingComplete: boolean;
 
-  @Field()
+  @ApiProperty()
   paypalOnboardingComplete: boolean;
 
-  // Social media links
-  @Field(() => String, { nullable: true })
+  @ApiProperty({ required: false })
+  @IsOptional()
   instagramUrl?: string | null;
 
-  @Field(() => String, { nullable: true })
+  @ApiProperty({ required: false })
+  @IsOptional()
   facebookUrl?: string | null;
 
-  @Field(() => String, { nullable: true })
+  @ApiProperty({ required: false })
+  @IsOptional()
   twitterUrl?: string | null;
 
-  @Field(() => String, { nullable: true })
+  @ApiProperty({ required: false })
+  @IsOptional()
   linkedinUrl?: string | null;
 
-  // Business information (public fields only)
-  @Field(() => String, { nullable: true })
+  @ApiProperty({ required: false })
+  @IsOptional()
   businessPhone?: string | null;
 
-  @Field(() => BusinessAddress, { nullable: true })
+  @ApiProperty({ type: () => BusinessAddress, required: false })
   @IsOptional()
   businessAddress?: BusinessAddress | null;
 
-  // Profile status
-  @Field()
+  @ApiProperty()
   isActive: boolean;
 
-  @Field()
+  @ApiProperty()
   isVerified: boolean;
 
-  @Field(() => Date, { nullable: true })
+  @ApiProperty({ required: false })
+  @IsOptional()
   verifiedAt?: Date | null;
 
-  // Statistics
-  @Field()
+  @ApiProperty()
   soldArtworkCount: number;
 
-  @Field()
+  @ApiProperty()
   totalSales: string;
 
-  @Field(() => String, { nullable: true })
+  @ApiProperty({ required: false })
+  @IsOptional()
   averageRating?: string | null;
 
-  // SEO
-  @Field()
+  @ApiProperty()
   isFeatured: boolean;
 
-  @Field(() => String, { nullable: true })
+  @ApiProperty({ required: false })
+  @IsOptional()
   metaDescription?: string | null;
 
-  @Field(() => [String], { nullable: true })
+  @ApiProperty({ type: [String], required: false })
+  @IsOptional()
   tags?: string[] | null;
 
-  // Timestamps
-  @Field(() => Date)
+  @ApiProperty()
   createdAt: Date;
 
-  @Field(() => Date)
+  @ApiProperty()
   updatedAt: Date;
 }
 
-/**
- * GraphQL ObjectType for SellerWebsite
- */
-@ObjectType()
 export class SellerWebsitePayload {
-  @Field()
+  @ApiProperty()
   websiteId: string;
 
-  @Field()
+  @ApiProperty()
   sellerId: string;
 
-  @Field()
+  @ApiProperty()
   websiteType: string;
 
-  @Field()
+  @ApiProperty()
   title: string;
 
-  @Field()
+  @ApiProperty()
   url: string;
 
-  @Field(() => String, { nullable: true })
+  @ApiProperty({ required: false })
+  @IsOptional()
   description?: string | null;
 
-  @Field(() => String, { nullable: true })
+  @ApiProperty({ required: false })
+  @IsOptional()
   icon?: string | null;
 
-  @Field()
+  @ApiProperty()
   displayOrder: number;
 
-  @Field()
+  @ApiProperty()
   isVisible: boolean;
 
-  @Field(() => Date)
+  @ApiProperty()
   createdAt: Date;
 
-  @Field(() => Date)
+  @ApiProperty()
   updatedAt: Date;
 }
 
-/**
- * GraphQL ObjectType for SellerProfile with relationships
- * Includes nested websites array
- */
-@ObjectType()
 export class SellerProfileWithRelationsPayload extends SellerProfilePayload {
-  @Field(() => [SellerWebsitePayload], { nullable: true })
+  @ApiProperty({ type: [SellerWebsitePayload], required: false })
+  @IsOptional()
   websites?: SellerWebsitePayload[];
 }
 
-/**
- * GraphQL ObjectType for paginated seller profile list
- */
-@ObjectType()
 export class PaginatedSellerProfilesPayload {
-  @Field(() => [SellerProfilePayload])
+  @ApiProperty({ type: [SellerProfilePayload] })
   items: SellerProfilePayload[];
 
-  @Field()
+  @ApiProperty()
   total: number;
 
-  @Field()
+  @ApiProperty()
   skip: number;
 
-  @Field()
+  @ApiProperty()
   take: number;
 
-  @Field()
+  @ApiProperty()
   hasMore: boolean;
 }
 
-/**
- * GraphQL ObjectType for seller profile creation response
- */
-@ObjectType()
 export class CreateSellerProfileResponse {
-  @Field()
+  @ApiProperty()
   success: boolean;
 
-  @Field()
+  @ApiProperty()
   message: string;
 
-  @Field(() => SellerProfilePayload)
+  @ApiProperty({ type: () => SellerProfilePayload })
   sellerProfile: SellerProfilePayload;
 }
 
-/**
- * GraphQL ObjectType for seller profile update response
- */
-@ObjectType()
 export class UpdateSellerProfileResponse {
-  @Field()
+  @ApiProperty()
   success: boolean;
 
-  @Field()
+  @ApiProperty()
   message: string;
 
-  @Field(() => SellerProfilePayload)
+  @ApiProperty({ type: () => SellerProfilePayload })
   sellerProfile: SellerProfilePayload;
 }
 
-/**
- * GraphQL ObjectType for seller profile deletion response
- */
-@ObjectType()
 export class DeleteSellerProfileResponse {
-  @Field()
+  @ApiProperty()
   success: boolean;
 
-  @Field()
+  @ApiProperty()
   message: string;
 }
 
-/**
- * GraphQL ObjectType for simple success responses
- */
-@ObjectType()
 export class SellerProfileOperationResponse {
-  @Field()
+  @ApiProperty()
   success: boolean;
 
-  @Field()
+  @ApiProperty()
   message: string;
 }

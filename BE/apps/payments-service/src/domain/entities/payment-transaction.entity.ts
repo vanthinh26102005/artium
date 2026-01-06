@@ -1,5 +1,5 @@
 import { AbstractEntity } from "@app/common";
-import { PaymentProvider, TransactionStatus, TransactionType } from "@app/common/src/enums";
+import { PaymentProvider, TransactionStatus, TransactionType } from "@app/common";
 import { Column, Entity, Index, PrimaryGeneratedColumn } from "typeorm";
 
 @Entity({ name: 'payment_transactions' })

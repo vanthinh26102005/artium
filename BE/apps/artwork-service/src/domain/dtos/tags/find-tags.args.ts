@@ -1,23 +1,22 @@
-import { Field, InputType, Int } from '@nestjs/graphql';
+import { ApiPropertyOptional } from '@nestjs/swagger';
 import { IsOptional, IsInt } from 'class-validator';
 
-@InputType()
 export class FindTagsArgs {
-  @Field(() => Int, { nullable: true })
+  @ApiPropertyOptional({ description: 'Number of records to skip for pagination', example: 0 })
   @IsOptional()
   @IsInt()
   skip?: number;
 
-  @Field(() => Int, { nullable: true })
+  @ApiPropertyOptional({ description: 'Number of records to return', example: 20 })
   @IsOptional()
   @IsInt()
   take?: number;
 
-  @Field({ nullable: true })
+  @ApiPropertyOptional({ description: 'Filter tags by seller ID', example: '123e4567-e89b-12d3-a456-426614174000' })
   @IsOptional()
   sellerId?: string;
 
-  @Field({ nullable: true })
+  @ApiPropertyOptional({ description: 'Filter tags by status (ACTIVE, INACTIVE)', example: 'ACTIVE' })
   @IsOptional()
   status?: string;
 }

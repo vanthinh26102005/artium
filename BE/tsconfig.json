@@ -32,10 +32,10 @@
         "libs/auth/src/*"
       ],
       "@app/common": [
-        "libs/common"
+        "libs/common/src"
       ],
       "@app/common/*": [
-        "libs/common/*"
+        "libs/common/src/*"
       ],
       "@app/metrics": [
         "libs/metrics/src"

@@ -44,7 +44,7 @@ export class SellerProfileRepository implements ISellerProfileRepository {
   ): Promise<SellerProfile | null> {
     const repo = this.getRepo(transactionManager);
 
-    const entity = await repo.findOneBy({ profileId });
+    const entity = await repo.findOneBy({ id: profileId });
     if (!entity) {
       this.logger.warn(`Seller profile not found for update: ${profileId}`);
       return null;
@@ -72,7 +72,7 @@ export class SellerProfileRepository implements ISellerProfileRepository {
   ): Promise<SellerProfile | null> {
     const repo = this.getRepo(transactionManager);
 
-    const entity = await repo.findOneBy({ profileId });
+    const entity = await repo.findOneBy({ id: profileId });
     if (!entity) {
       this.logger.warn(`Seller profile not found for payment update: ${profileId}`);
       return null;
@@ -98,7 +98,7 @@ export class SellerProfileRepository implements ISellerProfileRepository {
   ): Promise<SellerProfile | null> {
     const repo = this.getRepo(transactionManager);
 
-    const entity = await repo.findOneBy({ profileId });
+    const entity = await repo.findOneBy({ id: profileId });
     if (!entity) {
       this.logger.warn(`Seller profile not found for verification update: ${profileId}`);
       return null;
@@ -119,7 +119,7 @@ export class SellerProfileRepository implements ISellerProfileRepository {
   ): Promise<SellerProfile | null> {
     const repo = this.getRepo(transactionManager);
 
-    const entity = await repo.findOneBy({ profileId });
+    const entity = await repo.findOneBy({ id: profileId });
     if (!entity) {
       this.logger.warn(`Seller profile not found for visibility update: ${profileId}`);
       return null;
@@ -141,7 +141,7 @@ export class SellerProfileRepository implements ISellerProfileRepository {
   ): Promise<void> {
     const repo = this.getRepo(transactionManager);
 
-    const entity = await repo.findOneBy({ profileId });
+    const entity = await repo.findOneBy({ id: profileId });
     if (!entity) return;
 
     const currentTotal = parseFloat(entity.totalSales || '0');
@@ -159,7 +159,7 @@ export class SellerProfileRepository implements ISellerProfileRepository {
   ): Promise<void> {
     const repo = this.getRepo(transactionManager);
     await repo.update(
-      { profileId },
+      { id: profileId },
       {
         averageRating: averageRating.toFixed(2),
       },
@@ -314,7 +314,7 @@ export class SellerProfileRepository implements ISellerProfileRepository {
     id: string,
     transactionManager?: EntityManager,
   ): Promise<boolean> {
-    const result = await this.getRepo(transactionManager).delete({ profileId: id });
+    const result = await this.getRepo(transactionManager).delete({ id });
     return (result.affected ?? 0) > 0;
   }
 
@@ -323,7 +323,7 @@ export class SellerProfileRepository implements ISellerProfileRepository {
     transactionManager?: EntityManager,
   ): Promise<SellerProfile | null> {
     return this.getRepo(transactionManager).findOne({
-      where: { profileId: id },
+      where: { id },
       relations: ['websites'],
     });
   }

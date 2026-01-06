@@ -20,16 +20,11 @@ export class UserRepository implements IUserRepository {
     @InjectRepository(User)
     private readonly ormRepository: Repository<User>,
   ) { }
-
-  // --- Helper Methods ---
-
   private getRepo(transactionManager?: EntityManager): Repository<User> {
     return transactionManager
       ? transactionManager.getRepository(User)
       : this.ormRepository;
   }
-
-  // --- Ghi đè CRUD cơ bản ---
 
   async create(
     data: CreateUserInput,
@@ -100,8 +95,6 @@ export class UserRepository implements IUserRepository {
   ): Promise<User | null> {
     return this.getRepo(transactionManager).findOneBy({ stripeCustomerId });
   }
-
-  // --- Các phương thức IRepository chung ---
 
   async delete(
     id: string,

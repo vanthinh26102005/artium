@@ -1,39 +1,34 @@
 import { UserRole } from '@app/common';
-import { Field, ObjectType, registerEnumType } from '@nestjs/graphql';
+import { ApiProperty } from '@nestjs/swagger';
 
-registerEnumType(UserRole, {
-  name: 'UserRole',
-});
-
-@ObjectType()
 export class UserPayload {
-  @Field()
+  @ApiProperty()
   id: string;
 
-  @Field()
+  @ApiProperty()
   email: string;
 
-  @Field({ nullable: true })
+  @ApiProperty({ required: false })
   fullName?: string;
 
-  @Field({ nullable: true })
+  @ApiProperty({ required: false })
   avatarUrl?: string;
 
-  @Field({ nullable: true })
+  @ApiProperty({ required: false })
   googleId?: string;
 
-  @Field()
+  @ApiProperty()
   isEmailVerified: boolean;
 
-  @Field(() => [UserRole])
+  @ApiProperty({ enum: UserRole, isArray: true })
   roles: UserRole[];
 
-  @Field({ nullable: true })
+  @ApiProperty({ required: false })
   stripeCustomerId?: string;
 
-  @Field(() => Date, { nullable: true })
+  @ApiProperty({ type: String, format: 'date-time', required: false })
   lastLogin?: Date;
 
-  @Field()
+  @ApiProperty()
   isActive: boolean;
 }

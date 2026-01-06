@@ -44,10 +44,6 @@ import {
 } from '../../../application';
 import { JwtAuthGuard } from '@app/auth';
 
-/**
- * Controller for user authentication and management operations
- * Handles REST API endpoints for user authentication, registration, and profile management
- */
 @ApiTags('users')
 @Controller('users')
 export class UsersController {
@@ -58,10 +54,6 @@ export class UsersController {
     private readonly queryBus: QueryBus,
   ) {}
 
-  /**
-   * Get current user profile information
-   * Requires JWT authentication
-   */
   @Get('me')
   @UseGuards(JwtAuthGuard)
   @ApiBearerAuth()
@@ -90,10 +82,6 @@ export class UsersController {
     }
   }
 
-  /**
-   * Get user by ID
-   * Retrieves public user profile information for a specific user ID
-   */
   @Get(':userId')
   @ApiOperation({ 
     summary: 'Get user by ID',
@@ -122,7 +110,6 @@ export class UsersController {
     this.logger.log(`[UsersController] [ReqID: ${requestId}] - Getting user by ID: ${userId}`);
 
     try {
-      // Input validation
       if (!userId || userId.trim() === '') {
         throw new BadRequestException('User ID is required');
       }
@@ -141,7 +128,6 @@ export class UsersController {
       this.logger.log(`[UsersController] [ReqID: ${requestId}] - User retrieved successfully: ${userId}`);
       return user;
     } catch (error) {
-      // Re-throw known exceptions
       if (error instanceof BadRequestException || error instanceof NotFoundException) {
         throw error;
       }
@@ -155,10 +141,6 @@ export class UsersController {
     }
   }
 
-  /**
-   * User login with email and password
-   * Authenticates user and returns JWT token
-   */
   @Post('login')
   @HttpCode(HttpStatus.OK)
   @ApiOperation({ 
@@ -189,7 +171,6 @@ export class UsersController {
     });
 
     try {
-      // Input validation
       if (!loginInput) {
         throw new BadRequestException('Login input is required');
       }
@@ -202,7 +183,6 @@ export class UsersController {
         throw new BadRequestException('Password is required');
       }
 
-      // Email format validation
       if (!this.isValidEmail(loginInput.email)) {
         throw new BadRequestException('Invalid email format');
       }
@@ -215,7 +195,6 @@ export class UsersController {
       
       return result;
     } catch (error) {
-      // Re-throw known exceptions
       if (error instanceof BadRequestException) {
         throw error;
       }
@@ -230,10 +209,6 @@ export class UsersController {
     }
   }
 
-  /**
-   * User login with Google
-   * Authenticates user using Google ID token
-   */
   @Post('login/google')
   @HttpCode(HttpStatus.OK)
   @ApiOperation({ 
@@ -262,7 +237,6 @@ export class UsersController {
     this.logger.log(`[UsersController] [ReqID: ${requestId}] - User Google login attempt`);
 
     try {
-      // Input validation
       if (!loginInput) {
         throw new BadRequestException('Google login input is required');
       }
@@ -271,7 +245,6 @@ export class UsersController {
         throw new BadRequestException('Google ID token is required');
       }
 
-      // Basic token format validation
       if (loginInput.idToken.length < 100) {
         throw new BadRequestException('Invalid Google ID token format');
       }
@@ -282,7 +255,6 @@ export class UsersController {
       
       return result;
     } catch (error) {
-      // Re-throw known exceptions
       if (error instanceof BadRequestException) {
         throw error;
       }
@@ -296,10 +268,6 @@ export class UsersController {
     }
   }
 
-  /**
-   * Initiate user registration
-   * Starts the registration process by sending OTP to user's email
-   */
   @Post('register/initiate')
   @ApiOperation({ 
     summary: 'Initiate user registration',
@@ -325,7 +293,6 @@ export class UsersController {
     });
 
     try {
-      // Input validation
       if (!input) {
         throw new BadRequestException('Registration input is required');
       }
@@ -338,12 +305,10 @@ export class UsersController {
         throw new BadRequestException('Password is required');
       }
 
-      // Email format validation
       if (!this.isValidEmail(input.email)) {
         throw new BadRequestException('Invalid email format');
       }
 
-      // Password strength validation
       if (input.password.length < 8) {
         throw new BadRequestException('Password must be at least 8 characters long');
       }
@@ -360,7 +325,6 @@ export class UsersController {
       
       return { success: true, message: 'OTP sent successfully' };
     } catch (error) {
-      // Re-throw known exceptions
       if (error instanceof BadRequestException) {
         throw error;
       }
@@ -375,10 +339,6 @@ export class UsersController {
     }
   }
 
-  /**
-   * Complete user registration with OTP
-   * Finalizes registration by verifying the OTP sent to email
-   */
   @Post('register/complete')
   @ApiOperation({ 
     summary: 'Complete user registration',
@@ -404,7 +364,6 @@ export class UsersController {
     });
 
     try {
-      // Input validation
       if (!input) {
         throw new BadRequestException('Registration completion input is required');
       }
@@ -417,12 +376,10 @@ export class UsersController {
         throw new BadRequestException('OTP is required');
       }
 
-      // Email format validation
       if (!this.isValidEmail(input.email)) {
         throw new BadRequestException('Invalid email format');
       }
 
-      // OTP format validation
       if (!/^\d{6}$/.test(input.otp)) {
         throw new BadRequestException('OTP must be exactly 6 digits');
       }
@@ -435,7 +392,6 @@ export class UsersController {
       
       return result;
     } catch (error) {
-      // Re-throw known exceptions
       if (error instanceof BadRequestException) {
         throw error;
       }
@@ -450,10 +406,6 @@ export class UsersController {
     }
   }
 
-  /**
-   * Request password reset
-   * Initiates password reset process by sending reset link to email
-   */
   @Post('password/reset/request')
   @ApiOperation({ 
     summary: 'Request password reset',
@@ -479,7 +431,6 @@ export class UsersController {
     });
 
     try {
-      // Input validation
       if (!input) {
         throw new BadRequestException('Password reset request input is required');
       }
@@ -488,7 +439,6 @@ export class UsersController {
         throw new BadRequestException('Email is required');
       }
 
-      // Email format validation
       if (!this.isValidEmail(input.email)) {
         throw new BadRequestException('Invalid email format');
       }
@@ -501,7 +451,6 @@ export class UsersController {
       
       return { success: true, message: 'If email exists, reset instructions will be sent' };
     } catch (error) {
-      // Re-throw known exceptions
       if (error instanceof BadRequestException) {
         throw error;
       }
@@ -516,10 +465,6 @@ export class UsersController {
     }
   }
 
-  /**
-   * Verify password reset token
-   * Verifies the validity of a password reset token
-   */
   @Post('password/reset/verify')
   @ApiOperation({ 
     summary: 'Verify password reset token',
@@ -545,7 +490,6 @@ export class UsersController {
     });
 
     try {
-      // Input validation
       if (!input) {
         throw new BadRequestException('Password reset verification input is required');
       }
@@ -554,7 +498,6 @@ export class UsersController {
         throw new BadRequestException('Email is required');
       }
 
-      // Email format validation
       if (!this.isValidEmail(input.email)) {
         throw new BadRequestException('Invalid email format');
       }
@@ -567,7 +510,6 @@ export class UsersController {
       
       return result;
     } catch (error) {
-      // Re-throw known exceptions
       if (error instanceof BadRequestException) {
         throw error;
       }
@@ -582,10 +524,6 @@ export class UsersController {
     }
   }
 
-  /**
-   * Confirm new password after reset
-   * Sets new password after successful verification of reset token
-   */
   @Put('password/reset/confirm')
   @ApiOperation({ 
     summary: 'Confirm new password after reset',
@@ -611,7 +549,6 @@ export class UsersController {
     });
 
     try {
-      // Input validation
       if (!input) {
         throw new BadRequestException('Password reset confirmation input is required');
       }
@@ -632,12 +569,10 @@ export class UsersController {
         throw new BadRequestException('Password confirmation is required');
       }
 
-      // Email format validation
       if (!this.isValidEmail(input.email)) {
         throw new BadRequestException('Invalid email format');
       }
 
-      // Password strength validation
       if (input.newPassword.length < 8) {
         throw new BadRequestException('New password must be at least 8 characters long');
       }
@@ -646,12 +581,10 @@ export class UsersController {
         throw new BadRequestException('New password must be less than 128 characters long');
       }
 
-      // Password match validation
       if (input.newPassword !== input.confirmPassword) {
         throw new BadRequestException('New password and confirmation do not match');
       }
 
-      // Token format validation
       if (input.resetToken.length < 10) {
         throw new BadRequestException('Invalid reset token format');
       }
@@ -664,7 +597,6 @@ export class UsersController {
       
       return result;
     } catch (error) {
-      // Re-throw known exceptions
       if (error instanceof BadRequestException) {
         throw error;
       }
@@ -679,21 +611,11 @@ export class UsersController {
     }
   }
 
-  /**
-   * Validate email format using regex
-   * @param email Email string to validate
-   * @returns True if email format is valid
-   */
   private isValidEmail(email: string): boolean {
     const emailRegex = /^[a-zA-Z0-9._%+-]+@[a-zA-Z0-9.-]+\.[a-zA-Z]{2,}$/;
     return emailRegex.test(email);
   }
 
-  /**
-   * Sanitize email for logging (hide partial email for privacy)
-   * @param email Email to sanitize
-   * @returns Sanitized email string
-   */
   private sanitizeEmail(email: string): string {
     if (!email) return 'unknown';
     return email.replace(/(.{2}).*(@.*)/, '$1***$2');

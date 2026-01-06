@@ -30,10 +30,6 @@ import {
 } from '../../../application';
 import { NotificationStats } from '@app/common';
 
-/**
- * Controller for notification history management operations
- * Handles REST API endpoints for creating, reading, updating notification history records
- */
 @ApiTags('notifications')
 @Controller('notification-history')
 export class NotificationHistoryController {
@@ -44,10 +40,6 @@ export class NotificationHistoryController {
     private readonly queryBus: QueryBus,
   ) { }
 
-  /**
-   * Get a single notification history record by ID
-   * Retrieves detailed information about a specific notification
-   */
   @Get(':id')
   @ApiOperation({
     summary: 'Get notification history by ID',
@@ -71,7 +63,6 @@ export class NotificationHistoryController {
     this.logger.log(`[NotificationHistoryController] [ReqID: ${requestId}] - Getting notification history`, { id });
 
     try {
-      // Input validation
       if (!id || id.trim() === '') {
         throw new BadRequestException('Notification history ID is required');
       }
@@ -90,7 +81,6 @@ export class NotificationHistoryController {
       this.logger.log(`[NotificationHistoryController] [ReqID: ${requestId}] - Notification history retrieved successfully`, { id });
       return result;
     } catch (error) {
-      // Re-throw known exceptions
       if (error instanceof BadRequestException || error instanceof NotFoundException) {
         throw error;
       }
@@ -104,10 +94,6 @@ export class NotificationHistoryController {
     }
   }
 
-  /**
-   * Get a list of notification history records with optional filtering
-   * Supports pagination and filtering by various parameters
-   */
   @Get()
   @ApiOperation({
     summary: 'List notification histories',
@@ -155,7 +141,6 @@ export class NotificationHistoryController {
     this.logger.log(`[NotificationHistoryController] [ReqID: ${requestId}] - Listing notification histories`, { options });
 
     try {
-      // Input validation for pagination parameters
       if (options) {
         if (options.skip !== undefined && (options.skip < 0 || !Number.isInteger(options.skip))) {
           throw new BadRequestException('Skip must be a non-negative integer');
@@ -165,12 +150,10 @@ export class NotificationHistoryController {
           throw new BadRequestException('Take must be a positive integer not exceeding 100');
         }
 
-        // Validate channel if provided
         if (options.channel && !['email', 'sms', 'push', 'in_app', 'webhook'].includes(options.channel)) {
           throw new BadRequestException('Invalid channel. Allowed values: email, sms, push, in_app, webhook');
         }
 
-        // Validate status if provided
         if (options.status && !['pending', 'sent', 'failed', 'retrying'].includes(options.status)) {
           throw new BadRequestException('Invalid status. Allowed values: pending, sent, failed, retrying');
         }
@@ -184,7 +167,6 @@ export class NotificationHistoryController {
 
       return result;
     } catch (error) {
-      // Re-throw known exceptions
       if (error instanceof BadRequestException) {
         throw error;
       }
@@ -198,10 +180,6 @@ export class NotificationHistoryController {
     }
   }
 
-  /**
-   * Create a new notification history record
-   * Creates a new notification history entry tracking a notification attempt
-   */
   @Post()
   @ApiOperation({
     summary: 'Create notification history',
@@ -229,7 +207,6 @@ export class NotificationHistoryController {
     });
 
     try {
-      // Input validation
       if (!input) {
         throw new BadRequestException('Notification history input is required');
       }
@@ -246,17 +223,14 @@ export class NotificationHistoryController {
         throw new BadRequestException('Trigger event is required');
       }
 
-      // Channel validation
       if (!['email', 'sms', 'push', 'in_app', 'webhook'].includes(input.channel)) {
         throw new BadRequestException('Invalid channel. Allowed values: email, sms, push, in_app, webhook');
       }
 
-      // Validate user ID format
       if (input.userId.length < 10) {
         throw new BadRequestException('Invalid user ID format');
       }
 
-      // Validate trigger event
       if (input.triggerEvent.length > 100) {
         throw new BadRequestException('Trigger event must be less than 100 characters');
       }
@@ -271,7 +245,6 @@ export class NotificationHistoryController {
 
       return result;
     } catch (error) {
-      // Re-throw known exceptions
       if (error instanceof BadRequestException) {
         throw error;
       }
@@ -287,10 +260,6 @@ export class NotificationHistoryController {
     }
   }
 
-  /**
-   * Update an existing notification history record
-   * Updates notification status, delivery details, or other metadata
-   */
   @Put(':id')
   @ApiOperation({
     summary: 'Update notification history',
@@ -321,7 +290,6 @@ export class NotificationHistoryController {
     this.logger.log(`[NotificationHistoryController] [ReqID: ${requestId}] - Updating notification history`, { id });
 
     try {
-      // Input validation
       if (!id || id.trim() === '') {
         throw new BadRequestException('Notification history ID is required');
       }
@@ -334,14 +302,12 @@ export class NotificationHistoryController {
         throw new BadRequestException('Update input is required');
       }
 
-      // Validate status if provided
       if (input.status !== undefined) {
         if (!['pending', 'sent', 'failed', 'retrying'].includes(input.status)) {
           throw new BadRequestException('Invalid status. Allowed values: pending, sent, failed, retrying');
         }
       }
 
-      // Validate sentAt if provided
       if (input.sentAt !== undefined && input.sentAt !== null) {
         if (!(input.sentAt instanceof Date) && isNaN(Date.parse(input.sentAt as any))) {
           throw new BadRequestException('Invalid sentAt value. Must be a valid date or null');
@@ -358,7 +324,6 @@ export class NotificationHistoryController {
       this.logger.log(`[NotificationHistoryController] [ReqID: ${requestId}] - Notification history updated successfully`, { id });
       return result;
     } catch (error) {
-      // Re-throw known exceptions
       if (error instanceof BadRequestException || error instanceof NotFoundException) {
         throw error;
       }
@@ -372,10 +337,6 @@ export class NotificationHistoryController {
     }
   }
 
-  /**
-   * Get notification histories by user ID
-   * Retrieves all notification records for a specific user
-   */
   @Get('user/:userId')
   @ApiOperation({
     summary: 'Get notifications by user ID',
@@ -411,7 +372,6 @@ export class NotificationHistoryController {
     this.logger.log(`[NotificationHistoryController] [ReqID: ${requestId}] - Getting notifications by user ID`, { userId });
 
     try {
-      // Input validation
       if (!userId || userId.trim() === '') {
         throw new BadRequestException('User ID is required');
       }
@@ -420,7 +380,6 @@ export class NotificationHistoryController {
         throw new BadRequestException('Invalid user ID format');
       }
 
-      // Validate pagination parameters
       if (options) {
         if (options.skip !== undefined && (options.skip < 0 || !Number.isInteger(options.skip))) {
           throw new BadRequestException('Skip must be a non-negative integer');
@@ -441,7 +400,6 @@ export class NotificationHistoryController {
 
       return result;
     } catch (error) {
-      // Re-throw known exceptions
       if (error instanceof BadRequestException) {
         throw error;
       }
@@ -455,10 +413,6 @@ export class NotificationHistoryController {
     }
   }
 
-  /**
-   * Get notification statistics
-   * Returns summary statistics about notifications
-   */
   @Get('stats/summary')
   @ApiOperation({
     summary: 'Get notification statistics',
@@ -508,10 +462,6 @@ export class NotificationHistoryController {
     }
   }
 
-  /**
-   * Mark notification as sent
-   * Updates the notification status to sent and sets the sent timestamp
-   */
   @Put(':id/mark-sent')
   @ApiOperation({
     summary: 'Mark notification as sent',
@@ -558,7 +508,6 @@ export class NotificationHistoryController {
       this.logger.log(`[NotificationHistoryController] [ReqID: ${requestId}] - Notification marked as sent successfully`, { id });
       return result;
     } catch (error) {
-      // Re-throw known exceptions
       if (error instanceof BadRequestException || error instanceof NotFoundException) {
         throw error;
       }
@@ -572,10 +521,6 @@ export class NotificationHistoryController {
     }
   }
 
-  /**
-   * Mark notification as failed
-   * Updates the notification status to failed with optional failure reason
-   */
   @Put(':id/mark-failed')
   @ApiOperation({
     summary: 'Mark notification as failed',
