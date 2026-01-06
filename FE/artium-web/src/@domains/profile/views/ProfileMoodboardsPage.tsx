@@ -36,11 +36,23 @@ export const ProfileMoodboardsPageView = ({ username: _username }: ProfileMoodbo
           />
         </div>
         <div className="container py-6">
+          <div className="flex items-center justify-between gap-3 mb-6">
+            <div>
+              <h2 className="text-[20px] font-semibold leading-[1.2] text-kokushoku-black lg:text-[28px]">
+                Moodboards
+              </h2>
+              <p className="text-sm text-slate-500">All moodboards by this artist</p>
+            </div>
+            <button className="rounded-full border border-slate-300 bg-white px-4 py-2 text-sm font-semibold text-slate-800 hover:border-slate-400">
+              Create Moodboard
+            </button>
+          </div>
           <MoodboardsSection
             moodboards={profileData.moodboards}
             showSeeAll={false}
-            title="Moodboards"
-            subtitle="All moodboards by this artist"
+            title=""
+            subtitle=""
+            size="large"
           />
         </div>
       </div>

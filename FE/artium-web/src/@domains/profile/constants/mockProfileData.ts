@@ -149,6 +149,7 @@ export const profileOverviewData: ProfileOverviewData = {
       author: "Huu Phan",
       featuredArtist: "Ernest Compta Llinas",
       coverUrl: "https://placehold.co/400x260.png?text=Moodboard+01",
+      secondaryCoverUrl: "https://placehold.co/320x220.png?text=Saved+02",
       isPrivate: true,
     },
     {
@@ -157,6 +158,7 @@ export const profileOverviewData: ProfileOverviewData = {
       author: "Huu Phan",
       featuredArtist: "Ernest Compta Llinas",
       coverUrl: "https://placehold.co/400x260.png?text=Moodboard+02",
+      secondaryCoverUrl: "https://placehold.co/320x220.png?text=Saved+03",
     },
     {
       id: "b3",
@@ -164,6 +166,7 @@ export const profileOverviewData: ProfileOverviewData = {
       author: "Huu Phan",
       featuredArtist: "Ernest Compta Llinas",
       coverUrl: "https://placehold.co/400x260.png?text=Moodboard+03",
+      secondaryCoverUrl: "https://placehold.co/320x220.png?text=Saved+04",
     },
   ],
 };

@@ -41,6 +41,7 @@ export interface ProfileMoodboard {
   author: string;
   featuredArtist?: string;
   coverUrl: string;
+  secondaryCoverUrl?: string;
   isPrivate?: boolean;
 }
 
