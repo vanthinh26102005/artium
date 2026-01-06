@@ -58,7 +58,7 @@ export const EventCard: React.FC<EventCardProps> = ({
   const [isShareModalOpen, setIsShareModalOpen] = useState(false);
   const rsvpRef = useRef<HTMLDivElement | null>(null);
   const shareRef = useRef<HTMLDivElement | null>(null);
-  const shareLink = `https://www.cohart.com/event/${event.id}`;
+  const shareLink = `https://www.artium.com/event/${event.id}`;
 
   useEffect(() => {
     if (!isRsvpOpen) {

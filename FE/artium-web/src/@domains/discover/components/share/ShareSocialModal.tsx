@@ -46,7 +46,7 @@ export const SocialShareButtons: React.FC<SocialShareButtonsProps> = ({
 }) => {
   const [isLinkCopied, setIsLinkCopied] = useState(false);
 
-  const hashtag = useMemo(() => `#${toKebabCase(fullName)} #cohart`, [fullName]);
+  const hashtag = useMemo(() => `#${toKebabCase(fullName)} #artium`, [fullName]);
 
   const copyShareUrl = async () => {
     try {
