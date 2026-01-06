@@ -1,6 +1,5 @@
 export const DISCOVER_TABS = [
   { key: "top-picks", label: "TOP PICKS" },
-  { key: "nearby", label: "NEARBY" },
   { key: "artworks", label: "ARTWORKS" },
   { key: "profiles", label: "PROFILES" },
   { key: "moments", label: "MOMENTS" },

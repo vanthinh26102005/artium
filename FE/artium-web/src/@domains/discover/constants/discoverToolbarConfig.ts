@@ -16,10 +16,6 @@ export const DISCOVER_TOOLBAR_CONFIG: Record<
     placeholder: "Try \"Dreamy\" artworks",
     filtersEnabled: true,
   },
-  nearby: {
-    placeholder: "Search nearby",
-    filtersEnabled: true,
-  },
   artworks: {
     placeholder: "Search artworks",
     filtersEnabled: true,

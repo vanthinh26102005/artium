@@ -7,7 +7,6 @@ import { DiscoverToolbar } from "@domains/discover/components/DiscoverToolbar";
 import { EventsGrid } from "@domains/discover/components/events/EventsGrid";
 import { InspireGrid } from "@domains/discover/components/inspire/InspireGrid";
 import { MomentsGrid } from "@domains/discover/components/moments/MomentsGrid";
-import { NearbySection } from "@domains/discover/components/nearby/NearbySection";
 import { ProfilesGrid } from "@domains/discover/components/profiles/ProfilesGrid";
 import dynamic from "next/dynamic";
 import {
@@ -85,7 +84,7 @@ export const DiscoverPage = () => {
   return (
     <>
       <Metadata title="Discover | Artium" />
-      <div className="w-full bg-white pb-25 pt-4">
+      <div className="w-full pb-25 pt-1">
         <div className="grid grid-cols-1 gap-4 py-3 xl:grid-cols-[1fr_auto] xl:items-center">
           <DiscoverTabs
             activeTabKey={activeTabKey}
@@ -112,14 +111,12 @@ export const DiscoverPage = () => {
         ) : null}
         {activeTabKey === "profiles" ? <ProfilesGrid /> : null}
         {activeTabKey === "moments" ? <MomentsGrid /> : null}
-        {activeTabKey === "nearby" ? <NearbySection /> : null}
         {activeTabKey === "events" ? <EventsGrid /> : null}
         {activeTabKey === "get-inspired" ? <InspireGrid /> : null}
         {activeTabKey !== "top-picks" &&
         activeTabKey !== "artworks" &&
         activeTabKey !== "profiles" &&
         activeTabKey !== "moments" &&
-        activeTabKey !== "nearby" &&
         activeTabKey !== "events" &&
         activeTabKey !== "get-inspired" ? (
           <section className="mt-8">

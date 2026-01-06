@@ -38,6 +38,8 @@ export const SiteHeader = () => {
   ];
   const marketingRoutes = ["/", "/discover", "/editorial", "/pricing"];
   const isMarketingRoute = marketingRoutes.includes(router.pathname);
+  const borderedHeaderRoutes = ["/discover", "/editorial", "/pricing"];
+  const shouldForceHeaderBorder = borderedHeaderRoutes.includes(router.pathname);
   const shouldShowSearch = sidebarPrefixes.some((prefix) =>
     router.asPath === prefix || router.asPath.startsWith(`${prefix}/`),
   );
@@ -83,7 +85,9 @@ export const SiteHeader = () => {
     isScrolled
       ? "bg-white border-b border-slate-200 shadow-sm"
       : isMarketingRoute
-        ? "bg-transparent border-b border-transparent"
+        ? shouldForceHeaderBorder
+          ? "bg-white border-b border-slate-200 shadow-[0_4px_12px_rgba(15,23,42,0.08)]"
+          : "bg-transparent border-b border-transparent"
         : "bg-white/70 border-b border-white/40 shadow-[0_6px_20px_rgba(15,23,42,0.06)]",
   ].join(" ");
 
@@ -118,17 +122,17 @@ export const SiteHeader = () => {
               priority
             />
           </Link>
-          <nav className="flex flex-wrap items-center gap-4 text-[0.7rem] font-normal uppercase tracking-[0.2em] text-slate-600 sm:text-xs">
+          <nav className="flex flex-wrap items-center gap-6 text-[0.7rem] font-normal uppercase tracking-[0.2em] text-slate-600 sm:gap-8 sm:text-xs">
             {navLinks.map((link) => {
               const isActive = router.pathname === link.href;
               return (
                 <Link
                   key={link.href}
                   href={link.href}
-                  className={`border-b-2 pb-1 transition-colors ${
+                  className={`rounded-full px-4 py-2 transition-colors ${
                     isActive
-                      ? "border-slate-900 text-slate-900"
-                      : "border-transparent text-slate-600 hover:text-slate-900"
+                      ? "bg-slate-100 text-slate-900"
+                      : "text-slate-600 hover:bg-slate-100/80 hover:text-slate-900"
                   }`}
                 >
                   {link.label}
