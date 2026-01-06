@@ -2,8 +2,8 @@ import { useRouter } from "next/router";
 import { Metadata } from "@/components/SEO/Metadata";
 import { MOCK_USERS } from "@shared/mocks/data/mockUsers";
 import { MOCK_ARTWORKS } from "@shared/mocks/data/mockArtworks";
-import { ArtworkCard } from "@shared/components/ui/ArtworkCard";
-import { Section } from "@shared/components/ui/Section";
+import { ArtworkCard } from "@/@shared/components/ui/ArtworkCard";
+import { Section } from "@/@shared/components/ui/Section";
 import { SidebarLayout } from "@shared/components/layout/SidebarLayout";
 import type { NextPageWithLayout } from "@shared/types/next";
 
