@@ -1,6 +1,6 @@
 import Image from "next/image";
+import { BadgeCheck, MapPin, Pencil, Share } from "lucide-react";
 import { ProfileStats, ProfileUser } from "@domains/profile/types";
-import { cn } from "@shared/lib/utils";
 
 interface ProfileHeroProps {
   user: ProfileUser;
@@ -15,108 +15,73 @@ const formatStat = (value: number) => {
 
 export const ProfileHero = ({ user, stats }: ProfileHeroProps) => {
   return (
-    <section className="bg-white rounded-2xl shadow-sm border border-slate-200 overflow-hidden">
-      <div className="h-1 bg-gradient-to-r from-purple-600 via-pink-500 to-orange-400" />
-
-      <div className="p-6 sm:p-8 space-y-6">
-        <div className="flex flex-col gap-6 lg:flex-row lg:items-center lg:justify-between">
-          <div className="flex items-start gap-4 sm:gap-6">
-            <div className="relative h-24 w-24 sm:h-28 sm:w-28 rounded-full bg-slate-100 overflow-hidden ring-2 ring-white shadow">
+    <section className="w-full py-10 lg:py-12">
+      <div className="flex w-full flex-row items-start justify-between gap-4 lg:items-center">
+        <div className="flex w-full flex-col items-start gap-2 lg:flex-row lg:items-center lg:gap-4">
+          <div className="flex w-auto items-center justify-center p-2 lg:p-6">
+            <div className="relative h-32 w-32 lg:h-36 lg:w-36 rounded-full bg-slate-100 overflow-hidden border border-black/10 shadow">
               <Image
                 src={user.avatarUrl}
                 alt={user.displayName}
                 fill
-                sizes="112px"
+                sizes="144px"
                 className="object-cover"
               />
             </div>
-
-            <div className="space-y-2">
-              <div className="flex items-center gap-2">
-                <h1 className="text-2xl sm:text-3xl font-semibold text-slate-900">
-                  {user.displayName}
-                </h1>
-                {user.verified ? (
-                  <span className="inline-flex items-center rounded-full bg-emerald-50 px-2 py-0.5 text-xs font-semibold text-emerald-700 border border-emerald-100">
-                    Verified
-                  </span>
-                ) : null}
-              </div>
-              <p className="text-slate-600 text-sm sm:text-base">@{user.username}</p>
-              <p className="text-sm font-medium text-slate-700">{user.role}</p>
-              <div className="flex flex-wrap gap-3 text-sm text-slate-600">
-                {user.location ? (
-                  <span className="inline-flex items-center gap-1">
-                    <span className="font-semibold text-slate-700">Location:</span> {user.location}
-                  </span>
-                ) : null}
-                {user.secondaryLocation ? (
-                  <span className="inline-flex items-center gap-1">
-                    <span className="font-semibold text-slate-700">Also in:</span> {user.secondaryLocation}
-                  </span>
-                ) : null}
-              </div>
-              {user.headline ? (
-                <p className="text-sm text-slate-600 leading-relaxed">{user.headline}</p>
-              ) : null}
-            </div>
           </div>
 
-          <div className="flex flex-col-reverse gap-4 sm:flex-row sm:items-center sm:justify-end">
-            <div className="flex items-center justify-between sm:hidden">
-              <ProfileStatsBar stats={stats} className="w-full" />
+          <div className="flex-auto lg:flex-1">
+            <div className="flex items-center gap-2">
+              <h1 className="font-semibold text-slate-900 text-[32px] leading-[1.05]">
+                {user.displayName}
+              </h1>
+              {user.verified ? <BadgeCheck className="h-5 w-5 text-blue-600" /> : null}
             </div>
-            <div className="flex items-center gap-3">
-              <button className="px-4 py-2 rounded-full border border-slate-300 text-slate-800 font-semibold text-sm hover:border-slate-400 transition-colors">
-                Edit Profile
-              </button>
-              <button className="px-4 py-2 rounded-full border border-slate-300 text-slate-800 font-semibold text-sm hover:border-slate-400 transition-colors">
-                Share profile
-              </button>
-            </div>
+            <p className="text-slate-600 text-base font-medium">@{user.username}</p>
+            {user.headline ? (
+              <p className="text-lg font-semibold text-slate-800">{user.headline}</p>
+            ) : null}
+            {user.location ? (
+              <div className="inline-flex items-center gap-2 text-base text-slate-600">
+                <MapPin className="h-4 w-4 text-slate-500" />
+                <span>{user.location}</span>
+              </div>
+            ) : null}
           </div>
         </div>
 
-        <div className="hidden sm:block">
-          <ProfileStatsBar stats={stats} />
+        <div className="hidden w-1/2 pt-0 lg:block">
+          <div className="inline-flex h-[51px] w-full justify-center">
+            <div className="inline-flex h-full items-center justify-end lg:w-[500px] lg:justify-center">
+              <StatBlock label="artworks" value={stats.artworks} />
+              <Divider />
+              <StatBlock label="followers" value={stats.followers} />
+              <Divider />
+              <StatBlock label="following" value={stats.following} />
+            </div>
+          </div>
+          <div className="mt-8 w-full lg:hidden"></div>
+          <div className="inline-flex h-[32px] w-full items-stretch gap-2 lg:h-[50px] lg:justify-center lg:gap-2 lg:mt-8">
+            <button className="inline-flex items-center justify-center gap-2 rounded-full border border-black/10 px-6 py-3 text-sm font-semibold text-slate-900 hover:shadow-md lg:px-6">
+              <Pencil className="h-4 w-4" />
+              <span className="ml-1 text-[12px] font-medium lg:ml-2 lg:text-[16px]">Edit Profile</span>
+            </button>
+            <button className="inline-flex items-center justify-center gap-2 rounded-full border border-black/10 px-6 py-3 text-sm font-semibold text-slate-900 hover:shadow-md lg:px-6">
+              <Share className="h-4 w-4" />
+              <span className="sr-only">Share</span>
+            </button>
+          </div>
         </div>
       </div>
     </section>
   );
 };
 
-const ProfileStatsBar = ({
-  stats,
-  className,
-}: {
-  stats: ProfileStats;
-  className?: string;
-}) => {
-  const entries = [
-    { label: "artworks", value: stats.artworks },
-    { label: "followers", value: stats.followers },
-    { label: "following", value: stats.following },
-    { label: "collectors", value: stats.collectors },
-    { label: "works sold", value: stats.worksSold },
-    { label: "testimonials", value: stats.testimonials },
-  ];
+const StatBlock = ({ label, value}: { label: string; value: number }) => (
+  <div className={`flex flex-col items-center px-4`}>
+    <span className="text-xl font-semibold text-slate-900">{formatStat(value)}</span>
+    <span className="text-sm text-slate-500">{label}</span>
+  </div>
+);
 
-  return (
-    <div
-      className={cn(
-        "grid grid-cols-2 sm:grid-cols-3 lg:grid-cols-6 gap-3 text-sm text-slate-700",
-        className,
-      )}
-    >
-      {entries.map((item) => (
-        <div
-          key={item.label}
-          className="flex sm:flex-col items-center sm:items-start gap-1 sm:gap-0 text-sm"
-        >
-          <span className="font-semibold text-slate-900">{formatStat(item.value)}</span>
-          <span className="text-slate-500">{item.label}</span>
-        </div>
-      ))}
-    </div>
-  );
-};
+const Divider = () => <span className="mx-1 h-10 w-px bg-slate-300" />;
