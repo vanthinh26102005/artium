@@ -1,27 +1,39 @@
 import React from "react";
-import { Search, SlidersHorizontal } from "lucide-react";
+import { Camera, Search, SlidersHorizontal } from "lucide-react";
 import { type DiscoverTabKey } from "@domains/discover/constants/discoverTabs";
-import { DISCOVER_TOOLBAR_CONFIG } from "@domains/discover/constants/discoverToolbarConfig";
+import {
+  DISCOVER_TOOLBAR_CONFIG,
+  IMAGE_SEARCH_PLACEHOLDER,
+} from "@domains/discover/constants/discoverToolbarConfig";
 
 interface DiscoverToolbarProps {
   activeTabKey: DiscoverTabKey;
   searchQuery: string;
   onSearchChange: (value: string) => void;
-  openFilterPanel: boolean;
-  onToggleFilterPanel: () => void;
+  isImageSearch: boolean;
+  onToggleImageSearch: () => void;
+  openFilters: boolean;
+  onToggleFilters: () => void;
 }
 
 export const DiscoverToolbar: React.FC<DiscoverToolbarProps> = ({
   activeTabKey,
   searchQuery,
   onSearchChange,
-  openFilterPanel,
-  onToggleFilterPanel,
+  isImageSearch,
+  onToggleImageSearch,
+  openFilters,
+  onToggleFilters,
 }) => {
   const config = DISCOVER_TOOLBAR_CONFIG[activeTabKey];
+  const isArtworksTab = activeTabKey === "artworks";
+  const isImageSearchActive = isArtworksTab && isImageSearch;
   const shouldShowSearch = !config.hideSearch;
-  const shouldShowFilters = Boolean(config.filtersEnabled);
-  const placeholder = config.placeholder;
+  const shouldShowFilters = Boolean(config.filtersEnabled) && !isImageSearchActive;
+  const showCamera = isArtworksTab;
+  const placeholder = isImageSearchActive
+    ? IMAGE_SEARCH_PLACEHOLDER
+    : config.placeholder;
 
   if (!shouldShowSearch && !shouldShowFilters) {
     return null;
@@ -41,19 +53,34 @@ export const DiscoverToolbar: React.FC<DiscoverToolbarProps> = ({
               aria-label="Search"
               className="h-full flex-1 bg-transparent text-sm text-slate-800 placeholder:text-slate-400 focus:outline-none"
             />
+            {showCamera ? (
+              <button
+                type="button"
+                aria-label="Search by image"
+                aria-pressed={isImageSearch}
+                onClick={onToggleImageSearch}
+                className={`inline-flex h-8 w-8 items-center justify-center rounded-full border transition ${
+                  isImageSearch
+                    ? "border-slate-900 bg-slate-900 text-white"
+                    : "border-transparent text-slate-500 hover:text-slate-700"
+                }`}
+              >
+                <Camera className="h-4 w-4" />
+              </button>
+            ) : null}
           </label>
         ) : null}
         {shouldShowFilters ? (
           <div className="relative flex justify-end sm:justify-start">
             <button
               type="button"
-              onClick={onToggleFilterPanel}
+              onClick={onToggleFilters}
               className="inline-flex h-[43px] items-center gap-2 rounded-full border border-slate-200 bg-white px-3 text-sm font-medium text-slate-700 shadow-sm transition hover:border-slate-300"
             >
               <SlidersHorizontal className="h-4 w-4" />
               Filters
             </button>
-            {openFilterPanel ? (
+            {openFilters ? (
               <div className="absolute right-0 top-full mt-3 w-64 rounded-2xl border border-slate-200 bg-white p-4 text-sm text-slate-600 shadow-lg">
                 Filters (coming soon)
               </div>
