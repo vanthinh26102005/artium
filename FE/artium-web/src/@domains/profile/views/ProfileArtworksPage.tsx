@@ -30,6 +30,8 @@ export const ProfileArtworksPageView = ({ username: _username }: ProfileArtworks
             tabHrefs={{
               overview: baseHref,
               artworks: `${baseHref}/artworks`,
+              moments: `${baseHref}/moments`,
+              moodboards: `${baseHref}/moodboards`,
             }}
           />
         </div>

@@ -1,4 +1,5 @@
 import Image from "next/image";
+import Link from "next/link";
 import { ProfileMoodboard } from "@domains/profile/types";
 import { cn } from "@shared/lib/utils";
 
@@ -7,6 +8,8 @@ interface MoodboardsSectionProps {
   title?: string;
   subtitle?: string;
   className?: string;
+  showSeeAll?: boolean;
+  seeAllHref?: string;
 }
 
 export const MoodboardsSection = ({
@@ -14,6 +17,8 @@ export const MoodboardsSection = ({
   title = "Moodboards",
   subtitle = "Curated inspirations and themes",
   className,
+  showSeeAll = true,
+  seeAllHref,
 }: MoodboardsSectionProps) => {
   return (
     <section
@@ -27,6 +32,17 @@ export const MoodboardsSection = ({
           <h3 className="text-[20px] font-semibold leading-[1.2] text-kokushoku-black lg:text-[28px]">{title}</h3>
           <p className="text-sm text-slate-500">{subtitle}</p>
         </div>
+        {showSeeAll ? (
+          seeAllHref ? (
+            <Link href={seeAllHref} className="text-sm font-semibold text-blue-600 hover:text-blue-700">
+              SEE ALL &gt;
+            </Link>
+          ) : (
+            <button className="text-sm font-semibold text-blue-600 hover:text-blue-700">
+              SEE ALL &gt;
+            </button>
+          )
+        ) : null}
       </div>
 
       <div className="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-3 gap-4">

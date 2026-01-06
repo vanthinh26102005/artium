@@ -1,4 +1,5 @@
 import Image from "next/image";
+import Link from "next/link";
 import { ProfileMoment } from "@domains/profile/types";
 import { cn } from "@shared/lib/utils";
 
@@ -9,6 +10,7 @@ interface MomentsSectionProps {
   limit?: number;
   className?: string;
   showSeeAll?: boolean;
+  seeAllHref?: string;
 }
 
 export const MomentsSection = ({
@@ -18,6 +20,7 @@ export const MomentsSection = ({
   limit,
   className,
   showSeeAll = true,
+  seeAllHref,
 }: MomentsSectionProps) => {
   const visibleMoments = limit ? moments.slice(0, limit) : moments;
 
@@ -34,9 +37,15 @@ export const MomentsSection = ({
           <p className="text-sm text-slate-500">{subtitle}</p>
         </div>
         {showSeeAll ? (
-          <button className="text-sm font-semibold text-blue-600 hover:text-blue-700">
-            SEE ALL &gt;
-          </button>
+          seeAllHref ? (
+            <Link href={seeAllHref} className="text-sm font-semibold text-blue-600 hover:text-blue-700">
+              SEE ALL &gt;
+            </Link>
+          ) : (
+            <button className="text-sm font-semibold text-blue-600 hover:text-blue-700">
+              SEE ALL &gt;
+            </button>
+          )
         ) : null}
       </div>
 

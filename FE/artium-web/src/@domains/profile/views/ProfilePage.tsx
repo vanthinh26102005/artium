@@ -36,9 +36,20 @@ export const ProfilePageView = ({ username: _username }: ProfilePageViewProps) =
       default:
         return (
           <div className="space-y-4">
-            <ArtworksSection artworks={profileData.artworks} limit={5} />
-            <MomentsSection moments={profileData.moments} limit={6} />
-            <MoodboardsSection moodboards={profileData.moodboards} />
+            <ArtworksSection
+              artworks={profileData.artworks}
+              limit={5}
+              seeAllHref={`${baseHref}/artworks`}
+            />
+            <MomentsSection
+              moments={profileData.moments}
+              limit={6}
+              seeAllHref={`${baseHref}/moments`}
+            />
+            <MoodboardsSection
+              moodboards={profileData.moodboards}
+              seeAllHref={`${baseHref}/moodboards`}
+            />
           </div>
         );
     }
@@ -56,7 +67,11 @@ export const ProfilePageView = ({ username: _username }: ProfilePageViewProps) =
             tabs={PROFILE_TABS}
             activeTab={activeTab}
             onTabChange={(tab) => setActiveTab(tab)}
-            tabHrefs={{ artworks: `${baseHref}/artworks` }}
+            tabHrefs={{
+              artworks: `${baseHref}/artworks`,
+              moments: `${baseHref}/moments`,
+              moodboards: `${baseHref}/moodboards`,
+            }}
           />
         </div>
         <div className="container py-6">

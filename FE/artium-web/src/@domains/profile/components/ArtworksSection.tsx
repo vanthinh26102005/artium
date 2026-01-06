@@ -1,4 +1,5 @@
 import Image from "next/image";
+import Link from "next/link";
 import { ProfileArtwork } from "@domains/profile/types";
 import { cn } from "@shared/lib/utils";
 
@@ -8,8 +9,8 @@ interface ArtworksSectionProps {
   subtitle?: string;
   limit?: number;
   className?: string;
-  showActions?: boolean;
   showSeeAll?: boolean;
+  seeAllHref?: string;
 }
 
 export const ArtworksSection = ({
@@ -19,6 +20,7 @@ export const ArtworksSection = ({
   limit,
   className,
   showSeeAll = true,
+  seeAllHref,
 }: ArtworksSectionProps) => {
   const visibleArtworks = limit ? artworks.slice(0, limit) : artworks;
 
@@ -35,9 +37,15 @@ export const ArtworksSection = ({
           <p className="text-sm text-slate-500">{subtitle}</p>
         </div>
         {showSeeAll ? (
-          <button className="text-sm font-semibold text-blue-600 hover:text-blue-700">
-            SEE ALL &gt;
-          </button>
+          seeAllHref ? (
+            <Link href={seeAllHref} className="text-sm font-semibold text-blue-600 hover:text-blue-700">
+              SEE ALL &gt;
+            </Link>
+          ) : (
+            <button className="text-sm font-semibold text-blue-600 hover:text-blue-700">
+              SEE ALL &gt;
+            </button>
+          )
         ) : null}
       </div>
 
@@ -76,7 +84,7 @@ export const ArtworksSection = ({
                 <h4 className="font-semibold text-slate-900 truncate">{artwork.title}</h4>
                 <p className="flex items-center gap-1 text-xs text-slate-600">
                   <span className="truncate flex-shrink">{artwork.medium}</span>
-                  <span className="text-slate-400 flex-shrink-0">•</span>
+                  <span className="text-slate-400 flex-shrink-0">&middot;</span>
                   <span className="truncate flex-shrink-0 text-right">
                     {artwork.dimensions}
                   </span>
@@ -101,3 +109,4 @@ export const ArtworksSection = ({
     </section>
   );
 };
+
