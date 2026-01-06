@@ -4,6 +4,7 @@ import { ProfileHero } from "@domains/profile/components/ProfileHero";
 import { ProfileTabs } from "@domains/profile/components/ProfileTabs";
 import { profileOverviewData } from "@domains/profile/constants/mockProfileData";
 import { PROFILE_TABS } from "@domains/profile/constants/profileTabs";
+import { MOMENTS } from "@domains/profile/constants/moments";
 
 interface ProfileMomentsPageViewProps {
   username?: string | string[];
@@ -15,6 +16,9 @@ export const ProfileMomentsPageView = ({ username: _username }: ProfileMomentsPa
   const resolvedUsername = usernameFromRoute || profileData.user.username;
   const pageTitle = `${profileData.user.displayName} (@${resolvedUsername}) | Moments`;
   const baseHref = `/profile/${resolvedUsername}`;
+  const momentsByUser = MOMENTS.filter((moment) => moment.author.username === resolvedUsername);
+  const useProfileBaseHref = momentsByUser.length > 0;
+  const moments = useProfileBaseHref ? momentsByUser : MOMENTS;
 
   return (
     <>
@@ -44,7 +48,10 @@ export const ProfileMomentsPageView = ({ username: _username }: ProfileMomentsPa
               <p className="text-sm text-slate-500">All moments by this artist</p>
             </div>
           </div>
-          <ProfileMomentsMasonry moments={profileData.moments} />
+          <ProfileMomentsMasonry
+            moments={moments}
+            hrefBase={useProfileBaseHref ? `${baseHref}/moments` : undefined}
+          />
         </div>
       </div>
     </>

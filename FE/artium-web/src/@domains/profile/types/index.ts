@@ -30,6 +30,7 @@ export interface ProfileMoment {
   id: string;
   title: string;
   imageUrl: string;
+  mediaType?: "image" | "video";
   likes: number;
   comments: number;
   shares: number;

@@ -49,6 +49,7 @@ export const ProfilePageView = ({ username: _username }: ProfilePageViewProps) =
               moments={profileData.moments}
               limit={6}
               seeAllHref={`${baseHref}/moments`}
+              detailBaseHref={`${baseHref}/moments`}
             />
             <MoodboardsSection
               moodboards={profileData.moodboards}

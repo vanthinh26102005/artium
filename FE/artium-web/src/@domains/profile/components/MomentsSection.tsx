@@ -1,6 +1,6 @@
 import Image from "next/image";
 import Link from "next/link";
-import { Heart, MessageCircle } from "lucide-react";
+import { Heart, MessageCircle, Play } from "lucide-react";
 import { ProfileMoment } from "@domains/profile/types";
 import { cn } from "@shared/lib/utils";
 
@@ -12,6 +12,7 @@ interface MomentsSectionProps {
   className?: string;
   showSeeAll?: boolean;
   seeAllHref?: string;
+  detailBaseHref?: string;
 }
 
 export const MomentsSection = ({
@@ -22,6 +23,7 @@ export const MomentsSection = ({
   className,
   showSeeAll = true,
   seeAllHref,
+  detailBaseHref,
 }: MomentsSectionProps) => {
   const visibleMoments = limit ? moments.slice(0, limit) : moments;
 
@@ -51,11 +53,10 @@ export const MomentsSection = ({
       </div>
 
       <div className="flex gap-4 overflow-x-auto pb-2">
-        {visibleMoments.map((moment) => (
-          <div
-            key={moment.id}
-            className="min-w-[200px] max-w-[220px] flex-shrink-0 bg-white border border-slate-200 rounded-xl shadow-sm hover:shadow-md transition-shadow"
-          >
+        {visibleMoments.map((moment) => {
+          const href = detailBaseHref ? `${detailBaseHref}/${moment.id}` : undefined;
+          const cardContent = (
+            <>
             <div className="relative aspect-square overflow-hidden rounded-t-xl bg-slate-100">
               <Image
                 src={moment.imageUrl}
@@ -64,22 +65,51 @@ export const MomentsSection = ({
                 sizes="(min-width: 1280px) 220px, (min-width: 1024px) 200px, (min-width: 640px) 50vw, 90vw"
                 className="object-cover"
               />
+              {moment.mediaType === "video" ? (
+                <div className="absolute inset-0 flex items-center justify-center">
+                  <div className="flex h-8 w-8 items-center justify-center rounded-full bg-white/90 shadow-sm">
+                    <Play className="h-4 w-4 text-slate-900" />
+                  </div>
+                </div>
+              ) : null}
             </div>
-            <div className="p-3 space-y-2">
-              <div className="flex items-center gap-3 text-xs text-slate-600">
-                <span className="inline-flex items-center gap-1">
-                  <Heart className="h-3.5 w-3.5" />
-                  {moment.likes}
-                </span>
-                <span className="inline-flex items-center gap-1">
-                  <MessageCircle className="h-3.5 w-3.5" />
-                  {moment.comments}
-                </span>
+              <div className="p-3 space-y-2">
+                <div className="flex items-center gap-3 text-xs text-slate-600">
+                  <span className="inline-flex items-center gap-1">
+                    <Heart className="h-3.5 w-3.5" />
+                    {moment.likes}
+                  </span>
+                  <span className="inline-flex items-center gap-1">
+                    <MessageCircle className="h-3.5 w-3.5" />
+                    {moment.comments}
+                  </span>
+                </div>
+                <p className="text-sm text-slate-800 leading-snug line-clamp-2">{moment.title}</p>
               </div>
-              <p className="text-sm text-slate-800 leading-snug line-clamp-2">{moment.title}</p>
+            </>
+          );
+
+          if (href) {
+            return (
+              <Link
+                key={moment.id}
+                href={href}
+                className="min-w-[200px] max-w-[220px] flex-shrink-0 bg-white border border-slate-200 rounded-xl shadow-sm hover:shadow-md transition-shadow"
+              >
+                {cardContent}
+              </Link>
+            );
+          }
+
+          return (
+            <div
+              key={moment.id}
+              className="min-w-[200px] max-w-[220px] flex-shrink-0 bg-white border border-slate-200 rounded-xl shadow-sm hover:shadow-md transition-shadow"
+            >
+              {cardContent}
             </div>
-          </div>
-        ))}
+          );
+        })}
       </div>
     </section>
   );
