@@ -3,6 +3,7 @@ import { useRouter } from "next/router";
 import { Metadata } from "@/components/SEO/Metadata";
 import { DiscoverTabs } from "@domains/discover/components/DiscoverTabs";
 import { DiscoverToolbar } from "@domains/discover/components/DiscoverToolbar";
+import { TopPicksMasonry } from "@domains/discover/components/topPicks/TopPicksMasonry";
 import {
   DISCOVER_TABS,
   type DiscoverTabKey,
@@ -77,12 +78,16 @@ export const DiscoverPage = () => {
             onToggleFilterPanel={handleToggleFilterPanel}
           />
         </div>
-        <section className="mt-8">
-          <h2 className="text-xl font-semibold text-slate-900">
-            {activeTab.label}
-          </h2>
-          <div className="mt-4 h-[400px] w-full rounded-2xl border border-slate-200 bg-slate-100" />
-        </section>
+        {activeTabKey === "top-picks" ? (
+          <TopPicksMasonry />
+        ) : (
+          <section className="mt-8">
+            <h2 className="text-xl font-semibold text-slate-900">
+              {activeTab.label}
+            </h2>
+            <div className="mt-4 h-[400px] w-full rounded-2xl border border-slate-200 bg-slate-100" />
+          </section>
+        )}
       </div>
     </>
   );
