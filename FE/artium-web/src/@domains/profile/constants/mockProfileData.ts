@@ -68,6 +68,7 @@ export const profileOverviewData: ProfileOverviewData = {
       medium: "Oil on canvas",
       dimensions: "30.00in x 30.00in",
       actionLabel: "Buy now",
+      isSold: true,
     },
     {
       id: "p5",

@@ -23,6 +23,7 @@ export interface ProfileArtwork extends Artwork {
   medium?: string;
   dimensions?: string;
   actionLabel?: string;
+  isSold?: boolean;
 }
 
 export interface ProfileMoment {

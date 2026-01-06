@@ -30,7 +30,7 @@ export const ArtworkCard: React.FC<ArtworkCardProps> = ({ artwork }) => {
               {artwork.priceLabel}
             </span>
             <span className="text-xs text-gray-400 flex items-center gap-1">
-              ♥ {artwork.likesCount}
+              ƒT {artwork.likesCount}
             </span>
           </div>
         </div>
