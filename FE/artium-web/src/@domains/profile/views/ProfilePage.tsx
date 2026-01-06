@@ -20,7 +20,9 @@ export const ProfilePageView = ({ username: _username }: ProfilePageViewProps) =
   const profileData = profileOverviewData;
 
   const usernameFromRoute = Array.isArray(_username) ? _username[0] : _username;
-  const pageTitle = `${profileData.user.displayName} (@${usernameFromRoute || profileData.user.username}) | Artium`;
+  const resolvedUsername = usernameFromRoute || profileData.user.username;
+  const pageTitle = `${profileData.user.displayName} (@${resolvedUsername}) | Artium`;
+  const baseHref = `/profile/${resolvedUsername}`;
 
   const renderTabContent = () => {
     switch (activeTab) {
@@ -49,11 +51,12 @@ export const ProfilePageView = ({ username: _username }: ProfilePageViewProps) =
         <div className="container">
           <ProfileHero user={profileData.user} stats={profileData.stats} />
         </div>
-        <div >
+        <div className="container">
           <ProfileTabs
             tabs={PROFILE_TABS}
             activeTab={activeTab}
             onTabChange={(tab) => setActiveTab(tab)}
+            tabHrefs={{ artworks: `${baseHref}/artworks` }}
           />
         </div>
         <div className="container py-6">
