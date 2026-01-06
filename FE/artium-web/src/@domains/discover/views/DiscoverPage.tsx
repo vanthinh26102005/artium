@@ -20,7 +20,6 @@ export const DiscoverPage = () => {
   const activeTab =
     DISCOVER_TABS.find((tab) => tab.key === activeTabKey) ?? DISCOVER_TABS[0];
   const [searchQuery, setSearchQuery] = useState("");
-  const [isImageSearch, setIsImageSearch] = useState(false);
   const [openFilterPanel, setOpenFilterPanel] = useState(false);
 
   useEffect(() => {
@@ -57,11 +56,6 @@ export const DiscoverPage = () => {
     );
   };
 
-  const handleToggleImageSearch = () => {
-    setIsImageSearch((prev) => !prev);
-    setOpenFilterPanel(false);
-  };
-
   const handleToggleFilterPanel = () => {
     setOpenFilterPanel((prev) => !prev);
   };
@@ -79,8 +73,6 @@ export const DiscoverPage = () => {
             activeTabKey={activeTabKey}
             searchQuery={searchQuery}
             onSearchChange={setSearchQuery}
-            isImageSearch={isImageSearch}
-            onToggleImageSearch={handleToggleImageSearch}
             openFilterPanel={openFilterPanel}
             onToggleFilterPanel={handleToggleFilterPanel}
           />

@@ -10,7 +10,7 @@ interface DiscoverTabsProps {
 }
 
 const baseTabClasses =
-  "inline-flex h-9 shrink-0 items-center justify-center rounded-full border px-4 text-xs font-semibold uppercase tracking-wide transition-colors";
+  "inline-flex h-[43px] shrink-0 items-center justify-center rounded-full border px-3 text-sm font-medium uppercase leading-[21px] tracking-[0.3px] transition-colors";
 const activeTabClasses = "border-black bg-black text-white";
 const inactiveTabClasses =
   "border-slate-200 bg-white text-slate-600 hover:border-slate-300 hover:text-slate-800";

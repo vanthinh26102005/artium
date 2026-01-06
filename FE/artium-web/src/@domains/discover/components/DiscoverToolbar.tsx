@@ -1,17 +1,12 @@
 import React from "react";
-import { Camera, Search, SlidersHorizontal } from "lucide-react";
+import { Search, SlidersHorizontal } from "lucide-react";
 import { type DiscoverTabKey } from "@domains/discover/constants/discoverTabs";
-import {
-  DISCOVER_TOOLBAR_CONFIG,
-  IMAGE_SEARCH_PLACEHOLDER,
-} from "@domains/discover/constants/discoverToolbarConfig";
+import { DISCOVER_TOOLBAR_CONFIG } from "@domains/discover/constants/discoverToolbarConfig";
 
 interface DiscoverToolbarProps {
   activeTabKey: DiscoverTabKey;
   searchQuery: string;
   onSearchChange: (value: string) => void;
-  isImageSearch: boolean;
-  onToggleImageSearch: () => void;
   openFilterPanel: boolean;
   onToggleFilterPanel: () => void;
 }
@@ -20,17 +15,13 @@ export const DiscoverToolbar: React.FC<DiscoverToolbarProps> = ({
   activeTabKey,
   searchQuery,
   onSearchChange,
-  isImageSearch,
-  onToggleImageSearch,
   openFilterPanel,
   onToggleFilterPanel,
 }) => {
   const config = DISCOVER_TOOLBAR_CONFIG[activeTabKey];
   const shouldShowSearch = !config.hideSearch;
-  const shouldShowFilters = Boolean(config.filtersEnabled) && !isImageSearch;
-  const placeholder = isImageSearch
-    ? IMAGE_SEARCH_PLACEHOLDER
-    : config.placeholder;
+  const shouldShowFilters = Boolean(config.filtersEnabled);
+  const placeholder = config.placeholder;
 
   if (!shouldShowSearch && !shouldShowFilters) {
     return null;
@@ -40,7 +31,7 @@ export const DiscoverToolbar: React.FC<DiscoverToolbarProps> = ({
     <div className="sticky top-[80px] z-20 w-full bg-white xl:w-auto">
       <div className="flex flex-col gap-4 sm:flex-row sm:items-center sm:justify-end">
         {shouldShowSearch ? (
-          <label className="flex h-[43px] w-full items-center gap-3 rounded-full border border-slate-200 bg-white px-4 text-sm text-slate-700 shadow-sm transition focus-within:border-slate-300 focus-within:ring-2 focus-within:ring-slate-200 sm:w-[320px] md:w-[420px] lg:w-[460px] xl:w-[500px]">
+          <label className="flex h-[43px] w-full items-center gap-2 rounded-full border border-slate-200 bg-white px-3 text-sm text-slate-700 shadow-sm transition focus-within:border-slate-300 focus-within:ring-2 focus-within:ring-slate-200 sm:w-[320px] md:w-[420px] lg:w-[460px] xl:w-[500px]">
             <Search className="h-4 w-4 text-slate-500" />
             <input
               type="search"
@@ -50,19 +41,6 @@ export const DiscoverToolbar: React.FC<DiscoverToolbarProps> = ({
               aria-label="Search"
               className="h-full flex-1 bg-transparent text-sm text-slate-800 placeholder:text-slate-400 focus:outline-none"
             />
-            <button
-              type="button"
-              aria-label="Search by image"
-              aria-pressed={isImageSearch}
-              onClick={onToggleImageSearch}
-              className={`inline-flex h-8 w-8 items-center justify-center rounded-full border transition ${
-                isImageSearch
-                  ? "border-slate-900 bg-slate-900 text-white"
-                  : "border-transparent text-slate-500 hover:text-slate-700"
-              }`}
-            >
-              <Camera className="h-4 w-4" />
-            </button>
           </label>
         ) : null}
         {shouldShowFilters ? (
@@ -70,7 +48,7 @@ export const DiscoverToolbar: React.FC<DiscoverToolbarProps> = ({
             <button
               type="button"
               onClick={onToggleFilterPanel}
-              className="inline-flex h-[43px] items-center gap-2 rounded-full border border-slate-200 bg-white px-4 text-sm font-semibold text-slate-700 shadow-sm transition hover:border-slate-300"
+              className="inline-flex h-[43px] items-center gap-2 rounded-full border border-slate-200 bg-white px-3 text-sm font-medium text-slate-700 shadow-sm transition hover:border-slate-300"
             >
               <SlidersHorizontal className="h-4 w-4" />
               Filters
@@ -83,11 +61,6 @@ export const DiscoverToolbar: React.FC<DiscoverToolbarProps> = ({
           </div>
         ) : null}
       </div>
-      {isImageSearch ? (
-        <p className="pb-4 text-xs text-slate-500">
-          Image search mode enabled (mock).
-        </p>
-      ) : null}
     </div>
   );
 };
