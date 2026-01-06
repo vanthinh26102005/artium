@@ -11,11 +11,7 @@ import {
   type DiscoverEvent,
   type EventStatus,
 } from "@domains/discover/mock/mockEvents";
-import ChatIcon from "shared/icons/ChatIcon";
-import LinkedInAltIcon from "shared/icons/LinkedInAltIcon";
-import { SendMessageIcon } from "shared/icons/SendMessageIcon";
-import { SocialIcon } from "shared/icons/SocialIcon";
-import TwitterSolidIcon from "shared/icons/TwitterSolidIcon";
+import ShareSocialModal from "@domains/discover/components/share/ShareSocialModal";
 
 interface EventCardProps {
   event: DiscoverEvent;
@@ -59,24 +55,13 @@ export const EventCard: React.FC<EventCardProps> = ({
   onStatusChange,
 }) => {
   const [isRsvpOpen, setIsRsvpOpen] = useState(false);
-  const [isShareOpen, setIsShareOpen] = useState(false);
-  const [hasCopied, setHasCopied] = useState(false);
+  const [isShareModalOpen, setIsShareModalOpen] = useState(false);
   const rsvpRef = useRef<HTMLDivElement | null>(null);
   const shareRef = useRef<HTMLDivElement | null>(null);
-  const shareLink = `https://www.Artium.com/event/${event.id}`;
-  const shareOptions = [
-    { label: "WhatsApp", icon: <ChatIcon className="h-5 w-5" /> },
-    { label: "Facebook", icon: <SocialIcon className="h-5 w-5" /> },
-    { label: "X", icon: <TwitterSolidIcon className="h-4 w-4" /> },
-    {
-      label: "LinkedIn",
-      icon: <LinkedInAltIcon width={18} height={18} />,
-    },
-    { label: "Telegram", icon: <SendMessageIcon className="h-6 w-6" /> },
-  ];
+  const shareLink = `https://www.cohart.com/event/${event.id}`;
 
   useEffect(() => {
-    if (!isRsvpOpen && !isShareOpen) {
+    if (!isRsvpOpen) {
       return;
     }
 
@@ -85,17 +70,12 @@ export const EventCard: React.FC<EventCardProps> = ({
       if (rsvpRef.current && rsvpRef.current.contains(target)) {
         return;
       }
-      if (shareRef.current && shareRef.current.contains(target)) {
-        return;
-      }
       setIsRsvpOpen(false);
-      setIsShareOpen(false);
     };
 
     const handleKeyDown = (eventKey: KeyboardEvent) => {
       if (eventKey.key === "Escape") {
         setIsRsvpOpen(false);
-        setIsShareOpen(false);
       }
     };
 
@@ -105,21 +85,38 @@ export const EventCard: React.FC<EventCardProps> = ({
       document.removeEventListener("mousedown", handleClick);
       document.removeEventListener("keydown", handleKeyDown);
     };
-  }, [isRsvpOpen, isShareOpen]);
+  }, [isRsvpOpen]);
+
+  useEffect(() => {
+    if (!isShareModalOpen) {
+      return;
+    }
+
+    const handleClick = (eventTarget: MouseEvent) => {
+      const target = eventTarget.target as Node;
+      if (shareRef.current && shareRef.current.contains(target)) {
+        return;
+      }
+      setIsShareModalOpen(false);
+    };
+
+    const handleKeyDown = (eventKey: KeyboardEvent) => {
+      if (eventKey.key === "Escape") {
+        setIsShareModalOpen(false);
+      }
+    };
+
+    document.addEventListener("mousedown", handleClick);
+    document.addEventListener("keydown", handleKeyDown);
+    return () => {
+      document.removeEventListener("mousedown", handleClick);
+      document.removeEventListener("keydown", handleKeyDown);
+    };
+  }, [isShareModalOpen]);
 
   const handleSelectStatus = (nextStatus: EventStatus) => {
     onStatusChange(nextStatus);
     setIsRsvpOpen(false);
-  };
-
-  const handleCopyLink = async () => {
-    try {
-      await navigator.clipboard.writeText(shareLink);
-      setHasCopied(true);
-      setTimeout(() => setHasCopied(false), 1500);
-    } catch {
-      setHasCopied(false);
-    }
   };
 
   return (
@@ -161,7 +158,7 @@ export const EventCard: React.FC<EventCardProps> = ({
             <button
               type="button"
               onClick={() => {
-                setIsShareOpen(false);
+                setIsShareModalOpen(false);
                 setIsRsvpOpen((prev) => !prev);
               }}
               className={`inline-flex w-full items-center justify-center gap-2 rounded-full border px-4 py-2 text-sm font-semibold ${statusStyles[status]
@@ -206,43 +203,19 @@ export const EventCard: React.FC<EventCardProps> = ({
               aria-label="Share"
               onClick={() => {
                 setIsRsvpOpen(false);
-                setIsShareOpen((prev) => !prev);
+                setIsShareModalOpen((prev) => !prev);
               }}
               className="inline-flex h-10 w-10 items-center justify-center rounded-full border border-slate-200 bg-white text-slate-700"
             >
               <Share2 className="h-4 w-4" />
             </button>
-            {isShareOpen ? (
-              <div className="absolute right-0 top-full z-30 mt-3 w-70 rounded-2xl border border-slate-200 bg-white p-4 shadow-xl sm:w-90">
-                <div className="flex items-center justify-between">
-                  {shareOptions.map((option) => (
-                    <button
-                      key={option.label}
-                      type="button"
-                      aria-label={option.label}
-                      className="flex h-12 w-12 items-center justify-center rounded-full border border-slate-200 bg-white text-slate-700"
-                    >
-                      {option.icon}
-                    </button>
-                  ))}
-                </div>
-                <div className="mt-4 flex items-center gap-2 rounded-xl border border-slate-200 bg-white px-3 py-2">
-                  <input
-                    type="text"
-                    value={shareLink}
-                    readOnly
-                    className="w-full bg-transparent text-sm text-slate-700 focus:outline-none"
-                  />
-                  <button
-                    type="button"
-                    onClick={handleCopyLink}
-                    className="text-sm font-semibold text-blue-600"
-                  >
-                    {hasCopied ? "Copied" : "Copy Link"}
-                  </button>
-                </div>
-              </div>
-            ) : null}
+            <ShareSocialModal
+              isOpen={isShareModalOpen}
+              onClose={() => setIsShareModalOpen(false)}
+              fullName={event.title}
+              storefrontUrl={shareLink}
+              className="absolute left-1/2 top-full z-40 mt-2 -translate-x-1/2"
+            />
           </div>
         </div>
       </div>

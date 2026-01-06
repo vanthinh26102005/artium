@@ -122,7 +122,7 @@ export const SiteHeader = () => {
               priority
             />
           </Link>
-          <nav className="flex flex-wrap items-center gap-6 text-[0.7rem] font-normal uppercase tracking-[0.2em] text-slate-600 sm:gap-8 sm:text-xs">
+          <nav className="flex flex-wrap items-center gap-6 text-[0.7rem] font-semibold uppercase tracking-[0.2em] text-slate-600 sm:gap-8 sm:text-xs">
             {navLinks.map((link) => {
               const isActive = router.pathname === link.href;
               return (
@@ -165,8 +165,12 @@ export const SiteHeader = () => {
                   </button>
                   <input
                     ref={desktopInputRef}
-                    type="search"
+                    type="text"
                     placeholder='Try "Dreamy" artworks'
+                    inputMode="search"
+                    autoComplete="off"
+                    autoCorrect="off"
+                    spellCheck={false}
                     className="h-full flex-1 bg-transparent text-sm text-slate-900 placeholder:text-slate-400 focus:outline-none"
                   />
                   <button
@@ -259,8 +263,12 @@ export const SiteHeader = () => {
               </button>
               <input
                 ref={mobileInputRef}
-                type="search"
+                type="text"
                 placeholder='Try "Dreamy" artworks'
+                inputMode="search"
+                autoComplete="off"
+                autoCorrect="off"
+                spellCheck={false}
                 className="h-full flex-1 bg-transparent text-sm text-slate-900 placeholder:text-slate-400 focus:outline-none"
               />
               <button
