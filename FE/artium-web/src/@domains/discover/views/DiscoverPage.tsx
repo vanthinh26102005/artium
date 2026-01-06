@@ -77,7 +77,7 @@ export const DiscoverPage = () => {
   return (
     <>
       <Metadata title="Discover | Artium" />
-      <div className="w-full bg-white pb-[100px] pt-4">
+      <div className="w-full bg-white pb-25 pt-4">
         <div className="grid grid-cols-1 gap-4 py-3 xl:grid-cols-[1fr_auto] xl:items-center">
           <DiscoverTabs
             activeTabKey={activeTabKey}
@@ -118,7 +118,7 @@ export const DiscoverPage = () => {
             <h2 className="text-xl font-semibold text-slate-900">
               {activeTab.label}
             </h2>
-            <div className="mt-4 h-[400px] w-full rounded-2xl border border-slate-200 bg-slate-100" />
+            <div className="mt-4 h-100 w-full rounded-2xl border border-slate-200 bg-slate-100" />
           </section>
         ) : null}
       </div>

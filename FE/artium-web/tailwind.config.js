@@ -1,5 +1,5 @@
+/* eslint-disable @typescript-eslint/no-require-imports */
 // tailwind.config.js
-// eslint-disable-next-line @typescript-eslint/no-var-requires
 const defaultTheme = require('tailwindcss/defaultTheme')
 
 module.exports = {

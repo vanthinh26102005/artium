@@ -129,11 +129,11 @@ export const EventCard: React.FC<EventCardProps> = ({
           <img
             src={event.imageUrl}
             alt={event.title}
-            className="aspect-[16/9] w-full object-cover"
+            className="aspect-video w-full object-cover"
             loading="lazy"
           />
         ) : (
-          <div className="aspect-[16/9] w-full bg-gradient-to-br from-slate-100 via-slate-200 to-slate-100" />
+          <div className="aspect-video w-full bg-linear-to-br from-slate-100 via-slate-200 to-slate-100" />
         )}
         <div className="absolute right-4 top-4 flex flex-col items-center rounded-xl border border-slate-200 bg-white px-2 py-1 shadow-sm">
           <span className="rounded-full bg-blue-600 px-2 py-0.5 text-[10px] font-semibold uppercase text-white">
@@ -172,7 +172,7 @@ export const EventCard: React.FC<EventCardProps> = ({
               <ChevronDown className="h-4 w-4" />
             </button>
             {isRsvpOpen ? (
-              <div className="absolute left-0 top-full z-30 mt-2 w-full min-w-[180px] rounded-xl border border-slate-200 bg-white p-2 shadow-lg">
+              <div className="absolute left-0 top-full z-30 mt-2 w-full min-w-45 rounded-xl border border-slate-200 bg-white p-2 shadow-lg">
                 {([
                   { value: "going", label: "Going" },
                   { value: "maybe", label: "Maybe" },
@@ -213,7 +213,7 @@ export const EventCard: React.FC<EventCardProps> = ({
               <Share2 className="h-4 w-4" />
             </button>
             {isShareOpen ? (
-              <div className="absolute right-0 top-full z-30 mt-3 w-[280px] rounded-2xl border border-slate-200 bg-white p-4 shadow-xl sm:w-[360px]">
+              <div className="absolute right-0 top-full z-30 mt-3 w-70 rounded-2xl border border-slate-200 bg-white p-4 shadow-xl sm:w-90">
                 <div className="flex items-center justify-between">
                   {shareOptions.map((option) => (
                     <button

@@ -25,7 +25,7 @@ const ProfilePage: NextPageWithLayout = () => {
       <Metadata title={`${user.displayName} (@${user.username}) | Artium`} />
 
       <div className="bg-white rounded-xl shadow-sm border border-gray-200 overflow-hidden mb-8">
-        <div className="h-32 bg-gradient-to-r from-blue-500 to-purple-600"></div>
+        <div className="h-32 bg-linear-to-r from-blue-500 to-purple-600"></div>
         <div className="px-8 pb-8">
           <div className="relative flex justify-between items-end -mt-12 mb-6">
             <div className="rounded-full p-1 bg-white">
