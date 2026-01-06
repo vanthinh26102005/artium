@@ -1,7 +1,8 @@
-import { useEffect } from "react";
+import { useEffect, useState } from "react";
 import { useRouter } from "next/router";
 import { Metadata } from "@/components/SEO/Metadata";
 import { DiscoverTabs } from "@domains/discover/components/DiscoverTabs";
+import { DiscoverToolbar } from "@domains/discover/components/DiscoverToolbar";
 import {
   DISCOVER_TABS,
   type DiscoverTabKey,
@@ -18,6 +19,9 @@ export const DiscoverPage = () => {
   const activeTabKey = isValidTabKey(tabParam) ? tabParam : DEFAULT_TAB_KEY;
   const activeTab =
     DISCOVER_TABS.find((tab) => tab.key === activeTabKey) ?? DISCOVER_TABS[0];
+  const [searchQuery, setSearchQuery] = useState("");
+  const [isImageSearch, setIsImageSearch] = useState(false);
+  const [openFilterPanel, setOpenFilterPanel] = useState(false);
 
   useEffect(() => {
     if (!router.isReady) {
@@ -53,24 +57,40 @@ export const DiscoverPage = () => {
     );
   };
 
+  const handleToggleImageSearch = () => {
+    setIsImageSearch((prev) => !prev);
+    setOpenFilterPanel(false);
+  };
+
+  const handleToggleFilterPanel = () => {
+    setOpenFilterPanel((prev) => !prev);
+  };
+
   return (
     <>
       <Metadata title="Discover | Artium" />
-      <div className="-mx-6 -my-8 bg-white pb-[100px] pt-[80px] sm:-mx-8 lg:-mx-12">
-        <div className="container !px-0">
-          <div className="px-6 sm:px-4 lg:px-6">
-            <DiscoverTabs
-              activeTabKey={activeTabKey}
-              onTabChange={handleTabChange}
-            />
-            <section className="mt-10">
-              <h2 className="text-xl font-semibold text-slate-900">
-                {activeTab.label}
-              </h2>
-              <div className="mt-4 h-[400px] w-full rounded-2xl border border-slate-200 bg-slate-100" />
-            </section>
-          </div>
+      <div className="w-full bg-white pb-[100px] pt-4">
+        <div className="grid grid-cols-1 gap-4 py-3 xl:grid-cols-[1fr_auto] xl:items-center">
+          <DiscoverTabs
+            activeTabKey={activeTabKey}
+            onTabChange={handleTabChange}
+          />
+          <DiscoverToolbar
+            activeTabKey={activeTabKey}
+            searchQuery={searchQuery}
+            onSearchChange={setSearchQuery}
+            isImageSearch={isImageSearch}
+            onToggleImageSearch={handleToggleImageSearch}
+            openFilterPanel={openFilterPanel}
+            onToggleFilterPanel={handleToggleFilterPanel}
+          />
         </div>
+        <section className="mt-8">
+          <h2 className="text-xl font-semibold text-slate-900">
+            {activeTab.label}
+          </h2>
+          <div className="mt-4 h-[400px] w-full rounded-2xl border border-slate-200 bg-slate-100" />
+        </section>
       </div>
     </>
   );
