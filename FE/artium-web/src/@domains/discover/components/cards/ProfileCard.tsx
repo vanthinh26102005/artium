@@ -29,7 +29,7 @@ export const ProfileCard: React.FC<ProfileCardProps> = ({
       <img
         src={profile.avatarUrl}
         alt={profile.fullName}
-        className="absolute left-5 top-[-28px] h-16 w-16 rounded-full border border-slate-200 bg-white object-cover shadow-sm"
+        className="absolute left-5 -top-7 h-16 w-16 rounded-full border border-slate-200 bg-white object-cover shadow-sm"
       />
       <button
         type="button"

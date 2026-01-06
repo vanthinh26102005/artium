@@ -4,14 +4,25 @@ import { Metadata } from "@/components/SEO/Metadata";
 import { ArtworksGrid } from "@domains/discover/components/artworks/ArtworksGrid";
 import { DiscoverTabs } from "@domains/discover/components/DiscoverTabs";
 import { DiscoverToolbar } from "@domains/discover/components/DiscoverToolbar";
+import { EventsGrid } from "@domains/discover/components/events/EventsGrid";
+import { InspireGrid } from "@domains/discover/components/inspire/InspireGrid";
 import { MomentsGrid } from "@domains/discover/components/moments/MomentsGrid";
+import { NearbySection } from "@domains/discover/components/nearby/NearbySection";
 import { ProfilesGrid } from "@domains/discover/components/profiles/ProfilesGrid";
-import { TopPicksMasonry } from "@domains/discover/components/topPicks/TopPicksMasonry";
+import dynamic from "next/dynamic";
 import {
   DISCOVER_TABS,
   type DiscoverTabKey,
 } from "@domains/discover/constants/discoverTabs";
 import { useDiscoverState } from "@domains/discover/state/useDiscoverState";
+
+const TopPicksMasonry = dynamic(
+  () =>
+    import("@domains/discover/components/topPicks/TopPicksMasonry").then(
+      (mod) => mod.TopPicksMasonry,
+    ),
+  { ssr: false },
+);
 
 const DEFAULT_TAB_KEY = DISCOVER_TABS[0].key;
 
@@ -74,7 +85,7 @@ export const DiscoverPage = () => {
   return (
     <>
       <Metadata title="Discover | Artium" />
-      <div className="w-full bg-white pb-[100px] pt-4">
+      <div className="w-full bg-white pb-25 pt-4">
         <div className="grid grid-cols-1 gap-4 py-3 xl:grid-cols-[1fr_auto] xl:items-center">
           <DiscoverTabs
             activeTabKey={activeTabKey}
@@ -101,15 +112,21 @@ export const DiscoverPage = () => {
         ) : null}
         {activeTabKey === "profiles" ? <ProfilesGrid /> : null}
         {activeTabKey === "moments" ? <MomentsGrid /> : null}
+        {activeTabKey === "nearby" ? <NearbySection /> : null}
+        {activeTabKey === "events" ? <EventsGrid /> : null}
+        {activeTabKey === "get-inspired" ? <InspireGrid /> : null}
         {activeTabKey !== "top-picks" &&
         activeTabKey !== "artworks" &&
         activeTabKey !== "profiles" &&
-        activeTabKey !== "moments" ? (
+        activeTabKey !== "moments" &&
+        activeTabKey !== "nearby" &&
+        activeTabKey !== "events" &&
+        activeTabKey !== "get-inspired" ? (
           <section className="mt-8">
             <h2 className="text-xl font-semibold text-slate-900">
               {activeTab.label}
             </h2>
-            <div className="mt-4 h-[400px] w-full rounded-2xl border border-slate-200 bg-slate-100" />
+            <div className="mt-4 h-100 w-full rounded-2xl border border-slate-200 bg-slate-100" />
           </section>
         ) : null}
       </div>
