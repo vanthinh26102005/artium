@@ -15,11 +15,11 @@ const formatStat = (value: number) => {
 
 export const ProfileHero = ({ user, stats }: ProfileHeroProps) => {
   return (
-    <section className="w-full py-10 lg:py-12">
-      <div className="flex w-full flex-row items-start justify-between gap-4 lg:items-center">
-        <div className="flex w-full flex-col items-start gap-2 lg:flex-row lg:items-center lg:gap-4">
+    <section className="w-full py-8 lg:py-12">
+      <div className="flex w-full flex-col gap-6 lg:flex-row lg:items-center lg:justify-between">
+        <div className="flex w-full flex-col items-start gap-3 lg:flex-row lg:items-center lg:gap-4">
           <div className="flex w-auto items-center justify-center p-2 lg:p-6">
-            <div className="relative h-32 w-32 lg:h-36 lg:w-36 rounded-full bg-slate-100 overflow-hidden border border-black/10 shadow">
+            <div className="relative h-28 w-28 sm:h-32 sm:w-32 lg:h-36 lg:w-36 rounded-full bg-slate-100 overflow-hidden border border-black/10 shadow">
               <Image
                 src={user.avatarUrl}
                 alt={user.displayName}
@@ -30,19 +30,19 @@ export const ProfileHero = ({ user, stats }: ProfileHeroProps) => {
             </div>
           </div>
 
-          <div className="flex-auto lg:flex-1">
-            <div className="flex items-center gap-2">
-              <h1 className="font-semibold text-slate-900 text-[32px] leading-[1.05]">
+          <div className="flex-auto lg:flex-1 space-y-1">
+            <div className="flex flex-wrap items-center gap-2">
+              <h1 className="font-semibold text-slate-900 text-2xl sm:text-[28px] lg:text-[32px] leading-[1.05]">
                 {user.displayName}
               </h1>
               {user.verified ? <BadgeCheck className="h-5 w-5 text-blue-600" /> : null}
             </div>
-            <p className="text-slate-600 text-base font-medium">@{user.username}</p>
+            <p className="text-slate-600 text-sm sm:text-base font-medium">@{user.username}</p>
             {user.headline ? (
-              <p className="text-lg font-semibold text-slate-800">{user.headline}</p>
+              <p className="text-base sm:text-lg font-semibold text-slate-800">{user.headline}</p>
             ) : null}
             {user.location ? (
-              <div className="inline-flex items-center gap-2 text-base text-slate-600">
+              <div className="inline-flex items-center gap-2 text-sm sm:text-base text-slate-600">
                 <MapPin className="h-4 w-4 text-slate-500" />
                 <span>{user.location}</span>
               </div>
@@ -50,6 +50,7 @@ export const ProfileHero = ({ user, stats }: ProfileHeroProps) => {
           </div>
         </div>
 
+        {/* Desktop stats + actions */}
         <div className="hidden w-1/2 pt-0 lg:block">
           <div className="inline-flex h-[51px] w-full justify-center">
             <div className="inline-flex h-full items-center justify-end lg:w-[500px] lg:justify-center">
@@ -60,13 +61,33 @@ export const ProfileHero = ({ user, stats }: ProfileHeroProps) => {
               <StatBlock label="following" value={stats.following} />
             </div>
           </div>
-          <div className="mt-8 w-full lg:hidden"></div>
-          <div className="inline-flex h-[32px] w-full items-stretch gap-2 lg:h-[50px] lg:justify-center lg:gap-2 lg:mt-8">
-            <button className="inline-flex items-center justify-center gap-2 rounded-full border border-black/10 px-6 py-3 text-sm font-semibold text-slate-900 hover:shadow-md lg:px-6">
+          <div className="mt-8 inline-flex h-[50px] w-full items-stretch gap-2 justify-center">
+            <button className="inline-flex items-center justify-center gap-2 rounded-full border border-black/10 px-6 py-3 text-sm font-semibold text-slate-900 hover:shadow-md">
               <Pencil className="h-4 w-4" />
               <span className="ml-1 text-[12px] font-medium lg:ml-2 lg:text-[16px]">Edit Profile</span>
             </button>
-            <button className="inline-flex items-center justify-center gap-2 rounded-full border border-black/10 px-6 py-3 text-sm font-semibold text-slate-900 hover:shadow-md lg:px-6">
+            <button className="inline-flex items-center justify-center gap-2 rounded-full border border-black/10 px-6 py-3 text-sm font-semibold text-slate-900 hover:shadow-md">
+              <Share className="h-4 w-4" />
+              <span className="sr-only">Share</span>
+            </button>
+          </div>
+        </div>
+
+        {/* Mobile / tablet stats + actions */}
+        <div className="w-full flex flex-col gap-3 lg:hidden">
+          <div className="flex items-center justify-start gap-3 text-sm text-slate-600">
+            <StatBlock label="artworks" value={stats.artworks} compact />
+            <Divider />
+            <StatBlock label="followers" value={stats.followers} compact />
+            <Divider />
+            <StatBlock label="following" value={stats.following} compact />
+          </div>
+          <div className="inline-flex h-[44px] w-full items-stretch gap-2 justify-start">
+            <button className="inline-flex items-center justify-center gap-2 rounded-full border border-black/10 px-4 py-2 text-sm font-semibold text-slate-900 hover:shadow-sm">
+              <Pencil className="h-4 w-4" />
+              <span className="text-[12px] font-medium">Edit Profile</span>
+            </button>
+            <button className="inline-flex items-center justify-center gap-2 rounded-full border border-black/10 px-4 py-2 text-sm font-semibold text-slate-900 hover:shadow-sm">
               <Share className="h-4 w-4" />
               <span className="sr-only">Share</span>
             </button>
@@ -77,11 +98,21 @@ export const ProfileHero = ({ user, stats }: ProfileHeroProps) => {
   );
 };
 
-const StatBlock = ({ label, value}: { label: string; value: number }) => (
-  <div className={`flex flex-col items-center px-4`}>
-    <span className="text-xl font-semibold text-slate-900">{formatStat(value)}</span>
-    <span className="text-sm text-slate-500">{label}</span>
+const StatBlock = ({
+  label,
+  value,
+  compact,
+}: {
+  label: string;
+  value: number;
+  compact?: boolean;
+}) => (
+  <div className={`flex flex-col items-center ${compact ? "px-2" : "px-4"}`}>
+    <span className={`${compact ? "text-base" : "text-xl"} font-semibold text-slate-900 leading-tight`}>
+      {formatStat(value)}
+    </span>
+    <span className={`${compact ? "text-xs" : "text-sm"} text-slate-500 leading-snug`}>{label}</span>
   </div>
 );
 
-const Divider = () => <span className="mx-1 h-10 w-px bg-slate-300" />;
+const Divider = () => <span className="mx-1 h-8 w-px bg-slate-300" />;

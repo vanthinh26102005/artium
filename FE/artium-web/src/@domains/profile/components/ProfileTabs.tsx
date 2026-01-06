@@ -10,7 +10,8 @@ interface ProfileTabsProps {
 export const ProfileTabs = ({ tabs, activeTab, onTabChange }: ProfileTabsProps) => {
   return (
     <div className="flex w-full justify-center">
-      <div className="flex w-full items-center justify-center gap-6 px-4 py-5 bg-slate-100 border border-slate-200 shadow-sm overflow-x-auto lg:gap-12">
+      <div className="flex w-full items-center justify-center gap-3 px-3 py-4 bg-slate-100
+ border border-slate-200 shadow-sm overflow-x-auto sm:gap-6 lg:gap-12">
         {tabs.map((tab) => {
           const isActive = activeTab === tab.key;
           return (
@@ -19,7 +20,7 @@ export const ProfileTabs = ({ tabs, activeTab, onTabChange }: ProfileTabsProps) 
               type="button"
               onClick={() => onTabChange(tab.key)}
               className={cn(
-                "px-5 py-2 text-base font-semibold uppercase tracking-tight rounded-full transition-all",
+                "px-3 sm:px-4 py-2 text-sm sm:text-base font-semibold uppercase tracking-tight rounded-full transition-all whitespace-nowrap",
                 isActive
                   ? "bg-slate-900 text-white shadow-sm"
                   : "text-slate-800 hover:bg-slate-100",

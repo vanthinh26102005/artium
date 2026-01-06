@@ -49,14 +49,14 @@ export const ProfilePageView = ({ username: _username }: ProfilePageViewProps) =
         <div className="container">
           <ProfileHero user={profileData.user} stats={profileData.stats} />
         </div>
-        <div>
+        <div >
           <ProfileTabs
             tabs={PROFILE_TABS}
             activeTab={activeTab}
             onTabChange={(tab) => setActiveTab(tab)}
           />
         </div>
-        <div className="container py-6 lg:py-6">
+        <div className="container py-6">
           <div className="space-y-4 lg:space-y-6">{renderTabContent()}</div>
         </div>
       </div>
