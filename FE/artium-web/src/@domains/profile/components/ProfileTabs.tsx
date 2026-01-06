@@ -10,7 +10,7 @@ interface ProfileTabsProps {
 export const ProfileTabs = ({ tabs, activeTab, onTabChange }: ProfileTabsProps) => {
   return (
     <div className="flex w-full justify-center">
-      <div className="flex w-full items-center justify-center gap-6 px-4 py-3 bg-white border border-slate-200 rounded-xl shadow-sm overflow-x-auto lg:gap-12">
+      <div className="flex w-full items-center justify-center gap-6 px-4 py-5 bg-slate-100 border border-slate-200 shadow-sm overflow-x-auto lg:gap-12">
         {tabs.map((tab) => {
           const isActive = activeTab === tab.key;
           return (

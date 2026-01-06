@@ -18,13 +18,13 @@ export const MoodboardsSection = ({
   return (
     <section
       className={cn(
-        "bg-white rounded-2xl border border-slate-200 shadow-sm p-4 sm:p-6",
+        "p-4 sm:p-6",
         className,
       )}
     >
       <div className="flex items-center justify-between gap-3 mb-4">
         <div>
-          <h3 className="text-xl font-semibold text-slate-900">{title}</h3>
+          <h3 className="text-[20px] font-semibold leading-[1.2] text-kokushoku-black lg:text-[28px]">{title}</h3>
           <p className="text-sm text-slate-500">{subtitle}</p>
         </div>
       </div>
