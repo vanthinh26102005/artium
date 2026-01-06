@@ -11,7 +11,7 @@ export const MarketingLayout: React.FC<MarketingLayoutProps> = ({ children }) =>
     <div className="min-h-screen flex flex-col bg-white text-slate-900">
       <SiteHeader />
       <main className="flex-1 w-full">
-        <div className="mx-auto w-full max-w-[1920px] px-6 sm:px-8 lg:px-12">
+        <div className="mx-auto w-full max-w-480 px-6 sm:px-8 lg:px-12">
           {children}
         </div>
       </main>
