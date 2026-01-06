@@ -1,0 +1,59 @@
+import { useState } from "react";
+import { Metadata } from "@/components/SEO/Metadata";
+import { ArtworksSection } from "@domains/profile/components/ArtworksSection";
+import { MomentsSection } from "@domains/profile/components/MomentsSection";
+import { MoodboardsSection } from "@domains/profile/components/MoodboardsSection";
+import { ProfileHero } from "@domains/profile/components/ProfileHero";
+import { ProfileTabs } from "@domains/profile/components/ProfileTabs";
+import { profileOverviewData } from "@domains/profile/constants/mockProfileData";
+import { PROFILE_TABS } from "@domains/profile/constants/profileTabs";
+import { ProfileTabKey } from "@domains/profile/types";
+
+interface ProfilePageViewProps {
+  username?: string | string[];
+}
+
+export const ProfilePageView = ({ username: _username }: ProfilePageViewProps) => {
+  const [activeTab, setActiveTab] = useState<ProfileTabKey>("overview");
+
+  // Placeholder for future data fetching by username.
+  const profileData = profileOverviewData;
+
+  const usernameFromRoute = Array.isArray(_username) ? _username[0] : _username;
+  const pageTitle = `${profileData.user.displayName} (@${usernameFromRoute || profileData.user.username}) | Artium`;
+
+  const renderTabContent = () => {
+    switch (activeTab) {
+      case "artworks":
+        return <ArtworksSection artworks={profileData.artworks} showSeeAll={false} />;
+      case "moments":
+        return <MomentsSection moments={profileData.moments} showSeeAll={false} />;
+      case "moodboards":
+        return <MoodboardsSection moodboards={profileData.moodboards} />;
+      case "overview":
+      default:
+        return (
+          <div className="space-y-4">
+            <ArtworksSection artworks={profileData.artworks} limit={5} />
+            <MomentsSection moments={profileData.moments} limit={6} />
+            <MoodboardsSection moodboards={profileData.moodboards} />
+          </div>
+        );
+    }
+  };
+
+  return (
+    <>
+      <Metadata title={pageTitle} />
+      <div className="space-y-4">
+        <ProfileHero user={profileData.user} stats={profileData.stats} />
+        <ProfileTabs
+          tabs={PROFILE_TABS}
+          activeTab={activeTab}
+          onTabChange={(tab) => setActiveTab(tab)}
+        />
+        {renderTabContent()}
+      </div>
+    </>
+  );
+};

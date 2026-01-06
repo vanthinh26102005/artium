@@ -6,7 +6,7 @@ export const MOCK_ARTWORKS: Artwork[] = [
     title: "Sunset Overdrive",
     artistName: "Alice Walker",
     priceLabel: "2.5 ETH",
-    coverUrl: "https://placehold.co/600x400/2563eb/FFF?text=Sunset",
+    coverUrl: "https://placehold.co/600x400.png?text=Sunset",
     likesCount: 120,
   },
   {
@@ -14,7 +14,7 @@ export const MOCK_ARTWORKS: Artwork[] = [
     title: "Neon Dreams",
     artistName: "Bob Rossbot",
     priceLabel: "0.8 ETH",
-    coverUrl: "https://placehold.co/600x400/db2777/FFF?text=Neon",
+    coverUrl: "https://placehold.co/600x400.png?text=Neon",
     likesCount: 85,
   },
   {
@@ -22,7 +22,7 @@ export const MOCK_ARTWORKS: Artwork[] = [
     title: "Geometric Chaos",
     artistName: "Charlie",
     priceLabel: "1.2 ETH",
-    coverUrl: "https://placehold.co/600x400/16a34a/FFF?text=Geometric",
+    coverUrl: "https://placehold.co/600x400.png?text=Geometric",
     likesCount: 230,
   },
   {
@@ -30,7 +30,7 @@ export const MOCK_ARTWORKS: Artwork[] = [
     title: "Abstract Flow",
     artistName: "Alice Walker",
     priceLabel: "3.0 ETH",
-    coverUrl: "https://placehold.co/600x400/ea580c/FFF?text=Abstract",
+    coverUrl: "https://placehold.co/600x400.png?text=Abstract",
     likesCount: 95,
   },
   {
@@ -38,7 +38,7 @@ export const MOCK_ARTWORKS: Artwork[] = [
     title: "Cyber Punk City",
     artistName: "Dave Deviant",
     priceLabel: "5.5 ETH",
-    coverUrl: "https://placehold.co/600x400/9333ea/FFF?text=Cyber",
+    coverUrl: "https://placehold.co/600x400.png?text=Cyber",
     likesCount: 410,
   },
   {
@@ -46,7 +46,7 @@ export const MOCK_ARTWORKS: Artwork[] = [
     title: "Minimalist Lines",
     artistName: "Eve Elegant",
     priceLabel: "0.5 ETH",
-    coverUrl: "https://placehold.co/600x400/4b5563/FFF?text=Minimal",
+    coverUrl: "https://placehold.co/600x400.png?text=Minimal",
     likesCount: 45,
   },
 ];

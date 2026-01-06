@@ -1,5 +1,6 @@
 import { useRouter } from "next/router";
 import Link from "next/link";
+import Image from "next/image";
 import { Metadata } from "@/components/SEO/Metadata";
 import { MOCK_ARTWORKS } from "@shared/mocks/data/mockArtworks";
 import { Section } from "@shared/components/ui/Section";
@@ -20,10 +21,13 @@ export default function ArtworkDetailPage() {
       <div className="grid grid-cols-1 lg:grid-cols-2 gap-8 mb-12">
         {/* Left Column: Image */}
         <div className="bg-gray-100 rounded-xl overflow-hidden shadow-sm border border-gray-200">
-          <img
+          <Image
             src={artwork.coverUrl}
             alt={artwork.title}
-            className="w-full h-auto object-cover"
+            width={1200}
+            height={900}
+            sizes="(min-width: 1024px) 50vw, 100vw"
+            className="h-auto w-full object-cover"
           />
         </div>
 

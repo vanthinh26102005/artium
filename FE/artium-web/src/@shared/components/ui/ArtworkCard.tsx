@@ -1,4 +1,5 @@
 import React from "react";
+import Image from "next/image";
 import Link from "next/link";
 import { Artwork } from "@shared/types";
 
@@ -11,11 +12,12 @@ export const ArtworkCard: React.FC<ArtworkCardProps> = ({ artwork }) => {
     <Link href={`/artworks/${artwork.id}`} className="group block">
       <div className="bg-white rounded-lg shadow-sm hover:shadow-md transition-shadow duration-200 overflow-hidden border border-gray-200">
         <div className="relative aspect-square bg-gray-100 overflow-hidden">
-          {/* Placeholder for image - using img tag for now, could be Next/Image later */}
-          <img
+          <Image
             src={artwork.coverUrl}
             alt={artwork.title}
-            className="object-cover w-full h-full group-hover:scale-105 transition-transform duration-300"
+            fill
+            sizes="(min-width: 1024px) 33vw, (min-width: 640px) 50vw, 100vw"
+            className="object-cover group-hover:scale-105 transition-transform duration-300"
           />
         </div>
         <div className="p-4">

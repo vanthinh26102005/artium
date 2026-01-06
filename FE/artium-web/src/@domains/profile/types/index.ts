@@ -1,0 +1,52 @@
+import { Artwork, User } from "@shared/types";
+
+export type ProfileTabKey = "overview" | "artworks" | "moments" | "moodboards";
+
+export interface ProfileStats {
+  artworks: number;
+  followers: number;
+  following: number;
+  collectors: number;
+  worksSold: number;
+  testimonials: number;
+}
+
+export interface ProfileUser extends User {
+  role?: string;
+  location?: string;
+  secondaryLocation?: string;
+  verified?: boolean;
+  headline?: string;
+}
+
+export interface ProfileArtwork extends Artwork {
+  medium?: string;
+  dimensions?: string;
+  actionLabel?: string;
+}
+
+export interface ProfileMoment {
+  id: string;
+  title: string;
+  imageUrl: string;
+  likes: number;
+  comments: number;
+  shares: number;
+}
+
+export interface ProfileMoodboard {
+  id: string;
+  title: string;
+  author: string;
+  featuredArtist?: string;
+  coverUrl: string;
+  isPrivate?: boolean;
+}
+
+export interface ProfileOverviewData {
+  user: ProfileUser;
+  stats: ProfileStats;
+  artworks: ProfileArtwork[];
+  moments: ProfileMoment[];
+  moodboards: ProfileMoodboard[];
+}
