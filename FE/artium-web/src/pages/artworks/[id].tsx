@@ -2,8 +2,8 @@ import { useRouter } from "next/router";
 import Link from "next/link";
 import { Metadata } from "@/components/SEO/Metadata";
 import { MOCK_ARTWORKS } from "@shared/mocks/data/mockArtworks";
-import { Section } from "@shared/components/ui/Section";
-import { ArtworkCard } from "@shared/components/ui/ArtworkCard";
+import { Section } from "@/@shared/components/ui/Section";
+import { ArtworkCard } from "@/@shared/components/ui/ArtworkCard";
 export default function ArtworkDetailPage() {
   const router = useRouter();
   const { id } = router.query;
