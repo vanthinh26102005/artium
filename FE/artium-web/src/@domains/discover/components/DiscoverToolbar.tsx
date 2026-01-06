@@ -41,16 +41,20 @@ export const DiscoverToolbar: React.FC<DiscoverToolbarProps> = ({
 
   return (
     <div className="sticky top-[80px] z-20 w-full bg-white xl:w-auto">
-      <div className="flex flex-col gap-4 sm:flex-row sm:items-center sm:justify-end">
+      <div className="flex flex-col items-start gap-4 sm:flex-row lg:justify-end sm:gap-3">
         {shouldShowSearch ? (
           <label className="flex h-[43px] w-full items-center gap-2 rounded-full border border-slate-200 bg-white px-3 text-sm text-slate-700 shadow-sm transition focus-within:border-slate-300 focus-within:ring-2 focus-within:ring-slate-200 sm:w-[320px] md:w-[420px] lg:w-[460px] xl:w-[500px]">
             <Search className="h-4 w-4 text-slate-500" />
             <input
-              type="search"
+              type="text"
               value={searchQuery}
               onChange={(event) => onSearchChange(event.target.value)}
               placeholder={placeholder}
               aria-label="Search"
+              inputMode="search"
+              autoComplete="off"
+              autoCorrect="off"
+              spellCheck={false}
               className="h-full flex-1 bg-transparent text-sm text-slate-800 placeholder:text-slate-400 focus:outline-none"
             />
             {showCamera ? (

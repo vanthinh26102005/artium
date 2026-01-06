@@ -11,7 +11,7 @@ export const AppLayout: React.FC<AppLayoutProps> = ({ children }) => {
     <div className="min-h-screen flex flex-col bg-slate-50 text-slate-900">
       <SiteHeader />
       <main className="flex-1 w-full">
-        <div className="w-full px-6 sm:px-8 lg:px-12 py-8">{children}</div>
+        <div className="w-full px-6 sm:px-8 lg:px-12 py-4">{children}</div>
       </main>
       <SiteFooter />
     </div>
