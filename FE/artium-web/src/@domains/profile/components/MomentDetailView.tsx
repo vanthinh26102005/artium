@@ -24,7 +24,7 @@ export const MomentDetailView = ({
 }: MomentDetailViewProps) => {
   return (
     <div className="font-['Inter']">
-      <div className="mx-auto max-w-[1050px] 2xl:max-w-[1200px] px-0 lg:px-1 py-4 lg:py-6 lg:py-8">
+      <div className="mx-auto max-w-[1050px] 2xl:max-w-[1200px] px-0 lg:px-1 py-4 lg:py-8">
         <div className="grid gap-4 lg:gap-4 2xl:gap-6 lg:grid-cols-[380px_420px] 2xl:grid-cols-[480px_500px] justify-center">
           {/* Left: Video Player */}
           <div className="flex items-start justify-center px-4 lg:px-0">

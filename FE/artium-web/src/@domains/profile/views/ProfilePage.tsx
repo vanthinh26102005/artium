@@ -39,21 +39,24 @@ export const ProfilePageView = ({ username: _username }: ProfilePageViewProps) =
           />
         </div>
         <div className="container py-6">
-          <div className="space-y-4 lg:space-y-6">
+          <div className="space-y-8 lg:space-y-10">
             <ArtworksSection
               artworks={profileData.artworks}
               limit={5}
               seeAllHref={`${baseHref}/artworks`}
+              className="px-4 sm:px-0"
             />
             <MomentsSection
               moments={profileData.moments}
               limit={6}
               seeAllHref={`${baseHref}/moments`}
               detailBaseHref={`${baseHref}/moments`}
+              className="px-4 sm:px-0"
             />
             <MoodboardsSection
               moodboards={profileData.moodboards}
               seeAllHref={`${baseHref}/moodboards`}
+              className="px-4 sm:px-0"
             />
           </div>
         </div>

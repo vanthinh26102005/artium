@@ -27,7 +27,6 @@ export const ArtworksSection = ({
   return (
     <section
       className={cn(
-        "p-4 sm:p-6",
         className,
       )}
     >
