@@ -1,8 +1,8 @@
 import Link from "next/link";
 import { Metadata } from "@/components/SEO/Metadata";
 import { MOCK_ARTWORKS } from "@shared/mocks/data/mockArtworks";
-import { ArtworkCard } from "@shared/components/ui/ArtworkCard";
-import { Section } from "@shared/components/ui/Section";
+import { ArtworkCard } from "@/@shared/components/ui/ArtworkCard";
+import { Section } from "@/@shared/components/ui/Section";
 
 export default function Home() {
   const featuredArtworks = MOCK_ARTWORKS.slice(0, 3);
