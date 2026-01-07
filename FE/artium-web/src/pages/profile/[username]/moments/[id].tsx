@@ -1,15 +1,20 @@
 import { useRouter } from "next/router";
-import { ProfileMomentDetailPageView } from "@domains/profile/views/ProfileMomentDetailPage";
-import { SidebarLayout } from "@shared/components/layout/SidebarLayout";
+import { MomentDetailPage } from "@domains/profile/views/MomentDetailPage";
 import type { NextPageWithLayout } from "@shared/types/next";
 
-const ProfileMomentDetailPage: NextPageWithLayout = () => {
+const ProfileMomentDetailPageRoute: NextPageWithLayout = () => {
   const router = useRouter();
   const { username, id } = router.query;
 
-  return <ProfileMomentDetailPageView username={username} momentId={id} />;
+  return (
+    <MomentDetailPage
+      username={username as string}
+      momentId={id as string}
+    />
+  );
 };
 
-ProfileMomentDetailPage.getLayout = (page) => <SidebarLayout>{page}</SidebarLayout>;
+// No layout wrapper - moment detail has its own full-screen layout
+ProfileMomentDetailPageRoute.getLayout = (page) => page;
 
-export default ProfileMomentDetailPage;
+export default ProfileMomentDetailPageRoute;

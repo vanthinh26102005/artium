@@ -36,6 +36,9 @@ export const SiteHeader = () => {
     "/sales/transactions",
     "/profile",
   ];
+
+  // Check if current route is a moment detail page
+  const isMomentDetailPage = router.pathname === "/profile/[username]/moments/[id]";
   const marketingRoutes = ["/", "/discover", "/editorial", "/pricing"];
   const isMarketingRoute = marketingRoutes.includes(router.pathname);
   const shouldShowSearch = sidebarPrefixes.some((prefix) =>
@@ -80,7 +83,7 @@ export const SiteHeader = () => {
 
   const headerClasses = [
     "sticky top-0 z-50 transition-all duration-300 backdrop-blur-2xl backdrop-saturate-150",
-    isScrolled
+    isScrolled || isMomentDetailPage
       ? "bg-white border-b border-slate-200 shadow-sm"
       : isMarketingRoute
         ? "bg-transparent border-b border-transparent"

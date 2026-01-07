@@ -36,6 +36,53 @@ export interface ProfileMoment {
   shares: number;
 }
 
+export interface MomentDetailAuthor {
+  username: string;
+  displayName: string;
+  avatarUrl: string;
+  verified: boolean;
+}
+
+export interface MomentDetailArtwork {
+  id: string;
+  title: string;
+  coverUrl: string;
+  priceLabel: string;
+  artistName: string;
+}
+
+export interface MomentDetailStats {
+  likes: number;
+  comments: number;
+  shares: number;
+}
+
+export interface MomentDetail {
+  id: string;
+  title: string;
+  caption: string;
+  mediaUrl: string;
+  posterUrl?: string;
+  mediaType: "image" | "video";
+  author: MomentDetailAuthor;
+  stats: MomentDetailStats;
+  linkedArtwork?: MomentDetailArtwork;
+  isLiked: boolean;
+  isSaved: boolean;
+  createdAt: string;
+}
+
+export interface MomentComment {
+  id: string;
+  author: {
+    username: string;
+    displayName: string;
+    avatarUrl: string;
+  };
+  content: string;
+  createdAt: string;
+}
+
 export interface ProfileMoodboard {
   id: string;
   title: string;
