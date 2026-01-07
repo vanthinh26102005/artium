@@ -3,6 +3,7 @@ import { ConfigService } from '@nestjs/config';
 import { Storage, Bucket, File } from '@google-cloud/storage';
 import { v4 as uuidv4 } from 'uuid';
 import * as path from 'path';
+import type { Multer } from 'multer';
 
 export interface UploadOptions {
   folder: string;

@@ -30,9 +30,6 @@ interface ExtendedAxiosRequestConfig extends InternalAxiosRequestConfig {
   };
 }
 
-/**
- * Domain types imported from common library
- */
 import {
   CompleteUserRegisterInput,
   ConfirmPasswordResetInput,

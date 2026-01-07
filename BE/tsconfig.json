@@ -18,6 +18,7 @@
     "strictBindCallApply": false,
     "noFallthroughCasesInSwitch": false,
     "esModuleInterop": true,
+    "types": ["node", "express", "multer"],
     "paths": {
       "@app/api-clients": [
         "libs/api-clients/src"

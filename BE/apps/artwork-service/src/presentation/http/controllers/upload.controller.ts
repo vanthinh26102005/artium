@@ -1,16 +1,17 @@
+import { ArtworkImageInput } from '@app/common';
 import {
+  BadRequestException,
+  Body,
   Controller,
+  Logger,
   Post,
   UploadedFile,
   UploadedFiles,
   UseInterceptors,
-  BadRequestException,
-  Logger,
-  Body,
 } from '@nestjs/common';
 import { FileInterceptor, FilesInterceptor } from '@nestjs/platform-express';
-import { ApiTags, ApiOperation, ApiConsumes, ApiBody, ApiResponse } from '@nestjs/swagger';
-import { GcsStorageService, ImageOptimizerService, ArtworkImageInput } from '@app/common';
+import { ApiBody, ApiConsumes, ApiOperation, ApiResponse, ApiTags } from '@nestjs/swagger';
+import { GcsStorageService } from 'apps/artwork-service/src/domain';
 import { v4 as uuidv4 } from 'uuid';
 
 class UploadArtworkImageDto {
@@ -32,7 +33,6 @@ export class UploadController {
 
   constructor(
     private readonly gcsStorage: GcsStorageService,
-    private readonly imageOptimizer: ImageOptimizerService,
   ) {}
 
   @Post('artwork-image')
@@ -111,14 +111,7 @@ export class UploadController {
     }
 
     try {
-      const optimized = await this.imageOptimizer.optimizeImage(file, {
-        maxWidth: 2000,
-        maxHeight: 2000,
-        quality: 85,
-        format: 'webp',
-      });
-
-      const uploadResult = await this.gcsStorage.uploadBuffer(optimized.buffer, {
+      const uploadResult = await this.gcsStorage.uploadFile(file, {
         folder: `artworks/${dto.sellerId}/${dto.artworkId}`,
         fileName: `${uuidv4()}.webp`,
         makePublic: true,
@@ -133,10 +126,6 @@ export class UploadController {
         publicId: uploadResult.publicId,
         url: uploadResult.url,
         secureUrl: uploadResult.secureUrl,
-        format: optimized.format,
-        width: optimized.width,
-        height: optimized.height,
-        size: optimized.size,
         bucket: uploadResult.bucket,
         altText: dto.altText,
         order: dto.order,
@@ -145,7 +134,6 @@ export class UploadController {
 
       this.logger.log(`[${requestId}] Artwork image uploaded successfully`, {
         path: uploadResult.path,
-        size: optimized.size,
       });
 
       return result;
@@ -227,14 +215,7 @@ export class UploadController {
     try {
       const results = await Promise.all(
         files.map(async (file, index) => {
-          const optimized = await this.imageOptimizer.optimizeImage(file, {
-            maxWidth: 2000,
-            maxHeight: 2000,
-            quality: 85,
-            format: 'webp',
-          });
-
-          const uploadResult = await this.gcsStorage.uploadBuffer(optimized.buffer, {
+          const uploadResult = await this.gcsStorage.uploadFile(file, {
             folder: `artworks/${dto.sellerId}/${dto.artworkId}`,
             fileName: `${uuidv4()}.webp`,
             makePublic: true,
@@ -249,10 +230,6 @@ export class UploadController {
             publicId: uploadResult.publicId,
             url: uploadResult.url,
             secureUrl: uploadResult.secureUrl,
-            format: optimized.format,
-            width: optimized.width,
-            height: optimized.height,
-            size: optimized.size,
             bucket: uploadResult.bucket,
             order: index,
             isPrimary: index === 0,
@@ -319,15 +296,7 @@ export class UploadController {
     }
 
     try {
-      const optimized = await this.imageOptimizer.optimizeImage(file, {
-        maxWidth: 500,
-        maxHeight: 500,
-        quality: 80,
-        format: 'webp',
-        fit: 'cover',
-      });
-
-      const uploadResult = await this.gcsStorage.uploadBuffer(optimized.buffer, {
+      const uploadResult = await this.gcsStorage.uploadFile(file, {
         folder: `avatars`,
         fileName: `${dto.userId}.webp`,
         makePublic: true,

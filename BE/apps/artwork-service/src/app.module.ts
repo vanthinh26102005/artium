@@ -8,6 +8,7 @@ import { OutboxEntity, OutboxModule } from 'libs/outbox';
 import {
   Artwork,
   ArtworkFolder,
+  GcsStorageService,
   IArtworkFolderRepository,
   IArtworkRepository,
   ITagRepository,
@@ -20,7 +21,6 @@ import {
   TagRepository,
 } from './infrastructure';
 
-import { GcsStorageService, ImageOptimizerService } from '@app/common';
 import { ArtworkFoldersController, ArtworksController, HealthController, TagsController, UploadController } from './presentation';
 
 import {
@@ -97,7 +97,6 @@ export const Repositories = [
 export const Services = [
   { provide: ITransactionService, useClass: TransactionService },
   GcsStorageService,
-  ImageOptimizerService,
 ];
 
 

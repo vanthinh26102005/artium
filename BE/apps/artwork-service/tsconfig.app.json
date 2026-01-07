@@ -4,6 +4,6 @@
     "declaration": false,
     "outDir": "../../dist/apps/artwork-service"
   },
-  "include": ["src/**/*"],
+  "include": ["src/**/*", "../../jimp-esm.d.ts", "../../libs/**/*"],
   "exclude": ["node_modules", "dist", "test", "**/*spec.ts"]
 }

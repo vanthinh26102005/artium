@@ -1,37 +1,42 @@
-import { Field, ObjectType } from '@nestjs/graphql';
+import { ObjectType } from '@nestjs/graphql';
+import { ApiProperty } from '@nestjs/swagger';
+import { UserPayload } from './user.payload';
 
-/**
- * GraphQL response type cho yêu cầu gửi OTP.
- */
+@ObjectType()
+export class LoginResponse {
+  @ApiProperty()
+  accessToken: string;
+
+  @ApiProperty()
+  refreshToken: string;
+
+  @ApiProperty({ type: () => UserPayload })
+  user: UserPayload;
+}
+
 @ObjectType()
 export class RequestOtpResponse {
-  @Field()
+  @ApiProperty()
   success: boolean;
 
-  @Field()
+  @ApiProperty()
   message: string;
 }
 
-/**
- * GraphQL response type cho yêu cầu khởi tạo reset mật khẩu.
- */
 @ObjectType()
 export class RequestPasswordResetResponse {
-  @Field()
+  @ApiProperty()
   success: boolean;
 
-  @Field()
+  @ApiProperty()
   message: string;
 }
 
-/**
- * GraphQL response type cho bước xác minh reset mật khẩu.
- */
 @ObjectType()
 export class VerifyPasswordResetResponse {
-  @Field()
-  success: boolean;
-
-  @Field({ description: 'Token tạm thời để xác nhận mật khẩu mới' })
+  @ApiProperty({ description: 'Token tạm thời để xác nhận mật khẩu mới' })
   resetToken: string;
+
+  @ApiProperty()
+  success: boolean;
 }
