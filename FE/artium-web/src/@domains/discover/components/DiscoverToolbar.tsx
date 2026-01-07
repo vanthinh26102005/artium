@@ -1,5 +1,6 @@
 // third-party
 import { Camera, Search, SlidersHorizontal } from "lucide-react";
+import { useState, useRef, useEffect } from "react";
 
 // @domains - discover
 import { type DiscoverTabKey } from "@domains/discover/constants/discoverTabs";
@@ -7,6 +8,8 @@ import {
   DISCOVER_TOOLBAR_CONFIG,
   IMAGE_SEARCH_PLACEHOLDER,
 } from "@domains/discover/constants/discoverToolbarConfig";
+import { SearchDropdown } from "@domains/discover/components/search/SearchDropdown";
+import { useSearchHistory } from "@domains/discover/state/useSearchHistory";
 
 type DiscoverToolbarProps = {
   activeTabKey: DiscoverTabKey;
@@ -28,6 +31,30 @@ export const DiscoverToolbar = ({
   onToggleFilters,
 }: DiscoverToolbarProps) => {
   // -- state --
+  const [isSearchFocused, setIsSearchFocused] = useState(false);
+  const searchContainerRef = useRef<HTMLDivElement>(null);
+  const {
+    recentSearches,
+    recentlyViewed,
+    addRecentSearch,
+    removeRecentSearch,
+    removeRecentlyViewed,
+  } = useSearchHistory();
+
+  // Close dropdown when clicking outside
+  useEffect(() => {
+    const handleClickOutside = (event: MouseEvent) => {
+      if (
+        searchContainerRef.current &&
+        !searchContainerRef.current.contains(event.target as Node)
+      ) {
+        setIsSearchFocused(false);
+      }
+    };
+
+    document.addEventListener("mousedown", handleClickOutside);
+    return () => document.removeEventListener("mousedown", handleClickOutside);
+  }, []);
 
   // -- derived --
   const config = DISCOVER_TOOLBAR_CONFIG[activeTabKey];
@@ -42,6 +69,23 @@ export const DiscoverToolbar = ({
     : config.placeholder;
 
   // -- handlers --
+  const handleSearchFocus = () => {
+    setIsSearchFocused(true);
+  };
+
+  const handleSuggestionClick = (text: string) => {
+    onSearchChange(text);
+    addRecentSearch(text);
+    setIsSearchFocused(false);
+  };
+
+  const handleSearchSubmit = (e: React.FormEvent) => {
+    e.preventDefault();
+    if (searchQuery.trim()) {
+      addRecentSearch(searchQuery);
+      setIsSearchFocused(false);
+    }
+  };
 
   // -- render --
   if (!shouldShowSearch && !shouldShowFilters) {
@@ -52,38 +96,58 @@ export const DiscoverToolbar = ({
     <div className="sticky top-[80px] z-20 w-full bg-white xl:w-auto">
       <div className="flex flex-col items-start gap-4 sm:flex-row lg:justify-end sm:gap-3">
         {shouldShowSearch ? (
-          <label className="flex h-[43px] w-full items-center gap-2 rounded-full border border-slate-200 bg-white px-3 text-sm text-slate-700 shadow-sm transition focus-within:border-slate-300 focus-within:ring-2 focus-within:ring-slate-200 sm:w-[320px] md:w-[420px] lg:w-[460px] xl:w-[500px]">
-            {/* search */}
-            <Search className="h-4 w-4 text-slate-500" />
-            <input
-              type="text"
-              value={searchQuery}
-              onChange={(event) => onSearchChange(event.target.value)}
-              placeholder={placeholder}
-              aria-label="Search"
-              inputMode="search"
-              autoComplete="off"
-              autoCorrect="off"
-              spellCheck={false}
-              className="h-full flex-1 bg-transparent text-sm text-slate-800 placeholder:text-slate-400 focus:outline-none"
+          <div ref={searchContainerRef} className="relative w-full sm:w-[320px] md:w-[420px] lg:w-[460px] xl:w-[500px]">
+            <form onSubmit={handleSearchSubmit}>
+              <label className="flex h-[43px] w-full items-center gap-2 rounded-full border border-slate-200 bg-white px-3 text-sm text-slate-700 shadow-sm transition focus-within:border-slate-300 focus-within:ring-2 focus-within:ring-slate-200">
+                {/* search */}
+                <Search className="h-4 w-4 text-slate-500" />
+                <input
+                  type="text"
+                  value={searchQuery}
+                  onChange={(event) => onSearchChange(event.target.value)}
+                  onFocus={handleSearchFocus}
+                  placeholder={placeholder}
+                  aria-label="Search"
+                  inputMode="search"
+                  autoComplete="off"
+                  autoCorrect="off"
+                  spellCheck={false}
+                  className="h-full flex-1 bg-transparent text-sm text-slate-800 placeholder:text-slate-400 focus:outline-none"
+                />
+                {showCamera ? (
+                  <button
+                    type="button"
+                    aria-label="Search by image"
+                    aria-pressed={isImageSearch}
+                    onClick={onToggleImageSearch}
+                    className={`inline-flex h-8 w-8 items-center justify-center rounded-full border transition ${
+                      isImageSearch
+                        ? "border-slate-900 bg-slate-900 text-white"
+                        : "border-transparent text-slate-500 hover:text-slate-700"
+                    }`}
+                  >
+                    {/* image search */}
+                    <Camera className="h-4 w-4" />
+                  </button>
+                ) : null}
+              </label>
+            </form>
+
+            <SearchDropdown
+              isOpen={isSearchFocused}
+              searchQuery={searchQuery}
+              suggestions={[
+                { id: "1", text: "Dreamy artworks", type: "suggestion" },
+                { id: "2", text: "dreamy pastel paintings", type: "suggestion" },
+              ]}
+              recentSearches={recentSearches}
+              recentlyViewed={recentlyViewed}
+              onSuggestionClick={handleSuggestionClick}
+              onRemoveRecentSearch={removeRecentSearch}
+              onRemoveRecentlyViewed={removeRecentlyViewed}
+              onClose={() => setIsSearchFocused(false)}
             />
-            {showCamera ? (
-              <button
-                type="button"
-                aria-label="Search by image"
-                aria-pressed={isImageSearch}
-                onClick={onToggleImageSearch}
-                className={`inline-flex h-8 w-8 items-center justify-center rounded-full border transition ${
-                  isImageSearch
-                    ? "border-slate-900 bg-slate-900 text-white"
-                    : "border-transparent text-slate-500 hover:text-slate-700"
-                }`}
-              >
-                {/* image search */}
-                <Camera className="h-4 w-4" />
-              </button>
-            ) : null}
-          </label>
+          </div>
         ) : null}
         {shouldShowFilters ? (
           <div className="relative flex justify-end sm:justify-start">
