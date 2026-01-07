@@ -1,5 +1,8 @@
-import React, { useEffect, useMemo, useState } from "react";
+// react
+import { useEffect, useMemo, useState } from "react";
 import { createPortal } from "react-dom";
+
+// third-party
 import { Search, X } from "lucide-react";
 
 const radiusOptions = [1, 5, 10, 20, 50, 100];
@@ -12,25 +15,49 @@ const locationSuggestions = [
   "Portland, OR, USA",
 ];
 
-interface ChangeLocationModalProps {
+type ChangeLocationModalProps = {
   isOpen: boolean;
   onClose: () => void;
   location: string;
   radiusMiles: number;
   onApply: (next: { location: string; radiusMiles: number }) => void;
-}
+};
 
-export const ChangeLocationModal: React.FC<ChangeLocationModalProps> = ({
+export const ChangeLocationModal = ({
   isOpen,
   onClose,
   location,
   radiusMiles,
   onApply,
-}) => {
+}: ChangeLocationModalProps) => {
+  // -- state --
   const [isMounted, setIsMounted] = useState(false);
   const [locationInput, setLocationInput] = useState(location);
   const [selectedLocation, setSelectedLocation] = useState(location);
   const [radius, setRadius] = useState(radiusMiles);
+
+  // -- derived --
+  const visibleSuggestions = useMemo(() => {
+    const value = locationInput.trim().toLowerCase();
+    if (!value) {
+      return locationSuggestions;
+    }
+
+    return locationSuggestions.filter((item) =>
+      item.toLowerCase().includes(value),
+    );
+  }, [locationInput]);
+
+  // -- handlers --
+  const handleSelectLocation = (value: string) => {
+    setLocationInput(value);
+    setSelectedLocation(value);
+  };
+
+  const handleApply = () => {
+    const nextLocation = locationInput.trim() || selectedLocation || location;
+    onApply({ location: nextLocation, radiusMiles: radius });
+  };
 
   useEffect(() => {
     setIsMounted(true);
@@ -61,27 +88,7 @@ export const ChangeLocationModal: React.FC<ChangeLocationModalProps> = ({
     return () => document.removeEventListener("keydown", handleKeyDown);
   }, [isOpen, onClose]);
 
-  const visibleSuggestions = useMemo(() => {
-    const value = locationInput.trim().toLowerCase();
-    if (!value) {
-      return locationSuggestions;
-    }
-
-    return locationSuggestions.filter((item) =>
-      item.toLowerCase().includes(value),
-    );
-  }, [locationInput]);
-
-  const handleSelectLocation = (value: string) => {
-    setLocationInput(value);
-    setSelectedLocation(value);
-  };
-
-  const handleApply = () => {
-    const nextLocation = locationInput.trim() || selectedLocation || location;
-    onApply({ location: nextLocation, radiusMiles: radius });
-  };
-
+  // -- render --
   if (!isOpen || !isMounted) {
     return null;
   }
@@ -95,11 +102,13 @@ export const ChangeLocationModal: React.FC<ChangeLocationModalProps> = ({
         }
       }}
     >
+      {/* modal */}
       <div
         role="dialog"
         aria-modal="true"
         className="w-full max-w-xl rounded-2xl border border-slate-200 bg-white p-6 shadow-xl"
       >
+        {/* header */}
         <div className="flex items-start justify-between">
           <div>
             <h2 className="text-lg font-semibold text-slate-900">
@@ -119,7 +128,9 @@ export const ChangeLocationModal: React.FC<ChangeLocationModalProps> = ({
           </button>
         </div>
 
+        {/* form */}
         <div className="mt-6 space-y-4">
+          {/* location */}
           <label className="text-sm font-medium text-slate-700">
             Location
           </label>
@@ -133,6 +144,8 @@ export const ChangeLocationModal: React.FC<ChangeLocationModalProps> = ({
               className="w-full bg-transparent text-sm text-slate-800 placeholder:text-slate-400 focus:outline-none"
             />
           </div>
+
+          {/* suggestions */}
           <div className="space-y-2">
             <button
               type="button"
@@ -159,6 +172,7 @@ export const ChangeLocationModal: React.FC<ChangeLocationModalProps> = ({
             </div>
           </div>
 
+          {/* radius */}
           <div className="space-y-2">
             <label className="text-sm font-medium text-slate-700">Radius</label>
             <select
@@ -175,6 +189,7 @@ export const ChangeLocationModal: React.FC<ChangeLocationModalProps> = ({
           </div>
         </div>
 
+        {/* actions */}
         <div className="mt-6 flex items-center justify-end gap-3">
           <button
             type="button"

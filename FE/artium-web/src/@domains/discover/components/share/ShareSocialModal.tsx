@@ -1,4 +1,7 @@
-import React, { useMemo, useState } from "react";
+// react
+import { useMemo, useState } from "react";
+
+// third-party
 import classNames from "classnames";
 import {
   FacebookIcon,
@@ -13,11 +16,11 @@ import {
   XIcon,
 } from "react-share";
 
-interface SocialShareButtonsProps {
+type SocialShareButtonsProps = {
   fullName: string;
   storefrontUrl: string;
   bio?: string;
-}
+};
 
 const toKebabCase = (value: string) =>
   value
@@ -39,15 +42,18 @@ const brandIconColors = {
   telegram: "#2AABEE",
 };
 
-export const SocialShareButtons: React.FC<SocialShareButtonsProps> = ({
+export const SocialShareButtons = ({
   fullName,
   storefrontUrl,
   bio,
-}) => {
+}: SocialShareButtonsProps) => {
+  // -- state --
   const [isLinkCopied, setIsLinkCopied] = useState(false);
 
+  // -- derived --
   const hashtag = useMemo(() => `#${toKebabCase(fullName)} #artium`, [fullName]);
 
+  // -- handlers --
   const copyShareUrl = async () => {
     try {
       await navigator.clipboard.writeText(storefrontUrl);
@@ -58,8 +64,10 @@ export const SocialShareButtons: React.FC<SocialShareButtonsProps> = ({
     }
   };
 
+  // -- render --
   return (
     <div className="flex w-full flex-col gap-4">
+      {/* share buttons */}
       <div className="inline-flex w-full items-center justify-center gap-4">
         <WhatsappShareButton url={storefrontUrl} title={fullName}>
           <div className={shareIconStyles.wrapper}>
@@ -113,6 +121,8 @@ export const SocialShareButtons: React.FC<SocialShareButtonsProps> = ({
           </div>
         </TelegramShareButton>
       </div>
+
+      {/* share link */}
       <div className="flex w-full items-center gap-3 rounded-xl border border-white/60 bg-white/70 px-4 py-2 shadow-sm">
         <p className="min-w-0 flex-1 overflow-hidden text-ellipsis whitespace-nowrap text-xs text-slate-700">
           {storefrontUrl}
@@ -141,9 +151,15 @@ type ShareSocialModalProps = {
   className?: string;
 };
 
-const ShareSocialModal = (props: ShareSocialModalProps) => {
+export const ShareSocialModal = (props: ShareSocialModalProps) => {
+  // -- state --
+
+  // -- derived --
   const { fullName, storefrontUrl, bio, isOpen, className } = props;
 
+  // -- handlers --
+
+  // -- render --
   if (!isOpen) {
     return null;
   }
@@ -160,6 +176,7 @@ const ShareSocialModal = (props: ShareSocialModalProps) => {
         WebkitBackdropFilter: "blur(20px) saturate(180%)",
       }}
     >
+      {/* content */}
       <SocialShareButtons
         storefrontUrl={storefrontUrl}
         bio={bio}
@@ -168,5 +185,3 @@ const ShareSocialModal = (props: ShareSocialModalProps) => {
     </div>
   );
 };
-
-export default ShareSocialModal;

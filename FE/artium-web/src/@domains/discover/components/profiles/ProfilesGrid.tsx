@@ -1,4 +1,7 @@
-import React, { useState } from "react";
+// react
+import { useState } from "react";
+
+// @domains - discover
 import { ProfileCard } from "@domains/discover/components/cards/ProfileCard";
 import {
   mockProfiles,
@@ -11,11 +14,15 @@ const buildInitialFollowState = (profiles: DiscoverProfile[]) =>
     return acc;
   }, {});
 
-export const ProfilesGrid: React.FC = () => {
+export const ProfilesGrid = () => {
+  // -- state --
   const [followingById, setFollowingById] = useState(() =>
     buildInitialFollowState(mockProfiles),
   );
 
+  // -- derived --
+
+  // -- handlers --
   const handleToggleFollow = (profileId: string) => {
     setFollowingById((prev) => ({
       ...prev,
@@ -23,8 +30,10 @@ export const ProfilesGrid: React.FC = () => {
     }));
   };
 
+  // -- render --
   return (
     <section className="mt-10">
+      {/* grid */}
       <div className="grid grid-cols-1 gap-x-4 gap-y-[28px] sm:grid-cols-2 lg:grid-cols-3 xl:grid-cols-4">
         {mockProfiles.map((profile) => (
           <ProfileCard

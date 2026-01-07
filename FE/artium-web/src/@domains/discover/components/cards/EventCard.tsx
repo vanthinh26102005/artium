@@ -1,4 +1,7 @@
-import React, { useEffect, useRef, useState } from "react";
+// react
+import { useEffect, useRef, useState } from "react";
+
+// third-party
 import {
   CheckCircle2,
   ChevronDown,
@@ -7,17 +10,19 @@ import {
   Share2,
   XCircle,
 } from "lucide-react";
+
+// @domains - discover
+import { ShareSocialModal } from "@domains/discover/components/share/ShareSocialModal";
 import {
   type DiscoverEvent,
   type EventStatus,
 } from "@domains/discover/mock/mockEvents";
-import ShareSocialModal from "@domains/discover/components/share/ShareSocialModal";
 
-interface EventCardProps {
+type EventCardProps = {
   event: DiscoverEvent;
   status: EventStatus;
   onStatusChange: (nextStatus: EventStatus) => void;
-}
+};
 
 const statusStyles: Record<EventStatus, string> = {
   going: "border-blue-200 bg-blue-100 text-blue-700",
@@ -34,6 +39,13 @@ const statusLabels: Record<EventStatus, string> = {
 };
 
 const StatusIcon = ({ status }: { status: EventStatus }) => {
+  // -- state --
+
+  // -- derived --
+
+  // -- handlers --
+
+  // -- render --
   if (status === "going") {
     return <CheckCircle2 className="h-4 w-4" />;
   }
@@ -49,16 +61,25 @@ const StatusIcon = ({ status }: { status: EventStatus }) => {
   return null;
 };
 
-export const EventCard: React.FC<EventCardProps> = ({
+export const EventCard = ({
   event,
   status,
   onStatusChange,
-}) => {
+}: EventCardProps) => {
+  // -- state --
   const [isRsvpOpen, setIsRsvpOpen] = useState(false);
   const [isShareModalOpen, setIsShareModalOpen] = useState(false);
   const rsvpRef = useRef<HTMLDivElement | null>(null);
   const shareRef = useRef<HTMLDivElement | null>(null);
+
+  // -- derived --
   const shareLink = `https://www.artium.com/event/${event.id}`;
+
+  // -- handlers --
+  const handleSelectStatus = (nextStatus: EventStatus) => {
+    onStatusChange(nextStatus);
+    setIsRsvpOpen(false);
+  };
 
   useEffect(() => {
     if (!isRsvpOpen) {
@@ -114,13 +135,10 @@ export const EventCard: React.FC<EventCardProps> = ({
     };
   }, [isShareModalOpen]);
 
-  const handleSelectStatus = (nextStatus: EventStatus) => {
-    onStatusChange(nextStatus);
-    setIsRsvpOpen(false);
-  };
-
+  // -- render --
   return (
     <article className="rounded-2xl border border-slate-200 bg-white shadow-[0_6px_16px_rgba(15,23,42,0.08)]">
+      {/* cover */}
       <div className="relative overflow-hidden rounded-t-2xl">
         {event.imageUrl ? (
           <img
@@ -132,6 +150,8 @@ export const EventCard: React.FC<EventCardProps> = ({
         ) : (
           <div className="aspect-video w-full bg-linear-to-br from-slate-100 via-slate-200 to-slate-100" />
         )}
+
+        {/* date badge */}
         <div className="absolute right-4 top-4 flex flex-col items-center rounded-xl border border-slate-200 bg-white px-2 py-1 shadow-sm">
           <span className="rounded-full bg-blue-600 px-2 py-0.5 text-[10px] font-semibold uppercase text-white">
             {event.month}
@@ -141,19 +161,29 @@ export const EventCard: React.FC<EventCardProps> = ({
           </span>
         </div>
       </div>
+
+      {/* details */}
       <div className="space-y-3 px-4 pb-4 pt-3">
+        {/* meta */}
         <div className="text-xs text-slate-500">
           {event.location} | {event.startTime}
         </div>
+
+        {/* title */}
         <h3 className="text-base font-semibold text-slate-900">
           {event.title}
         </h3>
+
+        {/* attendees */}
         {typeof event.attendees === "number" ? (
           <div className="text-xs text-slate-500">
             {event.attendees} attendee{event.attendees === 1 ? "" : "s"}
           </div>
         ) : null}
+
+        {/* actions */}
         <div className="relative z-10 flex items-center gap-2 pt-2">
+          {/* rsvp */}
           <div className="relative flex-1" ref={rsvpRef}>
             <button
               type="button"
@@ -161,8 +191,7 @@ export const EventCard: React.FC<EventCardProps> = ({
                 setIsShareModalOpen(false);
                 setIsRsvpOpen((prev) => !prev);
               }}
-              className={`inline-flex w-full items-center justify-center gap-2 rounded-full border px-4 py-2 text-sm font-semibold ${statusStyles[status]
-                }`}
+              className={`inline-flex w-full items-center justify-center gap-2 rounded-full border px-4 py-2 text-sm font-semibold ${statusStyles[status]}`}
             >
               <StatusIcon status={status} />
               {statusLabels[status]}
@@ -170,6 +199,7 @@ export const EventCard: React.FC<EventCardProps> = ({
             </button>
             {isRsvpOpen ? (
               <div className="absolute left-0 top-full z-30 mt-2 w-full min-w-45 rounded-xl border border-slate-200 bg-white p-2 shadow-lg">
+                {/* rsvp menu */}
                 {([
                   { value: "going", label: "Going" },
                   { value: "maybe", label: "Maybe" },
@@ -190,6 +220,8 @@ export const EventCard: React.FC<EventCardProps> = ({
               </div>
             ) : null}
           </div>
+
+          {/* invite */}
           <button
             type="button"
             className="inline-flex flex-1 items-center justify-center gap-2 rounded-full border border-slate-200 bg-white px-4 py-2 text-sm font-semibold text-slate-700"
@@ -197,6 +229,8 @@ export const EventCard: React.FC<EventCardProps> = ({
             <Mail className="h-4 w-4" />
             Invite
           </button>
+
+          {/* share */}
           <div className="relative" ref={shareRef}>
             <button
               type="button"

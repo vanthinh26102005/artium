@@ -1,21 +1,32 @@
-import React, { useState } from "react";
+// react
+import { useState } from "react";
+
+// third-party
 import { MapPin } from "lucide-react";
+
+// @domains - discover
 import { ChangeLocationModal } from "@domains/discover/components/nearby/ChangeLocationModal";
 import { useNearbyLocation } from "@domains/discover/state/useNearbyLocation";
 
-export const NearbySection: React.FC = () => {
+export const NearbySection = () => {
+  // -- state --
   const { placeName, radiusMiles, setPlaceName, setRadiusMiles } =
     useNearbyLocation();
   const [isModalOpen, setIsModalOpen] = useState(false);
 
+  // -- derived --
+
+  // -- handlers --
   const handleApply = (next: { location: string; radiusMiles: number }) => {
     setPlaceName(next.location);
     setRadiusMiles(next.radiusMiles);
     setIsModalOpen(false);
   };
 
+  // -- render --
   return (
     <section className="mt-6 space-y-6">
+      {/* location */}
       <button
         type="button"
         onClick={() => setIsModalOpen(true)}
@@ -30,10 +41,12 @@ export const NearbySection: React.FC = () => {
         <span className="text-sm font-semibold text-blue-600">Change</span>
       </button>
 
+      {/* map placeholder */}
       <div className="flex h-[320px] w-full items-center justify-center rounded-2xl border border-dashed border-slate-200 bg-slate-50 text-sm text-slate-500">
         Nearby results will appear here.
       </div>
 
+      {/* modal */}
       <ChangeLocationModal
         isOpen={isModalOpen}
         onClose={() => setIsModalOpen(false)}

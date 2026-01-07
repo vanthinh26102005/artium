@@ -1,4 +1,7 @@
-import React, { useState } from "react";
+// react
+import { useState } from "react";
+
+// @domains - discover
 import { EventCard } from "@domains/discover/components/cards/EventCard";
 import {
   mockEvents,
@@ -11,9 +14,13 @@ const buildInitialStatuses = () =>
     return acc;
   }, {});
 
-export const EventsGrid: React.FC = () => {
+export const EventsGrid = () => {
+  // -- state --
   const [statusById, setStatusById] = useState(buildInitialStatuses);
 
+  // -- derived --
+
+  // -- handlers --
   const handleStatusChange = (eventId: string, nextStatus: EventStatus) => {
     setStatusById((prev) => ({
       ...prev,
@@ -21,8 +28,10 @@ export const EventsGrid: React.FC = () => {
     }));
   };
 
+  // -- render --
   return (
     <section className="mt-6">
+      {/* grid */}
       <div className="grid grid-cols-1 gap-x-4 gap-y-[28px] sm:grid-cols-2 lg:grid-cols-3 xl:grid-cols-4">
         {mockEvents.map((event) => (
           <EventCard

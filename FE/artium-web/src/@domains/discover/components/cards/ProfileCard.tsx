@@ -1,18 +1,23 @@
-import React from "react";
+// third-party
 import { MapPin, Tag } from "lucide-react";
+
+// @domains - discover
 import { type DiscoverProfile } from "@domains/discover/mock/mockProfiles";
 
-interface ProfileCardProps {
+type ProfileCardProps = {
   profile: DiscoverProfile;
   isFollowing: boolean;
   onToggleFollow: () => void;
-}
+};
 
-export const ProfileCard: React.FC<ProfileCardProps> = ({
+export const ProfileCard = ({
   profile,
   isFollowing,
   onToggleFollow,
-}) => {
+}: ProfileCardProps) => {
+  // -- state --
+
+  // -- derived --
   const collageImages = profile.collage;
   const extendedCollage = [
     ...collageImages,
@@ -24,13 +29,19 @@ export const ProfileCard: React.FC<ProfileCardProps> = ({
   ];
   const [primaryImage, smallOne, smallTwo, smallThree] = extendedCollage;
 
+  // -- handlers --
+
+  // -- render --
   return (
     <div className="relative rounded-2xl border border-slate-200 bg-white px-5 pb-5 pt-12 shadow-[0_6px_16px_rgba(15,23,42,0.08)]">
+      {/* avatar */}
       <img
         src={profile.avatarUrl}
         alt={profile.fullName}
         className="absolute left-5 -top-7 h-16 w-16 rounded-full border border-slate-200 bg-white object-cover shadow-sm"
       />
+
+      {/* follow */}
       <button
         type="button"
         onClick={onToggleFollow}
@@ -51,6 +62,8 @@ export const ProfileCard: React.FC<ProfileCardProps> = ({
         )}
         {isFollowing ? "Following" : "Follow"}
       </button>
+
+      {/* info */}
       <div className="space-y-2">
         <div className="flex items-center gap-2">
           <h3 className="text-lg font-semibold text-slate-900">
@@ -81,7 +94,10 @@ export const ProfileCard: React.FC<ProfileCardProps> = ({
           </span>
         </div>
       </div>
+
+      {/* collage */}
       <div className="mt-6 grid grid-cols-3 grid-rows-2 gap-3">
+        {/* collage - primary */}
         <div className="col-span-1 row-span-2 overflow-hidden rounded-2xl border border-slate-100 bg-slate-100">
           <img
             src={primaryImage}
@@ -90,6 +106,7 @@ export const ProfileCard: React.FC<ProfileCardProps> = ({
             className="h-full w-full object-cover"
           />
         </div>
+        {/* collage - row 1 */}
         <div className="overflow-hidden rounded-2xl border border-slate-100 bg-slate-100">
           <img
             src={smallOne}
@@ -98,6 +115,7 @@ export const ProfileCard: React.FC<ProfileCardProps> = ({
             className="h-full w-full object-cover"
           />
         </div>
+        {/* collage - row 1 */}
         <div className="overflow-hidden rounded-2xl border border-slate-100 bg-slate-100">
           <img
             src={smallTwo}
@@ -106,6 +124,7 @@ export const ProfileCard: React.FC<ProfileCardProps> = ({
             className="h-full w-full object-cover"
           />
         </div>
+        {/* collage - row 2 */}
         <div className="overflow-hidden rounded-2xl border border-slate-100 bg-slate-100">
           <img
             src={smallThree}
@@ -114,6 +133,7 @@ export const ProfileCard: React.FC<ProfileCardProps> = ({
             className="h-full w-full object-cover"
           />
         </div>
+        {/* see more */}
         <div className="flex items-center justify-center rounded-2xl border border-slate-200 bg-slate-300/70 text-sm font-semibold text-white">
           + See More
         </div>

@@ -1,12 +1,14 @@
-import React from "react";
+// third-party
 import { Camera, Search, SlidersHorizontal } from "lucide-react";
+
+// @domains - discover
 import { type DiscoverTabKey } from "@domains/discover/constants/discoverTabs";
 import {
   DISCOVER_TOOLBAR_CONFIG,
   IMAGE_SEARCH_PLACEHOLDER,
 } from "@domains/discover/constants/discoverToolbarConfig";
 
-interface DiscoverToolbarProps {
+type DiscoverToolbarProps = {
   activeTabKey: DiscoverTabKey;
   searchQuery: string;
   onSearchChange: (value: string) => void;
@@ -14,9 +16,9 @@ interface DiscoverToolbarProps {
   onToggleImageSearch: () => void;
   openFilters: boolean;
   onToggleFilters: () => void;
-}
+};
 
-export const DiscoverToolbar: React.FC<DiscoverToolbarProps> = ({
+export const DiscoverToolbar = ({
   activeTabKey,
   searchQuery,
   onSearchChange,
@@ -24,17 +26,24 @@ export const DiscoverToolbar: React.FC<DiscoverToolbarProps> = ({
   onToggleImageSearch,
   openFilters,
   onToggleFilters,
-}) => {
+}: DiscoverToolbarProps) => {
+  // -- state --
+
+  // -- derived --
   const config = DISCOVER_TOOLBAR_CONFIG[activeTabKey];
   const isArtworksTab = activeTabKey === "artworks";
   const isImageSearchActive = isArtworksTab && isImageSearch;
   const shouldShowSearch = !config.hideSearch;
-  const shouldShowFilters = Boolean(config.filtersEnabled) && !isImageSearchActive;
+  const shouldShowFilters =
+    Boolean(config.filtersEnabled) && !isImageSearchActive;
   const showCamera = isArtworksTab;
   const placeholder = isImageSearchActive
     ? IMAGE_SEARCH_PLACEHOLDER
     : config.placeholder;
 
+  // -- handlers --
+
+  // -- render --
   if (!shouldShowSearch && !shouldShowFilters) {
     return null;
   }
@@ -44,6 +53,7 @@ export const DiscoverToolbar: React.FC<DiscoverToolbarProps> = ({
       <div className="flex flex-col items-start gap-4 sm:flex-row lg:justify-end sm:gap-3">
         {shouldShowSearch ? (
           <label className="flex h-[43px] w-full items-center gap-2 rounded-full border border-slate-200 bg-white px-3 text-sm text-slate-700 shadow-sm transition focus-within:border-slate-300 focus-within:ring-2 focus-within:ring-slate-200 sm:w-[320px] md:w-[420px] lg:w-[460px] xl:w-[500px]">
+            {/* search */}
             <Search className="h-4 w-4 text-slate-500" />
             <input
               type="text"
@@ -69,6 +79,7 @@ export const DiscoverToolbar: React.FC<DiscoverToolbarProps> = ({
                     : "border-transparent text-slate-500 hover:text-slate-700"
                 }`}
               >
+                {/* image search */}
                 <Camera className="h-4 w-4" />
               </button>
             ) : null}
@@ -76,6 +87,7 @@ export const DiscoverToolbar: React.FC<DiscoverToolbarProps> = ({
         ) : null}
         {shouldShowFilters ? (
           <div className="relative flex justify-end sm:justify-start">
+            {/* filters */}
             <button
               type="button"
               onClick={onToggleFilters}
@@ -86,6 +98,7 @@ export const DiscoverToolbar: React.FC<DiscoverToolbarProps> = ({
             </button>
             {openFilters ? (
               <div className="absolute right-0 top-full mt-3 w-64 rounded-2xl border border-slate-200 bg-white p-4 text-sm text-slate-600 shadow-lg">
+                {/* filters panel */}
                 Filters (coming soon)
               </div>
             ) : null}

@@ -1,6 +1,14 @@
+// react
 import { useEffect } from "react";
+
+// next
+import dynamic from "next/dynamic";
 import { useRouter } from "next/router";
+
+// internal - components
 import { Metadata } from "@/components/SEO/Metadata";
+
+// @domains - discover
 import { ArtworksGrid } from "@domains/discover/components/artworks/ArtworksGrid";
 import { DiscoverTabs } from "@domains/discover/components/DiscoverTabs";
 import { DiscoverToolbar } from "@domains/discover/components/DiscoverToolbar";
@@ -8,7 +16,6 @@ import { EventsGrid } from "@domains/discover/components/events/EventsGrid";
 import { InspireGrid } from "@domains/discover/components/inspire/InspireGrid";
 import { MomentsGrid } from "@domains/discover/components/moments/MomentsGrid";
 import { ProfilesGrid } from "@domains/discover/components/profiles/ProfilesGrid";
-import dynamic from "next/dynamic";
 import {
   DISCOVER_TABS,
   type DiscoverTabKey,
@@ -29,11 +36,8 @@ const isValidTabKey = (value: string): value is DiscoverTabKey =>
   DISCOVER_TABS.some((tab) => tab.key === value);
 
 export const DiscoverPage = () => {
+  // -- state --
   const router = useRouter();
-  const tabParam = typeof router.query.tab === "string" ? router.query.tab : "";
-  const activeTabKey = isValidTabKey(tabParam) ? tabParam : DEFAULT_TAB_KEY;
-  const activeTab =
-    DISCOVER_TABS.find((tab) => tab.key === activeTabKey) ?? DISCOVER_TABS[0];
   const {
     searchQuery,
     setSearchQuery,
@@ -42,6 +46,32 @@ export const DiscoverPage = () => {
     openFilters,
     setOpenFilters,
   } = useDiscoverState();
+
+  // -- derived --
+  const tabParam = typeof router.query.tab === "string" ? router.query.tab : "";
+  const activeTabKey = isValidTabKey(tabParam) ? tabParam : DEFAULT_TAB_KEY;
+  const activeTab =
+    DISCOVER_TABS.find((tab) => tab.key === activeTabKey) ?? DISCOVER_TABS[0];
+
+  // -- handlers --
+  const handleTabChange = (nextTab: DiscoverTabKey) => {
+    if (nextTab === activeTabKey) {
+      return;
+    }
+
+    void router.push(
+      {
+        pathname: router.pathname,
+        query: { ...router.query, tab: nextTab },
+      },
+      undefined,
+      { shallow: true, scroll: false },
+    );
+  };
+
+  const handleToggleFilterPanel = () => {
+    setOpenFilters((prev) => !prev);
+  };
 
   useEffect(() => {
     if (!router.isReady) {
@@ -62,29 +92,12 @@ export const DiscoverPage = () => {
     );
   }, [router.isReady, router.pathname, router.query, tabParam]);
 
-  const handleTabChange = (nextTab: DiscoverTabKey) => {
-    if (nextTab === activeTabKey) {
-      return;
-    }
-
-    void router.push(
-      {
-        pathname: router.pathname,
-        query: { ...router.query, tab: nextTab },
-      },
-      undefined,
-      { shallow: true, scroll: false },
-    );
-  };
-
-  const handleToggleFilterPanel = () => {
-    setOpenFilters((prev) => !prev);
-  };
-
+  // -- render --
   return (
     <>
       <Metadata title="Discover | Artium" />
       <div className="w-full pb-25 pt-1">
+        {/* header */}
         <div className="grid grid-cols-1 gap-4 py-3 xl:grid-cols-[1fr_auto] xl:items-center">
           <DiscoverTabs
             activeTabKey={activeTabKey}
@@ -100,19 +113,47 @@ export const DiscoverPage = () => {
             onToggleFilters={handleToggleFilterPanel}
           />
         </div>
+
+        {/* tab content */}
         {activeTabKey === "top-picks" ? (
-          <TopPicksMasonry />
+          <>
+            {/* top picks */}
+            <TopPicksMasonry />
+          </>
         ) : null}
         {activeTabKey === "artworks" ? (
-          <ArtworksGrid
-            isImageSearch={isImageSearch}
-            onExitImageSearch={() => setIsImageSearch(false)}
-          />
+          <>
+            {/* artworks */}
+            <ArtworksGrid
+              isImageSearch={isImageSearch}
+              onExitImageSearch={() => setIsImageSearch(false)}
+            />
+          </>
         ) : null}
-        {activeTabKey === "profiles" ? <ProfilesGrid /> : null}
-        {activeTabKey === "moments" ? <MomentsGrid /> : null}
-        {activeTabKey === "events" ? <EventsGrid /> : null}
-        {activeTabKey === "get-inspired" ? <InspireGrid /> : null}
+        {activeTabKey === "profiles" ? (
+          <>
+            {/* profiles */}
+            <ProfilesGrid />
+          </>
+        ) : null}
+        {activeTabKey === "moments" ? (
+          <>
+            {/* moments */}
+            <MomentsGrid />
+          </>
+        ) : null}
+        {activeTabKey === "events" ? (
+          <>
+            {/* events */}
+            <EventsGrid />
+          </>
+        ) : null}
+        {activeTabKey === "get-inspired" ? (
+          <>
+            {/* get inspired */}
+            <InspireGrid />
+          </>
+        ) : null}
         {activeTabKey !== "top-picks" &&
         activeTabKey !== "artworks" &&
         activeTabKey !== "profiles" &&
@@ -120,6 +161,7 @@ export const DiscoverPage = () => {
         activeTabKey !== "events" &&
         activeTabKey !== "get-inspired" ? (
           <section className="mt-8">
+            {/* placeholder */}
             <h2 className="text-xl font-semibold text-slate-900">
               {activeTab.label}
             </h2>
