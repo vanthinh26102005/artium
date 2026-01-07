@@ -93,12 +93,12 @@ export const DiscoverToolbar = ({
   }
 
   return (
-    <div className="sticky top-[80px] z-20 w-full bg-white xl:w-auto">
+    <div className="sticky top-20 z-20 w-full bg-white xl:w-auto">
       <div className="flex flex-col items-start gap-4 sm:flex-row lg:justify-end sm:gap-3">
         {shouldShowSearch ? (
-          <div ref={searchContainerRef} className="relative w-full sm:w-[320px] md:w-[420px] lg:w-[460px] xl:w-[500px]">
+          <div ref={searchContainerRef} className="relative w-full sm:w-80 md:w-105 lg:w-115 xl:w-125">
             <form onSubmit={handleSearchSubmit}>
-              <label className="flex h-[43px] w-full items-center gap-2 rounded-full border border-slate-200 bg-white px-3 text-sm text-slate-700 shadow-sm transition focus-within:border-slate-300 focus-within:ring-2 focus-within:ring-slate-200">
+              <label className="flex h-10.75 w-full items-center gap-2 rounded-full border border-slate-200 bg-white px-3 text-sm text-slate-700 shadow-sm transition focus-within:border-slate-300 focus-within:ring-2 focus-within:ring-slate-200">
                 {/* search */}
                 <Search className="h-4 w-4 text-slate-500" />
                 <input
@@ -155,7 +155,7 @@ export const DiscoverToolbar = ({
             <button
               type="button"
               onClick={onToggleFilters}
-              className="inline-flex h-[43px] items-center gap-2 rounded-full border border-slate-200 bg-white px-3 text-sm font-medium text-slate-700 shadow-sm transition hover:border-slate-300"
+              className="inline-flex h-10.75 items-center gap-2 rounded-full border border-slate-200 bg-white px-3 text-sm font-medium text-slate-700 shadow-sm transition hover:border-slate-300"
             >
               <SlidersHorizontal className="h-4 w-4" />
               Filters

@@ -36,7 +36,7 @@ export const MomentCard = ({ moment }: MomentCardProps) => {
   return (
     <article className="overflow-hidden rounded-2xl border border-slate-200 bg-white shadow-[0_6px_16px_rgba(15,23,42,0.08)]">
       {/* thumbnail */}
-      <div className="relative aspect-[4/5] w-full bg-slate-100">
+      <div className="relative aspect-4/5 w-full bg-slate-100">
         <img
           src={thumbnail}
           alt={moment.caption}

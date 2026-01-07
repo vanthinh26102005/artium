@@ -168,7 +168,7 @@ export const SearchDropdown = ({
 
           {/* Call to Action Banner */}
           {hasContent && (
-            <div className="mt-6 rounded-2xl bg-gradient-to-r from-green-100 to-emerald-100 p-6 text-center">
+            <div className="mt-6 rounded-2xl bg-linear-to-r from-green-100 to-emerald-100 p-6 text-center">
               <p className="text-sm text-slate-800">
                 Ready to fill your blank wall? Take our{" "}
                 <a href="/quiz" className="font-semibold text-blue-600 hover:underline">
