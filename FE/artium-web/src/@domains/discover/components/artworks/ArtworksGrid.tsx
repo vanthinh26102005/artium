@@ -1,10 +1,17 @@
+// third-party
+import { Masonry } from "masonic";
+
 // @domains - discover
 import { DiscoveryArtworkCard } from "@domains/discover/components/cards/DiscoveryArtworkCard";
-import { mockArtworks } from "@domains/discover/mock/mockArtworks";
+import { mockArtworks, type DiscoverArtwork } from "@domains/discover/mock/mockArtworks";
 
 type ArtworksGridProps = {
   isImageSearch: boolean;
   onExitImageSearch: () => void;
+};
+
+const MasonryCard = ({ data }: { data: DiscoverArtwork }) => {
+  return <DiscoveryArtworkCard artwork={data} />;
 };
 
 export const ArtworksGrid = ({
@@ -44,13 +51,22 @@ export const ArtworksGrid = ({
   }
 
   return (
-    <section className="mt-6">
-      {/* grid */}
-      <div className="grid grid-cols-1 gap-4 sm:grid-cols-2 md:grid-cols-3 lg:grid-cols-4 xl:grid-cols-5 2xl:grid-cols-6">
-        {mockArtworks.map((artwork) => (
-          <DiscoveryArtworkCard key={artwork.id} artwork={artwork} />
-        ))}
-      </div>
-    </section>
+    <div className="mt-6">
+      {/* masonry */}
+      <Masonry
+        items={mockArtworks}
+        columnWidth={160}
+        columnGutter={16}
+        rowGutter={16}
+        overscanBy={2}
+        maxColumnCount={6}
+        scrollFps={12}
+        render={MasonryCard}
+        itemKey={(item) => item.id}
+        className="w-full"
+        ssrWidth={1200}
+        ssrHeight={800}
+      />
+    </div>
   );
 };

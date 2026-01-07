@@ -32,7 +32,7 @@ export const ArtworkThumbnailCard = ({
       <div className="overflow-hidden rounded-2xl border border-slate-200 bg-white shadow-[0_6px_16px_rgba(15,23,42,0.08)] transition duration-200 ease-out group-hover:-translate-y-0.5 group-hover:shadow-[0_10px_24px_rgba(15,23,42,0.12)]">
         {/* media */}
         <div
-          className="w-full bg-slate-100"
+          className="relative w-full bg-slate-100"
           style={{ height: artwork.height }}
         >
           <img
@@ -41,6 +41,15 @@ export const ArtworkThumbnailCard = ({
             loading="lazy"
             className="h-full w-full object-cover"
           />
+
+          {/* trending badge */}
+          {artwork.badges.trending && (
+            <div className="absolute bottom-3 left-3">
+              <span className="inline-flex rounded-full bg-green-100 px-3 py-1 text-xs font-semibold uppercase tracking-wide text-green-700">
+                Trending
+              </span>
+            </div>
+          )}
         </div>
 
         {/* details */}
@@ -61,11 +70,11 @@ export const ArtworkThumbnailCard = ({
               className="h-6 w-6 rounded-full border border-white object-cover"
             />
             <span className="font-medium">@{artwork.username}</span>
-            {artwork.badges.trending ? (
-              <span className="ml-1 inline-flex items-center rounded-full bg-emerald-100 px-2 py-0.5 text-[10px] font-semibold uppercase tracking-wide text-emerald-700">
-                Trending
-              </span>
-            ) : null}
+            <img
+              src="/images/discover/verified-icon.svg"
+              alt="Verified"
+              className="h-4 w-4"
+            />
           </div>
 
           {/* title */}

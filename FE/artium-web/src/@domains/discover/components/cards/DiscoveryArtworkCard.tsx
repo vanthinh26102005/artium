@@ -26,6 +26,11 @@ export const DiscoveryArtworkCard = ({
     : priceFormatter.format(artwork.price);
   const priceDotClass = artwork.isSold ? "bg-slate-400" : "bg-blue-500";
 
+  // Calculate dynamic height based on image dimensions if available
+  const imageHeight = artwork.imageMediumHeight && artwork.imageMediumWidth
+    ? (artwork.imageMediumHeight / artwork.imageMediumWidth) * 160 // 160 is columnWidth
+    : 160; // fallback to square
+
   // -- handlers --
   const handleClick = () => {
     void router.push(`/artworks/${artwork.id}`);
@@ -41,7 +46,10 @@ export const DiscoveryArtworkCard = ({
     >
       <div className="overflow-hidden rounded-2xl border border-slate-200 bg-white shadow-[0_6px_16px_rgba(15,23,42,0.08)] transition duration-200 ease-out group-hover:-translate-y-0.5 group-hover:shadow-[0_10px_24px_rgba(15,23,42,0.12)]">
         {/* media */}
-        <div className="aspect-square w-full bg-slate-100">
+        <div
+          className="w-full bg-slate-100"
+          style={{ height: imageHeight }}
+        >
           <img
             src={artwork.imageMedium}
             alt={artwork.title}
