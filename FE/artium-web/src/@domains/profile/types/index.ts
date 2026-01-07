@@ -47,9 +47,28 @@ export interface ProfileMoodboard {
   isPrivate?: boolean;
 }
 
+export interface ProfileAbout {
+  biography: string;
+  websiteUrl: string;
+  instagram: string;
+  twitter: string;
+  profileCategories: string[];
+  roles: string[];
+  artisticVibes: string[];
+  artisticValues: string[];
+  artisticMediums: string[];
+  connectionAffiliations: string;
+  connectionSeenAt: string;
+  connectionCurrently: string;
+  inspireVibes: string[];
+  inspireValues: string[];
+  inspireMediums: string[];
+}
+
 export interface ProfileOverviewData {
   user: ProfileUser;
   stats: ProfileStats;
+  about: ProfileAbout;
   artworks: ProfileArtwork[];
   moments: ProfileMoment[];
   moodboards: ProfileMoodboard[];

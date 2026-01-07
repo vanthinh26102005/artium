@@ -20,6 +20,25 @@ export const profileOverviewData: ProfileOverviewData = {
     worksSold: 999000,
     testimonials: 999000,
   },
+  about: {
+    biography:
+      "Tara Kasenda, born in 1990, is an Indonesian visual artist who explores various mediums, including oil, installation, print, sculpture, and new media, all while embracing the concept of color within the realm of traditional painting conventions.",
+    websiteUrl: "https://cohart.com",
+    instagram: "instagram.com/tara.kasenda",
+    twitter: "x.com/tara.kasenda",
+    profileCategories: ["Artist", "Collector"],
+    roles: ["Curator", "Designer"],
+    artisticVibes: ["Joyful", "Dreamy", "Expressive", "Peaceful"],
+    artisticValues: ["Cultural Heritage", "Pride", "Feminism"],
+    artisticMediums: ["Illustration", "Painting", "Installation", "Mixed Media"],
+    connectionAffiliations: "Artereal Gallery, Officedog Productions",
+    connectionSeenAt:
+      "NGV Australia 2020\nArtereal Gallery\n4A Centre of Contemporary Asian Art\nUniversity of New South Wales",
+    connectionCurrently: "Building my next collaboration project (stay tuned!).",
+    inspireVibes: ["Joyful", "Dreamy", "Romantic"],
+    inspireValues: ["Cultural Heritage", "Human Experiences", "Feminism"],
+    inspireMediums: ["Illustration", "Painting", "Installation", "Performance Art"],
+  },
   artworks: [
     {
       id: "p1",
