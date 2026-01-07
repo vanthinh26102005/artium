@@ -32,7 +32,12 @@ export const ProfilePageView = ({ username: _username }: ProfilePageViewProps) =
       case "moments":
         return <MomentsSection moments={profileData.moments} showSeeAll={false} />;
       case "moodboards":
-        return <MoodboardsSection moodboards={profileData.moodboards} />;
+        return (
+          <MoodboardsSection
+            moodboards={profileData.moodboards}
+            detailBaseHref={`${baseHref}/moodboards`}
+          />
+        );
       case "overview":
       default:
         return (
@@ -50,6 +55,7 @@ export const ProfilePageView = ({ username: _username }: ProfilePageViewProps) =
             <MoodboardsSection
               moodboards={profileData.moodboards}
               seeAllHref={`${baseHref}/moodboards`}
+              detailBaseHref={`${baseHref}/moodboards`}
             />
           </div>
         );

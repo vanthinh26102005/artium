@@ -39,9 +39,11 @@ export interface ProfileMoodboard {
   id: string;
   title: string;
   author: string;
+  authorAvatarUrl?: string;
   featuredArtist?: string;
   coverUrl: string;
   secondaryCoverUrl?: string;
+  artworkCoverUrls?: string[];
   isPrivate?: boolean;
 }
 
