@@ -23,6 +23,15 @@ export interface FormValues {
   connectionAffiliations: string;
   connectionSeenAt: string;
   connectionCurrently: string;
+  inspireVibes: string[];
+  inspireValues: string[];
+  inspireMediums: string[];
+  bankName: string;
+  bankAccountHolder: string;
+  bankAccountNumber: string;
+  bankBranch: string;
+  bankSwiftCode: string;
+  bankAddress: string;
 }
 
 export type FormErrors = Partial<Record<keyof FormValues, string>>;

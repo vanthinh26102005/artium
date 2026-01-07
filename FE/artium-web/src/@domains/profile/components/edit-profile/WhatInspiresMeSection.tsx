@@ -1,0 +1,134 @@
+import { getChipClasses } from "@domains/profile/components/edit-profile/editProfileStyles";
+import type { FormValues } from "@domains/profile/types/editProfile";
+
+const INSPIRE_VIBES_OPTIONS = [
+  "Joyful",
+  "Vibrant",
+  "Dreamy",
+  "Peaceful",
+  "Expressive",
+  "Romantic",
+  "Moody",
+  "Vintage",
+  "Natural",
+  "Bold",
+  "Avant Garde",
+  "Minimalist",
+  "Classic",
+];
+const INSPIRE_VALUES_OPTIONS = [
+  "Pride",
+  "Cultural Heritage",
+  "Equity",
+  "Futurism",
+  "Environment",
+  "Feminism",
+  "Human Experiences",
+  "Escapism",
+  "Social Awareness",
+];
+const INSPIRE_MEDIUM_OPTIONS = [
+  "Painting",
+  "Drawing",
+  "Illustration",
+  "Immersive",
+  "Digital",
+  "Prints",
+  "Video",
+  "Photography",
+  "Sculpture",
+  "Installation",
+  "Public Art",
+  "Collage",
+  "Mixed Media",
+  "Performance Art",
+];
+
+interface WhatInspiresMeSectionProps {
+  formValues: FormValues;
+  onUpdateField: (field: keyof FormValues, value: FormValues[keyof FormValues]) => void;
+}
+
+export const WhatInspiresMeSection = ({
+  formValues,
+  onUpdateField,
+}: WhatInspiresMeSectionProps) => {
+  const toggleSelection = (current: string[] | undefined, value: string) => {
+    const safeCurrent = current ?? [];
+    return safeCurrent.includes(value)
+      ? safeCurrent.filter((item) => item !== value)
+      : [...safeCurrent, value];
+  };
+
+  return (
+    <section className="rounded-3xl border border-slate-200 bg-white p-6 shadow-sm">
+      <h2 className="text-sm font-semibold uppercase tracking-[0.2em] text-slate-400">
+        What Inspires Me
+      </h2>
+
+      <div className="mt-6 space-y-6">
+        <div>
+          <p className="text-xs font-semibold uppercase tracking-[0.2em] text-slate-400">Vibes</p>
+          <div className="mt-3 flex flex-wrap gap-2">
+            {INSPIRE_VIBES_OPTIONS.map((option) => (
+              <button
+                key={option}
+                type="button"
+                onClick={() =>
+                  onUpdateField("inspireVibes", toggleSelection(formValues.inspireVibes, option))
+                }
+                className={getChipClasses((formValues.inspireVibes ?? []).includes(option))}
+              >
+                {option}
+              </button>
+            ))}
+          </div>
+        </div>
+
+        <div>
+          <p className="text-xs font-semibold uppercase tracking-[0.2em] text-slate-400">Values</p>
+          <div className="mt-3 flex flex-wrap gap-2">
+            {INSPIRE_VALUES_OPTIONS.map((option) => (
+              <button
+                key={option}
+                type="button"
+                onClick={() =>
+                  onUpdateField(
+                    "inspireValues",
+                    toggleSelection(formValues.inspireValues, option),
+                  )
+                }
+                className={getChipClasses((formValues.inspireValues ?? []).includes(option))}
+              >
+                {option}
+              </button>
+            ))}
+          </div>
+        </div>
+
+        <div>
+          <p className="text-xs font-semibold uppercase tracking-[0.2em] text-slate-400">
+            Medium
+          </p>
+          <div className="mt-3 flex flex-wrap gap-2">
+            {INSPIRE_MEDIUM_OPTIONS.map((option) => (
+              <button
+                key={option}
+                type="button"
+                onClick={() =>
+                  onUpdateField(
+                    "inspireMediums",
+                    toggleSelection(formValues.inspireMediums, option),
+                  )
+                }
+                className={getChipClasses((formValues.inspireMediums ?? []).includes(option))}
+              >
+                {option}
+              </button>
+            ))}
+          </div>
+        </div>
+      </div>
+    </section>
+  );
+};

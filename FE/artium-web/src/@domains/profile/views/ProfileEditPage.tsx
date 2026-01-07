@@ -11,9 +11,11 @@ import { Metadata } from "@/components/SEO/Metadata";
 import { AboutMeSection } from "@domains/profile/components/edit-profile/AboutMeSection";
 import { ArtisticDirectionSection } from "@domains/profile/components/edit-profile/ArtisticDirectionSection";
 import { ArtWorldConnectionSection } from "@domains/profile/components/edit-profile/ArtWorldConnectionSection";
+import { BankDetailsSection } from "@domains/profile/components/edit-profile/BankDetailsSection";
 import { BasicInformationSection } from "@domains/profile/components/edit-profile/BasicInformationSection";
 import { EditProfileHeader } from "@domains/profile/components/edit-profile/EditProfileHeader";
 import { SaveStatusToast } from "@domains/profile/components/edit-profile/SaveStatusToast";
+import { WhatInspiresMeSection } from "@domains/profile/components/edit-profile/WhatInspiresMeSection";
 import { profileOverviewData } from "@domains/profile/constants/mockProfileData";
 import { useProfileDraftData } from "@domains/profile/hooks/useProfileDraftData";
 import type { FormErrors, FormValues } from "@domains/profile/types/editProfile";
@@ -62,6 +64,15 @@ const buildInitialValues = (user: ProfileUser, resolvedUsername: string): FormVa
     connectionAffiliations: "",
     connectionSeenAt: "",
     connectionCurrently: "",
+    inspireVibes: [],
+    inspireValues: [],
+    inspireMediums: [],
+    bankName: "",
+    bankAccountHolder: "",
+    bankAccountNumber: "",
+    bankBranch: "",
+    bankSwiftCode: "",
+    bankAddress: "",
   };
 };
 
@@ -259,30 +270,32 @@ const ProfileEditForm = ({ initialValues }: ProfileEditFormProps) => {
         <form onSubmit={handleSubmit} className="container py-8 lg:py-10">
           <EditProfileHeader isDirty={isDirty} isSaving={isSaving} />
 
-          <div className="mt-6 grid items-start gap-6 lg:grid-cols-2">
-            <BasicInformationSection
-              formValues={formValues}
-              errors={errors}
-              showErrors={showErrors}
-              onUpdateField={updateField}
-              avatarSrc={avatarSrc}
-              avatarInputRef={avatarInputRef}
-              onAvatarPick={handleAvatarPick}
-              onAvatarRemove={handleAvatarRemove}
-              onAvatarChange={handleAvatarChange}
-            />
-
-            <AboutMeSection
-              formValues={formValues}
-              errors={errors}
-              showErrors={showErrors}
-              onUpdateField={updateField}
-            />
-          </div>
-
-          <div className="mt-6 grid items-start gap-6 lg:grid-cols-2">
-            <ArtisticDirectionSection formValues={formValues} onUpdateField={updateField} />
-            <ArtWorldConnectionSection formValues={formValues} onUpdateField={updateField} />
+          <div className="mt-6 flex flex-col gap-6 lg:grid lg:grid-cols-2 lg:gap-6">
+            <div className="space-y-6">
+              <BasicInformationSection
+                formValues={formValues}
+                errors={errors}
+                showErrors={showErrors}
+                onUpdateField={updateField}
+                avatarSrc={avatarSrc}
+                avatarInputRef={avatarInputRef}
+                onAvatarPick={handleAvatarPick}
+                onAvatarRemove={handleAvatarRemove}
+                onAvatarChange={handleAvatarChange}
+              />
+              <ArtisticDirectionSection formValues={formValues} onUpdateField={updateField} />
+              <WhatInspiresMeSection formValues={formValues} onUpdateField={updateField} />
+            </div>
+            <div className="space-y-6">
+              <AboutMeSection
+                formValues={formValues}
+                errors={errors}
+                showErrors={showErrors}
+                onUpdateField={updateField}
+              />
+              <ArtWorldConnectionSection formValues={formValues} onUpdateField={updateField} />
+              <BankDetailsSection formValues={formValues} onUpdateField={updateField} />
+            </div>
           </div>
         </form>
       </div>
