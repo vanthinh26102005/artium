@@ -4,68 +4,27 @@ import {
   useRef,
   useState,
   type ChangeEvent,
-  type CSSProperties,
   type FormEvent,
 } from "react";
 import { useRouter } from "next/router";
 import { Metadata } from "@/components/SEO/Metadata";
-import { AvatarUpload } from "@domains/profile/components/edit-profile/AvatarUpload";
+import { AboutMeSection } from "@domains/profile/components/edit-profile/AboutMeSection";
+import { ArtisticDirectionSection } from "@domains/profile/components/edit-profile/ArtisticDirectionSection";
+import { ArtWorldConnectionSection } from "@domains/profile/components/edit-profile/ArtWorldConnectionSection";
+import { BasicInformationSection } from "@domains/profile/components/edit-profile/BasicInformationSection";
 import { EditProfileHeader } from "@domains/profile/components/edit-profile/EditProfileHeader";
 import { SaveStatusToast } from "@domains/profile/components/edit-profile/SaveStatusToast";
 import { profileOverviewData } from "@domains/profile/constants/mockProfileData";
 import { useProfileDraftData } from "@domains/profile/hooks/useProfileDraftData";
+import type { FormErrors, FormValues } from "@domains/profile/types/editProfile";
 import type { ProfileUser } from "@domains/profile/types";
 import { saveProfileDraft } from "@domains/profile/utils/profileDraftStorage";
-import countryList from "react-select-country-list";
-import Select from "react-select";
-import { PhoneInput } from "react-international-phone";
 
 interface ProfileEditPageViewProps {
   username?: string | string[];
 }
 
-interface FormValues {
-  avatarUrl: string;
-  username: string;
-  firstName: string;
-  lastName: string;
-  phoneNumber: string;
-  addressLine1: string;
-  addressLine2: string;
-  district: string;
-  province: string;
-  country: string;
-  postalCode: string;
-  headline: string;
-  biography: string;
-  websiteUrl: string;
-  instagram: string;
-  twitter: string;
-  profileCategories: string[];
-  roles: string[];
-}
-
-type FormErrors = Partial<Record<keyof FormValues, string>>;
 type SaveStatus = "idle" | "saving" | "success";
-
-const PROFILE_CATEGORY_OPTIONS = ["Artist", "Advisor", "Collector", "Gallery", "Art Lover"];
-const ROLE_OPTIONS = [
-  "Curator",
-  "Designer",
-  "Musician",
-  "Collector",
-  "Newbie",
-  "Photographer",
-  "Craftsman",
-  "Jeweler",
-  "Explorer",
-  "Buyer",
-];
-
-interface CountryOption {
-  value: string;
-  label: string;
-}
 
 const splitName = (displayName: string) => {
   const parts = displayName.trim().split(" ");
@@ -97,24 +56,14 @@ const buildInitialValues = (user: ProfileUser, resolvedUsername: string): FormVa
     twitter: "",
     profileCategories: [],
     roles: [],
+    artisticVibes: [],
+    artisticValues: [],
+    artisticMediums: [],
+    connectionAffiliations: "",
+    connectionSeenAt: "",
+    connectionCurrently: "",
   };
 };
-
-const getInputClasses = (hasError?: boolean) =>
-  [
-    "w-full rounded-2xl border bg-white px-4 py-3 text-sm text-slate-900 shadow-sm outline-none transition",
-    hasError
-      ? "border-rose-300 focus:border-rose-400 focus:ring-2 focus:ring-rose-100"
-      : "border-slate-200 focus:border-slate-300 focus:ring-2 focus:ring-slate-200",
-  ].join(" ");
-
-const getChipClasses = (selected: boolean) =>
-  [
-    "rounded-full border px-4 py-2 text-xs font-semibold uppercase tracking-wide transition",
-    selected
-      ? "border-slate-900 bg-slate-900 text-white"
-      : "border-slate-200 bg-white text-slate-600 hover:border-slate-300 hover:text-slate-800",
-  ].join(" ");
 
 export const ProfileEditPageView = ({ username: _username }: ProfileEditPageViewProps) => {
   const profileData = useProfileDraftData(profileOverviewData);
@@ -150,24 +99,6 @@ interface ProfileEditFormProps {
 
 const ProfileEditForm = ({ initialValues }: ProfileEditFormProps) => {
   const router = useRouter();
-  const countryOptions = useMemo<CountryOption[]>(
-    () => countryList().setLabel("VN", "Viet Nam").getData(),
-    [],
-  );
-  const phoneInputStyle = useMemo(
-    () =>
-      ({
-        "--react-international-phone-border-radius": "16px",
-        "--react-international-phone-border-color": "#e2e8f0",
-        "--react-international-phone-height": "48px",
-        "--react-international-phone-font-size": "14px",
-        "--react-international-phone-background-color": "#ffffff",
-        "--react-international-phone-text-color": "#0f172a",
-        "--react-international-phone-selected-dropdown-item-background-color": "#f1f5f9",
-        "--react-international-phone-dropdown-shadow": "0 18px 32px rgba(15, 23, 42, 0.12)",
-      }) as CSSProperties,
-    [],
-  );
 
   const [formValues, setFormValues] = useState<FormValues>(initialValues);
   const [savedValues, setSavedValues] = useState<FormValues>(initialValues);
@@ -304,10 +235,6 @@ const ProfileEditForm = ({ initialValues }: ProfileEditFormProps) => {
 
   const avatarSrc = avatarPreview || formValues.avatarUrl;
   const showErrors = submitAttempted;
-  const selectedCountry = useMemo(
-    () => countryOptions.find((option) => option.value === formValues.country) || null,
-    [countryOptions, formValues.country],
-  );
   const isSaving = saveStatus === "saving";
 
   const handleConfirmExit = () => {
@@ -328,329 +255,34 @@ const ProfileEditForm = ({ initialValues }: ProfileEditFormProps) => {
 
   return (
     <>
-      <div className="min-h-screen bg-slate-50/60">
+      <div className="min-h-screen bg-slate-50/60 font-['Inter']">
         <form onSubmit={handleSubmit} className="container py-8 lg:py-10">
           <EditProfileHeader isDirty={isDirty} isSaving={isSaving} />
 
-          <div className="mt-6 grid gap-6 lg:grid-cols-2">
-            <section className="rounded-3xl border border-slate-200 bg-white p-6 shadow-sm">
-              <h2 className="text-sm font-semibold uppercase tracking-[0.2em] text-slate-400">
-                Basic Information
-              </h2>
+          <div className="mt-6 grid items-start gap-6 lg:grid-cols-2">
+            <BasicInformationSection
+              formValues={formValues}
+              errors={errors}
+              showErrors={showErrors}
+              onUpdateField={updateField}
+              avatarSrc={avatarSrc}
+              avatarInputRef={avatarInputRef}
+              onAvatarPick={handleAvatarPick}
+              onAvatarRemove={handleAvatarRemove}
+              onAvatarChange={handleAvatarChange}
+            />
 
-              <div className="mt-6 grid gap-6 lg:grid-cols-[180px_minmax(0,1fr)]">
-                <AvatarUpload
-                  avatarSrc={avatarSrc}
-                  inputRef={avatarInputRef}
-                  onPick={handleAvatarPick}
-                  onRemove={handleAvatarRemove}
-                  onChange={handleAvatarChange}
-                  showError={showErrors}
-                  error={errors.avatarUrl}
-                />
+            <AboutMeSection
+              formValues={formValues}
+              errors={errors}
+              showErrors={showErrors}
+              onUpdateField={updateField}
+            />
+          </div>
 
-                <div className="space-y-4">
-                  <div>
-                    <label htmlFor="username" className="text-xs font-semibold uppercase tracking-[0.2em] text-slate-400">
-                      Username <span className="text-rose-500">*</span>
-                    </label>
-                    <input
-                      id="username"
-                      value={formValues.username}
-                      onChange={(event) => updateField("username", event.target.value)}
-                      maxLength={30}
-                      className={getInputClasses(showErrors && !!errors.username)}
-                    />
-                    <div className="mt-1 flex min-h-[16px] items-center justify-between text-xs text-slate-400">
-                      <span className={errors.username && showErrors ? "text-rose-500" : ""}>
-                        {showErrors ? errors.username : ""}
-                      </span>
-                      <span>{formValues.username.length}/30 characters</span>
-                    </div>
-                  </div>
-
-                  <div>
-                    <label htmlFor="firstName" className="text-xs font-semibold uppercase tracking-[0.2em] text-slate-400">
-                      First name / Brand name <span className="text-rose-500">*</span>
-                    </label>
-                    <input
-                      id="firstName"
-                      value={formValues.firstName}
-                      onChange={(event) => updateField("firstName", event.target.value)}
-                      maxLength={30}
-                      className={getInputClasses(showErrors && !!errors.firstName)}
-                    />
-                    <div className="mt-1 flex min-h-[16px] items-center justify-between text-xs text-slate-400">
-                      <span className={errors.firstName && showErrors ? "text-rose-500" : ""}>
-                        {showErrors ? errors.firstName : ""}
-                      </span>
-                      <span>{formValues.firstName.length}/30 characters</span>
-                    </div>
-                  </div>
-
-                  <div>
-                    <label htmlFor="lastName" className="text-xs font-semibold uppercase tracking-[0.2em] text-slate-400">
-                      Last name (optional)
-                    </label>
-                    <input
-                      id="lastName"
-                      value={formValues.lastName}
-                      onChange={(event) => updateField("lastName", event.target.value)}
-                      maxLength={30}
-                      className={getInputClasses()}
-                    />
-                    <div className="mt-1 flex min-h-[16px] items-center justify-end text-xs text-slate-400">
-                      <span>{formValues.lastName.length}/30 characters</span>
-                    </div>
-                  </div>
-                </div>
-              </div>
-
-              <div className="mt-6 space-y-4">
-                <div>
-                  <label className="text-xs font-semibold uppercase tracking-[0.2em] text-slate-400">
-                    Phone number
-                  </label>
-                  <div className="mt-2">
-                    <PhoneInput
-                      defaultCountry="vn"
-                      preferredCountries={["vn", "us", "jp", "kr", "sg"]}
-                      value={formValues.phoneNumber}
-                      onChange={(phone) => updateField("phoneNumber", phone)}
-                      placeholder="901234567"
-                      className="w-full"
-                      inputClassName="w-full text-sm text-slate-900 placeholder:text-slate-400"
-                      countrySelectorStyleProps={{
-                        buttonClassName: "rounded-l-2xl",
-                        buttonContentWrapperClassName: "px-3",
-                        dropdownStyleProps: {
-                          className:
-                            "rounded-2xl border border-slate-200 bg-white shadow-lg overflow-hidden",
-                        },
-                      }}
-                      inputProps={{
-                        name: "phoneNumber",
-                      }}
-                      style={phoneInputStyle}
-                    />
-                  </div>
-                  <p className="mt-1 text-xs text-slate-400">
-                    We only use this number for delivery updates.
-                  </p>
-                </div>
-
-                <div>
-                  <label className="text-xs font-semibold uppercase tracking-[0.2em] text-slate-400">
-                    Address
-                  </label>
-                  <input
-                    value={formValues.addressLine1}
-                    onChange={(event) => updateField("addressLine1", event.target.value)}
-                    placeholder="Street, Ward/Commune"
-                    className={`${getInputClasses()} mt-2`}
-                  />
-                  <input
-                    value={formValues.addressLine2}
-                    onChange={(event) => updateField("addressLine2", event.target.value)}
-                    placeholder="Apartment, suite, building (optional)"
-                    className={`${getInputClasses()} mt-3`}
-                  />
-                  <div className="mt-3 grid gap-3 sm:grid-cols-2">
-                    <input
-                      value={formValues.district}
-                      onChange={(event) => updateField("district", event.target.value)}
-                      placeholder="District"
-                      className={getInputClasses()}
-                    />
-                    <input
-                      value={formValues.province}
-                      onChange={(event) => updateField("province", event.target.value)}
-                      placeholder="Province / City"
-                      className={getInputClasses()}
-                    />
-                  </div>
-                  <div className="mt-3 grid gap-3 sm:grid-cols-2">
-                    <Select<CountryOption, false>
-                      instanceId="country-select"
-                      options={countryOptions}
-                      value={selectedCountry}
-                      onChange={(option) => updateField("country", option?.value ?? "")}
-                      placeholder="Select country"
-                      unstyled
-                      className="w-full"
-                      classNames={{
-                        control: (state) =>
-                          [
-                            "flex min-h-[48px] w-full items-center rounded-2xl border bg-white px-4 py-3 shadow-sm transition",
-                            state.isFocused
-                              ? "border-slate-300 ring-2 ring-slate-200"
-                              : "border-slate-200",
-                          ].join(" "),
-                        valueContainer: () => "flex h-full flex-1 items-center p-0",
-                        input: () => "text-sm text-slate-900",
-                        placeholder: () => "text-sm text-slate-400",
-                        singleValue: () => "text-sm text-slate-900",
-                        menu: () =>
-                          "mt-2 rounded-2xl border border-slate-200 bg-white shadow-lg overflow-hidden",
-                        option: (state) =>
-                          [
-                            "px-3 py-2 text-sm",
-                            state.isSelected
-                              ? "bg-slate-100 font-semibold text-slate-900"
-                              : state.isFocused
-                                ? "bg-slate-50 text-slate-800"
-                                : "text-slate-700",
-                          ].join(" "),
-                      }}
-                    />
-                    <input
-                      value={formValues.postalCode}
-                      onChange={(event) => updateField("postalCode", event.target.value)}
-                      placeholder="Postal code"
-                      className={getInputClasses()}
-                    />
-                  </div>
-                  <p className="mt-2 text-xs text-slate-400">
-                    Your exact address will not be displayed publicly.
-                  </p>
-                </div>
-              </div>
-            </section>
-
-            <section className="rounded-3xl border border-slate-200 bg-white p-6 shadow-sm">
-              <h2 className="text-sm font-semibold uppercase tracking-[0.2em] text-slate-400">
-                About Me
-              </h2>
-
-              <div className="mt-6 space-y-4">
-                <div>
-                  <label htmlFor="headline" className="text-xs font-semibold uppercase tracking-[0.2em] text-slate-400">
-                    Headline
-                  </label>
-                  <input
-                    id="headline"
-                    value={formValues.headline}
-                    onChange={(event) => updateField("headline", event.target.value)}
-                    maxLength={100}
-                    placeholder="Exploring art and building communities"
-                    className={getInputClasses()}
-                  />
-                  <div className="mt-1 flex min-h-[16px] items-center justify-end text-xs text-slate-400">
-                    <span>{formValues.headline.length}/100 characters</span>
-                  </div>
-                </div>
-
-                <div>
-                  <label htmlFor="biography" className="text-xs font-semibold uppercase tracking-[0.2em] text-slate-400">
-                    Biography
-                  </label>
-                  <textarea
-                    id="biography"
-                    value={formValues.biography}
-                    onChange={(event) => updateField("biography", event.target.value)}
-                    maxLength={1000}
-                    placeholder="Share a bit about yourself"
-                    rows={4}
-                    className={`${getInputClasses()} resize-none`}
-                  />
-                  <div className="mt-1 flex min-h-[16px] items-center justify-end text-xs text-slate-400">
-                    <span>{formValues.biography.length}/1000 characters</span>
-                  </div>
-                </div>
-
-                <div>
-                  <label htmlFor="websiteUrl" className="text-xs font-semibold uppercase tracking-[0.2em] text-slate-400">
-                    Website URL
-                  </label>
-                  <input
-                    id="websiteUrl"
-                    value={formValues.websiteUrl}
-                    onChange={(event) => updateField("websiteUrl", event.target.value)}
-                    placeholder="https://"
-                    className={getInputClasses()}
-                  />
-                </div>
-
-                <div>
-                  <label htmlFor="instagram" className="text-xs font-semibold uppercase tracking-[0.2em] text-slate-400">
-                    Instagram
-                  </label>
-                  <input
-                    id="instagram"
-                    value={formValues.instagram}
-                    onChange={(event) => updateField("instagram", event.target.value)}
-                    placeholder="instagram.com/"
-                    className={getInputClasses()}
-                  />
-                </div>
-
-                <div>
-                  <label htmlFor="twitter" className="text-xs font-semibold uppercase tracking-[0.2em] text-slate-400">
-                    Twitter
-                  </label>
-                  <input
-                    id="twitter"
-                    value={formValues.twitter}
-                    onChange={(event) => updateField("twitter", event.target.value)}
-                    placeholder="x.com/"
-                    className={getInputClasses()}
-                  />
-                </div>
-
-                <div>
-                  <label className="text-xs font-semibold uppercase tracking-[0.2em] text-slate-400">
-                    Choose what best describes you <span className="text-rose-500">*</span>
-                  </label>
-                  <div className="mt-3 flex flex-wrap gap-2">
-                    {PROFILE_CATEGORY_OPTIONS.map((option) => (
-                      <button
-                        key={option}
-                        type="button"
-                        onClick={() => {
-                          const selected = formValues.profileCategories.includes(option);
-                          const nextCategories = selected
-                            ? formValues.profileCategories.filter((item) => item !== option)
-                            : [...formValues.profileCategories, option];
-                          updateField("profileCategories", nextCategories);
-                        }}
-                        className={getChipClasses(formValues.profileCategories.includes(option))}
-                      >
-                        {option}
-                      </button>
-                    ))}
-                  </div>
-                  {showErrors && errors.profileCategories ? (
-                    <p className="mt-2 text-xs text-rose-500">{errors.profileCategories}</p>
-                  ) : null}
-                </div>
-
-                <div>
-                  <label className="text-xs font-semibold uppercase tracking-[0.2em] text-slate-400">
-                    My roles
-                  </label>
-                  <div className="mt-3 flex flex-wrap gap-2">
-                    {ROLE_OPTIONS.map((option) => {
-                      const selected = formValues.roles.includes(option);
-                      return (
-                        <button
-                          key={option}
-                          type="button"
-                          onClick={() => {
-                            const nextRoles = selected
-                              ? formValues.roles.filter((role) => role !== option)
-                              : [...formValues.roles, option];
-                            updateField("roles", nextRoles);
-                          }}
-                          className={getChipClasses(selected)}
-                        >
-                          {option}
-                        </button>
-                      );
-                    })}
-                  </div>
-                </div>
-              </div>
-            </section>
+          <div className="mt-6 grid items-start gap-6 lg:grid-cols-2">
+            <ArtisticDirectionSection formValues={formValues} onUpdateField={updateField} />
+            <ArtWorldConnectionSection formValues={formValues} onUpdateField={updateField} />
           </div>
         </form>
       </div>
