@@ -47,6 +47,18 @@ export interface ProfileMoodboard {
   isPrivate?: boolean;
 }
 
+export interface ProfileSalesPoint {
+  label: string;
+  value: number;
+}
+
+export interface ProfileSalesStats {
+  averagePrice: number;
+  medianPrice: number;
+  currency: string;
+  recentSales: ProfileSalesPoint[];
+}
+
 export interface ProfileAbout {
   biography: string;
   websiteUrl: string;
@@ -68,6 +80,7 @@ export interface ProfileAbout {
 export interface ProfileOverviewData {
   user: ProfileUser;
   stats: ProfileStats;
+  salesStats: ProfileSalesStats;
   about: ProfileAbout;
   artworks: ProfileArtwork[];
   moments: ProfileMoment[];

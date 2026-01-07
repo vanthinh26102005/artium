@@ -20,6 +20,18 @@ export const profileOverviewData: ProfileOverviewData = {
     worksSold: 999000,
     testimonials: 999000,
   },
+  salesStats: {
+    averagePrice: 207.14,
+    medianPrice: 185,
+    currency: "US$",
+    recentSales: [
+      { label: "Sale 1", value: 120 },
+      { label: "Sale 2", value: 160 },
+      { label: "Sale 3", value: 190 },
+      { label: "Sale 4", value: 230 },
+      { label: "Sale 5", value: 260 },
+    ],
+  },
   about: {
     biography:
       "Tara Kasenda, born in 1990, is an Indonesian visual artist who explores various mediums, including oil, installation, print, sculpture, and new media, all while embracing the concept of color within the realm of traditional painting conventions.",
