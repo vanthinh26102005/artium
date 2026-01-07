@@ -3,6 +3,7 @@ import { BadgeCheck, Heart, Bookmark, Share2 } from "lucide-react";
 import { MomentDetail, MomentComment } from "@domains/profile/types";
 import { cn } from "@shared/lib/utils";
 import { MomentVideoPlayer } from "./MomentVideoPlayer";
+import { MomentImageViewer } from "./MomentImageViewer";
 import { MomentArtworkSection } from "./MomentArtworkSection";
 import { MomentCommentsSection } from "./MomentCommentsSection";
 
@@ -35,15 +36,10 @@ export const MomentDetailView = ({
                   autoPlay={false}
                 />
               ) : (
-                <div className="relative h-full w-full overflow-hidden rounded-2xl lg:rounded-3xl bg-slate-900">
-                  <Image
-                    src={moment.mediaUrl}
-                    alt={moment.title}
-                    fill
-                    sizes="(min-width: 1024px) 800px, 100vw"
-                    className="object-contain"
-                  />
-                </div>
+                <MomentImageViewer
+                  imageUrl={moment.mediaUrl}
+                  alt={moment.title}
+                />
               )}
             </div>
           </div>

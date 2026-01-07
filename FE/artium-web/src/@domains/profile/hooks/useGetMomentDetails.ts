@@ -1,5 +1,6 @@
 import { MomentDetail } from "@domains/profile/types";
-import { mockMomentDetail } from "@domains/profile/constants/mockMomentDetail";
+import { mockMomentDetail, mockMomentDetailImage } from "@domains/profile/constants/mockMomentDetail";
+import { MOMENTS } from "@domains/profile/constants/moments";
 
 /**
  * Hook to fetch moment details
@@ -25,11 +26,18 @@ export const useGetMomentDetails = (momentId: string): {
   isLoading: boolean;
   error: Error | null;
 } => {
-  // Mock implementation - returns mock data immediately
+  // Mock implementation - returns mock data based on momentId
   // In real implementation, this would use React Query to fetch from API
 
+  // Find the moment in MOMENTS array to determine type
+  const moment = MOMENTS.find((m) => m.id === momentId);
+
+  // If found and it's an image type, return image mock data
+  // Otherwise return video mock data
+  const mockData = moment?.type === "image" ? mockMomentDetailImage : mockMomentDetail;
+
   return {
-    data: mockMomentDetail,
+    data: mockData,
     isLoading: false,
     error: null,
   };
