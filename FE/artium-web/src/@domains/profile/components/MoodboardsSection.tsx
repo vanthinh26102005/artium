@@ -61,7 +61,12 @@ export const MoodboardsSection = ({
   );
 };
 
-const MoodboardCard = ({ board, size }: { board: ProfileMoodboard; size: "compact" | "large" }) => {
+type MoodboardCardProps = {
+  board: ProfileMoodboard;
+  size: "compact" | "large";
+};
+
+const MoodboardCard = ({ board, size }: MoodboardCardProps) => {
   const isLarge = size === "large";
 
   return (

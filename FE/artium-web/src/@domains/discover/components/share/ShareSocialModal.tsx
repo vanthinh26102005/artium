@@ -2,7 +2,6 @@
 import { useMemo, useState } from "react";
 
 // third-party
-import classNames from "classnames";
 import {
   FacebookIcon,
   FacebookShareButton,
@@ -15,6 +14,9 @@ import {
   WhatsappShareButton,
   XIcon,
 } from "react-share";
+
+// @shared - utils
+import { cn } from "@shared/lib/utils";
 
 type SocialShareButtonsProps = {
   fullName: string;
@@ -130,7 +132,7 @@ export const SocialShareButtons = ({
         <button
           type="button"
           onClick={copyShareUrl}
-          className={classNames("text-sm font-semibold", {
+          className={cn("text-sm font-semibold", {
             "text-blue-600": !isLinkCopied,
             "text-slate-400": isLinkCopied,
           })}
@@ -166,7 +168,7 @@ export const ShareSocialModal = (props: ShareSocialModalProps) => {
 
   return (
     <div
-      className={classNames(
+      className={cn(
         "w-96 max-w-[90vw] rounded-2xl border border-white/30 bg-white/20 p-4 shadow-[0_8px_32px_0_rgba(31,38,135,0.37)] backdrop-blur-xl",
         className,
       )}

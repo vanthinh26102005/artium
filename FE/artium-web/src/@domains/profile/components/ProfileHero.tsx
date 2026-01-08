@@ -4,6 +4,9 @@ import Image from "next/image";
 // third-party
 import { BadgeCheck, MapPin, Pencil, Share } from "lucide-react";
 
+// @shared - utils
+import { cn } from "@shared/lib/utils";
+
 // @domains - profile
 import { type ProfileStats, type ProfileUser } from "@domains/profile/types";
 
@@ -103,20 +106,18 @@ export const ProfileHero = ({ user, stats }: ProfileHeroProps) => {
   );
 };
 
-const StatBlock = ({
-  label,
-  value,
-  compact,
-}: {
+type StatBlockProps = {
   label: string;
   value: number;
   compact?: boolean;
-}) => (
-  <div className={`flex flex-col items-center ${compact ? "px-2" : "px-4"}`}>
-    <span className={`${compact ? "text-base" : "text-xl"} font-semibold text-slate-900 leading-tight`}>
+};
+
+const StatBlock = ({ label, value, compact }: StatBlockProps) => (
+  <div className={cn("flex flex-col items-center", compact ? "px-2" : "px-4")}>
+    <span className={cn(compact ? "text-base" : "text-xl", "font-semibold text-slate-900 leading-tight")}>
       {formatStat(value)}
     </span>
-    <span className={`${compact ? "text-xs" : "text-sm"} text-slate-500 leading-snug`}>{label}</span>
+    <span className={cn(compact ? "text-xs" : "text-sm", "text-slate-500 leading-snug")}>{label}</span>
   </div>
 );
 
