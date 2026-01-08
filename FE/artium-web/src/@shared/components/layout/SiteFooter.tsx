@@ -1,7 +1,7 @@
 import { useEffect, useState } from "react";
 import Image from "next/image";
 import Link from "next/link";
-import { ArrowUp, Instagram, Linkedin, Music2, X } from "lucide-react";
+import { ArrowUp } from "lucide-react";
 
 const footerLinks = {
   Company: ["Pricing", "About us", "Contact us", "Editorial"],
@@ -120,28 +120,52 @@ export const SiteFooter = () => {
                     aria-label="Instagram"
                     className="flex h-9 w-9 items-center justify-center rounded-full bg-white text-black transition hover:scale-105"
                   >
-                    <Instagram className="h-4 w-4" />
+                    <Image
+                      src="/images/social/dark-instagram.svg"
+                      alt="Instagram"
+                      width={18}
+                      height={18}
+                      className="h-4 w-4"
+                    />
                   </Link>
                   <Link
                     href="#"
                     aria-label="X"
                     className="flex h-9 w-9 items-center justify-center rounded-full bg-white text-black transition hover:scale-105"
                   >
-                    <X className="h-4 w-4" />
+                    <Image
+                      src="/images/social/dark-x.svg"
+                      alt="X"
+                      width={18}
+                      height={18}
+                      className="h-4 w-4"
+                    />
                   </Link>
                   <Link
                     href="#"
                     aria-label="TikTok"
                     className="flex h-9 w-9 items-center justify-center rounded-full bg-white text-black transition hover:scale-105"
                   >
-                    <Music2 className="h-4 w-4" />
+                    <Image
+                      src="/images/social/dark-tiktok.svg"
+                      alt="TikTok"
+                      width={18}
+                      height={18}
+                      className="h-4 w-4"
+                    />
                   </Link>
                   <Link
                     href="#"
                     aria-label="LinkedIn"
                     className="flex h-9 w-9 items-center justify-center rounded-full bg-white text-black transition hover:scale-105"
                   >
-                    <Linkedin className="h-4 w-4" />
+                    <Image
+                      src="/images/social/dark-linkedin.svg"
+                      alt="LinkedIn"
+                      width={18}
+                      height={18}
+                      className="h-4 w-4"
+                    />
                   </Link>
                 </div>
               </div>

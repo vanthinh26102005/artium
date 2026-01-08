@@ -1,9 +1,14 @@
+// next
 import Image from "next/image";
 import Link from "next/link";
-import { ProfileMoodboard } from "@domains/profile/types";
+
+// @shared - utils
 import { cn } from "@shared/lib/utils";
 
-interface MoodboardsSectionProps {
+// @domains - profile
+import { type ProfileMoodboard } from "@domains/profile/types";
+
+type MoodboardsSectionProps = {
   moodboards: ProfileMoodboard[];
   title?: string;
   subtitle?: string;
@@ -11,7 +16,7 @@ interface MoodboardsSectionProps {
   showSeeAll?: boolean;
   seeAllHref?: string;
   size?: "compact" | "large";
-}
+};
 
 export const MoodboardsSection = ({
   moodboards,

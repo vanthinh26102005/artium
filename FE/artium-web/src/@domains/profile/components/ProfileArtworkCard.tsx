@@ -1,11 +1,16 @@
+// next
 import Image from "next/image";
-import { ProfileArtwork, ProfileUser } from "@domains/profile/types";
+
+// @shared - utils
 import { cn } from "@shared/lib/utils";
 
-interface ProfileArtworkCardProps {
+// @domains - profile
+import { type ProfileArtwork, type ProfileUser } from "@domains/profile/types";
+
+type ProfileArtworkCardProps = {
   artwork: ProfileArtwork;
   artist: ProfileUser;
-}
+};
 
 export const ProfileArtworkCard = ({ artwork, artist }: ProfileArtworkCardProps) => {
   const isSold = Boolean(artwork.isSold);

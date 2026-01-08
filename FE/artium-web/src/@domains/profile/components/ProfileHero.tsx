@@ -1,11 +1,16 @@
+// next
 import Image from "next/image";
-import { BadgeCheck, MapPin, Pencil, Share } from "lucide-react";
-import { ProfileStats, ProfileUser } from "@domains/profile/types";
 
-interface ProfileHeroProps {
+// third-party
+import { BadgeCheck, MapPin, Pencil, Share } from "lucide-react";
+
+// @domains - profile
+import { type ProfileStats, type ProfileUser } from "@domains/profile/types";
+
+type ProfileHeroProps = {
   user: ProfileUser;
   stats: ProfileStats;
-}
+};
 
 const formatStat = (value: number) => {
   if (value >= 1000000) return `${(value / 1000000).toFixed(1)}m`;
