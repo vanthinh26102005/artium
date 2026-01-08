@@ -1,10 +1,15 @@
+// next
 import Image from "next/image";
 import Link from "next/link";
 import { Heart, MessageCircle, Play } from "lucide-react";
-import { ProfileMoment } from "@domains/profile/types";
+
+// @shared - utils
 import { cn } from "@shared/lib/utils";
 
-interface MomentsSectionProps {
+// @domains - profile
+import { type ProfileMoment } from "@domains/profile/types";
+
+type MomentsSectionProps = {
   moments: ProfileMoment[];
   title?: string;
   subtitle?: string;
@@ -13,7 +18,7 @@ interface MomentsSectionProps {
   showSeeAll?: boolean;
   seeAllHref?: string;
   detailBaseHref?: string;
-}
+};
 
 export const MomentsSection = ({
   moments,

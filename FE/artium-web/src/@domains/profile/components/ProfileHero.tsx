@@ -1,11 +1,19 @@
+// next
 import Image from "next/image";
-import { BadgeCheck, MapPin, Pencil, Share } from "lucide-react";
-import { ProfileStats, ProfileUser } from "@domains/profile/types";
 
-interface ProfileHeroProps {
+// third-party
+import { BadgeCheck, MapPin, Pencil, Share } from "lucide-react";
+
+// @shared - utils
+import { cn } from "@shared/lib/utils";
+
+// @domains - profile
+import { type ProfileStats, type ProfileUser } from "@domains/profile/types";
+
+type ProfileHeroProps = {
   user: ProfileUser;
   stats: ProfileStats;
-}
+};
 
 const formatStat = (value: number) => {
   if (value >= 1000000) return `${(value / 1000000).toFixed(1)}m`;
@@ -98,20 +106,18 @@ export const ProfileHero = ({ user, stats }: ProfileHeroProps) => {
   );
 };
 
-const StatBlock = ({
-  label,
-  value,
-  compact,
-}: {
+type StatBlockProps = {
   label: string;
   value: number;
   compact?: boolean;
-}) => (
-  <div className={`flex flex-col items-center ${compact ? "px-2" : "px-4"}`}>
-    <span className={`${compact ? "text-base" : "text-xl"} font-semibold text-slate-900 leading-tight`}>
+};
+
+const StatBlock = ({ label, value, compact }: StatBlockProps) => (
+  <div className={cn("flex flex-col items-center", compact ? "px-2" : "px-4")}>
+    <span className={cn(compact ? "text-base" : "text-xl", "font-semibold text-slate-900 leading-tight")}>
       {formatStat(value)}
     </span>
-    <span className={`${compact ? "text-xs" : "text-sm"} text-slate-500 leading-snug`}>{label}</span>
+    <span className={cn(compact ? "text-xs" : "text-sm", "text-slate-500 leading-snug")}>{label}</span>
   </div>
 );
 

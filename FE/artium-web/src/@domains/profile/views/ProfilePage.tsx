@@ -1,4 +1,7 @@
+// internal - components
 import { Metadata } from "@/components/SEO/Metadata";
+
+// @domains - profile
 import { ArtworksSection } from "@domains/profile/components/ArtworksSection";
 import { MomentsSection } from "@domains/profile/components/MomentsSection";
 import { MoodboardsSection } from "@domains/profile/components/MoodboardsSection";
@@ -7,9 +10,9 @@ import { ProfileTabs } from "@domains/profile/components/ProfileTabs";
 import { profileOverviewData } from "@domains/profile/constants/mockProfileData";
 import { PROFILE_TABS } from "@domains/profile/constants/profileTabs";
 
-interface ProfilePageViewProps {
+type ProfilePageViewProps = {
   username?: string | string[];
-}
+};
 
 export const ProfilePageView = ({ username: _username }: ProfilePageViewProps) => {
   const profileData = profileOverviewData;

@@ -1,13 +1,16 @@
+// internal - components
 import { Metadata } from "@/components/SEO/Metadata";
+
+// @domains - profile
 import { MoodboardsSection } from "@domains/profile/components/MoodboardsSection";
 import { ProfileHero } from "@domains/profile/components/ProfileHero";
 import { ProfileTabs } from "@domains/profile/components/ProfileTabs";
 import { profileOverviewData } from "@domains/profile/constants/mockProfileData";
 import { PROFILE_TABS } from "@domains/profile/constants/profileTabs";
 
-interface ProfileMoodboardsPageViewProps {
+type ProfileMoodboardsPageViewProps = {
   username?: string | string[];
-}
+};
 
 export const ProfileMoodboardsPageView = ({ username: _username }: ProfileMoodboardsPageViewProps) => {
   const profileData = profileOverviewData;

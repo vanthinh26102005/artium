@@ -1,13 +1,18 @@
+// next
 import Link from "next/link";
-import { ProfileTabKey } from "@domains/profile/types";
+
+// @shared - utils
 import { cn } from "@shared/lib/utils";
 
-interface ProfileTabsProps {
+// @domains - profile
+import { type ProfileTabKey } from "@domains/profile/types";
+
+type ProfileTabsProps = {
   tabs: Array<{ key: ProfileTabKey; label: string }>;
   activeTab: ProfileTabKey;
   onTabChange?: (tab: ProfileTabKey) => void;
   tabHrefs?: Partial<Record<ProfileTabKey, string>>;
-}
+};
 
 export const ProfileTabs = ({ tabs, activeTab, onTabChange, tabHrefs }: ProfileTabsProps) => {
   return (
