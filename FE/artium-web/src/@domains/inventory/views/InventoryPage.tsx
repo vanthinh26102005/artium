@@ -11,9 +11,11 @@ import { Metadata } from "@/components/SEO/Metadata";
 import { Button } from "@shared/components/ui/button";
 
 // @domains - inventory
+import { InventoryBulkActionsBar } from "@domains/inventory/components/InventoryBulkActionsBar";
 import { InventoryArtworkGrid } from "@domains/inventory/components/InventoryArtworkGrid";
 import { InventoryArtworkList } from "@domains/inventory/components/InventoryArtworkList";
 import { InventoryToolbar } from "@domains/inventory/components/InventoryToolbar";
+import { InventoryExportModal } from "@domains/inventory/components/modals/InventoryExportModal";
 import { useDebounce } from "@domains/inventory/hooks/useDebounce";
 import { mockInventoryArtworks } from "@domains/inventory/mock/mockInventoryArtworks";
 import { type InventoryViewMode } from "@domains/inventory/types/inventoryUi";
@@ -22,6 +24,7 @@ export const InventoryPage = () => {
   // -- state --
   const [searchName, setSearchName] = useState("");
   const [viewMode, setViewMode] = useState<InventoryViewMode>("grid");
+  const [isExportModalOpen, setIsExportModalOpen] = useState(false);
 
   // -- derived --
   const artworks = mockInventoryArtworks;
@@ -38,6 +41,10 @@ export const InventoryPage = () => {
         artwork.creatorName.toLowerCase().includes(normalizedSearchName),
     );
   }, [artworks, normalizedSearchName]);
+  const idsOnPage = useMemo(
+    () => filteredArtworks.map((artwork) => artwork.id),
+    [filteredArtworks],
+  );
 
   // -- handlers --
   const handleSearchChange = (value: string) => {
@@ -46,6 +53,14 @@ export const InventoryPage = () => {
 
   const handleViewModeChange = (nextViewMode: InventoryViewMode) => {
     setViewMode(nextViewMode);
+  };
+
+  const handleOpenExportModal = () => {
+    setIsExportModalOpen(true);
+  };
+
+  const handleCloseExportModal = () => {
+    setIsExportModalOpen(false);
   };
 
   // -- render --
@@ -83,6 +98,10 @@ export const InventoryPage = () => {
             filteredCount={filteredArtworks.length}
             totalCount={artworks.length}
           />
+          <InventoryBulkActionsBar
+            idsOnPage={idsOnPage}
+            onOpenExport={handleOpenExportModal}
+          />
           <div className="px-6 pb-6">
             {viewMode === "grid" ? (
               <InventoryArtworkGrid artworks={filteredArtworks} />
@@ -92,6 +111,10 @@ export const InventoryPage = () => {
           </div>
         </div>
       </div>
+      <InventoryExportModal
+        isOpen={isExportModalOpen}
+        onClose={handleCloseExportModal}
+      />
     </>
   );
 };

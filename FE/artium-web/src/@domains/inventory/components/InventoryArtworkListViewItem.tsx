@@ -1,8 +1,12 @@
+// @shared - components
+import { Checkbox } from "@shared/components/ui/checkbox";
+
 // @domains - inventory
 import {
   type InventoryArtwork,
   type InventoryArtworkStatus,
 } from "@domains/inventory/types/inventoryArtwork";
+import { useInventorySelectionStore } from "@domains/inventory/stores/useInventorySelectionStore";
 
 type InventoryArtworkListViewItemProps = {
   artwork: InventoryArtwork;
@@ -17,6 +21,8 @@ export const InventoryArtworkListViewItem = ({
   artwork,
 }: InventoryArtworkListViewItemProps) => {
   // -- state --
+  const selectedIds = useInventorySelectionStore((state) => state.selectedIds);
+  const toggle = useInventorySelectionStore((state) => state.toggle);
 
   // -- derived --
   const badgeClassName =
@@ -25,13 +31,27 @@ export const InventoryArtworkListViewItem = ({
     typeof artwork.price === "number"
       ? `$${artwork.price.toLocaleString("en-US")}`
       : null;
+  const isSelected = selectedIds.includes(artwork.id);
 
   // -- handlers --
+  const handleToggleSelection = () => {
+    toggle(artwork.id);
+  };
 
   // -- render --
   return (
-    <div className="flex min-h-[68px] items-center justify-between gap-4 px-4 py-3 transition hover:bg-slate-50">
+    <div
+      className={`flex min-h-[68px] items-center justify-between gap-4 px-4 py-3 transition hover:bg-slate-50 ${
+        isSelected ? "bg-slate-50 ring-1 ring-black/10 ring-inset" : ""
+      }`}
+    >
       <div className="flex min-w-0 items-center gap-3">
+        <Checkbox
+          checked={isSelected}
+          onCheckedChange={handleToggleSelection}
+          aria-label={`Select ${artwork.title}`}
+          className="border-black/20 bg-white data-[state=checked]:bg-slate-900 data-[state=checked]:text-white"
+        />
         <div className="flex h-12 w-12 items-center justify-center overflow-hidden rounded-xl bg-[#F5F5F5]">
           <img
             src={artwork.thumbnailUrl}
