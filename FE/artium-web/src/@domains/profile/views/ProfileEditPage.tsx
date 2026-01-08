@@ -1,14 +1,23 @@
+// react
 import {
   useEffect,
   useMemo,
   useRef,
   useState,
-  type ChangeEvent,
-  type FormEvent,
+  ChangeEvent,
+  FormEvent,
 } from "react";
+
+// next
 import { useRouter } from "next/router";
-import { useController, useForm, useWatch, type SubmitHandler } from "react-hook-form";
+
+// third-party
+import { useController, useForm, useWatch, SubmitHandler } from "react-hook-form";
+
+// internal - components
 import { Metadata } from "@/components/SEO/Metadata";
+
+// @domains - profile
 import { AboutMeSection } from "@domains/profile/components/edit-profile/AboutMeSection";
 import { ArtisticDirectionSection } from "@domains/profile/components/edit-profile/ArtisticDirectionSection";
 import { ArtWorldConnectionSection } from "@domains/profile/components/edit-profile/ArtWorldConnectionSection";
@@ -19,13 +28,13 @@ import { SaveStatusToast } from "@domains/profile/components/edit-profile/SaveSt
 import { WhatInspiresMeSection } from "@domains/profile/components/edit-profile/WhatInspiresMeSection";
 import { profileOverviewData } from "@domains/profile/constants/mockProfileData";
 import { useProfileDraftData } from "@domains/profile/hooks/useProfileDraftData";
-import type { FormValues } from "@domains/profile/types/editProfile";
-import type { ProfileUser } from "@domains/profile/types";
+import { FormValues } from "@domains/profile/types/editProfile";
+import { ProfileUser } from "@domains/profile/types";
 import { saveProfileDraft } from "@domains/profile/utils/profileDraftStorage";
 
-interface ProfileEditPageViewProps {
+type ProfileEditPageViewProps = {
   username?: string | string[];
-}
+};
 
 type SaveStatus = "idle" | "saving" | "success";
 
@@ -105,9 +114,9 @@ export const ProfileEditPageView = ({ username: _username }: ProfileEditPageView
   );
 };
 
-interface ProfileEditFormProps {
+type ProfileEditFormProps = {
   initialValues: FormValues;
-}
+};
 
 const ProfileEditForm = ({ initialValues }: ProfileEditFormProps) => {
   const router = useRouter();

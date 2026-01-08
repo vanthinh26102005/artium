@@ -1,24 +1,32 @@
-import { useMemo, type CSSProperties, type ChangeEvent, type RefObject } from "react";
+// react
+import { useMemo, CSSProperties, ChangeEvent, RefObject } from "react";
+
+// third-party
 import {
   Controller,
   useWatch,
-  type Control,
-  type FieldErrors,
-  type UseFormRegister,
+  Control,
+  FieldErrors,
+  UseFormRegister,
 } from "react-hook-form";
 import Select from "react-select";
 import countryList from "react-select-country-list";
 import { PhoneInput } from "react-international-phone";
+
+// @shared - utils
+import { cn } from "@shared/lib/utils";
+
+// @domains - profile
 import { AvatarUpload } from "@domains/profile/components/edit-profile/AvatarUpload";
 import { getInputClasses } from "@domains/profile/components/edit-profile/editProfileStyles";
-import type { FormValues } from "@domains/profile/types/editProfile";
+import { FormValues } from "@domains/profile/types/editProfile";
 
-interface CountryOption {
+type CountryOption = {
   value: string;
   label: string;
-}
+};
 
-interface BasicInformationSectionProps {
+type BasicInformationSectionProps = {
   register: UseFormRegister<FormValues>;
   control: Control<FormValues>;
   errors: FieldErrors<FormValues>;
@@ -28,7 +36,7 @@ interface BasicInformationSectionProps {
   onAvatarPick: () => void;
   onAvatarRemove: () => void;
   onAvatarChange: (event: ChangeEvent<HTMLInputElement>) => void;
-}
+};
 
 export const BasicInformationSection = ({
   register,
@@ -78,15 +86,15 @@ export const BasicInformationSection = ({
       </h2>
 
       <div className="mt-6 grid gap-6 lg:grid-cols-[180px_minmax(0,1fr)]">
-          <AvatarUpload
-            avatarSrc={avatarSrc}
-            inputRef={avatarInputRef}
-            onPick={onAvatarPick}
-            onRemove={onAvatarRemove}
-            onChange={onAvatarChange}
-            showError={showErrors}
-            error={avatarError}
-          />
+        <AvatarUpload
+          avatarSrc={avatarSrc}
+          inputRef={avatarInputRef}
+          onPick={onAvatarPick}
+          onRemove={onAvatarRemove}
+          onChange={onAvatarChange}
+          showError={showErrors}
+          error={avatarError}
+        />
 
         <div className="space-y-4">
           <div>
@@ -207,12 +215,12 @@ export const BasicInformationSection = ({
           <input
             {...register("addressLine1")}
             placeholder="Street, Ward/Commune"
-            className={`${getInputClasses()} mt-2`}
+            className={cn(getInputClasses(), "mt-2")}
           />
           <input
             {...register("addressLine2")}
             placeholder="Apartment, suite, building (optional)"
-            className={`${getInputClasses()} mt-3`}
+            className={cn(getInputClasses(), "mt-3")}
           />
           <div className="mt-3 grid gap-3 sm:grid-cols-2">
             <input

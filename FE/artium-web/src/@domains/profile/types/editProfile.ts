@@ -1,4 +1,4 @@
-export interface FormValues {
+export type FormValues = {
   avatarUrl: string;
   username: string;
   firstName: string;
@@ -32,5 +32,5 @@ export interface FormValues {
   bankBranch: string;
   bankSwiftCode: string;
   bankAddress: string;
-}
+};
 

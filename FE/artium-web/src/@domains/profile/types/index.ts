@@ -1,4 +1,4 @@
-import { type Artwork, type User } from "@shared/types";
+import { Artwork, User } from "@shared/types";
 
 export type ProfileTabKey = "overview" | "artworks" | "moments" | "moodboards";
 

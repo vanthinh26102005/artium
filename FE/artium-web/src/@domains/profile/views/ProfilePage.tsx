@@ -13,7 +13,7 @@ import { ProfileTabs } from "@domains/profile/components/ProfileTabs";
 import { profileOverviewData } from "@domains/profile/constants/mockProfileData";
 import { PROFILE_TABS } from "@domains/profile/constants/profileTabs";
 import { useProfileDraftData } from "@domains/profile/hooks/useProfileDraftData";
-import { type ProfileTabKey } from "@domains/profile/types";
+import { ProfileTabKey } from "@domains/profile/types";
 
 type ProfilePageViewProps = {
   username?: string | string[];

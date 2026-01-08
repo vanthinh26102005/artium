@@ -1,6 +1,12 @@
-import { useController, useWatch, type Control, type FieldErrors, type UseFormRegister } from "react-hook-form";
+// third-party
+import { useController, useWatch, Control, FieldErrors, UseFormRegister } from "react-hook-form";
+
+// @shared - utils
+import { cn } from "@shared/lib/utils";
+
+// @domains - profile
 import { getChipClasses, getInputClasses } from "@domains/profile/components/edit-profile/editProfileStyles";
-import type { FormValues } from "@domains/profile/types/editProfile";
+import { FormValues } from "@domains/profile/types/editProfile";
 
 const PROFILE_CATEGORY_OPTIONS = ["Artist", "Advisor", "Collector", "Gallery", "Art Lover"];
 const ROLE_OPTIONS = [
@@ -16,12 +22,12 @@ const ROLE_OPTIONS = [
   "Buyer",
 ];
 
-interface AboutMeSectionProps {
+type AboutMeSectionProps = {
   register: UseFormRegister<FormValues>;
   control: Control<FormValues>;
   errors: FieldErrors<FormValues>;
   showErrors: boolean;
-}
+};
 
 export const AboutMeSection = ({
   register,
@@ -82,7 +88,7 @@ export const AboutMeSection = ({
             maxLength={1000}
             placeholder="Share a bit about yourself"
             rows={4}
-            className={`${getInputClasses()} resize-none`}
+            className={cn(getInputClasses(), "resize-none")}
           />
           <div className="mt-1 flex min-h-[16px] items-center justify-end text-xs text-slate-400">
             <span>{biography.length}/1000 characters</span>

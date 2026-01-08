@@ -1,7 +1,7 @@
-interface EditProfileHeaderProps {
+type EditProfileHeaderProps = {
   isDirty: boolean;
   isSaving: boolean;
-}
+};
 
 export const EditProfileHeader = ({ isDirty, isSaving }: EditProfileHeaderProps) => {
   return (

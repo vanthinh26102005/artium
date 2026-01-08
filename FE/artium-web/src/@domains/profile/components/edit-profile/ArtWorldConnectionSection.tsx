@@ -1,11 +1,14 @@
-import { useWatch, type Control, type UseFormRegister } from "react-hook-form";
-import { getInputClasses } from "@domains/profile/components/edit-profile/editProfileStyles";
-import type { FormValues } from "@domains/profile/types/editProfile";
+// third-party
+import { useWatch, Control, UseFormRegister } from "react-hook-form";
 
-interface ArtWorldConnectionSectionProps {
+// @domains - profile
+import { getInputClasses } from "@domains/profile/components/edit-profile/editProfileStyles";
+import { FormValues } from "@domains/profile/types/editProfile";
+
+type ArtWorldConnectionSectionProps = {
   register: UseFormRegister<FormValues>;
   control: Control<FormValues>;
-}
+};
 
 export const ArtWorldConnectionSection = ({
   register,

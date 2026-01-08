@@ -1,6 +1,9 @@
-import { useController, type Control } from "react-hook-form";
+// third-party
+import { useController, Control } from "react-hook-form";
+
+// @domains - profile
 import { getChipClasses } from "@domains/profile/components/edit-profile/editProfileStyles";
-import type { FormValues } from "@domains/profile/types/editProfile";
+import { FormValues } from "@domains/profile/types/editProfile";
 
 const ARTISTIC_VIBES_OPTIONS = [
   "Joyful",
@@ -45,9 +48,9 @@ const ARTISTIC_MEDIUM_OPTIONS = [
   "Performance Art",
 ];
 
-interface ArtisticDirectionSectionProps {
+type ArtisticDirectionSectionProps = {
   control: Control<FormValues>;
-}
+};
 
 export const ArtisticDirectionSection = ({
   control,

@@ -1,10 +1,13 @@
-import { type UseFormRegister } from "react-hook-form";
-import { getInputClasses } from "@domains/profile/components/edit-profile/editProfileStyles";
-import type { FormValues } from "@domains/profile/types/editProfile";
+// third-party
+import { UseFormRegister } from "react-hook-form";
 
-interface BankDetailsSectionProps {
+// @domains - profile
+import { getInputClasses } from "@domains/profile/components/edit-profile/editProfileStyles";
+import { FormValues } from "@domains/profile/types/editProfile";
+
+type BankDetailsSectionProps = {
   register: UseFormRegister<FormValues>;
-}
+};
 
 export const BankDetailsSection = ({ register }: BankDetailsSectionProps) => {
   return (
