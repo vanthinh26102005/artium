@@ -1,6 +1,6 @@
+import cn from 'classnames'
 import { Clock } from 'lucide-react'
 import { DateInput, DateSegment, TimeField } from 'react-aria-components'
-import { cn } from '@shared/lib/utils'
 
 export type TimeInputProps = {
   className?: string
