@@ -1,15 +1,19 @@
+import { useWatch, type Control, type UseFormRegister } from "react-hook-form";
 import { getInputClasses } from "@domains/profile/components/edit-profile/editProfileStyles";
 import type { FormValues } from "@domains/profile/types/editProfile";
 
 interface ArtWorldConnectionSectionProps {
-  formValues: FormValues;
-  onUpdateField: (field: keyof FormValues, value: FormValues[keyof FormValues]) => void;
+  register: UseFormRegister<FormValues>;
+  control: Control<FormValues>;
 }
 
 export const ArtWorldConnectionSection = ({
-  formValues,
-  onUpdateField,
+  register,
+  control,
 }: ArtWorldConnectionSectionProps) => {
+  const connectionAffiliations = useWatch({ control, name: "connectionAffiliations" }) ?? "";
+  const connectionSeenAt = useWatch({ control, name: "connectionSeenAt" }) ?? "";
+  const connectionCurrently = useWatch({ control, name: "connectionCurrently" }) ?? "";
   return (
     <section className="rounded-3xl border border-slate-200 bg-white p-6 shadow-sm">
       <h2 className="text-sm font-semibold uppercase tracking-[0.2em] text-slate-400">
@@ -26,14 +30,13 @@ export const ArtWorldConnectionSection = ({
           </label>
           <input
             id="connectionAffiliations"
-            value={formValues.connectionAffiliations}
-            onChange={(event) => onUpdateField("connectionAffiliations", event.target.value)}
+            {...register("connectionAffiliations")}
             maxLength={50}
             placeholder="e.g. Cohart"
             className={getInputClasses()}
           />
           <div className="mt-1 flex min-h-[16px] items-center justify-end text-xs text-slate-400">
-            <span>{formValues.connectionAffiliations.length}/50 characters</span>
+            <span>{connectionAffiliations.length}/50 characters</span>
           </div>
         </div>
 
@@ -46,14 +49,13 @@ export const ArtWorldConnectionSection = ({
           </label>
           <input
             id="connectionSeenAt"
-            value={formValues.connectionSeenAt}
-            onChange={(event) => onUpdateField("connectionSeenAt", event.target.value)}
+            {...register("connectionSeenAt")}
             maxLength={50}
             placeholder="e.g. Cohart NFT Art Show"
             className={getInputClasses()}
           />
           <div className="mt-1 flex min-h-[16px] items-center justify-end text-xs text-slate-400">
-            <span>{formValues.connectionSeenAt.length}/50 characters</span>
+            <span>{connectionSeenAt.length}/50 characters</span>
           </div>
         </div>
 
@@ -66,14 +68,13 @@ export const ArtWorldConnectionSection = ({
           </label>
           <input
             id="connectionCurrently"
-            value={formValues.connectionCurrently}
-            onChange={(event) => onUpdateField("connectionCurrently", event.target.value)}
+            {...register("connectionCurrently")}
             maxLength={100}
             placeholder="e.g. Exploring my Cohart community"
             className={getInputClasses()}
           />
           <div className="mt-1 flex min-h-[16px] items-center justify-end text-xs text-slate-400">
-            <span>{formValues.connectionCurrently.length}/100 characters</span>
+            <span>{connectionCurrently.length}/100 characters</span>
           </div>
         </div>
       </div>

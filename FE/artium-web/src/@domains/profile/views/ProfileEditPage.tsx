@@ -7,6 +7,7 @@ import {
   type FormEvent,
 } from "react";
 import { useRouter } from "next/router";
+import { useController, useForm, useWatch, type SubmitHandler } from "react-hook-form";
 import { Metadata } from "@/components/SEO/Metadata";
 import { AboutMeSection } from "@domains/profile/components/edit-profile/AboutMeSection";
 import { ArtisticDirectionSection } from "@domains/profile/components/edit-profile/ArtisticDirectionSection";
@@ -18,7 +19,7 @@ import { SaveStatusToast } from "@domains/profile/components/edit-profile/SaveSt
 import { WhatInspiresMeSection } from "@domains/profile/components/edit-profile/WhatInspiresMeSection";
 import { profileOverviewData } from "@domains/profile/constants/mockProfileData";
 import { useProfileDraftData } from "@domains/profile/hooks/useProfileDraftData";
-import type { FormErrors, FormValues } from "@domains/profile/types/editProfile";
+import type { FormValues } from "@domains/profile/types/editProfile";
 import type { ProfileUser } from "@domains/profile/types";
 import { saveProfileDraft } from "@domains/profile/utils/profileDraftStorage";
 
@@ -111,10 +112,6 @@ interface ProfileEditFormProps {
 const ProfileEditForm = ({ initialValues }: ProfileEditFormProps) => {
   const router = useRouter();
 
-  const [formValues, setFormValues] = useState<FormValues>(initialValues);
-  const [savedValues, setSavedValues] = useState<FormValues>(initialValues);
-  const [errors, setErrors] = useState<FormErrors>({});
-  const [submitAttempted, setSubmitAttempted] = useState(false);
   const [showExitConfirm, setShowExitConfirm] = useState(false);
   const [saveStatus, setSaveStatus] = useState<SaveStatus>("idle");
   const [avatarPreview, setAvatarPreview] = useState<string | null>(null);
@@ -122,6 +119,24 @@ const ProfileEditForm = ({ initialValues }: ProfileEditFormProps) => {
   const pendingRouteRef = useRef<string | null>(null);
   const saveTimerRef = useRef<number | null>(null);
   const toastTimerRef = useRef<number | null>(null);
+  const {
+    control,
+    register,
+    handleSubmit,
+    reset,
+    formState: { errors, isDirty, isSubmitting, submitCount },
+  } = useForm<FormValues>({
+    defaultValues: initialValues,
+    mode: "onChange",
+  });
+  const { field: avatarField } = useController({
+    control,
+    name: "avatarUrl",
+    rules: {
+      required: "Profile picture is required.",
+    },
+  });
+  const avatarValue = useWatch({ control, name: "avatarUrl" });
 
   useEffect(() => {
     return () => {
@@ -133,11 +148,6 @@ const ProfileEditForm = ({ initialValues }: ProfileEditFormProps) => {
       }
     };
   }, []);
-
-  const isDirty = useMemo(
-    () => JSON.stringify(formValues) !== JSON.stringify(savedValues),
-    [formValues, savedValues],
-  );
 
   useEffect(() => {
     const handleBeforeUnload = (event: BeforeUnloadEvent) => {
@@ -166,37 +176,8 @@ const ProfileEditForm = ({ initialValues }: ProfileEditFormProps) => {
     };
   }, [isDirty, router]);
 
-  const validateForm = (values: FormValues) => {
-    const nextErrors: FormErrors = {};
-    if (!values.avatarUrl) nextErrors.avatarUrl = "Profile picture is required.";
-    if (!values.username.trim()) nextErrors.username = "Username is required.";
-    if (!values.firstName.trim()) nextErrors.firstName = "First name is required.";
-    if (values.profileCategories.length === 0)
-      nextErrors.profileCategories = "Pick at least one option.";
-    return nextErrors;
-  };
-
-  const updateField = (field: keyof FormValues, value: FormValues[keyof FormValues]) => {
-    setFormValues((prev) => ({ ...prev, [field]: value }));
-    if (saveStatus === "success") {
-      setSaveStatus("idle");
-    }
-    if (errors[field]) {
-      setErrors((prev) => {
-        const next = { ...prev };
-        delete next[field];
-        return next;
-      });
-    }
-  };
-
-  const handleSubmit = (event: FormEvent<HTMLFormElement>) => {
-    event.preventDefault();
-    setSubmitAttempted(true);
-    const nextErrors = validateForm(formValues);
-    setErrors(nextErrors);
-    if (Object.keys(nextErrors).length > 0) return;
-    const payload = { ...formValues };
+  const handleFormSubmit: SubmitHandler<FormValues> = async (data) => {
+    const payload = { ...data };
     setSaveStatus("saving");
     if (saveTimerRef.current) {
       window.clearTimeout(saveTimerRef.current);
@@ -204,22 +185,35 @@ const ProfileEditForm = ({ initialValues }: ProfileEditFormProps) => {
     if (toastTimerRef.current) {
       window.clearTimeout(toastTimerRef.current);
     }
-    saveTimerRef.current = window.setTimeout(() => {
-      setSavedValues(payload);
-      saveProfileDraft(
-        {
-          avatarUrl: payload.avatarUrl,
-          username: payload.username.trim(),
-          firstName: payload.firstName.trim(),
-          lastName: payload.lastName.trim(),
-        },
-        { emit: false },
-      );
-      setSaveStatus("success");
-      toastTimerRef.current = window.setTimeout(() => {
-        setSaveStatus("idle");
-      }, 2400);
-    }, 1200);
+    await new Promise<void>((resolve) => {
+      saveTimerRef.current = window.setTimeout(() => {
+        resolve();
+      }, 1200);
+    });
+    reset(payload, { keepSubmitCount: true });
+    saveProfileDraft(
+      {
+        avatarUrl: payload.avatarUrl,
+        username: payload.username.trim(),
+        firstName: payload.firstName.trim(),
+        lastName: payload.lastName.trim(),
+      },
+      { emit: false },
+    );
+    setSaveStatus("success");
+    toastTimerRef.current = window.setTimeout(() => {
+      setSaveStatus("idle");
+    }, 2400);
+  };
+
+  const handleFormSubmitEvent = (event: FormEvent<HTMLFormElement>) => {
+    void handleSubmit(handleFormSubmit)(event);
+  };
+
+  const handleFormChange = () => {
+    if (saveStatus === "success") {
+      setSaveStatus("idle");
+    }
   };
 
   const handleAvatarPick = () => {
@@ -234,19 +228,19 @@ const ProfileEditForm = ({ initialValues }: ProfileEditFormProps) => {
       const result = typeof reader.result === "string" ? reader.result : "";
       if (!result) return;
       setAvatarPreview(result);
-      updateField("avatarUrl", result);
+      avatarField.onChange(result);
     };
     reader.readAsDataURL(file);
   };
 
   const handleAvatarRemove = () => {
     setAvatarPreview(null);
-    updateField("avatarUrl", "");
+    avatarField.onChange("");
   };
 
-  const avatarSrc = avatarPreview || formValues.avatarUrl;
-  const showErrors = submitAttempted;
-  const isSaving = saveStatus === "saving";
+  const avatarSrc = avatarPreview || avatarValue || "";
+  const showErrors = submitCount > 0;
+  const isSaving = saveStatus === "saving" || isSubmitting;
 
   const handleConfirmExit = () => {
     setShowExitConfirm(false);
@@ -267,34 +261,38 @@ const ProfileEditForm = ({ initialValues }: ProfileEditFormProps) => {
   return (
     <>
       <div className="min-h-screen bg-slate-50/60 font-['Inter']">
-        <form onSubmit={handleSubmit} className="container py-8 lg:py-10">
+        <form
+          onSubmit={handleFormSubmitEvent}
+          onChange={handleFormChange}
+          className="container py-8 lg:py-10"
+        >
           <EditProfileHeader isDirty={isDirty} isSaving={isSaving} />
 
           <div className="mt-6 flex flex-col gap-6 lg:grid lg:grid-cols-2 lg:gap-6">
             <div className="space-y-6">
               <BasicInformationSection
-                formValues={formValues}
+                register={register}
+                control={control}
                 errors={errors}
                 showErrors={showErrors}
-                onUpdateField={updateField}
                 avatarSrc={avatarSrc}
                 avatarInputRef={avatarInputRef}
                 onAvatarPick={handleAvatarPick}
                 onAvatarRemove={handleAvatarRemove}
                 onAvatarChange={handleAvatarChange}
               />
-              <ArtisticDirectionSection formValues={formValues} onUpdateField={updateField} />
-              <WhatInspiresMeSection formValues={formValues} onUpdateField={updateField} />
+              <ArtisticDirectionSection control={control} />
+              <WhatInspiresMeSection control={control} />
             </div>
             <div className="space-y-6">
               <AboutMeSection
-                formValues={formValues}
+                register={register}
+                control={control}
                 errors={errors}
                 showErrors={showErrors}
-                onUpdateField={updateField}
               />
-              <ArtWorldConnectionSection formValues={formValues} onUpdateField={updateField} />
-              <BankDetailsSection formValues={formValues} onUpdateField={updateField} />
+              <ArtWorldConnectionSection register={register} control={control} />
+              <BankDetailsSection register={register} />
             </div>
           </div>
         </form>

@@ -1,5 +1,6 @@
+import { useController, useWatch, type Control, type FieldErrors, type UseFormRegister } from "react-hook-form";
 import { getChipClasses, getInputClasses } from "@domains/profile/components/edit-profile/editProfileStyles";
-import type { FormErrors, FormValues } from "@domains/profile/types/editProfile";
+import type { FormValues } from "@domains/profile/types/editProfile";
 
 const PROFILE_CATEGORY_OPTIONS = ["Artist", "Advisor", "Collector", "Gallery", "Art Lover"];
 const ROLE_OPTIONS = [
@@ -16,18 +17,31 @@ const ROLE_OPTIONS = [
 ];
 
 interface AboutMeSectionProps {
-  formValues: FormValues;
-  errors: FormErrors;
+  register: UseFormRegister<FormValues>;
+  control: Control<FormValues>;
+  errors: FieldErrors<FormValues>;
   showErrors: boolean;
-  onUpdateField: (field: keyof FormValues, value: FormValues[keyof FormValues]) => void;
 }
 
 export const AboutMeSection = ({
-  formValues,
+  register,
+  control,
   errors,
   showErrors,
-  onUpdateField,
 }: AboutMeSectionProps) => {
+  const headline = useWatch({ control, name: "headline" }) ?? "";
+  const biography = useWatch({ control, name: "biography" }) ?? "";
+  const { field: profileCategoriesField } = useController({
+    control,
+    name: "profileCategories",
+    rules: {
+      validate: (value) =>
+        value && value.length > 0 ? true : "Pick at least one option.",
+    },
+  });
+  const { field: rolesField } = useController({ control, name: "roles" });
+  const profileCategories = profileCategoriesField.value ?? [];
+  const roles = rolesField.value ?? [];
   const toggleSelection = (current: string[], value: string) =>
     current.includes(value) ? current.filter((item) => item !== value) : [...current, value];
 
@@ -45,14 +59,13 @@ export const AboutMeSection = ({
           </label>
           <input
             id="headline"
-            value={formValues.headline}
-            onChange={(event) => onUpdateField("headline", event.target.value)}
+            {...register("headline")}
             maxLength={100}
             placeholder="Exploring art and building communities"
             className={getInputClasses()}
           />
           <div className="mt-1 flex min-h-[16px] items-center justify-end text-xs text-slate-400">
-            <span>{formValues.headline.length}/100 characters</span>
+            <span>{headline.length}/100 characters</span>
           </div>
         </div>
 
@@ -65,15 +78,14 @@ export const AboutMeSection = ({
           </label>
           <textarea
             id="biography"
-            value={formValues.biography}
-            onChange={(event) => onUpdateField("biography", event.target.value)}
+            {...register("biography")}
             maxLength={1000}
             placeholder="Share a bit about yourself"
             rows={4}
             className={`${getInputClasses()} resize-none`}
           />
           <div className="mt-1 flex min-h-[16px] items-center justify-end text-xs text-slate-400">
-            <span>{formValues.biography.length}/1000 characters</span>
+            <span>{biography.length}/1000 characters</span>
           </div>
         </div>
 
@@ -86,8 +98,7 @@ export const AboutMeSection = ({
           </label>
           <input
             id="websiteUrl"
-            value={formValues.websiteUrl}
-            onChange={(event) => onUpdateField("websiteUrl", event.target.value)}
+            {...register("websiteUrl")}
             placeholder="https://"
             className={getInputClasses()}
           />
@@ -102,8 +113,7 @@ export const AboutMeSection = ({
           </label>
           <input
             id="instagram"
-            value={formValues.instagram}
-            onChange={(event) => onUpdateField("instagram", event.target.value)}
+            {...register("instagram")}
             placeholder="instagram.com/"
             className={getInputClasses()}
           />
@@ -118,8 +128,7 @@ export const AboutMeSection = ({
           </label>
           <input
             id="twitter"
-            value={formValues.twitter}
-            onChange={(event) => onUpdateField("twitter", event.target.value)}
+            {...register("twitter")}
             placeholder="x.com/"
             className={getInputClasses()}
           />
@@ -135,19 +144,22 @@ export const AboutMeSection = ({
                 key={option}
                 type="button"
                 onClick={() =>
-                  onUpdateField(
-                    "profileCategories",
-                    toggleSelection(formValues.profileCategories, option),
+                  profileCategoriesField.onChange(
+                    toggleSelection(profileCategories, option),
                   )
                 }
-                className={getChipClasses(formValues.profileCategories.includes(option))}
+                className={getChipClasses(profileCategories.includes(option))}
               >
                 {option}
               </button>
             ))}
           </div>
-          {showErrors && errors.profileCategories ? (
-            <p className="mt-2 text-xs text-rose-500">{errors.profileCategories}</p>
+          {showErrors && errors.profileCategories?.message ? (
+            <p className="mt-2 text-xs text-rose-500">
+              {typeof errors.profileCategories.message === "string"
+                ? errors.profileCategories.message
+                : ""}
+            </p>
           ) : null}
         </div>
 
@@ -157,13 +169,13 @@ export const AboutMeSection = ({
           </label>
           <div className="mt-3 flex flex-wrap gap-2">
             {ROLE_OPTIONS.map((option) => {
-              const selected = formValues.roles.includes(option);
+              const selected = roles.includes(option);
               return (
                 <button
                   key={option}
                   type="button"
                   onClick={() =>
-                    onUpdateField("roles", toggleSelection(formValues.roles, option))
+                    rolesField.onChange(toggleSelection(roles, option))
                   }
                   className={getChipClasses(selected)}
                 >

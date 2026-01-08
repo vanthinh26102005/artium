@@ -1,12 +1,12 @@
+import { type UseFormRegister } from "react-hook-form";
 import { getInputClasses } from "@domains/profile/components/edit-profile/editProfileStyles";
 import type { FormValues } from "@domains/profile/types/editProfile";
 
 interface BankDetailsSectionProps {
-  formValues: FormValues;
-  onUpdateField: (field: keyof FormValues, value: FormValues[keyof FormValues]) => void;
+  register: UseFormRegister<FormValues>;
 }
 
-export const BankDetailsSection = ({ formValues, onUpdateField }: BankDetailsSectionProps) => {
+export const BankDetailsSection = ({ register }: BankDetailsSectionProps) => {
   return (
     <section className="rounded-3xl border border-slate-200 bg-white p-6 shadow-sm">
       <h2 className="text-sm font-semibold uppercase tracking-[0.2em] text-slate-400">
@@ -26,8 +26,7 @@ export const BankDetailsSection = ({ formValues, onUpdateField }: BankDetailsSec
           </label>
           <input
             id="bankAccountNumber"
-            value={formValues.bankAccountNumber}
-            onChange={(event) => onUpdateField("bankAccountNumber", event.target.value)}
+            {...register("bankAccountNumber")}
             placeholder="e.g. 0123456789012"
             className={getInputClasses()}
           />
@@ -42,8 +41,7 @@ export const BankDetailsSection = ({ formValues, onUpdateField }: BankDetailsSec
           </label>
           <input
             id="bankAccountHolder"
-            value={formValues.bankAccountHolder}
-            onChange={(event) => onUpdateField("bankAccountHolder", event.target.value)}
+            {...register("bankAccountHolder")}
             placeholder="e.g. Nguyen Van A"
             className={getInputClasses()}
           />
@@ -58,8 +56,7 @@ export const BankDetailsSection = ({ formValues, onUpdateField }: BankDetailsSec
           </label>
           <input
             id="bankName"
-            value={formValues.bankName}
-            onChange={(event) => onUpdateField("bankName", event.target.value)}
+            {...register("bankName")}
             placeholder="e.g. Vietcombank"
             className={getInputClasses()}
           />
@@ -74,8 +71,7 @@ export const BankDetailsSection = ({ formValues, onUpdateField }: BankDetailsSec
           </label>
           <input
             id="bankBranch"
-            value={formValues.bankBranch}
-            onChange={(event) => onUpdateField("bankBranch", event.target.value)}
+            {...register("bankBranch")}
             placeholder="e.g. Ho Chi Minh City Branch"
             className={getInputClasses()}
           />
@@ -90,8 +86,7 @@ export const BankDetailsSection = ({ formValues, onUpdateField }: BankDetailsSec
           </label>
           <input
             id="bankSwiftCode"
-            value={formValues.bankSwiftCode}
-            onChange={(event) => onUpdateField("bankSwiftCode", event.target.value)}
+            {...register("bankSwiftCode")}
             placeholder="e.g. BFTVVNVX"
             className={getInputClasses()}
           />
@@ -106,8 +101,7 @@ export const BankDetailsSection = ({ formValues, onUpdateField }: BankDetailsSec
           </label>
           <input
             id="bankAddress"
-            value={formValues.bankAddress}
-            onChange={(event) => onUpdateField("bankAddress", event.target.value)}
+            {...register("bankAddress")}
             placeholder="e.g. 198 Tran Quang Khai, District 1, HCMC"
             className={getInputClasses()}
           />

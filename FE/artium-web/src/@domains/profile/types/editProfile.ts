@@ -34,4 +34,3 @@ export interface FormValues {
   bankAddress: string;
 }
 
-export type FormErrors = Partial<Record<keyof FormValues, string>>;
