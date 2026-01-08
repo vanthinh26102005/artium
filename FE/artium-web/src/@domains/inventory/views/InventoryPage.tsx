@@ -1,5 +1,5 @@
 // react
-import { useMemo, useState } from "react";
+import { useEffect, useMemo, useState } from "react";
 
 // third-party
 import { Plus } from "lucide-react";
@@ -14,9 +14,11 @@ import { Button } from "@shared/components/ui/button";
 import { InventoryBulkActionsBar } from "@domains/inventory/components/InventoryBulkActionsBar";
 import { InventoryArtworkGrid } from "@domains/inventory/components/InventoryArtworkGrid";
 import { InventoryArtworkList } from "@domains/inventory/components/InventoryArtworkList";
+import { Pagination } from "@domains/inventory/components/Pagination";
 import { InventoryToolbar } from "@domains/inventory/components/InventoryToolbar";
 import { InventoryExportModal } from "@domains/inventory/components/modals/InventoryExportModal";
 import { useDebounce } from "@domains/inventory/hooks/useDebounce";
+import { useInventoryPagination } from "@domains/inventory/hooks/useInventoryPagination";
 import { mockInventoryArtworks } from "@domains/inventory/mock/mockInventoryArtworks";
 import { type InventoryViewMode } from "@domains/inventory/types/inventoryUi";
 
@@ -41,9 +43,19 @@ export const InventoryPage = () => {
         artwork.creatorName.toLowerCase().includes(normalizedSearchName),
     );
   }, [artworks, normalizedSearchName]);
+  const {
+    page,
+    pageSize,
+    total,
+    totalPages,
+    pageItems,
+    isLoading,
+    setPage,
+    setPageSize,
+  } = useInventoryPagination(filteredArtworks, 20, 1);
   const idsOnPage = useMemo(
-    () => filteredArtworks.map((artwork) => artwork.id),
-    [filteredArtworks],
+    () => pageItems.map((artwork) => artwork.id),
+    [pageItems],
   );
 
   // -- handlers --
@@ -62,6 +74,10 @@ export const InventoryPage = () => {
   const handleCloseExportModal = () => {
     setIsExportModalOpen(false);
   };
+
+  useEffect(() => {
+    setPage(1);
+  }, [debouncedSearchName, setPage]);
 
   // -- render --
   return (
@@ -103,11 +119,25 @@ export const InventoryPage = () => {
             onOpenExport={handleOpenExportModal}
           />
           <div className="px-6 pb-6">
-            {viewMode === "grid" ? (
-              <InventoryArtworkGrid artworks={filteredArtworks} />
+            {isLoading ? (
+              <div className="rounded-2xl border border-black/10 bg-white py-10 text-center text-sm text-slate-500">
+                Loading...
+              </div>
+            ) : viewMode === "grid" ? (
+              <InventoryArtworkGrid artworks={pageItems} />
             ) : (
-              <InventoryArtworkList artworks={filteredArtworks} />
+              <InventoryArtworkList artworks={pageItems} />
             )}
+            <div className="mt-4">
+              <Pagination
+                page={page}
+                totalPages={totalPages}
+                total={total}
+                pageSize={pageSize}
+                onPageChange={setPage}
+                onPageSizeChange={setPageSize}
+              />
+            </div>
           </div>
         </div>
       </div>
