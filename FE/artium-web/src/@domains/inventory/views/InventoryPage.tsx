@@ -1,3 +1,6 @@
+// react
+import { useMemo, useState } from "react";
+
 // third-party
 import { Plus } from "lucide-react";
 
@@ -9,15 +12,41 @@ import { Button } from "@shared/components/ui/button";
 
 // @domains - inventory
 import { InventoryArtworkGrid } from "@domains/inventory/components/InventoryArtworkGrid";
+import { InventoryArtworkList } from "@domains/inventory/components/InventoryArtworkList";
+import { InventoryToolbar } from "@domains/inventory/components/InventoryToolbar";
+import { useDebounce } from "@domains/inventory/hooks/useDebounce";
 import { mockInventoryArtworks } from "@domains/inventory/mock/mockInventoryArtworks";
+import { type InventoryViewMode } from "@domains/inventory/types/inventoryUi";
 
 export const InventoryPage = () => {
   // -- state --
+  const [searchName, setSearchName] = useState("");
+  const [viewMode, setViewMode] = useState<InventoryViewMode>("grid");
 
   // -- derived --
   const artworks = mockInventoryArtworks;
+  const debouncedSearchName = useDebounce(searchName, 400);
+  const normalizedSearchName = debouncedSearchName.trim().toLowerCase();
+  const filteredArtworks = useMemo(() => {
+    if (!normalizedSearchName) {
+      return artworks;
+    }
+
+    return artworks.filter(
+      (artwork) =>
+        artwork.title.toLowerCase().includes(normalizedSearchName) ||
+        artwork.creatorName.toLowerCase().includes(normalizedSearchName),
+    );
+  }, [artworks, normalizedSearchName]);
 
   // -- handlers --
+  const handleSearchChange = (value: string) => {
+    setSearchName(value);
+  };
+
+  const handleViewModeChange = (nextViewMode: InventoryViewMode) => {
+    setViewMode(nextViewMode);
+  };
 
   // -- render --
   return (
@@ -46,8 +75,20 @@ export const InventoryPage = () => {
               </Button>
             </div>
           </div>
+          <InventoryToolbar
+            searchName={searchName}
+            onSearchChange={handleSearchChange}
+            viewMode={viewMode}
+            onViewModeChange={handleViewModeChange}
+            filteredCount={filteredArtworks.length}
+            totalCount={artworks.length}
+          />
           <div className="px-6 pb-6">
-            <InventoryArtworkGrid artworks={artworks} />
+            {viewMode === "grid" ? (
+              <InventoryArtworkGrid artworks={filteredArtworks} />
+            ) : (
+              <InventoryArtworkList artworks={filteredArtworks} />
+            )}
           </div>
         </div>
       </div>
