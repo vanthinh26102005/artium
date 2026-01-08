@@ -61,31 +61,31 @@ export const MomentsSection = ({
           const href = detailBaseHref ? `${detailBaseHref}/${moment.id}` : undefined;
           const cardContent = (
             <>
-            <div className="relative aspect-square overflow-hidden rounded-t-xl bg-slate-100">
-              <Image
-                src={moment.imageUrl}
-                alt={moment.title}
-                fill
-                sizes="(min-width: 1280px) 220px, (min-width: 1024px) 200px, (min-width: 640px) 50vw, 90vw"
-                className="object-cover"
-              />
-              {moment.mediaType === "video" ? (
-                <div className="absolute inset-0 flex items-center justify-center">
-                  <div className="flex h-8 w-8 items-center justify-center rounded-full bg-white/90 shadow-sm">
-                    <Play className="h-4 w-4 text-slate-900" />
+              <div className="relative aspect-square overflow-hidden rounded-t-xl bg-slate-100">
+                <Image
+                  src={moment.imageUrl}
+                  alt={moment.title}
+                  fill
+                  sizes="(min-width: 1280px) 220px, (min-width: 1024px) 200px, (min-width: 640px) 50vw, 90vw"
+                  className="object-cover"
+                />
+                {moment.mediaType === "video" ? (
+                  <div className="absolute inset-0 flex items-center justify-center">
+                    <div className="flex h-8 w-8 items-center justify-center rounded-full bg-white/90 shadow-sm">
+                      <Play className="h-4 w-4 text-slate-900" />
+                    </div>
                   </div>
-                </div>
-              ) : null}
-            </div>
+                ) : null}
+              </div>
               <div className="p-3 space-y-2">
-                <div className="flex items-center gap-3 text-xs text-slate-600">
+                <div className="flex items-center gap-3 text-slate-600">
                   <span className="inline-flex items-center gap-1">
-                    <Heart className="h-3.5 w-3.5" />
-                    {moment.likes}
+                    <Heart className="h-[15px] w-[15px] flex-shrink-0" />
+                    <span className="flex items-center text-[13px] leading-none tracking-wide">{moment.likes}</span>
                   </span>
                   <span className="inline-flex items-center gap-1">
-                    <MessageCircle className="h-3.5 w-3.5" />
-                    {moment.comments}
+                    <MessageCircle className="h-[15px] w-[15px] flex-shrink-0" />
+                    <span className="flex items-center text-[13px] leading-none tracking-wide">{moment.comments}</span>
                   </span>
                 </div>
                 <p className="text-sm text-slate-800 leading-snug line-clamp-2">{moment.title}</p>
