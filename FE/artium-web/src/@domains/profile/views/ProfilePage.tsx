@@ -29,7 +29,7 @@ export const ProfilePageView = ({ username: _username }: ProfilePageViewProps) =
         <div className="container">
           <ProfileHero user={profileData.user} stats={profileData.stats} />
         </div>
-        <div>
+        <div className="container">
           <ProfileTabs
             tabs={PROFILE_TABS}
             activeTab="overview"
