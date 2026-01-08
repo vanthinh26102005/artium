@@ -1,11 +1,16 @@
+// next
 import Image from "next/image";
+
+// @domains - profile
 import { MomentComment } from "@domains/profile/types";
+
+// local
 import { CollapsibleSection } from "./CollapsibleSection";
 
-interface MomentCommentsSectionProps {
+type MomentCommentsSectionProps = {
   comments?: MomentComment[];
   momentId: string;
-}
+};
 
 export const MomentCommentsSection = ({
   comments = [],

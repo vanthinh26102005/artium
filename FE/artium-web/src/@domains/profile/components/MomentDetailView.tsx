@@ -1,19 +1,28 @@
+// next
 import Image from "next/image";
+
+// third-party
 import { BadgeCheck, Heart, Bookmark, Share2 } from "lucide-react";
-import { MomentDetail, MomentComment } from "@domains/profile/types";
+
+// @shared - utils
 import { cn } from "@shared/lib/utils";
+
+// @domains - profile
+import { MomentDetail, MomentComment } from "@domains/profile/types";
+
+// local
 import { MomentVideoPlayer } from "./MomentVideoPlayer";
 import { MomentImageViewer } from "./MomentImageViewer";
 import { MomentArtworkSection } from "./MomentArtworkSection";
 import { MomentCommentsSection } from "./MomentCommentsSection";
 
-interface MomentDetailViewProps {
+type MomentDetailViewProps = {
   moment: MomentDetail;
   comments?: MomentComment[];
   onLike?: () => void;
   onSave?: () => void;
   onShare?: () => void;
-}
+};
 
 export const MomentDetailView = ({
   moment,

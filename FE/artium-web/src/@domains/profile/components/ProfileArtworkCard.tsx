@@ -5,7 +5,7 @@ import Image from "next/image";
 import { cn } from "@shared/lib/utils";
 
 // @domains - profile
-import { type ProfileArtwork, type ProfileUser } from "@domains/profile/types";
+import { ProfileArtwork, ProfileUser } from "@domains/profile/types";
 
 type ProfileArtworkCardProps = {
   artwork: ProfileArtwork;

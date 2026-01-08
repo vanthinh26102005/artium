@@ -1,13 +1,18 @@
+// react
 import { useState } from "react";
+
+// third-party
 import { ChevronDown, ChevronUp } from "lucide-react";
+
+// @shared - utils
 import { cn } from "@shared/lib/utils";
 
-interface CollapsibleSectionProps {
+type CollapsibleSectionProps = {
   title: string;
   defaultOpen?: boolean;
   children: React.ReactNode;
   className?: string;
-}
+};
 
 export const CollapsibleSection = ({
   title,

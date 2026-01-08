@@ -6,7 +6,7 @@ import Link from "next/link";
 import { cn } from "@shared/lib/utils";
 
 // @domains - profile
-import { type ProfileArtwork } from "@domains/profile/types";
+import { ProfileArtwork } from "@domains/profile/types";
 
 type ArtworksSectionProps = {
   artworks: ProfileArtwork[];

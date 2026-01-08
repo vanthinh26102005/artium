@@ -1,14 +1,21 @@
+// react
 import { useRef, useState } from "react";
+
+// next
 import Image from "next/image";
+
+// third-party
 import { Play, Pause, Volume2, VolumeX, Maximize } from "lucide-react";
+
+// @shared - utils
 import { cn } from "@shared/lib/utils";
 
-interface MomentVideoPlayerProps {
+type MomentVideoPlayerProps = {
   videoUrl: string;
   posterUrl?: string;
   autoPlay?: boolean;
   className?: string;
-}
+};
 
 export const MomentVideoPlayer = ({
   videoUrl,

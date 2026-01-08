@@ -5,7 +5,7 @@ import Link from "next/link";
 import { cn } from "@shared/lib/utils";
 
 // @domains - profile
-import { type ProfileTabKey } from "@domains/profile/types";
+import { ProfileTabKey } from "@domains/profile/types";
 
 type ProfileTabsProps = {
   tabs: Array<{ key: ProfileTabKey; label: string }>;

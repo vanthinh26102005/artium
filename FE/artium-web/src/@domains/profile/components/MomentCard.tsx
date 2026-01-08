@@ -1,15 +1,22 @@
+// next
 import Image from "next/image";
 import Link from "next/link";
+
+// third-party
 import { Heart, MessageCircle, Play } from "lucide-react";
-import { Moment } from "@domains/profile/constants/moments";
+
+// @shared - utils
 import { cn } from "@shared/lib/utils";
 
-interface MomentCardProps {
+// @domains - profile
+import { Moment } from "@domains/profile/constants/moments";
+
+type MomentCardProps = {
   moment: Moment;
   hrefBase?: string;
   className?: string;
   mediaClassName?: string;
-}
+};
 
 export const MomentCard = ({ moment, hrefBase, className, mediaClassName }: MomentCardProps) => {
   const thumbnail = moment.type === "video" ? moment.posterUrl || moment.mediaUrl : moment.mediaUrl;

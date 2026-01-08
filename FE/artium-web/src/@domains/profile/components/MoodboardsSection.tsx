@@ -6,7 +6,7 @@ import Link from "next/link";
 import { cn } from "@shared/lib/utils";
 
 // @domains - profile
-import { type ProfileMoodboard } from "@domains/profile/types";
+import { ProfileMoodboard } from "@domains/profile/types";
 
 type MoodboardsSectionProps = {
   moodboards: ProfileMoodboard[];

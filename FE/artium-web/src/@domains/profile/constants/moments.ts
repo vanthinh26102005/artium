@@ -1,13 +1,19 @@
 export type MediaType = "image" | "video";
 
-export interface Author {
+export type Author = {
   id: string;
   name: string;
   username: string;
   avatarUrl: string;
-}
+};
 
-export interface Moment {
+export type MomentArtworkPreview = {
+  title: string;
+  imageUrl: string;
+  priceLabel: string;
+};
+
+export type Moment = {
   id: string;
   type: MediaType;
   mediaUrl: string;
@@ -18,12 +24,8 @@ export interface Moment {
   likes?: number;
   comments?: number;
   shares?: number;
-  artworkPreview?: {
-    title: string;
-    imageUrl: string;
-    priceLabel: string;
-  };
-}
+  artworkPreview?: MomentArtworkPreview;
+};
 
 export const MOMENTS: Moment[] = [
   {

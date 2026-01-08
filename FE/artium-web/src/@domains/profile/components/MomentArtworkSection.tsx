@@ -1,12 +1,17 @@
+// next
 import Image from "next/image";
 import Link from "next/link";
+
+// @domains - profile
 import { MomentDetailArtwork } from "@domains/profile/types";
+
+// local
 import { CollapsibleSection } from "./CollapsibleSection";
 
-interface MomentArtworkSectionProps {
+type MomentArtworkSectionProps = {
   artwork?: MomentDetailArtwork;
   username: string;
-}
+};
 
 export const MomentArtworkSection = ({
   artwork,

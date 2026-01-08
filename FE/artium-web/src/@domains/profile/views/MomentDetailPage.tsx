@@ -1,13 +1,20 @@
+// react
 import { useState } from "react";
+
+// internal - components
 import { Metadata } from "@/components/SEO/Metadata";
+
+// @shared - components
 import { SiteHeader } from "@shared/components/layout/SiteHeader";
+
+// @domains - profile
 import { MomentDetailView } from "@domains/profile/components/MomentDetailView";
 import { useGetMomentDetails } from "@domains/profile/hooks/useGetMomentDetails";
 
-interface MomentDetailPageProps {
+type MomentDetailPageProps = {
   username: string;
   momentId: string;
-}
+};
 
 export const MomentDetailPage = ({ username, momentId }: MomentDetailPageProps) => {
   // Fetch moment details using custom hook

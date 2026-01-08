@@ -1,11 +1,15 @@
+// next
 import { useRouter } from "next/router";
 import Link from "next/link";
 import Image from "next/image";
+
+// third-party
 import { Bookmark, Heart, Share2 } from "lucide-react";
+
+// internal - components
 import { Metadata } from "@/components/SEO/Metadata";
-import { MediaViewer } from "@domains/profile/components/MediaViewer";
-import { MOMENTS } from "@domains/profile/constants/moments";
-import { profileOverviewData } from "@domains/profile/constants/mockProfileData";
+
+// @shared - components
 import {
   Accordion,
   AccordionContent,
@@ -13,10 +17,15 @@ import {
   AccordionTrigger,
 } from "@shared/components/ui/Accordion";
 
-interface ProfileMomentDetailPageViewProps {
+// @domains - profile
+import { MediaViewer } from "@domains/profile/components/MediaViewer";
+import { MOMENTS } from "@domains/profile/constants/moments";
+import { profileOverviewData } from "@domains/profile/constants/mockProfileData";
+
+type ProfileMomentDetailPageViewProps = {
   username?: string | string[];
   momentId?: string | string[];
-}
+};
 
 export const ProfileMomentDetailPageView = ({
   username: _username,

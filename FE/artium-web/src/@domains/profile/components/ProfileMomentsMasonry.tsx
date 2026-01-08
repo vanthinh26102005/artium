@@ -1,11 +1,14 @@
+// third-party
 import Masonry from "react-masonry-css";
+
+// @domains - profile
 import { Moment } from "@domains/profile/constants/moments";
 import { MomentCard } from "@domains/profile/components/MomentCard";
 
-interface ProfileMomentsMasonryProps {
+type ProfileMomentsMasonryProps = {
   moments: Moment[];
   hrefBase?: string;
-}
+};
 
 const breakpointColumns = {
   default: 4,

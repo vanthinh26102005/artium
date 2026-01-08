@@ -7,7 +7,7 @@ import { Heart, MessageCircle, Play } from "lucide-react";
 import { cn } from "@shared/lib/utils";
 
 // @domains - profile
-import { type ProfileMoment } from "@domains/profile/types";
+import { ProfileMoment } from "@domains/profile/types";
 
 type MomentsSectionProps = {
   moments: ProfileMoment[];

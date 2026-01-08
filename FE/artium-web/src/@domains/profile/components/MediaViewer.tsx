@@ -1,9 +1,12 @@
+// next
 import Image from "next/image";
+
+// @domains - profile
 import { Moment } from "@domains/profile/constants/moments";
 
-interface MediaViewerProps {
+type MediaViewerProps = {
   moment: Moment;
-}
+};
 
 export const MediaViewer = ({ moment }: MediaViewerProps) => {
   if (moment.type === "video") {

@@ -8,7 +8,7 @@ import { BadgeCheck, MapPin, Pencil, Share } from "lucide-react";
 import { cn } from "@shared/lib/utils";
 
 // @domains - profile
-import { type ProfileStats, type ProfileUser } from "@domains/profile/types";
+import { ProfileStats, ProfileUser } from "@domains/profile/types";
 
 type ProfileHeroProps = {
   user: ProfileUser;

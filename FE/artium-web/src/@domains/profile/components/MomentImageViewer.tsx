@@ -1,13 +1,20 @@
+// react
 import { useState } from "react";
+
+// next
 import Image from "next/image";
+
+// third-party
 import { Maximize } from "lucide-react";
+
+// @shared - utils
 import { cn } from "@shared/lib/utils";
 
-interface MomentImageViewerProps {
+type MomentImageViewerProps = {
   imageUrl: string;
   alt: string;
   className?: string;
-}
+};
 
 export const MomentImageViewer = ({
   imageUrl,

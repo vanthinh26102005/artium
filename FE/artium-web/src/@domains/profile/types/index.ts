@@ -1,4 +1,4 @@
-import { type Artwork, type User } from "@shared/types";
+import { Artwork, User } from "@shared/types";
 
 export type ProfileTabKey = "overview" | "artworks" | "moments" | "moodboards";
 
@@ -36,28 +36,28 @@ export type ProfileMoment = {
   shares: number;
 };
 
-export interface MomentDetailAuthor {
+export type MomentDetailAuthor = {
   username: string;
   displayName: string;
   avatarUrl: string;
   verified: boolean;
-}
+};
 
-export interface MomentDetailArtwork {
+export type MomentDetailArtwork = {
   id: string;
   title: string;
   coverUrl: string;
   priceLabel: string;
   artistName: string;
-}
+};
 
-export interface MomentDetailStats {
+export type MomentDetailStats = {
   likes: number;
   comments: number;
   shares: number;
-}
+};
 
-export interface MomentDetail {
+export type MomentDetail = {
   id: string;
   title: string;
   caption: string;
@@ -70,18 +70,20 @@ export interface MomentDetail {
   isLiked: boolean;
   isSaved: boolean;
   createdAt: string;
-}
+};
 
-export interface MomentComment {
+export type MomentCommentAuthor = {
+  username: string;
+  displayName: string;
+  avatarUrl: string;
+};
+
+export type MomentComment = {
   id: string;
-  author: {
-    username: string;
-    displayName: string;
-    avatarUrl: string;
-  };
+  author: MomentCommentAuthor;
   content: string;
   createdAt: string;
-}
+};
 
 export type ProfileMoodboard = {
   id: string;
