@@ -1,9 +1,14 @@
+// next
 import Image from "next/image";
 import Link from "next/link";
-import { ProfileMoment } from "@domains/profile/types";
+
+// @shared - utils
 import { cn } from "@shared/lib/utils";
 
-interface MomentsSectionProps {
+// @domains - profile
+import { type ProfileMoment } from "@domains/profile/types";
+
+type MomentsSectionProps = {
   moments: ProfileMoment[];
   title?: string;
   subtitle?: string;
@@ -11,7 +16,7 @@ interface MomentsSectionProps {
   className?: string;
   showSeeAll?: boolean;
   seeAllHref?: string;
-}
+};
 
 export const MomentsSection = ({
   moments,
