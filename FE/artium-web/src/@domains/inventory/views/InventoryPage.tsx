@@ -322,95 +322,14 @@ export const InventoryPage = () => {
             onOpenExport={handleOpenExportModal}
           />
           <div className="px-6 pb-6">
-            {foldersWithCounts.length > 0 ? (
-              viewMode === "grid" ? (
-                <div className="mb-4 grid grid-cols-2 gap-4 lg:grid-cols-5">
-                  {foldersWithCounts.map((folder) => (
-                    <div
-                      key={folder.id}
-                      className="group relative flex h-full flex-col overflow-hidden rounded-2xl border border-black/10 bg-white transition-shadow hover:shadow-lg"
-                    >
-                      <div className="absolute right-3 top-3 z-10">
-                        <DropdownMenu>
-                          <DropdownMenuTrigger asChild>
-                            <button
-                              type="button"
-                              className="inline-flex h-8 w-8 items-center justify-center rounded-full border border-black/10 bg-white text-slate-600 shadow-sm transition hover:bg-slate-50"
-                              aria-label="Folder actions"
-                            >
-                              <MoreHorizontal className="h-4 w-4" />
-                            </button>
-                          </DropdownMenuTrigger>
-                          <DropdownMenuContent
-                            align="end"
-                            className="w-56 rounded-2xl border-black/10 bg-white p-2 shadow-lg"
-                          >
-                            <DropdownMenuItem
-                              onSelect={() => handleOpenRenameFolder(folder)}
-                              className="gap-2 px-3 py-2 text-sm font-semibold text-slate-900"
-                            >
-                              <Pencil className="h-4 w-4 text-slate-600" />
-                              Rename
-                            </DropdownMenuItem>
-                            <DropdownMenuItem
-                              onSelect={() => handleOpenDeleteFolder(folder)}
-                              className="gap-2 px-3 py-2 text-sm font-semibold text-rose-600"
-                            >
-                              <Trash2 className="h-4 w-4 text-rose-500" />
-                              Delete folder
-                            </DropdownMenuItem>
-                            <DropdownMenuItem
-                              onSelect={() => handleOpenHideFolder(folder)}
-                              className="gap-2 px-3 py-2 text-sm font-semibold text-slate-900"
-                            >
-                              <EyeOff className="h-4 w-4 text-slate-600" />
-                              Hide folder on profile
-                            </DropdownMenuItem>
-                          </DropdownMenuContent>
-                        </DropdownMenu>
-                      </div>
-                      <Link
-                        href={`/inventory/folder/${folder.id}`}
-                        className="flex h-full flex-col"
-                      >
-                      <div className="flex h-[150px] items-center justify-center bg-[#F5F5F5]">
-                        <Folder className="h-8 w-8 text-slate-400" />
-                      </div>
-                      <div className="flex min-h-[100px] flex-1 flex-col gap-1 px-3 pb-3 pt-3">
-                        <p className="text-sm font-medium text-slate-900">
-                          {folder.name}
-                        </p>
-                        <p className="text-xs text-[#898788]">
-                          {folder.itemCount} items
-                        </p>
-                      </div>
-                      </Link>
-                    </div>
-                  ))}
-                </div>
-              ) : (
-                <div className="mb-4 flex flex-col divide-y divide-black/10 overflow-hidden rounded-2xl border border-black/10">
-                  {foldersWithCounts.map((folder) => (
-                    <div
-                      key={folder.id}
-                      className="flex min-h-[68px] items-center gap-3 px-4 py-3 transition hover:bg-slate-50"
-                    >
-                      <Link
-                        href={`/inventory/folder/${folder.id}`}
-                        className="flex min-w-0 flex-1 items-center gap-3"
-                      >
-                        <div className="flex h-12 w-12 items-center justify-center rounded-xl bg-[#F5F5F5]">
-                          <Folder className="h-5 w-5 text-slate-400" />
-                        </div>
-                        <div className="min-w-0">
-                          <p className="truncate text-sm font-medium text-slate-900">
-                            {folder.name}
-                          </p>
-                          <p className="text-xs text-[#898788]">
-                            {folder.itemCount} items
-                          </p>
-                        </div>
-                      </Link>
+            {viewMode === "grid" && foldersWithCounts.length > 0 ? (
+              <div className="mb-4 mt-4 grid grid-cols-2 gap-4 lg:grid-cols-5">
+                {foldersWithCounts.map((folder) => (
+                  <div
+                    key={folder.id}
+                    className="group relative flex h-full flex-col overflow-hidden rounded-2xl border border-black/10 bg-white transition-shadow hover:shadow-lg"
+                  >
+                    <div className="absolute right-3 top-3 z-10">
                       <DropdownMenu>
                         <DropdownMenuTrigger asChild>
                           <button
@@ -449,9 +368,25 @@ export const InventoryPage = () => {
                         </DropdownMenuContent>
                       </DropdownMenu>
                     </div>
-                  ))}
-                </div>
-              )
+                    <Link
+                      href={`/inventory/folder/${folder.id}`}
+                      className="flex h-full flex-col"
+                    >
+                      <div className="flex h-[150px] items-center justify-center bg-[#F5F5F5]">
+                        <Folder className="h-8 w-8 text-slate-400" />
+                      </div>
+                      <div className="flex min-h-[100px] flex-1 flex-col gap-1 px-3 pb-3 pt-3">
+                        <p className="text-sm font-medium text-slate-900">
+                          {folder.name}
+                        </p>
+                        <p className="text-xs text-[#898788]">
+                          {folder.itemCount} items
+                        </p>
+                      </div>
+                    </Link>
+                  </div>
+                ))}
+              </div>
             ) : null}
             {isLoading ? (
               <div className="rounded-2xl border border-black/10 bg-white py-10 text-center text-sm text-slate-500">
@@ -467,9 +402,13 @@ export const InventoryPage = () => {
             ) : (
               <InventoryArtworkList
                 artworks={pageItems}
+                folders={foldersWithCounts}
                 onEdit={handleEditArtwork}
                 onMove={handleMoveArtwork}
                 onDelete={handleOpenDeleteModal}
+                onRenameFolder={handleOpenRenameFolder}
+                onDeleteFolder={handleOpenDeleteFolder}
+                onHideFolder={handleOpenHideFolder}
               />
             )}
             <div className="mt-4">
