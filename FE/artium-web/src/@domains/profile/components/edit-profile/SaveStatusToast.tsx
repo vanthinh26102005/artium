@@ -1,11 +1,15 @@
+// third-party
 import { Check, Loader2, X } from "lucide-react";
+
+// @shared - utils
+import { cn } from "@shared/lib/utils";
 
 type SaveStatus = "saving" | "success";
 
-interface SaveStatusToastProps {
+type SaveStatusToastProps = {
   status: SaveStatus;
   onClose: () => void;
-}
+};
 
 export const SaveStatusToast = ({ status, onClose }: SaveStatusToastProps) => {
   const isSaving = status === "saving";
@@ -13,10 +17,10 @@ export const SaveStatusToast = ({ status, onClose }: SaveStatusToastProps) => {
   return (
     <div className="fixed left-1/2 top-24 z-[60] -translate-x-1/2">
       <div
-        className={[
+        className={cn(
           "flex items-center gap-3 rounded-2xl border bg-white px-5 py-4 shadow-lg",
           isSaving ? "border-slate-200" : "border-emerald-200",
-        ].join(" ")}
+        )}
       >
         {isSaving ? (
           <Loader2 className="h-5 w-5 animate-spin text-slate-500" />

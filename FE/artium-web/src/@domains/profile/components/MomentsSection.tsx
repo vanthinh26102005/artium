@@ -1,9 +1,14 @@
+// next
 import Image from "next/image";
 import Link from "next/link";
-import { ProfileMoment } from "@domains/profile/types";
+
+// @shared - utils
 import { cn } from "@shared/lib/utils";
 
-interface MomentsSectionProps {
+// @domains - profile
+import { ProfileMoment } from "@domains/profile/types";
+
+type MomentsSectionProps = {
   moments: ProfileMoment[];
   title?: string;
   subtitle?: string;
@@ -11,7 +16,7 @@ interface MomentsSectionProps {
   className?: string;
   showSeeAll?: boolean;
   seeAllHref?: string;
-}
+};
 
 export const MomentsSection = ({
   moments,
@@ -79,7 +84,12 @@ export const MomentsSection = ({
   );
 };
 
-const StatPill = ({ label, value }: { label: string; value: number }) => (
+type StatPillProps = {
+  label: string;
+  value: number;
+};
+
+const StatPill = ({ label, value }: StatPillProps) => (
   <span className="inline-flex items-center gap-1 rounded-full bg-slate-100 px-2 py-1 font-semibold">
     <span className="text-slate-900">{value}</span>
     <span className="text-slate-500">{label.toLowerCase()}</span>

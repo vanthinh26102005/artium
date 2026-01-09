@@ -1,9 +1,14 @@
+// next
 import Image from "next/image";
 import Link from "next/link";
-import { ProfileMoodboard } from "@domains/profile/types";
+
+// @shared - utils
 import { cn } from "@shared/lib/utils";
 
-interface MoodboardsSectionProps {
+// @domains - profile
+import { ProfileMoodboard } from "@domains/profile/types";
+
+type MoodboardsSectionProps = {
   moodboards: ProfileMoodboard[];
   title?: string;
   subtitle?: string;
@@ -12,7 +17,7 @@ interface MoodboardsSectionProps {
   seeAllHref?: string;
   size?: "compact" | "large";
   detailBaseHref?: string;
-}
+};
 
 export const MoodboardsSection = ({
   moodboards,
@@ -76,15 +81,13 @@ export const MoodboardsSection = ({
   );
 };
 
-const MoodboardCard = ({
-  board,
-  size,
-  href,
-}: {
+type MoodboardCardProps = {
   board: ProfileMoodboard;
   size: "compact" | "large";
   href?: string;
-}) => {
+};
+
+const MoodboardCard = ({ board, size, href }: MoodboardCardProps) => {
   const isLarge = size === "large";
   const coverUrls = board.artworkCoverUrls ?? [];
   const secondaryCover = coverUrls[1] || board.secondaryCoverUrl || board.coverUrl;
