@@ -7,4 +7,5 @@ export type InventoryArtwork = {
   status: InventoryArtworkStatus;
   price?: number;
   thumbnailUrl: string;
+  folderId?: string;
 };
