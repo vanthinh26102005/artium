@@ -6,12 +6,14 @@ type InventoryArtworkGridProps = {
   artworks: InventoryArtwork[];
   onEdit: (artwork: InventoryArtwork) => void;
   onDelete: (artwork: InventoryArtwork) => void;
+  onMove: (artwork: InventoryArtwork) => void;
 };
 
 export const InventoryArtworkGrid = ({
   artworks,
   onEdit,
   onDelete,
+  onMove,
 }: InventoryArtworkGridProps) => {
   // -- state --
 
@@ -28,6 +30,7 @@ export const InventoryArtworkGrid = ({
           artwork={artwork}
           onEdit={onEdit}
           onDelete={onDelete}
+          onMove={onMove}
         />
       ))}
     </div>

@@ -22,6 +22,7 @@ import { InventoryToolbar } from "@domains/inventory/components/InventoryToolbar
 import { CreateFolderModal } from "@domains/inventory/components/modals/CreateFolderModal";
 import { ConfirmDeleteModal } from "@domains/inventory/components/modals/ConfirmDeleteModal";
 import { InventoryExportModal } from "@domains/inventory/components/modals/InventoryExportModal";
+import { MoveArtworkModal } from "@domains/inventory/components/modals/MoveArtworkModal";
 import { UploadArtworkMenu } from "@domains/inventory/components/menus/UploadArtworkMenu";
 import { useDebounce } from "@domains/inventory/hooks/useDebounce";
 import { useInventoryPagination } from "@domains/inventory/hooks/useInventoryPagination";
@@ -49,6 +50,7 @@ export const InventoryPage = () => {
   const [deleteTarget, setDeleteTarget] = useState<InventoryArtwork | null>(
     null,
   );
+  const [moveTarget, setMoveTarget] = useState<InventoryArtwork | null>(null);
   const selectedIds = useInventorySelectionStore((state) => state.selectedIds);
   const setMany = useInventorySelectionStore((state) => state.setMany);
 
@@ -66,6 +68,10 @@ export const InventoryPage = () => {
 
     return counts;
   }, [artworks]);
+  const rootArtworks = useMemo(
+    () => artworks.filter((artwork) => !artwork.folderId),
+    [artworks],
+  );
   const foldersWithCounts = useMemo<FolderWithCount[]>(
     () =>
       folders.map((folder) => ({
@@ -78,15 +84,15 @@ export const InventoryPage = () => {
   const normalizedSearchName = debouncedSearchName.trim().toLowerCase();
   const filteredArtworks = useMemo(() => {
     if (!normalizedSearchName) {
-      return artworks;
+      return rootArtworks;
     }
 
-    return artworks.filter(
+    return rootArtworks.filter(
       (artwork) =>
         artwork.title.toLowerCase().includes(normalizedSearchName) ||
         artwork.creatorName.toLowerCase().includes(normalizedSearchName),
     );
-  }, [artworks, normalizedSearchName]);
+  }, [normalizedSearchName, rootArtworks]);
   const {
     page,
     pageSize,
@@ -144,6 +150,10 @@ export const InventoryPage = () => {
     }
   };
 
+  const handleMoveArtwork = (artwork: InventoryArtwork) => {
+    setMoveTarget(artwork);
+  };
+
   const handleOpenDeleteModal = (artwork: InventoryArtwork) => {
     setDeleteTarget(artwork);
   };
@@ -161,6 +171,25 @@ export const InventoryPage = () => {
     setArtworks((prev) => prev.filter((artwork) => artwork.id !== deletedId));
     setMany(selectedIds.filter((id) => id !== deletedId));
     setDeleteTarget(null);
+  };
+
+  const handleCloseMoveModal = () => {
+    setMoveTarget(null);
+  };
+
+  const handleConfirmMove = (folderId?: string) => {
+    if (!moveTarget) {
+      return;
+    }
+
+    const targetId = moveTarget.id;
+    setArtworks((prev) =>
+      prev.map((artwork) =>
+        artwork.id === targetId ? { ...artwork, folderId } : artwork,
+      ),
+    );
+    setMany(selectedIds.filter((id) => id !== targetId));
+    setMoveTarget(null);
   };
 
   useEffect(() => {
@@ -194,7 +223,7 @@ export const InventoryPage = () => {
             viewMode={viewMode}
             onViewModeChange={handleViewModeChange}
             filteredCount={filteredArtworks.length}
-            totalCount={artworks.length}
+            totalCount={rootArtworks.length}
           />
           <InventoryBulkActionsBar
             idsOnPage={idsOnPage}
@@ -256,12 +285,14 @@ export const InventoryPage = () => {
               <InventoryArtworkGrid
                 artworks={pageItems}
                 onEdit={handleEditArtwork}
+                onMove={handleMoveArtwork}
                 onDelete={handleOpenDeleteModal}
               />
             ) : (
               <InventoryArtworkList
                 artworks={pageItems}
                 onEdit={handleEditArtwork}
+                onMove={handleMoveArtwork}
                 onDelete={handleOpenDeleteModal}
               />
             )}
@@ -292,6 +323,13 @@ export const InventoryPage = () => {
         artworkTitle={deleteTarget?.title ?? ""}
         onCancel={handleCloseDeleteModal}
         onConfirm={handleConfirmDelete}
+      />
+      <MoveArtworkModal
+        isOpen={Boolean(moveTarget)}
+        artwork={moveTarget}
+        folders={folders}
+        onClose={handleCloseMoveModal}
+        onMove={handleConfirmMove}
       />
     </>
   );

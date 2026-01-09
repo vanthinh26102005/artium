@@ -21,6 +21,7 @@ type InventoryArtworkGridViewItemProps = {
   artwork: InventoryArtwork;
   onEdit: (artwork: InventoryArtwork) => void;
   onDelete: (artwork: InventoryArtwork) => void;
+  onMove: (artwork: InventoryArtwork) => void;
 };
 
 const STATUS_BADGE_STYLES: Record<InventoryArtworkStatus, string> = {
@@ -32,6 +33,7 @@ export const InventoryArtworkGridViewItem = ({
   artwork,
   onEdit,
   onDelete,
+  onMove,
 }: InventoryArtworkGridViewItemProps) => {
   // -- state --
   const selectedIds = useInventorySelectionStore((state) => state.selectedIds);
@@ -59,6 +61,10 @@ export const InventoryArtworkGridViewItem = ({
     onDelete(artwork);
   };
 
+  const handleMove = () => {
+    onMove(artwork);
+  };
+
   // -- render --
   return (
     <article
@@ -80,7 +86,7 @@ export const InventoryArtworkGridViewItem = ({
             <button
               type="button"
               onClick={(event) => event.stopPropagation()}
-              className="inline-flex h-8 w-8 items-center justify-center rounded-full border border-black/10 bg-white text-slate-600 transition hover:bg-slate-50"
+              className="inline-flex h-8 w-8 items-center justify-center rounded-full border border-black/10 bg-white text-slate-600 shadow-sm transition hover:bg-slate-50"
               aria-label="Artwork actions"
             >
               <MoreHorizontal className="h-4 w-4" />
@@ -88,6 +94,9 @@ export const InventoryArtworkGridViewItem = ({
           </DropdownMenuTrigger>
           <DropdownMenuContent align="end" className="w-32">
             <DropdownMenuItem onSelect={handleEdit}>Edit</DropdownMenuItem>
+            <DropdownMenuItem onSelect={handleMove}>
+              Move to folder
+            </DropdownMenuItem>
             <DropdownMenuItem onSelect={handleDelete}>Delete</DropdownMenuItem>
           </DropdownMenuContent>
         </DropdownMenu>

@@ -22,6 +22,7 @@ import { Pagination } from "@domains/inventory/components/Pagination";
 import { InventoryToolbar } from "@domains/inventory/components/InventoryToolbar";
 import { ConfirmDeleteModal } from "@domains/inventory/components/modals/ConfirmDeleteModal";
 import { InventoryExportModal } from "@domains/inventory/components/modals/InventoryExportModal";
+import { MoveArtworkModal } from "@domains/inventory/components/modals/MoveArtworkModal";
 import { useDebounce } from "@domains/inventory/hooks/useDebounce";
 import { useInventoryPagination } from "@domains/inventory/hooks/useInventoryPagination";
 import { mockInventoryArtworks } from "@domains/inventory/mock/mockInventoryArtworks";
@@ -46,6 +47,7 @@ export const InventoryFolderPage = () => {
   const [deleteTarget, setDeleteTarget] = useState<InventoryArtwork | null>(
     null,
   );
+  const [moveTarget, setMoveTarget] = useState<InventoryArtwork | null>(null);
   const selectedIds = useInventorySelectionStore((state) => state.selectedIds);
   const setMany = useInventorySelectionStore((state) => state.setMany);
 
@@ -117,6 +119,10 @@ export const InventoryFolderPage = () => {
     }
   };
 
+  const handleMoveArtwork = (artwork: InventoryArtwork) => {
+    setMoveTarget(artwork);
+  };
+
   const handleOpenDeleteModal = (artwork: InventoryArtwork) => {
     setDeleteTarget(artwork);
   };
@@ -136,6 +142,25 @@ export const InventoryFolderPage = () => {
     setDeleteTarget(null);
   };
 
+  const handleCloseMoveModal = () => {
+    setMoveTarget(null);
+  };
+
+  const handleConfirmMove = (folderId?: string) => {
+    if (!moveTarget) {
+      return;
+    }
+
+    const targetId = moveTarget.id;
+    setArtworks((prev) =>
+      prev.map((artwork) =>
+        artwork.id === targetId ? { ...artwork, folderId } : artwork,
+      ),
+    );
+    setMany(selectedIds.filter((id) => id !== targetId));
+    setMoveTarget(null);
+  };
+
   useEffect(() => {
     setPage(1);
   }, [debouncedSearchName, folderId, setPage]);
@@ -151,7 +176,7 @@ export const InventoryFolderPage = () => {
               variant="outline"
               size="sm"
               asChild
-              className="border-black/10 text-slate-700 hover:bg-slate-50"
+              className="border-black/10 bg-white text-slate-700 hover:bg-slate-50"
             >
               <Link href="/inventory">
                 <ArrowLeft className="h-4 w-4" />
@@ -191,12 +216,14 @@ export const InventoryFolderPage = () => {
               <InventoryArtworkGrid
                 artworks={pageItems}
                 onEdit={handleEditArtwork}
+                onMove={handleMoveArtwork}
                 onDelete={handleOpenDeleteModal}
               />
             ) : (
               <InventoryArtworkList
                 artworks={pageItems}
                 onEdit={handleEditArtwork}
+                onMove={handleMoveArtwork}
                 onDelete={handleOpenDeleteModal}
               />
             )}
@@ -222,6 +249,13 @@ export const InventoryFolderPage = () => {
         artworkTitle={deleteTarget?.title ?? ""}
         onCancel={handleCloseDeleteModal}
         onConfirm={handleConfirmDelete}
+      />
+      <MoveArtworkModal
+        isOpen={Boolean(moveTarget)}
+        artwork={moveTarget}
+        folders={folders}
+        onClose={handleCloseMoveModal}
+        onMove={handleConfirmMove}
       />
     </>
   );
