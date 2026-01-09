@@ -15,6 +15,9 @@ type InventoryDataState = {
   addFolder: (folder: InventoryFolder) => void;
   removeArtwork: (id: string) => void;
   moveArtwork: (id: string, folderId?: string) => void;
+  renameFolder: (id: string, name: string) => void;
+  removeFolder: (id: string) => void;
+  setFolderHidden: (id: string, isHidden: boolean) => void;
 };
 
 export const useInventoryDataStore = create<InventoryDataState>((set) => ({
@@ -32,6 +35,25 @@ export const useInventoryDataStore = create<InventoryDataState>((set) => ({
     set((state) => ({
       artworks: state.artworks.map((artwork) =>
         artwork.id === id ? { ...artwork, folderId } : artwork,
+      ),
+    })),
+  renameFolder: (id, name) =>
+    set((state) => ({
+      folders: state.folders.map((folder) =>
+        folder.id === id ? { ...folder, name } : folder,
+      ),
+    })),
+  removeFolder: (id) =>
+    set((state) => ({
+      folders: state.folders.filter((folder) => folder.id !== id),
+      artworks: state.artworks.map((artwork) =>
+        artwork.folderId === id ? { ...artwork, folderId: undefined } : artwork,
+      ),
+    })),
+  setFolderHidden: (id, isHidden) =>
+    set((state) => ({
+      folders: state.folders.map((folder) =>
+        folder.id === id ? { ...folder, isHidden } : folder,
       ),
     })),
 }));

@@ -1,9 +1,7 @@
 // @shared - components
-import { Button } from "@shared/components/ui/button";
 import {
   Dialog,
   DialogContent,
-  DialogFooter,
   DialogHeader,
   DialogTitle,
 } from "@shared/components/ui/dialog";
@@ -32,30 +30,52 @@ export const ConfirmDeleteModal = ({
     }
   };
 
-  const handleConfirm = () => {
-    onConfirm();
-  };
-
   // -- render --
   return (
     <Dialog open={isOpen} onOpenChange={handleOpenChange}>
-      <DialogContent className="rounded-2xl border border-black/10 bg-white px-6 pb-6 pt-8">
-        <DialogHeader className="px-0 text-left">
-          <DialogTitle className="text-lg font-semibold text-slate-900">
-            Delete artwork?
-          </DialogTitle>
-        </DialogHeader>
-        <p className="text-sm text-slate-600">
-          Are you sure you want to delete <span className="font-medium">{artworkTitle}</span>?
-        </p>
-        <DialogFooter className="gap-2 px-0 pt-4">
-          <Button variant="outline" size="sm" onClick={onCancel}>
-            Cancel
-          </Button>
-          <Button size="sm" onClick={handleConfirm}>
-            Delete
-          </Button>
-        </DialogFooter>
+      <DialogContent
+        size="lg"
+        className="overflow-hidden rounded-3xl border border-white/30 bg-white/95 p-0 shadow-[0_8px_32px_0_rgba(31,38,135,0.37)] backdrop-blur-xl"
+        style={{
+          backdropFilter: "blur(20px) saturate(180%)",
+          WebkitBackdropFilter: "blur(20px) saturate(180%)",
+        }}
+      >
+        <div className="flex flex-col">
+          {/* Header */}
+          <div className="px-6 pt-6">
+            <DialogHeader className="px-0 text-left">
+              <DialogTitle className="text-sm font-bold uppercase tracking-wider text-slate-900 lg:text-base">
+                Delete artwork?
+              </DialogTitle>
+            </DialogHeader>
+          </div>
+
+          {/* Content */}
+          <div className="px-6 pb-6 pt-2 text-sm text-slate-700">
+            This will delete the artwork{" "}
+            <span className="font-semibold text-slate-900">{artworkTitle}</span>. This action
+            cannot be undone.
+          </div>
+
+          {/* Footer */}
+          <div className="grid grid-cols-2 border-t border-black/10 text-center text-sm font-semibold">
+            <button
+              type="button"
+              onClick={onCancel}
+              className="rounded-bl-3xl py-4 text-slate-700 transition hover:bg-slate-50"
+            >
+              Cancel
+            </button>
+            <button
+              type="button"
+              onClick={onConfirm}
+              className="rounded-br-3xl border-l border-black/10 py-4 text-rose-600 transition hover:bg-rose-50"
+            >
+              Delete artwork
+            </button>
+          </div>
+        </div>
       </DialogContent>
     </Dialog>
   );

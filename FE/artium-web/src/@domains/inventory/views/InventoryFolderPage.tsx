@@ -18,6 +18,7 @@ import { Button } from "@shared/components/ui/button";
 import { InventoryBulkActionsBar } from "@domains/inventory/components/InventoryBulkActionsBar";
 import { InventoryArtworkGrid } from "@domains/inventory/components/InventoryArtworkGrid";
 import { InventoryArtworkList } from "@domains/inventory/components/InventoryArtworkList";
+import { InventoryToast } from "@domains/inventory/components/InventoryToast";
 import { Pagination } from "@domains/inventory/components/Pagination";
 import { InventoryToolbar } from "@domains/inventory/components/InventoryToolbar";
 import { ConfirmDeleteModal } from "@domains/inventory/components/modals/ConfirmDeleteModal";
@@ -43,6 +44,7 @@ export const InventoryFolderPage = () => {
     null,
   );
   const [moveTarget, setMoveTarget] = useState<InventoryArtwork | null>(null);
+  const [toastMessage, setToastMessage] = useState<string | null>(null);
   const viewMode = useInventoryUiStore((state) => state.viewMode);
   const setViewMode = useInventoryUiStore((state) => state.setViewMode);
   const artworks = useInventoryDataStore((state) => state.artworks);
@@ -141,6 +143,7 @@ export const InventoryFolderPage = () => {
     removeArtwork(deletedId);
     setMany(selectedIds.filter((id) => id !== deletedId));
     setDeleteTarget(null);
+    setToastMessage("Artwork deleted successfully.");
   };
 
   const handleCloseMoveModal = () => {
@@ -156,11 +159,24 @@ export const InventoryFolderPage = () => {
     moveArtwork(targetId, folderId);
     setMany(selectedIds.filter((id) => id !== targetId));
     setMoveTarget(null);
+    setToastMessage("Artwork moved successfully.");
   };
 
   useEffect(() => {
     setPage(1);
   }, [debouncedSearchName, folderId, setPage]);
+
+  useEffect(() => {
+    if (!toastMessage) {
+      return;
+    }
+
+    const timeout = window.setTimeout(() => {
+      setToastMessage(null);
+    }, 2400);
+
+    return () => window.clearTimeout(timeout);
+  }, [toastMessage]);
 
   // -- render --
   return (
@@ -240,6 +256,7 @@ export const InventoryFolderPage = () => {
       <InventoryExportModal
         isOpen={isExportModalOpen}
         onClose={handleCloseExportModal}
+        onExport={() => setToastMessage("Export started.")}
       />
       <ConfirmDeleteModal
         isOpen={Boolean(deleteTarget)}
@@ -254,6 +271,12 @@ export const InventoryFolderPage = () => {
         onClose={handleCloseMoveModal}
         onMove={handleConfirmMove}
       />
+      {toastMessage ? (
+        <InventoryToast
+          message={toastMessage}
+          onClose={() => setToastMessage(null)}
+        />
+      ) : null}
     </>
   );
 };

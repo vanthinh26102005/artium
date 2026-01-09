@@ -13,6 +13,8 @@ import {
 import { Input } from "@shared/components/ui/input";
 import { Textarea } from "@shared/components/ui/textarea";
 
+const MAX_FOLDER_NAME = 80;
+
 type CreateFolderModalProps = {
   isOpen: boolean;
   onClose: () => void;
@@ -29,7 +31,8 @@ export const CreateFolderModal = ({
   const [description, setDescription] = useState("");
 
   // -- derived --
-  const isCreateDisabled = name.trim().length === 0;
+  const trimmedName = name.trim();
+  const isCreateDisabled = trimmedName.length === 0;
 
   // -- handlers --
   const handleOpenChange = (open: boolean) => {
@@ -43,7 +46,7 @@ export const CreateFolderModal = ({
       return;
     }
 
-    onCreate(name.trim(), description.trim());
+    onCreate(trimmedName, description.trim());
   };
 
   useEffect(() => {
@@ -56,44 +59,80 @@ export const CreateFolderModal = ({
   // -- render --
   return (
     <Dialog open={isOpen} onOpenChange={handleOpenChange}>
-      <DialogContent className="rounded-2xl border border-black/10 bg-white px-6 pb-6 pt-8">
-        <DialogHeader className="px-0 text-left">
-          <DialogTitle className="text-lg font-semibold text-slate-900">
-            New folder
-          </DialogTitle>
-        </DialogHeader>
-        <div className="space-y-4">
-          <div className="space-y-2">
-            <label className="text-sm font-medium text-slate-700">
-              Folder name
-            </label>
-            <Input
-              value={name}
-              onChange={(event) => setName(event.target.value)}
-              placeholder="e.g. Collector Picks"
-              className="h-10 rounded-full border-black/10"
-            />
+      <DialogContent
+        size="2xl"
+        className="overflow-hidden rounded-3xl border border-white/30 bg-white/95 p-0 shadow-[0_8px_32px_0_rgba(31,38,135,0.37)] backdrop-blur-xl"
+        style={{
+          backdropFilter: "blur(20px) saturate(180%)",
+          WebkitBackdropFilter: "blur(20px) saturate(180%)",
+        }}
+      >
+        <div className="flex flex-col">
+          {/* Header */}
+          <div className="border-b border-black/10 px-6 py-4">
+            <DialogHeader className="px-0">
+              <DialogTitle className="text-xl font-semibold text-slate-900 lg:text-2xl">
+                New Folder
+              </DialogTitle>
+            </DialogHeader>
           </div>
-          <div className="space-y-2">
-            <label className="text-sm font-medium text-slate-700">
-              Description (optional)
-            </label>
-            <Textarea
-              value={description}
-              onChange={(event) => setDescription(event.target.value)}
-              placeholder="Add a short note"
-              className="min-h-[96px] rounded-2xl border-black/10 text-sm"
-            />
+
+          {/* Content */}
+          <div className="px-6 py-6">
+            <div className="space-y-4">
+              <div className="space-y-2">
+                <label className="text-xs font-bold uppercase tracking-wider text-slate-500 lg:text-sm">
+                  Folder name <span className="text-rose-500">*</span>
+                </label>
+                <div className="relative">
+                  <Input
+                    value={name}
+                    onChange={(event) => setName(event.target.value)}
+                    placeholder="e.g. Collector Picks"
+                    maxLength={MAX_FOLDER_NAME}
+                    className="h-12 rounded-full border-black/10 bg-white pr-14 text-sm text-slate-900 placeholder:text-slate-400 focus-visible:ring-2 focus-visible:ring-blue-500"
+                  />
+                  <span className="pointer-events-none absolute right-4 top-1/2 -translate-y-1/2 text-xs text-slate-400">
+                    {name.length}/{MAX_FOLDER_NAME}
+                  </span>
+                </div>
+              </div>
+              <div className="space-y-2">
+                <label className="text-xs font-bold uppercase tracking-wider text-slate-500 lg:text-sm">
+                  Description (optional)
+                </label>
+                <Textarea
+                  value={description}
+                  onChange={(event) => setDescription(event.target.value)}
+                  placeholder="Add a short note"
+                  className="min-h-[96px] rounded-2xl border-black/10 bg-white text-sm text-slate-900 placeholder:text-slate-400 focus-visible:ring-2 focus-visible:ring-blue-500"
+                />
+              </div>
+            </div>
+          </div>
+
+          {/* Footer */}
+          <div className="border-t border-black/10 px-6 py-4">
+            <DialogFooter className="gap-3 px-0 sm:justify-center">
+              <Button
+                variant="outline"
+                size="sm"
+                onClick={onClose}
+                className="h-11 rounded-full border-black/10 bg-white px-8 text-sm text-slate-700 hover:bg-slate-50"
+              >
+                Cancel
+              </Button>
+              <Button
+                size="sm"
+                onClick={handleCreate}
+                disabled={isCreateDisabled}
+                className="h-11 rounded-full bg-blue-600 px-8 text-sm font-semibold text-white hover:bg-blue-700 hover:shadow-lg disabled:bg-slate-200 disabled:text-slate-400"
+              >
+                Create
+              </Button>
+            </DialogFooter>
           </div>
         </div>
-        <DialogFooter className="gap-2 px-0 pt-4">
-          <Button variant="outline" size="sm" onClick={onClose}>
-            Cancel
-          </Button>
-          <Button size="sm" onClick={handleCreate} disabled={isCreateDisabled}>
-            Create
-          </Button>
-        </DialogFooter>
       </DialogContent>
     </Dialog>
   );
