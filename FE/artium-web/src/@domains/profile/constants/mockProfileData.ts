@@ -57,8 +57,7 @@ export const profileOverviewData: ProfileOverviewData = {
       title: "Silhouettes in Motion",
       artistName: "Tara Astari Kasenda",
       priceLabel: "$6,800",
-      coverUrl:
-        "https://images.unsplash.com/photo-1500530855697-b586d89ba3ee?auto=format&fit=crop&w=1200&q=80",
+      coverUrl: "https://picsum.photos/seed/profile-artwork-01/1200/960",
       likesCount: 154,
       medium: "Acrylic on canvas",
       dimensions: "36.02in x 36.02in",
@@ -69,8 +68,7 @@ export const profileOverviewData: ProfileOverviewData = {
       title: "Color Bloom",
       artistName: "Tara Astari Kasenda",
       priceLabel: "$4,200",
-      coverUrl:
-        "https://images.unsplash.com/photo-1545239351-1141bd82e8a6?auto=format&fit=crop&w=1200&q=80",
+      coverUrl: "https://picsum.photos/seed/profile-artwork-02/1200/960",
       likesCount: 98,
       medium: "Oil and mixed media",
       dimensions: "27.56in x 35.43in",
@@ -81,8 +79,7 @@ export const profileOverviewData: ProfileOverviewData = {
       title: "Monochrome Dream",
       artistName: "Tara Astari Kasenda",
       priceLabel: "$2,400",
-      coverUrl:
-        "https://images.unsplash.com/photo-1513364776144-60967b0f800f?auto=format&fit=crop&w=1200&q=80",
+      coverUrl: "https://picsum.photos/seed/profile-artwork-03/1200/960",
       likesCount: 126,
       medium: "Charcoal and oil on canvas",
       dimensions: "15.75in x 23.62in",
@@ -93,8 +90,7 @@ export const profileOverviewData: ProfileOverviewData = {
       title: "Fragments of Light",
       artistName: "Tara Astari Kasenda",
       priceLabel: "$3,800",
-      coverUrl:
-        "https://images.unsplash.com/photo-1545239351-1141bd82e8a6?auto=format&fit=crop&w=1200&q=80",
+      coverUrl: "https://picsum.photos/seed/profile-artwork-04/1200/960",
       likesCount: 205,
       medium: "Oil on canvas",
       dimensions: "30.00in x 30.00in",
@@ -106,8 +102,7 @@ export const profileOverviewData: ProfileOverviewData = {
       title: "Everyday Wonders",
       artistName: "Tara Astari Kasenda",
       priceLabel: "$1,850",
-      coverUrl:
-        "https://images.unsplash.com/photo-1513364776144-60967b0f800f?auto=format&fit=crop&w=1200&q=80",
+      coverUrl: "https://picsum.photos/seed/profile-artwork-05/1200/960",
       likesCount: 88,
       medium: "Mixed media on board",
       dimensions: "11.81in x 11.81in",
@@ -118,8 +113,7 @@ export const profileOverviewData: ProfileOverviewData = {
       title: "Midnight Flora",
       artistName: "Tara Astari Kasenda",
       priceLabel: "$5,100",
-      coverUrl:
-        "https://images.unsplash.com/photo-1500530855697-b586d89ba3ee?auto=format&fit=crop&w=1200&q=80",
+      coverUrl: "https://picsum.photos/seed/profile-artwork-06/1200/960",
       likesCount: 174,
       medium: "Oil on canvas",
       dimensions: "28.00in x 28.00in",
