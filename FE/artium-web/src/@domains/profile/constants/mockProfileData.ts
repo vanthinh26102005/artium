@@ -1,3 +1,4 @@
+// @domains - profile
 import { ProfileOverviewData } from "@domains/profile/types";
 
 export const profileOverviewData: ProfileOverviewData = {

@@ -20,9 +20,11 @@ export const ProfileArtworkCard = ({
   showPrice = true,
   mediaClassName,
 }: ProfileArtworkCardProps) => {
+  // -- derived --
   const isSold = Boolean(artwork.isSold);
   const aspectRatio = "4 / 4";
 
+  // -- render --
   return (
     <div className="flex h-full flex-col overflow-hidden rounded-2xl border border-slate-200 bg-white shadow-[0_6px_16px_rgba(15,23,42,0.08)] transition duration-200 ease-out hover:-translate-y-0.5 hover:shadow-[0_10px_24px_rgba(15,23,42,0.12)]">
       <div
