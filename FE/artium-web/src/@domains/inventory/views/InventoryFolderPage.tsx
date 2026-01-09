@@ -182,9 +182,9 @@ export const InventoryFolderPage = () => {
   return (
     <>
       <Metadata title={`Inventory | ${folderName}`} />
-      <div className="p-6 min-h-screen">
-        <div className="rounded-3xl border border-black/10 bg-white shadow-sm">
-          <div className="px-6 py-5">
+      <div className="min-h-screen -mx-6 -my-4 sm:-mx-8 lg:-mx-12">
+        <div className="mx-4 rounded-3xl border border-black/10 bg-white shadow-sm sm:mx-6 lg:mx-8">
+          <div className="border-b border-black/10 px-6 py-5">
             <Button
               variant="outline"
               size="sm"
@@ -208,14 +208,16 @@ export const InventoryFolderPage = () => {
               </p>
             </div>
           </div>
-          <InventoryToolbar
-            searchName={searchName}
-            onSearchChange={handleSearchChange}
-            viewMode={viewMode}
-            onViewModeChange={handleViewModeChange}
-            filteredCount={filteredArtworks.length}
-            totalCount={folderArtworks.length}
-          />
+          <div className="border-b border-black/10 px-6 py-4">
+            <InventoryToolbar
+              searchName={searchName}
+              onSearchChange={handleSearchChange}
+              viewMode={viewMode}
+              onViewModeChange={handleViewModeChange}
+              filteredCount={filteredArtworks.length}
+              totalCount={folderArtworks.length}
+            />
+          </div>
           <InventoryBulkActionsBar
             idsOnPage={idsOnPage}
             onOpenExport={handleOpenExportModal}

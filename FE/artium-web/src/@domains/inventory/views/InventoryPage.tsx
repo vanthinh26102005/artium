@@ -155,6 +155,8 @@ export const InventoryPage = () => {
     setIsCreateFolderOpen(false);
   };
 
+  const handleUploadArtwork = () => {};
+
   const handleCreateFolder = (name: string, description: string) => {
     const newFolder: InventoryFolder = {
       id: `folder-${Date.now()}`,
@@ -287,31 +289,34 @@ export const InventoryPage = () => {
   return (
     <>
       <Metadata title="Inventory | Artium" />
-      <div className="p-6 min-h-screen">
-        <div className="rounded-3xl border border-black/10 bg-white shadow-sm">
-          <div className="flex items-center justify-between gap-4 px-6 py-5">
-            <h1 className="text-xl font-semibold text-slate-900">Inventory</h1>
-            <div className="flex items-center gap-2">
-              <Button
-                variant="outline"
-                size="sm"
-                className="border-blue-500 bg-white text-blue-600 hover:bg-blue-50"
-                onClick={handleOpenCreateFolder}
-              >
-                <Plus className="h-4 w-4" />
-                New folder
-              </Button>
-              <UploadArtworkMenu />
-            </div>
+      <div className="min-h-screen -mx-6 -my-4 sm:-mx-8 lg:-mx-12">
+        <div className="flex items-center justify-between gap-4 px-4 pb-4 pt-4 sm:px-6 lg:px-8">
+          <h1 className="text-2xl font-semibold leading-[120%] text-slate-900">
+            Inventory
+          </h1>
+          <div className="flex items-center gap-2">
+            <Button
+              variant="outline"
+              className="border-blue-500 bg-white font-bold! text-blue-600 hover:bg-blue-50"
+              onClick={handleOpenCreateFolder}
+            >
+              <Plus className="h-4 w-4" />
+              New folder
+            </Button>
+            <UploadArtworkMenu onClick={handleUploadArtwork} />
           </div>
-          <InventoryToolbar
-            searchName={searchName}
-            onSearchChange={handleSearchChange}
-            viewMode={viewMode}
-            onViewModeChange={handleViewModeChange}
-            filteredCount={filteredArtworks.length}
-            totalCount={rootArtworks.length}
-          />
+        </div>
+        <div className="mx-4 rounded-3xl border border-black/10 bg-white shadow-sm sm:mx-6 lg:mx-8">
+          <div className="border-b border-black/10 px-6 py-5">
+            <InventoryToolbar
+              searchName={searchName}
+              onSearchChange={handleSearchChange}
+              viewMode={viewMode}
+              onViewModeChange={handleViewModeChange}
+              filteredCount={filteredArtworks.length}
+              totalCount={rootArtworks.length}
+            />
+          </div>
           <InventoryBulkActionsBar
             idsOnPage={idsOnPage}
             onOpenExport={handleOpenExportModal}

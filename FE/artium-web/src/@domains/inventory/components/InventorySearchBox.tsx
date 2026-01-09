@@ -38,7 +38,7 @@ export const InventorySearchBox = ({
         inputMode="search"
         placeholder={placeholder}
         aria-label={placeholder}
-        className="h-10 rounded-full border-black/10 bg-white pl-9 text-sm text-slate-900 placeholder:text-slate-400 focus-visible:border-blue-500 focus-visible:ring-2 focus-visible:ring-blue-500"
+        className="h-10 rounded-full border-black/10 bg-white pl-9 text-base! font-medium text-slate-900 placeholder:text-slate-500 focus-visible:border-blue-500 focus-visible:ring-2 focus-visible:ring-blue-500 sm:h-11"
       />
     </div>
   );
