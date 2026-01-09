@@ -33,9 +33,20 @@ type InventoryArtworkGridViewItemProps = {
   onMove: (artwork: InventoryArtwork) => void;
 };
 
-const STATUS_BADGE_STYLES: Record<InventoryArtworkStatus, string> = {
-  Draft: "border-amber-200 bg-amber-50 text-amber-700",
-  Hidden: "border-slate-200 bg-slate-100 text-slate-600",
+const STATUS_CONFIG: Record<
+  InventoryArtworkStatus,
+  { icon: string; label: string; className: string }
+> = {
+  Draft: {
+    icon: "○",
+    label: "List for sale",
+    className: "text-slate-700",
+  },
+  Hidden: {
+    icon: "●",
+    label: "SOLD",
+    className: "text-rose-600",
+  },
 };
 
 export const InventoryArtworkGridViewItem = ({
@@ -49,11 +60,11 @@ export const InventoryArtworkGridViewItem = ({
   const toggle = useInventorySelectionStore((state) => state.toggle);
 
   // -- derived --
-  const badgeClassName =
-    STATUS_BADGE_STYLES[artwork.status] ?? STATUS_BADGE_STYLES.Hidden;
+  const statusConfig =
+    STATUS_CONFIG[artwork.status] ?? STATUS_CONFIG.Hidden;
   const priceLabel =
     typeof artwork.price === "number"
-      ? `$${artwork.price.toLocaleString("en-US")}`
+      ? `US$${artwork.price.toLocaleString("en-US")}`
       : null;
   const isSelected = selectedIds.includes(artwork.id);
 
@@ -101,109 +112,157 @@ export const InventoryArtworkGridViewItem = ({
   // -- render --
   return (
     <article
-      className={`relative flex h-full flex-col overflow-hidden rounded-2xl border border-black/10 bg-white transition-shadow hover:shadow-lg ${
-        isSelected ? "ring-2 ring-black/20" : ""
+      className={`group relative flex h-full flex-col overflow-hidden rounded-3xl border bg-white shadow-sm transition-all duration-200 hover:shadow-xl ${
+        isSelected
+          ? "border-blue-500 ring-2 ring-blue-500/20"
+          : "border-black/5"
       }`}
     >
-      <div className="absolute left-3 top-3 z-10">
-        <Checkbox
-          checked={isSelected}
-          onCheckedChange={handleToggleSelection}
-          aria-label={`Select ${artwork.title}`}
-          className="border-black/20 bg-white data-[state=checked]:bg-slate-900 data-[state=checked]:text-white"
-        />
+      {/* Selection & Actions Overlay */}
+      <div className="absolute inset-x-0 top-0 z-10 flex items-start justify-between p-4">
+        <div
+          className={`transition-opacity ${
+            isSelected ? "opacity-100" : "opacity-0 group-hover:opacity-100"
+          }`}
+        >
+          <Checkbox
+            checked={isSelected}
+            onCheckedChange={handleToggleSelection}
+            aria-label={`Select ${artwork.title}`}
+            className="h-5 w-5 rounded border-2 border-white bg-white shadow-md data-[state=checked]:border-blue-600 data-[state=checked]:bg-blue-600"
+          />
+        </div>
+        <div
+          className={`transition-opacity ${
+            isSelected ? "opacity-100" : "opacity-0 group-hover:opacity-100"
+          }`}
+        >
+          <DropdownMenu>
+            <DropdownMenuTrigger asChild>
+              <button
+                type="button"
+                onClick={(event) => event.stopPropagation()}
+                className="inline-flex h-9 w-9 items-center justify-center rounded-full border border-white/80 bg-white/95 text-slate-700 shadow-md backdrop-blur-sm transition hover:bg-white hover:shadow-lg"
+                aria-label="Artwork actions"
+              >
+                <MoreHorizontal className="h-4 w-4" />
+              </button>
+            </DropdownMenuTrigger>
+            <DropdownMenuContent
+              align="end"
+              className="w-64 rounded-2xl border-black/5 bg-white/98 p-2 shadow-xl backdrop-blur-xl"
+            >
+              <DropdownMenuItem
+                onSelect={handleEdit}
+                className="gap-3 rounded-xl px-4 py-3 text-sm font-medium text-slate-900 hover:bg-slate-50"
+              >
+                <Pencil className="h-4 w-4 text-slate-600" />
+                Edit Artwork
+              </DropdownMenuItem>
+              <DropdownMenuItem
+                onSelect={handleChangeToDraft}
+                className="gap-3 rounded-xl px-4 py-3 text-sm font-medium text-slate-900 hover:bg-slate-50"
+              >
+                <Repeat2 className="h-4 w-4 text-slate-600" />
+                Change to Draft
+              </DropdownMenuItem>
+              <DropdownMenuItem
+                onSelect={handleMove}
+                className="gap-3 rounded-xl px-4 py-3 text-sm font-medium text-slate-900 hover:bg-slate-50"
+              >
+                <Folder className="h-4 w-4 text-slate-600" />
+                Move to folder
+              </DropdownMenuItem>
+              <DropdownMenuItem
+                onSelect={handleDuplicate}
+                className="gap-3 rounded-xl px-4 py-3 text-sm font-medium text-slate-900 hover:bg-slate-50"
+              >
+                <Copy className="h-4 w-4 text-slate-600" />
+                Duplicate artwork
+              </DropdownMenuItem>
+              <DropdownMenuItem
+                onSelect={handleCopyLink}
+                className="gap-3 rounded-xl px-4 py-3 text-sm font-medium text-slate-900 hover:bg-slate-50"
+              >
+                <Link2 className="h-4 w-4 text-slate-600" />
+                Copy link to this artwork
+              </DropdownMenuItem>
+              <DropdownMenuItem
+                onSelect={handleToggleVisibility}
+                className="gap-3 rounded-xl px-4 py-3 text-sm font-medium text-slate-900 hover:bg-slate-50"
+              >
+                <Eye className="h-4 w-4 text-slate-600" />
+                Show Artwork on Profile
+              </DropdownMenuItem>
+              <div className="my-1 h-px bg-black/5" />
+              <DropdownMenuItem
+                onSelect={handleDelete}
+                className="gap-3 rounded-xl px-4 py-3 text-sm font-medium text-rose-600 hover:bg-rose-50"
+              >
+                <Trash2 className="h-4 w-4 text-rose-500" />
+                Delete Artwork
+              </DropdownMenuItem>
+            </DropdownMenuContent>
+          </DropdownMenu>
+        </div>
       </div>
-      <div className="absolute right-3 top-3 z-10">
-        <DropdownMenu>
-          <DropdownMenuTrigger asChild>
-            <button
-              type="button"
-              onClick={(event) => event.stopPropagation()}
-              className="inline-flex h-8 w-8 items-center justify-center rounded-full border border-black/10 bg-white text-slate-600 shadow-sm transition hover:bg-slate-50"
-              aria-label="Artwork actions"
-            >
-              <MoreHorizontal className="h-4 w-4" />
-            </button>
-          </DropdownMenuTrigger>
-          <DropdownMenuContent
-            align="end"
-            className="w-64 rounded-2xl border-black/10 bg-white p-2 shadow-lg"
-          >
-            <DropdownMenuItem
-              onSelect={handleEdit}
-              className="gap-2 px-3 py-2 text-sm font-semibold text-slate-900"
-            >
-              <Pencil className="h-4 w-4 text-slate-600" />
-              Edit Artwork
-            </DropdownMenuItem>
-            <DropdownMenuItem
-              onSelect={handleChangeToDraft}
-              className="gap-2 px-3 py-2 text-sm font-semibold text-slate-900"
-            >
-              <Repeat2 className="h-4 w-4 text-slate-600" />
-              Change to Draft
-            </DropdownMenuItem>
-            <DropdownMenuItem
-              onSelect={handleMove}
-              className="gap-2 px-3 py-2 text-sm font-semibold text-slate-900"
-            >
-              <Folder className="h-4 w-4 text-slate-600" />
-              Move to folder
-            </DropdownMenuItem>
-            <DropdownMenuItem
-              onSelect={handleDuplicate}
-              className="gap-2 px-3 py-2 text-sm font-semibold text-slate-900"
-            >
-              <Copy className="h-4 w-4 text-slate-600" />
-              Duplicate artwork
-            </DropdownMenuItem>
-            <DropdownMenuItem
-              onSelect={handleCopyLink}
-              className="gap-2 px-3 py-2 text-sm font-semibold text-slate-900"
-            >
-              <Link2 className="h-4 w-4 text-slate-600" />
-              Copy link to this artwork
-            </DropdownMenuItem>
-            <DropdownMenuItem
-              onSelect={handleToggleVisibility}
-              className="gap-2 px-3 py-2 text-sm font-semibold text-slate-900"
-            >
-              <Eye className="h-4 w-4 text-slate-600" />
-              Show Artwork on Profile
-            </DropdownMenuItem>
-            <DropdownMenuItem
-              onSelect={handleDelete}
-              className="gap-2 px-3 py-2 text-sm font-semibold text-rose-600"
-            >
-              <Trash2 className="h-4 w-4 text-rose-500" />
-              Delete Artwork
-            </DropdownMenuItem>
-          </DropdownMenuContent>
-        </DropdownMenu>
-      </div>
-      <div className="flex h-[150px] items-center justify-center bg-[#F5F5F5]">
+
+      {/* Image Container */}
+      <div className="relative aspect-square w-full overflow-hidden bg-gradient-to-br from-slate-50 to-slate-100/50">
         <img
           src={artwork.thumbnailUrl}
           alt={artwork.title}
           loading="lazy"
-          className="h-full w-full object-contain"
+          className="h-full w-full object-cover transition-transform duration-500 ease-out group-hover:scale-110"
         />
       </div>
-      <div className="flex min-h-[100px] flex-1 flex-col gap-1 px-3 pb-3">
-        <div className="flex items-start justify-between gap-2">
-          <h3 className="text-sm font-medium text-slate-900">
-            {artwork.title}
-          </h3>
-          <span
-            className={`inline-flex items-center rounded-full border px-2 py-0.5 text-[10px] font-bold uppercase ${badgeClassName}`}
-          >
-            {artwork.status}
+
+      {/* Info Container */}
+      <div className="flex flex-col gap-3 p-4">
+        {/* User Info */}
+        <div className="flex items-center gap-2">
+          <div className="h-8 w-8 overflow-hidden rounded-full bg-slate-200">
+            {/* Placeholder for user avatar - replace with actual avatar if available */}
+            <div className="flex h-full w-full items-center justify-center bg-gradient-to-br from-blue-400 to-purple-500 text-xs font-bold text-white">
+              {artwork.creatorName.charAt(0).toUpperCase()}
+            </div>
+          </div>
+          <span className="text-sm font-medium text-slate-600">
+            {artwork.creatorName}
           </span>
+          <button
+            type="button"
+            className="ml-auto text-slate-400 opacity-0 transition hover:text-slate-600 group-hover:opacity-100"
+          >
+            <MoreHorizontal className="h-4 w-4" />
+          </button>
         </div>
-        <p className="text-xs text-[#898788]">{artwork.creatorName}</p>
-        {priceLabel ? (
-          <p className="text-xs font-medium text-slate-900">{priceLabel}</p>
-        ) : null}
+
+        {/* Title */}
+        <h3 className="line-clamp-2 text-base font-semibold leading-snug text-slate-900">
+          {artwork.title}
+        </h3>
+
+        {/* Price or Status */}
+        <div className="flex items-center gap-2">
+          {priceLabel ? (
+            <>
+              <span className="text-lg font-bold text-blue-600">●</span>
+              <span className="text-sm font-semibold text-slate-900">
+                {priceLabel}
+              </span>
+            </>
+          ) : (
+            <>
+              <span className={`text-base ${statusConfig.className}`}>
+                {statusConfig.icon}
+              </span>
+              <span className={`text-sm font-medium ${statusConfig.className}`}>
+                {statusConfig.label}
+              </span>
+            </>
+          )}
+        </div>
       </div>
     </article>
   );
