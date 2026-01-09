@@ -9,6 +9,7 @@ export const mockInventoryArtworks: InventoryArtwork[] = [
     status: "Draft",
     price: 1250,
     thumbnailUrl: "https://picsum.photos/seed/inventory-01/300/200",
+    folderId: "folder-01",
   },
   {
     id: "artwork-02",
@@ -17,6 +18,7 @@ export const mockInventoryArtworks: InventoryArtwork[] = [
     status: "Hidden",
     price: 980,
     thumbnailUrl: "https://picsum.photos/seed/inventory-02/300/200",
+    folderId: "folder-02",
   },
   {
     id: "artwork-03",
@@ -24,6 +26,7 @@ export const mockInventoryArtworks: InventoryArtwork[] = [
     creatorName: "Jonas Park",
     status: "Draft",
     thumbnailUrl: "https://picsum.photos/seed/inventory-03/300/200",
+    folderId: "folder-01",
   },
   {
     id: "artwork-04",
@@ -32,6 +35,7 @@ export const mockInventoryArtworks: InventoryArtwork[] = [
     status: "Hidden",
     price: 1440,
     thumbnailUrl: "https://picsum.photos/seed/inventory-04/300/200",
+    folderId: "folder-04",
   },
   {
     id: "artwork-05",
@@ -40,6 +44,7 @@ export const mockInventoryArtworks: InventoryArtwork[] = [
     status: "Draft",
     price: 1750,
     thumbnailUrl: "https://picsum.photos/seed/inventory-05/300/200",
+    folderId: "folder-02",
   },
   {
     id: "artwork-06",
@@ -47,6 +52,7 @@ export const mockInventoryArtworks: InventoryArtwork[] = [
     creatorName: "Amara Wells",
     status: "Hidden",
     thumbnailUrl: "https://picsum.photos/seed/inventory-06/300/200",
+    folderId: "folder-03",
   },
   {
     id: "artwork-07",
@@ -55,6 +61,7 @@ export const mockInventoryArtworks: InventoryArtwork[] = [
     status: "Draft",
     price: 860,
     thumbnailUrl: "https://picsum.photos/seed/inventory-07/300/200",
+    folderId: "folder-01",
   },
   {
     id: "artwork-08",
@@ -62,6 +69,7 @@ export const mockInventoryArtworks: InventoryArtwork[] = [
     creatorName: "Lena Brooks",
     status: "Hidden",
     thumbnailUrl: "https://picsum.photos/seed/inventory-08/300/200",
+    folderId: "folder-06",
   },
   {
     id: "artwork-09",
@@ -70,6 +78,7 @@ export const mockInventoryArtworks: InventoryArtwork[] = [
     status: "Draft",
     price: 2300,
     thumbnailUrl: "https://picsum.photos/seed/inventory-09/300/200",
+    folderId: "folder-02",
   },
   {
     id: "artwork-10",
@@ -78,6 +87,7 @@ export const mockInventoryArtworks: InventoryArtwork[] = [
     status: "Hidden",
     price: 1125,
     thumbnailUrl: "https://picsum.photos/seed/inventory-10/300/200",
+    folderId: "folder-05",
   },
   {
     id: "artwork-11",
@@ -85,6 +95,7 @@ export const mockInventoryArtworks: InventoryArtwork[] = [
     creatorName: "Isla Bennett",
     status: "Draft",
     thumbnailUrl: "https://picsum.photos/seed/inventory-11/300/200",
+    folderId: "folder-04",
   },
   {
     id: "artwork-12",
@@ -93,6 +104,7 @@ export const mockInventoryArtworks: InventoryArtwork[] = [
     status: "Hidden",
     price: 1890,
     thumbnailUrl: "https://picsum.photos/seed/inventory-12/300/200",
+    folderId: "folder-03",
   },
   {
     id: "artwork-13",

@@ -1,5 +1,14 @@
+// third-party
+import { MoreHorizontal } from "lucide-react";
+
 // @shared - components
 import { Checkbox } from "@shared/components/ui/checkbox";
+import {
+  DropdownMenu,
+  DropdownMenuContent,
+  DropdownMenuItem,
+  DropdownMenuTrigger,
+} from "@shared/components/ui/dropdown-menu";
 
 // @domains - inventory
 import {
@@ -10,6 +19,8 @@ import { useInventorySelectionStore } from "@domains/inventory/stores/useInvento
 
 type InventoryArtworkGridViewItemProps = {
   artwork: InventoryArtwork;
+  onEdit: (artwork: InventoryArtwork) => void;
+  onDelete: (artwork: InventoryArtwork) => void;
 };
 
 const STATUS_BADGE_STYLES: Record<InventoryArtworkStatus, string> = {
@@ -19,6 +30,8 @@ const STATUS_BADGE_STYLES: Record<InventoryArtworkStatus, string> = {
 
 export const InventoryArtworkGridViewItem = ({
   artwork,
+  onEdit,
+  onDelete,
 }: InventoryArtworkGridViewItemProps) => {
   // -- state --
   const selectedIds = useInventorySelectionStore((state) => state.selectedIds);
@@ -38,6 +51,14 @@ export const InventoryArtworkGridViewItem = ({
     toggle(artwork.id);
   };
 
+  const handleEdit = () => {
+    onEdit(artwork);
+  };
+
+  const handleDelete = () => {
+    onDelete(artwork);
+  };
+
   // -- render --
   return (
     <article
@@ -52,6 +73,24 @@ export const InventoryArtworkGridViewItem = ({
           aria-label={`Select ${artwork.title}`}
           className="border-black/20 bg-white data-[state=checked]:bg-slate-900 data-[state=checked]:text-white"
         />
+      </div>
+      <div className="absolute right-3 top-3 z-10">
+        <DropdownMenu>
+          <DropdownMenuTrigger asChild>
+            <button
+              type="button"
+              onClick={(event) => event.stopPropagation()}
+              className="inline-flex h-8 w-8 items-center justify-center rounded-full border border-black/10 bg-white text-slate-600 transition hover:bg-slate-50"
+              aria-label="Artwork actions"
+            >
+              <MoreHorizontal className="h-4 w-4" />
+            </button>
+          </DropdownMenuTrigger>
+          <DropdownMenuContent align="end" className="w-32">
+            <DropdownMenuItem onSelect={handleEdit}>Edit</DropdownMenuItem>
+            <DropdownMenuItem onSelect={handleDelete}>Delete</DropdownMenuItem>
+          </DropdownMenuContent>
+        </DropdownMenu>
       </div>
       <div className="flex h-[150px] items-center justify-center bg-[#F5F5F5]">
         <img

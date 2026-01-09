@@ -1,5 +1,14 @@
+// third-party
+import { MoreHorizontal } from "lucide-react";
+
 // @shared - components
 import { Checkbox } from "@shared/components/ui/checkbox";
+import {
+  DropdownMenu,
+  DropdownMenuContent,
+  DropdownMenuItem,
+  DropdownMenuTrigger,
+} from "@shared/components/ui/dropdown-menu";
 
 // @domains - inventory
 import {
@@ -10,6 +19,8 @@ import { useInventorySelectionStore } from "@domains/inventory/stores/useInvento
 
 type InventoryArtworkListViewItemProps = {
   artwork: InventoryArtwork;
+  onEdit: (artwork: InventoryArtwork) => void;
+  onDelete: (artwork: InventoryArtwork) => void;
 };
 
 const STATUS_BADGE_STYLES: Record<InventoryArtworkStatus, string> = {
@@ -19,6 +30,8 @@ const STATUS_BADGE_STYLES: Record<InventoryArtworkStatus, string> = {
 
 export const InventoryArtworkListViewItem = ({
   artwork,
+  onEdit,
+  onDelete,
 }: InventoryArtworkListViewItemProps) => {
   // -- state --
   const selectedIds = useInventorySelectionStore((state) => state.selectedIds);
@@ -36,6 +49,14 @@ export const InventoryArtworkListViewItem = ({
   // -- handlers --
   const handleToggleSelection = () => {
     toggle(artwork.id);
+  };
+
+  const handleEdit = () => {
+    onEdit(artwork);
+  };
+
+  const handleDelete = () => {
+    onDelete(artwork);
   };
 
   // -- render --
@@ -69,17 +90,35 @@ export const InventoryArtworkListViewItem = ({
           </p>
         </div>
       </div>
-      <div className="flex flex-col items-end gap-1 text-right">
-        <span
-          className={`inline-flex items-center rounded-full border px-2 py-0.5 text-[10px] font-bold uppercase ${badgeClassName}`}
-        >
-          {artwork.status}
-        </span>
-        {priceLabel ? (
-          <span className="text-xs font-medium text-slate-900">
-            {priceLabel}
+      <div className="flex items-center gap-3">
+        <div className="flex flex-col items-end gap-1 text-right">
+          <span
+            className={`inline-flex items-center rounded-full border px-2 py-0.5 text-[10px] font-bold uppercase ${badgeClassName}`}
+          >
+            {artwork.status}
           </span>
-        ) : null}
+          {priceLabel ? (
+            <span className="text-xs font-medium text-slate-900">
+              {priceLabel}
+            </span>
+          ) : null}
+        </div>
+        <DropdownMenu>
+          <DropdownMenuTrigger asChild>
+            <button
+              type="button"
+              onClick={(event) => event.stopPropagation()}
+              className="inline-flex h-8 w-8 items-center justify-center rounded-full border border-black/10 bg-white text-slate-600 transition hover:bg-slate-50"
+              aria-label="Artwork actions"
+            >
+              <MoreHorizontal className="h-4 w-4" />
+            </button>
+          </DropdownMenuTrigger>
+          <DropdownMenuContent align="end" className="w-32">
+            <DropdownMenuItem onSelect={handleEdit}>Edit</DropdownMenuItem>
+            <DropdownMenuItem onSelect={handleDelete}>Delete</DropdownMenuItem>
+          </DropdownMenuContent>
+        </DropdownMenu>
       </div>
     </div>
   );
