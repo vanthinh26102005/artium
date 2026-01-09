@@ -21,46 +21,48 @@ export const ProfileArtworkCard = ({
   mediaClassName,
 }: ProfileArtworkCardProps) => {
   const isSold = Boolean(artwork.isSold);
+  const aspectRatio = "4 / 4";
 
   return (
-    <div className="flex h-full flex-col rounded-2xl border border-slate-200 bg-slate-50 p-4 shadow-sm">
+    <div className="flex h-full flex-col overflow-hidden rounded-2xl border border-slate-200 bg-white shadow-[0_6px_16px_rgba(15,23,42,0.08)] transition duration-200 ease-out hover:-translate-y-0.5 hover:shadow-[0_10px_24px_rgba(15,23,42,0.12)]">
       <div
         className={cn(
-          "relative flex h-56 items-center justify-center overflow-hidden rounded-xl bg-slate-100 sm:h-60 lg:h-64",
+          "relative w-full bg-slate-100",
           mediaClassName,
         )}
+        style={{ aspectRatio }}
       >
         <Image
           src={artwork.coverUrl}
           alt={artwork.title}
           fill
-          sizes="(min-width: 1280px) 22rem, (min-width: 1024px) 20rem, (min-width: 640px) 45vw, 90vw"
-          className="object-contain p-4"
+          sizes="(min-width: 1280px) 10rem, (min-width: 1024px) 10rem, (min-width: 640px) 45vw, 90vw"
+          className="object-cover"
         />
       </div>
 
-      <div className="mt-4 space-y-2">
-        <div className="flex items-center gap-2">
-          <div className="relative h-8 w-8 overflow-hidden rounded-full bg-slate-200">
-            <Image src={artist.avatarUrl} alt={artist.displayName} fill className="object-cover" />
+      <div className="space-y-3 px-4 pb-4 pt-3">
+        <div className="flex items-center gap-2 text-sm text-slate-600">
+          <div className="relative h-7 w-7 overflow-hidden rounded-full bg-slate-200">
+            <Image src={artist.avatarUrl} alt={artist.displayName} fill sizes="28px" className="object-cover" />
           </div>
-          <span className="text-sm font-medium text-slate-700">{artist.displayName}</span>
+          <span className="font-semibold text-slate-700">{artist.displayName}</span>
         </div>
 
         <h4 className="text-base font-semibold text-slate-900 line-clamp-2">{artwork.title}</h4>
 
         {showPrice ? (
-          <div
-            className={cn(
-              "inline-flex w-fit items-center gap-2 rounded-full border px-3 py-1 text-xs font-semibold",
-              isSold
-                ? "border-red-200 bg-red-50 text-red-600"
-                : "border-slate-200 bg-white text-slate-900",
-            )}
-          >
-            <span className={cn("h-2 w-2 rounded-full", isSold ? "bg-red-500" : "bg-blue-500")} />
-            {isSold ? "SOLD" : artwork.priceLabel}
-          </div>
+          isSold ? (
+            <div className="inline-flex w-fit items-center gap-2 rounded-full border border-red-200 bg-red-50 px-3 py-1 text-xs font-semibold text-red-600">
+              <span className="h-2 w-2 rounded-full bg-red-500" />
+              SOLD
+            </div>
+          ) : (
+            <div className="inline-flex items-center gap-2 rounded-full border border-slate-200 bg-white px-3 py-1 text-sm font-semibold text-slate-800">
+              <span className="h-2 w-2 rounded-full bg-blue-500" />
+              {artwork.priceLabel}
+            </div>
+          )
         ) : null}
       </div>
     </div>
