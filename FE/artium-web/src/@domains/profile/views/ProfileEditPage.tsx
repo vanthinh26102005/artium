@@ -28,8 +28,8 @@ import { SaveStatusToast } from "@domains/profile/components/edit-profile/SaveSt
 import { WhatInspiresMeSection } from "@domains/profile/components/edit-profile/WhatInspiresMeSection";
 import { profileOverviewData } from "@domains/profile/constants/mockProfileData";
 import { useProfileDraftData } from "@domains/profile/hooks/useProfileDraftData";
-import type { FormErrors, FormValues } from "@domains/profile/types/editProfile";
-import type { ProfileAbout, ProfileUser } from "@domains/profile/types";
+import { FormValues } from "@domains/profile/types/editProfile";
+import { ProfileAbout, ProfileUser } from "@domains/profile/types";
 import { saveProfileDraft } from "@domains/profile/utils/profileDraftStorage";
 
 type ProfileEditPageViewProps = {

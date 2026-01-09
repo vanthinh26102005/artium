@@ -1,3 +1,4 @@
+// third-party
 import {
   CartesianGrid,
   ResponsiveContainer,
@@ -6,14 +7,18 @@ import {
   XAxis,
   YAxis,
 } from "recharts";
-import type { ProfileSalesPoint, ProfileSalesStats } from "@domains/profile/types";
+
+// @shared - utils
 import { cn } from "@shared/lib/utils";
 
-interface ProfileSalesStatsSectionProps {
+// @domains - profile
+import { ProfileSalesPoint, ProfileSalesStats } from "@domains/profile/types";
+
+type ProfileSalesStatsSectionProps = {
   displayName: string;
   stats: ProfileSalesStats;
   className?: string;
-}
+};
 
 const formatCurrency = (value: number, currency: string) =>
   `${currency}${value.toLocaleString("en-US", { maximumFractionDigits: 2 })}`;

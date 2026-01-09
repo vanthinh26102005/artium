@@ -1,13 +1,20 @@
+// next
 import Link from "next/link";
+
+// third-party
 import { Globe, Instagram, Pencil, Twitter } from "lucide-react";
-import type { ProfileAbout } from "@domains/profile/types";
+
+// @shared - utils
 import { cn } from "@shared/lib/utils";
 
-interface ProfileAboutSectionProps {
+// @domains - profile
+import { ProfileAbout } from "@domains/profile/types";
+
+type ProfileAboutSectionProps = {
   about: ProfileAbout;
   editHref: string;
   className?: string;
-}
+};
 
 const buildHref = (value: string, prefix: string) => {
   if (!value) return "";

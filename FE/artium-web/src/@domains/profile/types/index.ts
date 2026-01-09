@@ -47,19 +47,19 @@ export type ProfileMoodboard = {
   isPrivate?: boolean;
 };
 
-export interface ProfileSalesPoint {
+export type ProfileSalesPoint = {
   label: string;
   value: number;
-}
+};
 
-export interface ProfileSalesStats {
+export type ProfileSalesStats = {
   averagePrice: number;
   medianPrice: number;
   currency: string;
   recentSales: ProfileSalesPoint[];
-}
+};
 
-export interface ProfileAbout {
+export type ProfileAbout = {
   biography: string;
   websiteUrl: string;
   instagram: string;
@@ -75,9 +75,9 @@ export interface ProfileAbout {
   inspireVibes: string[];
   inspireValues: string[];
   inspireMediums: string[];
-}
+};
 
-export interface ProfileOverviewData {
+export type ProfileOverviewData = {
   user: ProfileUser;
   stats: ProfileStats;
   salesStats: ProfileSalesStats;
@@ -85,4 +85,4 @@ export interface ProfileOverviewData {
   artworks: ProfileArtwork[];
   moments: ProfileMoment[];
   moodboards: ProfileMoodboard[];
-}
+};
