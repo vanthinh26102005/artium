@@ -100,8 +100,8 @@ export class SellerProfile extends AbstractEntity {
   @Column({ name: 'meta_description', type: 'varchar', length: 500, nullable: true })
   metaDescription?: string | null;
 
-  @Column({ name: 'tags', type: 'jsonb', nullable: true })
-  tags?: string[] | null;
+  @Column({ name: 'tag_ids', type: 'jsonb', nullable: true })
+  tagIds?: string[] | null;  // Array of Tag UUIDs from artwork-service
 
   @OneToMany(() => SellerWebsite, (website) => website.sellerProfile, { cascade: true })
   websites?: SellerWebsite[];

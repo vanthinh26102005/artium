@@ -4,18 +4,6 @@ import { GetSellerProfileBySlugQuery } from "../GetSellerProfileBySlug.query";
 import { ISellerProfileRepository } from "../../../domain/interfaces/seller-profile.repository.interface";
 import { SellerProfile } from "../../../domain/entities/seller_profiles.entity";
 
-/**
- * Query handler for retrieving a seller profile by slug
- *
- * Returns:
- * - SellerProfile entity if found
- * - null if not found
- *
- * Use Cases:
- * - Public profile page viewing
- * - SEO-friendly URLs: /sellers/{slug}
- * - Slug availability checking
- */
 @QueryHandler(GetSellerProfileBySlugQuery)
 export class GetSellerProfileBySlugHandler
   implements IQueryHandler<GetSellerProfileBySlugQuery, SellerProfile | null> {

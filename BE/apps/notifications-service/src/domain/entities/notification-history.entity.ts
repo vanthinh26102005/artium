@@ -22,9 +22,9 @@ export class NotificationHistory extends AbstractEntity {
   @PrimaryGeneratedColumn('uuid')
   id: string;
 
-  @Field()
-  @Column({ name: 'user_id', type: 'uuid' })
-  userId: string;
+  @Field({ nullable: true })
+  @Column({ name: 'user_id', type: 'uuid', nullable: true })
+  userId?: string;
 
   @Field(() => NotificationChannel)
   @Column({ type: 'enum', enum: NotificationChannel })

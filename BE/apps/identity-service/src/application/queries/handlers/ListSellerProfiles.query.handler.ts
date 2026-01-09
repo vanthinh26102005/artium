@@ -4,9 +4,6 @@ import { ListSellerProfilesQuery } from "../ListSellerProfiles.query";
 import { ISellerProfileRepository } from "../../../domain/interfaces/seller-profile.repository.interface";
 import { SellerProfile } from "../../../domain/entities/seller_profiles.entity";
 
-/**
- * Result type for paginated seller profiles
- */
 export interface ListSellerProfilesResult {
   items: SellerProfile[];
   total: number;
@@ -15,19 +12,6 @@ export interface ListSellerProfilesResult {
   hasMore: boolean;
 }
 
-/**
- * Query handler for listing seller profiles with filters and pagination
- *
- * Returns:
- * - Paginated list of seller profiles
- * - Total count for pagination UI
- * - hasMore flag for infinite scroll
- *
- * Use Cases:
- * - Browse all sellers page
- * - Admin seller management
- * - Search and filter sellers
- */
 @QueryHandler(ListSellerProfilesQuery)
 export class ListSellerProfilesHandler
   implements IQueryHandler<ListSellerProfilesQuery, ListSellerProfilesResult> {

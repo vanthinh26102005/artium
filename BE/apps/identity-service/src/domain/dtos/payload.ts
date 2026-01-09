@@ -2,33 +2,33 @@ import { UserRole } from '@app/common';
 import { ApiProperty } from '@nestjs/swagger';
 
 export class UserPayload {
-  @ApiProperty()
+  @ApiProperty({ example: '123e4567-e89b-12d3-a456-426614174000', description: 'Unique user identifier' })
   id: string;
 
-  @ApiProperty()
+  @ApiProperty({ example: 'dg.pthinh@gmail.com', description: 'User email address' })
   email: string;
 
-  @ApiProperty({ required: false })
+  @ApiProperty({ example: 'Dang Phuong Thinh', required: false, description: 'Full name of the user' })
   fullName?: string;
 
-  @ApiProperty({ required: false })
+  @ApiProperty({ example: 'https://example.com/avatar.jpg', required: false, description: 'URL to user avatar image' })
   avatarUrl?: string;
 
-  @ApiProperty({ required: false })
+  @ApiProperty({ example: '112233445566778899', required: false, description: 'Google OAuth ID if user logged in with Google' })
   googleId?: string;
 
-  @ApiProperty()
+  @ApiProperty({ example: true, description: 'Whether the user has verified their email' })
   isEmailVerified: boolean;
 
-  @ApiProperty({ enum: UserRole, isArray: true })
+  @ApiProperty({ enum: UserRole, isArray: true, example: ['USER'], description: 'User roles and permissions' })
   roles: UserRole[];
 
-  @ApiProperty({ required: false })
+  @ApiProperty({ example: 'cus_1234567890', required: false, description: 'Stripe customer ID for payments' })
   stripeCustomerId?: string;
 
-  @ApiProperty({ type: String, format: 'date-time', required: false })
+  @ApiProperty({ type: String, format: 'date-time', example: '2026-01-09T07:00:00.000Z', required: false, description: 'Last login timestamp' })
   lastLogin?: Date;
 
-  @ApiProperty()
+  @ApiProperty({ example: true, description: 'Whether the user account is active' })
   isActive: boolean;
 }

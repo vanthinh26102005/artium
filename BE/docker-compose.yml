@@ -280,16 +280,23 @@ services:
       GOOGLE_CLIENT_ID: 873456140774-gi4pt3aq0m3gpd5f10uv4ivv59lvbgej.apps.googleusercontent.com
       GOOGLE_CLIENT_SECRET: REMOVED_SECRET
       RABBITMQ_URI: amqp://myuser:mypassword@rabbitmq:5672
+      SMTP_HOST: mailhog
+      SMTP_PORT: 1025
+      SMTP_USER: ""
+      SMTP_PASS: ""
+      SMTP_FROM: noreply@artium.com
       TZ: Asia/Ho_Chi_Minh
     volumes:
       - .:/app
       - notifications_node_modules:/app/node_modules
     depends_on:
-      db-identity:
+      db-notifications:
         condition: service_healthy
       rabbitmq:
         condition: service_healthy
       redis:
+        condition: service_started
+      mailhog:
         condition: service_started
     deploy:
       resources:

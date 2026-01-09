@@ -17,7 +17,7 @@ import {
   UseGuards
 } from '@nestjs/common';
 import { CommandBus, QueryBus } from '@nestjs/cqrs';
-import { ApiBearerAuth, ApiBody, ApiOperation, ApiParam, ApiQuery, ApiResponse, ApiTags } from '@nestjs/swagger';
+import { ApiBearerAuth, ApiBody, ApiOperation, ApiParam, ApiQuery, ApiResponse, ApiTags, ApiUnauthorizedResponse } from '@nestjs/swagger';
 import { v4 as uuidv4 } from 'uuid';
 
 import {
@@ -377,10 +377,7 @@ export class SellerProfilesController {
     status: 400,
     description: 'Invalid input or user already has a seller profile'
   })
-  @ApiResponse({
-    status: 401,
-    description: 'Unauthorized'
-  })
+  @ApiUnauthorizedResponse({ description: 'Unauthorized - Invalid or missing JWT token' })
   async createSellerProfile(
     @Request() req: any,
     @Body() input: CreateSellerProfileInputType
@@ -467,10 +464,7 @@ export class SellerProfilesController {
     status: 400,
     description: 'Invalid input'
   })
-  @ApiResponse({
-    status: 401,
-    description: 'Unauthorized'
-  })
+  @ApiUnauthorizedResponse({ description: 'Unauthorized - Invalid or missing JWT token' })
   @ApiResponse({
     status: 403,
     description: 'Forbidden - user does not own this profile'
@@ -555,10 +549,7 @@ export class SellerProfilesController {
     status: 400,
     description: 'Invalid profile ID'
   })
-  @ApiResponse({
-    status: 401,
-    description: 'Unauthorized'
-  })
+  @ApiUnauthorizedResponse({ description: 'Unauthorized - Invalid or missing JWT token' })
   @ApiResponse({
     status: 403,
     description: 'Forbidden - user does not own this profile'
@@ -630,10 +621,7 @@ export class SellerProfilesController {
     status: 400,
     description: 'Invalid input'
   })
-  @ApiResponse({
-    status: 401,
-    description: 'Unauthorized'
-  })
+  @ApiUnauthorizedResponse({ description: 'Unauthorized - Invalid or missing JWT token' })
   @ApiResponse({
     status: 403,
     description: 'Forbidden - admin access required'
@@ -715,10 +703,7 @@ export class SellerProfilesController {
     status: 400,
     description: 'Invalid input'
   })
-  @ApiResponse({
-    status: 401,
-    description: 'Unauthorized'
-  })
+  @ApiUnauthorizedResponse({ description: 'Unauthorized - Invalid or missing JWT token' })
   @ApiResponse({
     status: 403,
     description: 'Forbidden - user does not own this profile or is not admin'
@@ -801,10 +786,7 @@ export class SellerProfilesController {
     status: 400,
     description: 'Invalid input'
   })
-  @ApiResponse({
-    status: 401,
-    description: 'Unauthorized'
-  })
+  @ApiUnauthorizedResponse({ description: 'Unauthorized - Invalid or missing JWT token' })
   @ApiResponse({
     status: 403,
     description: 'Forbidden - system/admin access required'

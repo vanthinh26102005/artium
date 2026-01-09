@@ -6,52 +6,52 @@ export type CreateUserInput = Omit<User, "id" | "createdAt" | "updatedAt">;
 export type UpdateUserInput = Partial<Omit<User, "id" | "createdAt" | "updatedAt">>;
 
 export class UserRegisterInput {
-  @ApiProperty({ example: 'John' })
+  @ApiProperty({ example: 'Thinh' })
   @IsString()
   firstName: string;
 
-  @ApiProperty({ example: 'john@example.com' })
+  @ApiProperty({ example: 'dg.pthinh@gmail.com' })
   @IsEmail()
   email: string;
 
-  @ApiProperty({ minLength: 6, example: '123456' })
+  @ApiProperty({ minLength: 6, example: 'Thinh123$' })
   @IsString()
   @MinLength(6, { message: 'Mật khẩu phải có ít nhất 6 ký tự' })
   password: string;
 }
 
 export class CompleteUserRegisterInput {
-  @ApiProperty({ example: 'john@example.com' })
+  @ApiProperty({ example: 'dg.pthinh@gmail.com' })
   @IsEmail()
   email: string;
 
-  @ApiProperty({ example: '1234', description: 'OTP 4 chữ số' })
+  @ApiProperty({ example: '123456', description: 'OTP 6 chữ số' })
   @IsString()
-  @Length(4, 4, { message: 'OTP phải có 4 chữ số' })
+  @Length(6, 6, { message: 'OTP phải có 6 chữ số' })
   otp: string;
 }
 
 export class RequestPasswordResetInput {
-  @ApiProperty({ example: 'john@example.com' })
+  @ApiProperty({ example: 'dg.pthinh@gmail.com' })
   @IsEmail()
   @IsNotEmpty()
   email: string;
 }
 
 export class VerifyPasswordResetInput {
-  @ApiProperty({ example: 'john@example.com' })
+  @ApiProperty({ example: 'dg.pthinh@gmail.com' })
   @IsEmail()
   @IsNotEmpty()
   email: string;
 
-  @ApiProperty({ example: '1234' })
+  @ApiProperty({ example: '123456' })
   @IsString()
   @IsNotEmpty()
   otp: string;
 }
 
 export class ConfirmPasswordResetInput {
-  @ApiProperty({ example: 'john@example.com' })
+  @ApiProperty({ example: 'dg.pthinh@gmail.com' })
   @IsEmail()
   @IsNotEmpty()
   email: string;
@@ -61,12 +61,12 @@ export class ConfirmPasswordResetInput {
   @IsNotEmpty()
   resetToken: string;
 
-  @ApiProperty({ minLength: 8, example: 'newpassword123' })
+  @ApiProperty({ minLength: 8, example: 'Thinh234%' })
   @IsString()
   @MinLength(8, { message: 'Mật khẩu phải có ít nhất 8 ký tự' })
   newPassword: string;
 
-  @ApiProperty({ minLength: 8, example: 'newpassword123' })
+  @ApiProperty({ minLength: 8, example: 'Thinh234$' })
   @IsString()
   @MinLength(8, { message: 'Mật khẩu phải có ít nhất 8 ký tự' })
   confirmPassword: string;
@@ -80,7 +80,7 @@ export class GoogleLoginInput {
 }
 
 export class EmailLoginInput {
-  @ApiProperty({ example: 'john@example.com' })
+  @ApiProperty({ example: 'dg.pthinh@gmail.com' })
   @IsString()
   email: string;
 

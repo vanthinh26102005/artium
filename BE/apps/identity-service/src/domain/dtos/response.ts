@@ -4,39 +4,39 @@ import { UserPayload } from './payload';
 
 @ObjectType()
 export class LoginResponse {
-  @ApiProperty()
+  @ApiProperty({ example: 'eyJhbGciOiJIUzI1NiIsInR5cCI6IkpXVCJ9...', description: 'JWT access token for authentication' })
   accessToken: string;
 
-  @ApiProperty()
+  @ApiProperty({ example: 'eyJhbGciOiJIUzI1NiIsInR5cCI6IkpXVCJ9...', description: 'JWT refresh token for renewing access token' })
   refreshToken: string;
 
-  @ApiProperty({ type: () => UserPayload })
+  @ApiProperty({ type: () => UserPayload, description: 'User profile information' })
   user: UserPayload;
 }
 
 @ObjectType()
 export class RequestOtpResponse {
-  @ApiProperty()
+  @ApiProperty({ example: true, description: 'Whether the OTP was sent successfully' })
   success: boolean;
 
-  @ApiProperty()
+  @ApiProperty({ example: 'OTP đã được gửi đến email của bạn', description: 'Response message' })
   message: string;
 }
 
 @ObjectType()
 export class RequestPasswordResetResponse {
-  @ApiProperty()
+  @ApiProperty({ example: true, description: 'Whether the password reset request was successful' })
   success: boolean;
 
-  @ApiProperty()
+  @ApiProperty({ example: 'Email đặt lại mật khẩu đã được gửi', description: 'Response message' })
   message: string;
 }
 
 @ObjectType()
 export class VerifyPasswordResetResponse {
-  @ApiProperty({ description: 'Token tạm thời để xác nhận mật khẩu mới' })
+  @ApiProperty({ example: 'reset-token-abc123xyz', description: 'Temporary token to confirm new password' })
   resetToken: string;
 
-  @ApiProperty()
+  @ApiProperty({ example: true, description: 'Whether the OTP verification was successful' })
   success: boolean;
 }

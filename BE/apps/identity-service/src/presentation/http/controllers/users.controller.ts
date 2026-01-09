@@ -244,11 +244,7 @@ export class UsersController {
       if (!loginInput.idToken || loginInput.idToken.trim() === '') {
         throw new BadRequestException('Google ID token is required');
       }
-
-      if (loginInput.idToken.length < 100) {
-        throw new BadRequestException('Invalid Google ID token format');
-      }
-
+      
       const result = await this.commandBus.execute(new LoginByGoogleCommand(loginInput));
       
       this.logger.log(`[UsersController] [ReqID: ${requestId}] - Google login successful`);

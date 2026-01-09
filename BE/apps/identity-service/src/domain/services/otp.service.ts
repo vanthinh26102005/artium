@@ -27,7 +27,7 @@ export class OtpService {
     ): Promise<string> {
         await this.checkRequestLimit(context, identifier);
 
-        const otp = crypto.randomInt(1000, 9999).toString();
+        const otp = crypto.randomInt(100000, 999999).toString();
         const otpKey = this._getOtpKey(context, identifier);
         const otpData: OtpCacheData = { otp, attempts: 0, payload };
 
