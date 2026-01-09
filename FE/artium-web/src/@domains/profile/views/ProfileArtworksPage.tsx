@@ -1,4 +1,7 @@
+// internal - components
 import { Metadata } from "@/components/SEO/Metadata";
+
+// @domains - profile
 import { ProfileArtworkCard } from "@domains/profile/components/ProfileArtworkCard";
 import { ProfileHero } from "@domains/profile/components/ProfileHero";
 import { ProfileTabs } from "@domains/profile/components/ProfileTabs";
@@ -6,9 +9,9 @@ import { profileOverviewData } from "@domains/profile/constants/mockProfileData"
 import { PROFILE_TABS } from "@domains/profile/constants/profileTabs";
 import { useProfileDraftData } from "@domains/profile/hooks/useProfileDraftData";
 
-interface ProfileArtworksPageViewProps {
+type ProfileArtworksPageViewProps = {
   username?: string | string[];
-}
+};
 
 export const ProfileArtworksPageView = ({ username: _username }: ProfileArtworksPageViewProps) => {
   const profileData = useProfileDraftData(profileOverviewData);

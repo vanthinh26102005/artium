@@ -1,11 +1,11 @@
-import type { ProfileOverviewData } from "@domains/profile/types";
+import { ProfileOverviewData } from "@domains/profile/types";
 
-export interface ProfileDraft {
+export type ProfileDraft = {
   avatarUrl?: string;
   username?: string;
   firstName?: string;
   lastName?: string;
-}
+};
 
 const STORAGE_KEY = "artium.profile.draft";
 

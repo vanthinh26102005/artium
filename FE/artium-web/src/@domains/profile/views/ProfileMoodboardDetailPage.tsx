@@ -1,14 +1,21 @@
+// next
 import Image from "next/image";
+
+// third-party
 import { MoreHorizontal } from "lucide-react";
+
+// internal - components
 import { Metadata } from "@/components/SEO/Metadata";
+
+// @domains - profile
 import { ProfileArtworkCard } from "@domains/profile/components/ProfileArtworkCard";
 import { profileOverviewData } from "@domains/profile/constants/mockProfileData";
 import { useProfileDraftData } from "@domains/profile/hooks/useProfileDraftData";
 
-interface ProfileMoodboardDetailPageViewProps {
+type ProfileMoodboardDetailPageViewProps = {
   username?: string | string[];
   moodboardId?: string | string[];
-}
+};
 
 export const ProfileMoodboardDetailPageView = ({
   username: _username,

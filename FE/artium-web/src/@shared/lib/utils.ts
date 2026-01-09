@@ -1,4 +1,15 @@
-// Simple class name concatenation helper.
-export function cn(...classes: Array<string | false | null | undefined>) {
-  return classes.filter(Boolean).join(" ");
-}
+import classNames from "classnames";
+
+export type ClassValue =
+  | string
+  | number
+  | boolean
+  | null
+  | undefined
+  | ClassDictionary
+  | ClassArray;
+
+type ClassDictionary = Record<string, boolean | null | undefined>;
+type ClassArray = ClassValue[];
+
+export const cn = (...inputs: ClassValue[]) => classNames(...inputs);

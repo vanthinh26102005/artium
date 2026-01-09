@@ -1,5 +1,9 @@
+// third-party
+import { useController, Control } from "react-hook-form";
+
+// @domains - profile
 import { getChipClasses } from "@domains/profile/components/edit-profile/editProfileStyles";
-import type { FormValues } from "@domains/profile/types/editProfile";
+import { FormValues } from "@domains/profile/types/editProfile";
 
 const ARTISTIC_VIBES_OPTIONS = [
   "Joyful",
@@ -44,15 +48,19 @@ const ARTISTIC_MEDIUM_OPTIONS = [
   "Performance Art",
 ];
 
-interface ArtisticDirectionSectionProps {
-  formValues: FormValues;
-  onUpdateField: (field: keyof FormValues, value: FormValues[keyof FormValues]) => void;
-}
+type ArtisticDirectionSectionProps = {
+  control: Control<FormValues>;
+};
 
 export const ArtisticDirectionSection = ({
-  formValues,
-  onUpdateField,
+  control,
 }: ArtisticDirectionSectionProps) => {
+  const { field: artisticVibesField } = useController({ control, name: "artisticVibes" });
+  const { field: artisticValuesField } = useController({ control, name: "artisticValues" });
+  const { field: artisticMediumsField } = useController({ control, name: "artisticMediums" });
+  const artisticVibes = artisticVibesField.value ?? [];
+  const artisticValues = artisticValuesField.value ?? [];
+  const artisticMediums = artisticMediumsField.value ?? [];
   const toggleSelection = (current: string[], value: string) =>
     current.includes(value) ? current.filter((item) => item !== value) : [...current, value];
 
@@ -71,9 +79,9 @@ export const ArtisticDirectionSection = ({
                 key={option}
                 type="button"
                 onClick={() =>
-                  onUpdateField("artisticVibes", toggleSelection(formValues.artisticVibes, option))
+                  artisticVibesField.onChange(toggleSelection(artisticVibes, option))
                 }
-                className={getChipClasses(formValues.artisticVibes.includes(option))}
+                className={getChipClasses(artisticVibes.includes(option))}
               >
                 {option}
               </button>
@@ -89,12 +97,9 @@ export const ArtisticDirectionSection = ({
                 key={option}
                 type="button"
                 onClick={() =>
-                  onUpdateField(
-                    "artisticValues",
-                    toggleSelection(formValues.artisticValues, option),
-                  )
+                  artisticValuesField.onChange(toggleSelection(artisticValues, option))
                 }
-                className={getChipClasses(formValues.artisticValues.includes(option))}
+                className={getChipClasses(artisticValues.includes(option))}
               >
                 {option}
               </button>
@@ -112,12 +117,11 @@ export const ArtisticDirectionSection = ({
                 key={option}
                 type="button"
                 onClick={() =>
-                  onUpdateField(
-                    "artisticMediums",
-                    toggleSelection(formValues.artisticMediums, option),
+                  artisticMediumsField.onChange(
+                    toggleSelection(artisticMediums, option),
                   )
                 }
-                className={getChipClasses(formValues.artisticMediums.includes(option))}
+                className={getChipClasses(artisticMediums.includes(option))}
               >
                 {option}
               </button>

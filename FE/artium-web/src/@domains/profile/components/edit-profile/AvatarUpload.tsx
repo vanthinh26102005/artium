@@ -1,8 +1,13 @@
-import { type ChangeEvent, type RefObject } from "react";
+// react
+import { ChangeEvent, RefObject } from "react";
+
+// next
 import Image from "next/image";
+
+// third-party
 import { Upload, X } from "lucide-react";
 
-interface AvatarUploadProps {
+type AvatarUploadProps = {
   avatarSrc: string;
   inputRef: RefObject<HTMLInputElement | null>;
   onPick: () => void;
@@ -10,7 +15,7 @@ interface AvatarUploadProps {
   onChange: (event: ChangeEvent<HTMLInputElement>) => void;
   showError: boolean;
   error?: string;
-}
+};
 
 export const AvatarUpload = ({
   avatarSrc,

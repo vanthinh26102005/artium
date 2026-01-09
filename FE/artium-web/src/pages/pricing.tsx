@@ -1,6 +1,8 @@
 import { Metadata } from "@/components/SEO/Metadata";
+import { MarketingLayout } from "@shared/components/layout/MarketingLayout";
+import type { NextPageWithLayout } from "@shared/types/next";
 
-export default function PricingPage() {
+const PricingPage: NextPageWithLayout = () => {
   return (
     <div className="py-12">
       <Metadata title="Pricing | Artium" />
@@ -10,4 +12,8 @@ export default function PricingPage() {
       </p>
     </div>
   );
-}
+};
+
+PricingPage.getLayout = (page) => <MarketingLayout>{page}</MarketingLayout>;
+
+export default PricingPage;

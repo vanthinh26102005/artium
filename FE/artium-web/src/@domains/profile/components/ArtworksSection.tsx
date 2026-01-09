@@ -1,9 +1,14 @@
+// next
 import Image from "next/image";
 import Link from "next/link";
-import { ProfileArtwork } from "@domains/profile/types";
+
+// @shared - utils
 import { cn } from "@shared/lib/utils";
 
-interface ArtworksSectionProps {
+// @domains - profile
+import { ProfileArtwork } from "@domains/profile/types";
+
+type ArtworksSectionProps = {
   artworks: ProfileArtwork[];
   title?: string;
   subtitle?: string;
@@ -11,7 +16,7 @@ interface ArtworksSectionProps {
   className?: string;
   showSeeAll?: boolean;
   seeAllHref?: string;
-}
+};
 
 export const ArtworksSection = ({
   artworks,

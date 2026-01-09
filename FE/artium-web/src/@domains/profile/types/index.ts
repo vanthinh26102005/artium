@@ -2,40 +2,40 @@ import { Artwork, User } from "@shared/types";
 
 export type ProfileTabKey = "overview" | "artworks" | "moments" | "moodboards";
 
-export interface ProfileStats {
+export type ProfileStats = {
   artworks: number;
   followers: number;
   following: number;
   collectors: number;
   worksSold: number;
   testimonials: number;
-}
+};
 
-export interface ProfileUser extends User {
+export type ProfileUser = User & {
   role?: string;
   location?: string;
   secondaryLocation?: string;
   verified?: boolean;
   headline?: string;
-}
+};
 
-export interface ProfileArtwork extends Artwork {
+export type ProfileArtwork = Artwork & {
   medium?: string;
   dimensions?: string;
   actionLabel?: string;
   isSold?: boolean;
-}
+};
 
-export interface ProfileMoment {
+export type ProfileMoment = {
   id: string;
   title: string;
   imageUrl: string;
   likes: number;
   comments: number;
   shares: number;
-}
+};
 
-export interface ProfileMoodboard {
+export type ProfileMoodboard = {
   id: string;
   title: string;
   author: string;
@@ -45,7 +45,7 @@ export interface ProfileMoodboard {
   secondaryCoverUrl?: string;
   artworkCoverUrls?: string[];
   isPrivate?: boolean;
-}
+};
 
 export interface ProfileSalesPoint {
   label: string;

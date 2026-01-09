@@ -1,5 +1,9 @@
+// third-party
+import { useController, Control } from "react-hook-form";
+
+// @domains - profile
 import { getChipClasses } from "@domains/profile/components/edit-profile/editProfileStyles";
-import type { FormValues } from "@domains/profile/types/editProfile";
+import { FormValues } from "@domains/profile/types/editProfile";
 
 const INSPIRE_VIBES_OPTIONS = [
   "Joyful",
@@ -44,15 +48,19 @@ const INSPIRE_MEDIUM_OPTIONS = [
   "Performance Art",
 ];
 
-interface WhatInspiresMeSectionProps {
-  formValues: FormValues;
-  onUpdateField: (field: keyof FormValues, value: FormValues[keyof FormValues]) => void;
-}
+type WhatInspiresMeSectionProps = {
+  control: Control<FormValues>;
+};
 
 export const WhatInspiresMeSection = ({
-  formValues,
-  onUpdateField,
+  control,
 }: WhatInspiresMeSectionProps) => {
+  const { field: inspireVibesField } = useController({ control, name: "inspireVibes" });
+  const { field: inspireValuesField } = useController({ control, name: "inspireValues" });
+  const { field: inspireMediumsField } = useController({ control, name: "inspireMediums" });
+  const inspireVibes = inspireVibesField.value ?? [];
+  const inspireValues = inspireValuesField.value ?? [];
+  const inspireMediums = inspireMediumsField.value ?? [];
   const toggleSelection = (current: string[] | undefined, value: string) => {
     const safeCurrent = current ?? [];
     return safeCurrent.includes(value)
@@ -75,9 +83,9 @@ export const WhatInspiresMeSection = ({
                 key={option}
                 type="button"
                 onClick={() =>
-                  onUpdateField("inspireVibes", toggleSelection(formValues.inspireVibes, option))
+                  inspireVibesField.onChange(toggleSelection(inspireVibes, option))
                 }
-                className={getChipClasses((formValues.inspireVibes ?? []).includes(option))}
+                className={getChipClasses(inspireVibes.includes(option))}
               >
                 {option}
               </button>
@@ -93,12 +101,9 @@ export const WhatInspiresMeSection = ({
                 key={option}
                 type="button"
                 onClick={() =>
-                  onUpdateField(
-                    "inspireValues",
-                    toggleSelection(formValues.inspireValues, option),
-                  )
+                  inspireValuesField.onChange(toggleSelection(inspireValues, option))
                 }
-                className={getChipClasses((formValues.inspireValues ?? []).includes(option))}
+                className={getChipClasses(inspireValues.includes(option))}
               >
                 {option}
               </button>
@@ -116,12 +121,11 @@ export const WhatInspiresMeSection = ({
                 key={option}
                 type="button"
                 onClick={() =>
-                  onUpdateField(
-                    "inspireMediums",
-                    toggleSelection(formValues.inspireMediums, option),
+                  inspireMediumsField.onChange(
+                    toggleSelection(inspireMediums, option),
                   )
                 }
-                className={getChipClasses((formValues.inspireMediums ?? []).includes(option))}
+                className={getChipClasses(inspireMediums.includes(option))}
               >
                 {option}
               </button>

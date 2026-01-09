@@ -1,6 +1,9 @@
+// react
 import { useMemo, useSyncExternalStore } from "react";
-import type { ProfileOverviewData } from "@domains/profile/types";
-import { applyProfileDraft, type ProfileDraft } from "@domains/profile/utils/profileDraftStorage";
+
+// @domains - profile
+import { ProfileOverviewData } from "@domains/profile/types";
+import { applyProfileDraft, ProfileDraft } from "@domains/profile/utils/profileDraftStorage";
 
 let cachedDraft: ProfileDraft | null = null;
 let cachedDraftRaw: string | null = null;

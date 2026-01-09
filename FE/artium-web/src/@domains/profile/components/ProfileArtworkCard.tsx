@@ -1,13 +1,18 @@
+// next
 import Image from "next/image";
-import { ProfileArtwork, ProfileUser } from "@domains/profile/types";
+
+// @shared - utils
 import { cn } from "@shared/lib/utils";
 
-interface ProfileArtworkCardProps {
+// @domains - profile
+import { ProfileArtwork, ProfileUser } from "@domains/profile/types";
+
+type ProfileArtworkCardProps = {
   artwork: ProfileArtwork;
   artist: ProfileUser;
   showPrice?: boolean;
   mediaClassName?: string;
-}
+};
 
 export const ProfileArtworkCard = ({
   artwork,
