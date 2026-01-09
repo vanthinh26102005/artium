@@ -25,9 +25,9 @@ import { InventoryExportModal } from "@domains/inventory/components/modals/Inven
 import { MoveArtworkModal } from "@domains/inventory/components/modals/MoveArtworkModal";
 import { useDebounce } from "@domains/inventory/hooks/useDebounce";
 import { useInventoryPagination } from "@domains/inventory/hooks/useInventoryPagination";
-import { mockInventoryArtworks } from "@domains/inventory/mock/mockInventoryArtworks";
-import { mockInventoryFolders } from "@domains/inventory/mock/mockInventoryFolders";
+import { useInventoryDataStore } from "@domains/inventory/stores/useInventoryDataStore";
 import { useInventorySelectionStore } from "@domains/inventory/stores/useInventorySelectionStore";
+import { useInventoryUiStore } from "@domains/inventory/stores/useInventoryUiStore";
 import { type InventoryArtwork } from "@domains/inventory/types/inventoryArtwork";
 import { type InventoryFolder } from "@domains/inventory/types/inventoryFolder";
 import { type InventoryViewMode } from "@domains/inventory/types/inventoryUi";
@@ -38,16 +38,17 @@ export const InventoryFolderPage = () => {
   // -- state --
   const router = useRouter();
   const [searchName, setSearchName] = useState("");
-  const [viewMode, setViewMode] = useState<InventoryViewMode>("grid");
   const [isExportModalOpen, setIsExportModalOpen] = useState(false);
-  const [artworks, setArtworks] = useState<InventoryArtwork[]>(
-    mockInventoryArtworks,
-  );
-  const [folders] = useState<InventoryFolder[]>(mockInventoryFolders);
   const [deleteTarget, setDeleteTarget] = useState<InventoryArtwork | null>(
     null,
   );
   const [moveTarget, setMoveTarget] = useState<InventoryArtwork | null>(null);
+  const viewMode = useInventoryUiStore((state) => state.viewMode);
+  const setViewMode = useInventoryUiStore((state) => state.setViewMode);
+  const artworks = useInventoryDataStore((state) => state.artworks);
+  const folders = useInventoryDataStore((state) => state.folders);
+  const removeArtwork = useInventoryDataStore((state) => state.removeArtwork);
+  const moveArtwork = useInventoryDataStore((state) => state.moveArtwork);
   const selectedIds = useInventorySelectionStore((state) => state.selectedIds);
   const setMany = useInventorySelectionStore((state) => state.setMany);
 
@@ -137,7 +138,7 @@ export const InventoryFolderPage = () => {
     }
 
     const deletedId = deleteTarget.id;
-    setArtworks((prev) => prev.filter((artwork) => artwork.id !== deletedId));
+    removeArtwork(deletedId);
     setMany(selectedIds.filter((id) => id !== deletedId));
     setDeleteTarget(null);
   };
@@ -152,11 +153,7 @@ export const InventoryFolderPage = () => {
     }
 
     const targetId = moveTarget.id;
-    setArtworks((prev) =>
-      prev.map((artwork) =>
-        artwork.id === targetId ? { ...artwork, folderId } : artwork,
-      ),
-    );
+    moveArtwork(targetId, folderId);
     setMany(selectedIds.filter((id) => id !== targetId));
     setMoveTarget(null);
   };

@@ -1,5 +1,14 @@
 // third-party
-import { MoreHorizontal } from "lucide-react";
+import {
+  Copy,
+  Eye,
+  Folder,
+  Link2,
+  MoreHorizontal,
+  Pencil,
+  Repeat2,
+  Trash2,
+} from "lucide-react";
 
 // @shared - components
 import { Checkbox } from "@shared/components/ui/checkbox";
@@ -65,6 +74,30 @@ export const InventoryArtworkListViewItem = ({
     onMove(artwork);
   };
 
+  const handleDuplicate = () => {
+    if (typeof window !== "undefined") {
+      window.alert(`Duplicate "${artwork.title}" (stub)`);
+    }
+  };
+
+  const handleCopyLink = () => {
+    if (typeof window !== "undefined") {
+      window.alert(`Copy link for "${artwork.title}" (stub)`);
+    }
+  };
+
+  const handleChangeToDraft = () => {
+    if (typeof window !== "undefined") {
+      window.alert(`Change "${artwork.title}" to Draft (stub)`);
+    }
+  };
+
+  const handleToggleVisibility = () => {
+    if (typeof window !== "undefined") {
+      window.alert(`Show "${artwork.title}" on profile (stub)`);
+    }
+  };
+
   // -- render --
   return (
     <div
@@ -120,12 +153,59 @@ export const InventoryArtworkListViewItem = ({
               <MoreHorizontal className="h-4 w-4" />
             </button>
           </DropdownMenuTrigger>
-          <DropdownMenuContent align="end" className="w-32">
-            <DropdownMenuItem onSelect={handleEdit}>Edit</DropdownMenuItem>
-            <DropdownMenuItem onSelect={handleMove}>
+          <DropdownMenuContent
+            align="end"
+            className="w-64 rounded-2xl border-black/10 bg-white p-2 shadow-lg"
+          >
+            <DropdownMenuItem
+              onSelect={handleEdit}
+              className="gap-2 px-3 py-2 text-sm font-semibold text-slate-900"
+            >
+              <Pencil className="h-4 w-4 text-slate-600" />
+              Edit Artwork
+            </DropdownMenuItem>
+            <DropdownMenuItem
+              onSelect={handleChangeToDraft}
+              className="gap-2 px-3 py-2 text-sm font-semibold text-slate-900"
+            >
+              <Repeat2 className="h-4 w-4 text-slate-600" />
+              Change to Draft
+            </DropdownMenuItem>
+            <DropdownMenuItem
+              onSelect={handleMove}
+              className="gap-2 px-3 py-2 text-sm font-semibold text-slate-900"
+            >
+              <Folder className="h-4 w-4 text-slate-600" />
               Move to folder
             </DropdownMenuItem>
-            <DropdownMenuItem onSelect={handleDelete}>Delete</DropdownMenuItem>
+            <DropdownMenuItem
+              onSelect={handleDuplicate}
+              className="gap-2 px-3 py-2 text-sm font-semibold text-slate-900"
+            >
+              <Copy className="h-4 w-4 text-slate-600" />
+              Duplicate artwork
+            </DropdownMenuItem>
+            <DropdownMenuItem
+              onSelect={handleCopyLink}
+              className="gap-2 px-3 py-2 text-sm font-semibold text-slate-900"
+            >
+              <Link2 className="h-4 w-4 text-slate-600" />
+              Copy link to this artwork
+            </DropdownMenuItem>
+            <DropdownMenuItem
+              onSelect={handleToggleVisibility}
+              className="gap-2 px-3 py-2 text-sm font-semibold text-slate-900"
+            >
+              <Eye className="h-4 w-4 text-slate-600" />
+              Show Artwork on Profile
+            </DropdownMenuItem>
+            <DropdownMenuItem
+              onSelect={handleDelete}
+              className="gap-2 px-3 py-2 text-sm font-semibold text-rose-600"
+            >
+              <Trash2 className="h-4 w-4 text-rose-500" />
+              Delete Artwork
+            </DropdownMenuItem>
           </DropdownMenuContent>
         </DropdownMenu>
       </div>
