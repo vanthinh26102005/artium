@@ -1,3 +1,6 @@
+// next
+import Image from "next/image";
+
 // third-party
 import {
   CheckCircle2,
@@ -74,16 +77,20 @@ export const HostingEventCard = ({
     >
       {/* cover */}
       <div className="relative overflow-hidden rounded-t-2xl">
-        {event.imageUrl ? (
-          <img
-            src={event.imageUrl}
-            alt={event.title}
-            className="aspect-video w-full object-cover"
-            loading="lazy"
-          />
-        ) : (
-          <div className="aspect-video w-full bg-linear-to-br from-slate-100 via-slate-200 to-slate-100" />
-        )}
+        <div className="relative aspect-video w-full">
+          {event.imageUrl ? (
+            <Image
+              src={event.imageUrl}
+              alt={event.title}
+              fill
+              sizes="(min-width: 1024px) 33vw, (min-width: 640px) 50vw, 100vw"
+              className="object-cover"
+              unoptimized
+            />
+          ) : (
+            <div className="h-full w-full bg-linear-to-br from-slate-100 via-slate-200 to-slate-100" />
+          )}
+        </div>
 
         {/* date badge */}
         <div className="absolute right-4 top-4 flex flex-col items-center rounded-xl border border-slate-200 bg-white px-2 py-1 shadow-sm">

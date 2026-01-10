@@ -5,7 +5,6 @@ import { useMemo, useState } from "react";
 import { Plus } from "lucide-react";
 
 // @shared - components
-import { Button } from "@shared/components/ui/button";
 import {
   Select,
   SelectContent,
@@ -21,15 +20,15 @@ import {
   type EventsHostingSortValue,
 } from "@domains/events/constants/hostingSortOptions";
 import {
-  mockHostingEvents,
+  type HostingEvent,
   type HostingEventStatus,
 } from "@domains/events/mock/mockHostingEvents";
 
 const DEFAULT_SORT_VALUE: EventsHostingSortValue =
   EVENTS_HOSTING_SORT_OPTIONS[0].value;
 
-const buildInitialStatuses = () =>
-  mockHostingEvents.reduce<Record<string, HostingEventStatus>>((acc, event) => {
+const buildInitialStatuses = (events: HostingEvent[]) =>
+  events.reduce<Record<string, HostingEventStatus>>((acc, event) => {
     acc[event.id] = "rsvp";
     return acc;
   }, {});
@@ -39,11 +38,14 @@ export const EventsHostingSection = () => {
   const [sortValue, setSortValue] = useState<EventsHostingSortValue>(
     DEFAULT_SORT_VALUE,
   );
-  const [statusById, setStatusById] = useState(buildInitialStatuses);
+  const hostingEvents = useMemo<HostingEvent[]>(() => [], []);
+  const [statusById, setStatusById] = useState(() =>
+    buildInitialStatuses(hostingEvents),
+  );
 
   // -- derived --
   const sortedEvents = useMemo(() => {
-    const nextEvents = [...mockHostingEvents];
+    const nextEvents = [...hostingEvents];
 
     switch (sortValue) {
       case "eventDateNewest":
@@ -73,7 +75,7 @@ export const EventsHostingSection = () => {
       default:
         return nextEvents;
     }
-  }, [sortValue]);
+  }, [hostingEvents, sortValue]);
 
   const hasEvents = sortedEvents.length > 0;
 
@@ -93,7 +95,7 @@ export const EventsHostingSection = () => {
     <section className="rounded-3xl border border-slate-200 bg-white p-6 font-inter">
       <div className="flex flex-col gap-4">
         <h2 className="text-xl font-semibold text-slate-900">
-          Events You're Hosting
+          Events You&apos;re Hosting
         </h2>
 
         <div className="w-fit">
@@ -105,7 +107,7 @@ export const EventsHostingSection = () => {
           >
             <SelectTrigger
               aria-label="Sort events"
-              className="h-10 rounded-full border-slate-200 bg-white px-4 text-[14px] font-semibold text-slate-900 shadow-none focus:border focus:border-slate-200 focus:ring-0"
+              className="h-10 cursor-pointer rounded-full border border-slate-200 bg-white px-4 text-[14px] font-semibold text-slate-900 shadow-none transition hover:border-slate-300 hover:bg-slate-50 focus:border focus:border-slate-200 focus-visible:border focus-visible:border-slate-200 focus:outline-none focus-visible:outline-none focus:ring-0 focus-visible:ring-0"
             >
               <SelectValue />
             </SelectTrigger>
@@ -142,20 +144,19 @@ export const EventsHostingSection = () => {
           <h3 className="text-lg font-semibold text-slate-900">
             No events yet
           </h3>
-          <p className="max-w-md text-sm text-slate-600">
+          <p className="max-w-[720px] text-sm text-slate-600">
             Create and manage upcoming exhibitions, openings, or art-related
             events.
           </p>
-          <Button
+          <button
             type="button"
-            variant="outline"
-            className="mt-2 border-blue-500 text-blue-600 hover:bg-blue-50"
+            className="mt-6 inline-flex h-[43px] cursor-pointer items-center justify-center gap-2 whitespace-nowrap rounded-[26px] border border-blue-500 bg-white px-[24px] py-2 text-[14px] font-medium text-blue-600 transition-colors hover:bg-blue-50"
           >
             <span className="flex h-6 w-6 items-center justify-center rounded-full bg-blue-600 text-white">
               <Plus className="h-4 w-4" />
             </span>
             Create event
-          </Button>
+          </button>
         </div>
       )}
     </section>

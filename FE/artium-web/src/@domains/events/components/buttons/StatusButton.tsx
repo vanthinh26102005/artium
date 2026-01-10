@@ -26,7 +26,7 @@ export const StatusButton = forwardRef<HTMLButtonElement, StatusButtonProps>(
         ref={ref}
         type={type}
         className={cn(
-          "inline-flex w-full items-center justify-center gap-2 rounded-full border px-4 py-2 text-sm font-semibold",
+          "inline-flex w-full cursor-pointer items-center justify-center gap-2 rounded-full border px-4 py-2 text-sm font-semibold",
           statusStyles[status],
           className,
         )}
