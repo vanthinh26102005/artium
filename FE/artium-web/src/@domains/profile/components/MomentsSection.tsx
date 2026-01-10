@@ -56,7 +56,7 @@ export const MomentsSection = ({
         ) : null}
       </div>
 
-      <div className="flex gap-4 overflow-x-auto pb-2">
+      <div className="flex gap-4 overflow-x-auto pb-5">
         {visibleMoments.map((moment) => {
           const href = detailBaseHref ? `${detailBaseHref}/${moment.id}` : undefined;
           const cardContent = (
@@ -98,7 +98,7 @@ export const MomentsSection = ({
               <Link
                 key={moment.id}
                 href={href}
-                className="min-w-[200px] max-w-[220px] flex-shrink-0 bg-white border border-slate-200 rounded-xl shadow-sm hover:shadow-md transition-shadow"
+                className="min-w-[200px] max-w-[220px] flex-shrink-0 bg-white border border-slate-200 rounded-xl transition duration-200 ease-out hover:-translate-y-0.5 hover:shadow-lg"
               >
                 {cardContent}
               </Link>
@@ -108,7 +108,7 @@ export const MomentsSection = ({
           return (
             <div
               key={moment.id}
-              className="min-w-[200px] max-w-[220px] flex-shrink-0 bg-white border border-slate-200 rounded-xl shadow-sm hover:shadow-md transition-shadow"
+              className="min-w-[200px] max-w-[220px] flex-shrink-0 bg-white border border-slate-200 rounded-xl transition duration-200 ease-out hover:-translate-y-0.5 hover:shadow-lg"
             >
               {cardContent}
             </div>

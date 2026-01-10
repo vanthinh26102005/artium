@@ -1,11 +1,11 @@
 // react
-import { useState } from "react";
+import { useEffect, useId, useMemo, useState } from "react";
 
 // next
 import Image from "next/image";
 
 // third-party
-import { Maximize } from "lucide-react";
+import PhotoSwipeLightbox from "photoswipe/lightbox";
 
 // @shared - utils
 import { cn } from "@shared/lib/utils";
@@ -21,57 +21,62 @@ export const MomentImageViewer = ({
   alt,
   className,
 }: MomentImageViewerProps) => {
-  const [showControls, setShowControls] = useState(false);
+  const [imageSize, setImageSize] = useState({ width: 1400, height: 1000 });
+  const galleryId = useId();
+  const galleryDomId = useMemo(
+    () => `moment-gallery-${galleryId.replace(/:/g, "")}`,
+    [galleryId]
+  );
 
-  const handleFullscreen = () => {
-    const element = document.getElementById("moment-image-container");
-    if (element) {
-      if (document.fullscreenElement) {
-        document.exitFullscreen();
-      } else {
-        element.requestFullscreen();
-      }
-    }
-  };
+  useEffect(() => {
+    const lightbox = new PhotoSwipeLightbox({
+      gallery: `#${galleryDomId}`,
+      children: "a",
+      bgOpacity: 0.9,
+      spacing: 0.12,
+      wheelToZoom: true,
+      showHideAnimationType: "fade",
+      pswpModule: () => import("photoswipe"),
+    });
+
+    lightbox.init();
+    return () => {
+      lightbox.destroy();
+    };
+  }, [galleryDomId]);
 
   return (
     <div
-      id="moment-image-container"
+      id={galleryDomId}
       className={cn(
         "relative w-full h-full bg-slate-900 rounded-2xl lg:rounded-3xl overflow-hidden group",
         className
       )}
-      onMouseEnter={() => setShowControls(true)}
-      onMouseLeave={() => setShowControls(false)}
-      onTouchStart={() => setShowControls(true)}
     >
-      <Image
-        src={imageUrl}
-        alt={alt}
-        fill
-        sizes="(min-width: 1536px) 480px, (min-width: 1024px) 380px, 400px"
-        className="object-cover"
-        priority
-      />
-
-      {/* Overlay Controls */}
-      <div
-        className={cn(
-          "absolute inset-0 bg-gradient-to-t from-black/40 via-transparent to-transparent transition-opacity duration-300",
-          showControls ? "opacity-100" : "opacity-0"
-        )}
+      <a
+        href={imageUrl}
+        data-pswp-width={imageSize.width}
+        data-pswp-height={imageSize.height}
+        aria-label={`Open image ${alt}`}
+        className="group relative block h-full w-full cursor-zoom-in focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-blue-500/40 focus-visible:ring-offset-2"
       >
-        {/* Fullscreen Button */}
-        <div className="absolute bottom-0 right-0 p-4">
-          <button
-            onClick={handleFullscreen}
-            className="flex h-10 w-10 items-center justify-center rounded-full bg-white/20 backdrop-blur-sm hover:bg-white/30 transition-colors"
-            aria-label="Fullscreen"
-          >
-            <Maximize className="h-5 w-5 text-white" />
-          </button>
-        </div>
-      </div>
+        <Image
+          src={imageUrl}
+          alt={alt}
+          fill
+          sizes="(min-width: 1536px) 480px, (min-width: 1024px) 380px, 400px"
+          className="object-cover"
+          priority
+          onLoadingComplete={(img) => {
+            setImageSize({
+              width: img.naturalWidth,
+              height: img.naturalHeight,
+            });
+          }}
+        />
+
+        <div className="absolute inset-0 bg-gradient-to-t from-black/40 via-transparent to-transparent opacity-0 transition-opacity duration-300 group-hover:opacity-100 group-focus-visible:opacity-100" />
+      </a>
     </div>
   );
 };
