@@ -15,6 +15,7 @@ import {
 
 // @domains - events
 import { HostingEventCard } from "@domains/events/components/cards/HostingEventCard";
+import { CreateEventModal } from "@domains/events/modals/CreateEventModal";
 import {
   EVENTS_HOSTING_SORT_OPTIONS,
   type EventsHostingSortValue,
@@ -38,6 +39,7 @@ export const EventsHostingSection = () => {
   const [sortValue, setSortValue] = useState<EventsHostingSortValue>(
     DEFAULT_SORT_VALUE,
   );
+  const [isCreateModalOpen, setIsCreateModalOpen] = useState(false);
   const hostingEvents = useMemo<HostingEvent[]>(() => [], []);
   const [statusById, setStatusById] = useState(() =>
     buildInitialStatuses(hostingEvents),
@@ -150,6 +152,7 @@ export const EventsHostingSection = () => {
           </p>
           <button
             type="button"
+            onClick={() => setIsCreateModalOpen(true)}
             className="mt-6 inline-flex h-[43px] cursor-pointer items-center justify-center gap-2 whitespace-nowrap rounded-[26px] border border-blue-500 bg-white px-[24px] py-2 text-[14px] font-medium text-blue-600 transition-colors hover:bg-blue-50"
           >
             <span className="flex h-6 w-6 items-center justify-center rounded-full bg-blue-600 text-white">
@@ -159,6 +162,11 @@ export const EventsHostingSection = () => {
           </button>
         </div>
       )}
+
+      <CreateEventModal
+        open={isCreateModalOpen}
+        onOpenChange={setIsCreateModalOpen}
+      />
     </section>
   );
 };
