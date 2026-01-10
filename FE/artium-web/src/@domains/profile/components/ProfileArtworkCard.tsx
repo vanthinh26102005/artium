@@ -1,5 +1,6 @@
 // next
 import Image from "next/image";
+import Link from "next/link";
 
 // @shared - utils
 import { cn } from "@shared/lib/utils";
@@ -26,32 +27,52 @@ export const ProfileArtworkCard = ({
 
   // -- render --
   return (
-    <div className="flex h-full flex-col overflow-hidden rounded-2xl border border-slate-200 bg-white shadow-[0_6px_16px_rgba(15,23,42,0.08)] transition duration-200 ease-out hover:-translate-y-0.5 hover:shadow-[0_10px_24px_rgba(15,23,42,0.12)]">
-      <div
+    <div className="group flex h-full flex-col overflow-hidden rounded-2xl border border-slate-200 bg-white shadow-[0_6px_16px_rgba(15,23,42,0.08)] transition duration-200 ease-out hover:-translate-y-0.5 hover:shadow-[0_10px_24px_rgba(15,23,42,0.12)]">
+      <Link
+        href={`/artworks/${artwork.id}`}
+        aria-label={`View artwork ${artwork.title}`}
         className={cn(
-          "relative w-full bg-slate-100",
+          "relative block w-full cursor-pointer bg-slate-100 transition-colors group-hover:bg-slate-200 focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-blue-500/40 focus-visible:ring-offset-2",
           mediaClassName,
         )}
         style={{ aspectRatio }}
       >
-        <Image
-          src={artwork.coverUrl}
-          alt={artwork.title}
-          fill
-          sizes="(min-width: 1280px) 10rem, (min-width: 1024px) 10rem, (min-width: 640px) 45vw, 90vw"
-          className="object-cover"
-        />
-      </div>
+        <div className="absolute inset-0 p-6">
+          <div className="relative h-full w-full">
+            <Image
+              src={artwork.coverUrl}
+              alt={artwork.title}
+              fill
+              sizes="(min-width: 1280px) 10rem, (min-width: 1024px) 10rem, (min-width: 640px) 45vw, 90vw"
+              className="object-contain transition-transform duration-200 ease-out group-hover:scale-[1.01]"
+            />
+          </div>
+        </div>
+      </Link>
 
       <div className="space-y-3 px-4 pb-4 pt-3">
         <div className="flex items-center gap-2 text-sm text-slate-600">
-          <div className="relative h-7 w-7 overflow-hidden rounded-full bg-slate-200">
-            <Image src={artist.avatarUrl} alt={artist.displayName} fill sizes="28px" className="object-cover" />
-          </div>
-          <span className="font-semibold text-slate-700">{artist.displayName}</span>
+          <Link
+            href={`/profile/${artist.username}`}
+            className="group/artist inline-flex items-center gap-2 hover:text-slate-900 focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-blue-500/40 focus-visible:ring-offset-2"
+          >
+            <span className="relative h-7 w-7 overflow-hidden rounded-full bg-slate-200">
+              <Image src={artist.avatarUrl} alt={artist.displayName} fill sizes="28px" className="object-cover" />
+            </span>
+            <span className="font-semibold text-slate-700 transition-colors group-hover/artist:text-slate-900">
+              {artist.displayName}
+            </span>
+          </Link>
         </div>
 
-        <h4 className="text-base font-semibold text-slate-900 line-clamp-2">{artwork.title}</h4>
+        <h4 className="text-base font-semibold text-slate-900">
+          <Link
+            href={`/artworks/${artwork.id}`}
+            className="block cursor-pointer line-clamp-2 transition-colors hover:text-slate-950 focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-blue-500/40 focus-visible:ring-offset-2"
+          >
+            {artwork.title}
+          </Link>
+        </h4>
 
         {showPrice ? (
           isSold ? (
