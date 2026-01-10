@@ -22,6 +22,30 @@ const formatStat = (value: number) => {
 };
 
 export const ProfileHero = ({ user, stats }: ProfileHeroProps) => {
+  const handleShare = async () => {
+    if (typeof window === "undefined") {
+      return;
+    }
+
+    const url = window.location.href;
+    const title = `${user.displayName} (@${user.username})`;
+    const text = user.headline ? user.headline : `View ${user.displayName}'s profile`;
+
+    try {
+      if (navigator.share) {
+        await navigator.share({ title, text, url });
+        return;
+      }
+
+      if (navigator.clipboard?.writeText) {
+        await navigator.clipboard.writeText(url);
+        alert("Link copied to clipboard!");
+      }
+    } catch (error) {
+      console.error("Failed to share profile", error);
+    }
+  };
+
   return (
     <section className="w-full py-8 lg:py-12">
       <div className="flex w-full flex-col gap-6 lg:flex-row lg:items-center lg:justify-between">
@@ -74,7 +98,11 @@ export const ProfileHero = ({ user, stats }: ProfileHeroProps) => {
               <Pencil className="h-4 w-4" />
               <span className="ml-1 text-[12px] font-medium lg:ml-2 lg:text-[16px]">Edit Profile</span>
             </button>
-            <button className="inline-flex items-center justify-center gap-2 rounded-full border border-black/10 px-6 py-3 text-sm font-semibold text-slate-900 hover:shadow-md">
+            <button
+              onClick={handleShare}
+              className="inline-flex items-center justify-center gap-2 rounded-full border border-black/10 px-6 py-3 text-sm font-semibold text-slate-900 hover:shadow-md"
+              aria-label="Share profile"
+            >
               <Share className="h-4 w-4" />
               <span className="sr-only">Share</span>
             </button>
@@ -95,7 +123,11 @@ export const ProfileHero = ({ user, stats }: ProfileHeroProps) => {
               <Pencil className="h-4 w-4" />
               <span className="text-[12px] font-medium">Edit Profile</span>
             </button>
-            <button className="inline-flex items-center justify-center gap-2 rounded-full border border-black/10 px-4 py-2 text-sm font-semibold text-slate-900 hover:shadow-sm">
+            <button
+              onClick={handleShare}
+              className="inline-flex items-center justify-center gap-2 rounded-full border border-black/10 px-4 py-2 text-sm font-semibold text-slate-900 hover:shadow-sm"
+              aria-label="Share profile"
+            >
               <Share className="h-4 w-4" />
               <span className="sr-only">Share</span>
             </button>
