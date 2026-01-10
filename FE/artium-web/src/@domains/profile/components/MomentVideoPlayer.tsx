@@ -23,6 +23,7 @@ export const MomentVideoPlayer = ({
   autoPlay = false,
   className,
 }: MomentVideoPlayerProps) => {
+  const containerRef = useRef<HTMLDivElement>(null);
   const videoRef = useRef<HTMLVideoElement>(null);
   const [isPlaying, setIsPlaying] = useState(autoPlay);
   const [isMuted, setIsMuted] = useState(true);
@@ -33,9 +34,8 @@ export const MomentVideoPlayer = ({
       if (isPlaying) {
         videoRef.current.pause();
       } else {
-        videoRef.current.play();
+        void videoRef.current.play();
       }
-      setIsPlaying(!isPlaying);
     }
   };
 
@@ -47,17 +47,18 @@ export const MomentVideoPlayer = ({
   };
 
   const toggleFullscreen = () => {
-    if (videoRef.current) {
+    if (containerRef.current) {
       if (document.fullscreenElement) {
         document.exitFullscreen();
       } else {
-        videoRef.current.requestFullscreen();
+        containerRef.current.requestFullscreen();
       }
     }
   };
 
   return (
     <div
+      ref={containerRef}
       className={cn(
         "relative w-full h-full bg-slate-900 rounded-2xl lg:rounded-3xl overflow-hidden group",
         className
@@ -75,7 +76,14 @@ export const MomentVideoPlayer = ({
         loop
         playsInline
         className="w-full h-full object-contain"
-        onClick={togglePlay}
+        onPlay={() => setIsPlaying(true)}
+        onPause={() => setIsPlaying(false)}
+        onEnded={() => setIsPlaying(false)}
+        onVolumeChange={() => {
+          if (videoRef.current) {
+            setIsMuted(videoRef.current.muted);
+          }
+        }}
       />
 
       {/* Overlay Controls */}
@@ -84,12 +92,21 @@ export const MomentVideoPlayer = ({
           "absolute inset-0 bg-gradient-to-t from-black/60 via-transparent to-transparent transition-opacity duration-300",
           showControls ? "opacity-100" : "opacity-0"
         )}
+        onClick={togglePlay}
+        onPointerDown={(event) => {
+          if (event.target === event.currentTarget) {
+            event.preventDefault();
+          }
+        }}
       >
         {/* Center Play Button */}
         {!isPlaying && (
           <div className="absolute inset-0 flex items-center justify-center">
             <button
-              onClick={togglePlay}
+              onClick={(event) => {
+                event.stopPropagation();
+                togglePlay();
+              }}
               className="flex h-16 w-16 items-center justify-center rounded-full bg-white/90 shadow-lg hover:bg-white hover:scale-110 transition-all"
             >
               <Play className="h-8 w-8 text-slate-900 ml-1" />
@@ -100,7 +117,10 @@ export const MomentVideoPlayer = ({
         {/* Bottom Controls */}
         <div className="absolute bottom-0 left-0 right-0 p-4 flex items-center gap-3">
           <button
-            onClick={togglePlay}
+            onClick={(event) => {
+              event.stopPropagation();
+              togglePlay();
+            }}
             className="flex h-10 w-10 items-center justify-center rounded-full bg-white/20 backdrop-blur-sm hover:bg-white/30 transition-colors"
           >
             {isPlaying ? (
@@ -113,7 +133,10 @@ export const MomentVideoPlayer = ({
           <div className="flex-1" />
 
           <button
-            onClick={toggleMute}
+            onClick={(event) => {
+              event.stopPropagation();
+              toggleMute();
+            }}
             className="flex h-10 w-10 items-center justify-center rounded-full bg-white/20 backdrop-blur-sm hover:bg-white/30 transition-colors"
           >
             {isMuted ? (
@@ -124,7 +147,10 @@ export const MomentVideoPlayer = ({
           </button>
 
           <button
-            onClick={toggleFullscreen}
+            onClick={(event) => {
+              event.stopPropagation();
+              toggleFullscreen();
+            }}
             className="flex h-10 w-10 items-center justify-center rounded-full bg-white/20 backdrop-blur-sm hover:bg-white/30 transition-colors"
           >
             <Maximize className="h-5 w-5 text-white" />
