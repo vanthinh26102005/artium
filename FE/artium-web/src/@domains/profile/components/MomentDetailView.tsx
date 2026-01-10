@@ -19,6 +19,8 @@ import { MomentCommentsSection } from "./MomentCommentsSection";
 type MomentDetailViewProps = {
   moment: MomentDetail;
   comments?: MomentComment[];
+  currentUser?: MomentComment["author"];
+  onAddComment?: (content: string) => void;
   onLike?: () => void;
   onSave?: () => void;
   onShare?: () => void;
@@ -27,6 +29,8 @@ type MomentDetailViewProps = {
 export const MomentDetailView = ({
   moment,
   comments,
+  currentUser,
+  onAddComment,
   onLike,
   onSave,
   onShare,
@@ -148,6 +152,8 @@ export const MomentDetailView = ({
                 <MomentCommentsSection
                   comments={comments}
                   momentId={moment.id}
+                  currentUser={currentUser}
+                  onAddComment={onAddComment}
                 />
               </div>
             </div>

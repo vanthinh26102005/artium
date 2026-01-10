@@ -1,15 +1,17 @@
 // react
-import { useState } from "react";
+import { useMemo, useState } from "react";
 
 // internal - components
 import { Metadata } from "@/components/SEO/Metadata";
 
 // @shared - components
 import { SiteHeader } from "@shared/components/layout/SiteHeader";
+import { useMockAuth } from "@shared/mocks/mockAuth";
 
 // @domains - profile
 import { MomentDetailView } from "@domains/profile/components/MomentDetailView";
 import { useGetMomentDetails } from "@domains/profile/hooks/useGetMomentDetails";
+import { MomentComment } from "@domains/profile/types";
 
 type MomentDetailPageProps = {
   username: string;
@@ -20,7 +22,16 @@ export const MomentDetailPage = ({ username, momentId }: MomentDetailPageProps) 
   // Fetch moment details using custom hook
   const { data: momentData, isLoading } = useGetMomentDetails(momentId);
   const [moment, setMoment] = useState(momentData);
-  const [comments] = useState([]);
+  const [comments, setComments] = useState<MomentComment[]>([]);
+  const { user } = useMockAuth();
+  const currentUser = useMemo(
+    () => ({
+      username: user.username,
+      displayName: user.username,
+      avatarUrl: user.avatarUrl,
+    }),
+    [user],
+  );
 
   // Update local state when data changes
   if (momentData && momentData.id !== moment.id) {
@@ -71,6 +82,24 @@ export const MomentDetailPage = ({ username, momentId }: MomentDetailPageProps) 
     }
   };
 
+  const handleAddComment = (content: string) => {
+    const nextComment: MomentComment = {
+      id: `${moment.id}-${Date.now()}`,
+      author: currentUser,
+      content,
+      createdAt: new Date().toISOString(),
+    };
+
+    setComments((prev) => [nextComment, ...prev]);
+    setMoment((prev) => ({
+      ...prev,
+      stats: {
+        ...prev.stats,
+        comments: prev.stats.comments + 1,
+      },
+    }));
+  };
+
   const pageTitle = `${moment.author.displayName} on Artium: "${moment.title}"`;
 
   return (
@@ -80,6 +109,8 @@ export const MomentDetailPage = ({ username, momentId }: MomentDetailPageProps) 
       <MomentDetailView
         moment={moment}
         comments={comments}
+        currentUser={currentUser}
+        onAddComment={handleAddComment}
         onLike={handleLike}
         onSave={handleSave}
         onShare={handleShare}
