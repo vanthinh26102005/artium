@@ -20,6 +20,8 @@ import {
 } from "@shared/components/ui/dropdown-menu";
 
 // @domains - inventory
+import { InventoryArtistGrid } from "@domains/inventory/components/InventoryArtistGrid";
+import { InventoryArtistList } from "@domains/inventory/components/InventoryArtistList";
 import { InventoryArtworkGrid } from "@domains/inventory/components/InventoryArtworkGrid";
 import { InventoryArtworkList } from "@domains/inventory/components/InventoryArtworkList";
 import { InventoryToast } from "@domains/inventory/components/InventoryToast";
@@ -35,6 +37,7 @@ import { RenameFolderModal } from "@domains/inventory/components/modals/RenameFo
 import { UploadArtworkMenu } from "@domains/inventory/components/menus/UploadArtworkMenu";
 import { useDebounce } from "@domains/inventory/hooks/useDebounce";
 import { useInventoryPagination } from "@domains/inventory/hooks/useInventoryPagination";
+import { mockInventoryArtists } from "@domains/inventory/mock/mockInventoryArtists";
 import { useInventoryDataStore } from "@domains/inventory/stores/useInventoryDataStore";
 import { useInventorySelectionStore } from "@domains/inventory/stores/useInventorySelectionStore";
 import { useInventoryUiStore } from "@domains/inventory/stores/useInventoryUiStore";
@@ -62,6 +65,8 @@ export const InventoryPage = () => {
   const [toastMessage, setToastMessage] = useState<string | null>(null);
   const viewMode = useInventoryUiStore((state) => state.viewMode);
   const setViewMode = useInventoryUiStore((state) => state.setViewMode);
+  const activeTab = useInventoryUiStore((state) => state.activeTab);
+  const setActiveTab = useInventoryUiStore((state) => state.setActiveTab);
   const artworks = useInventoryDataStore((state) => state.artworks);
   const folders = useInventoryDataStore((state) => state.folders);
   const addFolder = useInventoryDataStore((state) => state.addFolder);
@@ -114,6 +119,15 @@ export const InventoryPage = () => {
         artwork.creatorName.toLowerCase().includes(normalizedSearchName),
     );
   }, [normalizedSearchName, rootArtworks]);
+  const filteredArtists = useMemo(() => {
+    if (!normalizedSearchName) {
+      return mockInventoryArtists;
+    }
+
+    return mockInventoryArtists.filter((artist) =>
+      artist.name.toLowerCase().includes(normalizedSearchName),
+    );
+  }, [normalizedSearchName]);
   const {
     page,
     pageSize,
@@ -319,7 +333,35 @@ export const InventoryPage = () => {
             />
           </div>
           <div className="px-6 pb-6">
-            {viewMode === "grid" && foldersWithCounts.length > 0 ? (
+            {activeTab === "artists" ? (
+              <>
+                {isLoading ? (
+                  <div className="mt-4 rounded-2xl border border-black/10 bg-white py-10 text-center text-sm text-slate-500">
+                    Loading...
+                  </div>
+                ) : viewMode === "list" ? (
+                  <div className="mt-4">
+                    <InventoryArtistList artists={filteredArtists} />
+                  </div>
+                ) : (
+                  <div className="mt-4">
+                    <InventoryArtistGrid artists={filteredArtists} />
+                  </div>
+                )}
+                <div className="mt-4">
+                  <Pagination
+                    page={1}
+                    totalPages={1}
+                    total={filteredArtists.length}
+                    pageSize={20}
+                    onPageChange={() => {}}
+                    onPageSizeChange={() => {}}
+                  />
+                </div>
+              </>
+            ) : (
+              <>
+                {viewMode === "grid" && foldersWithCounts.length > 0 ? (
               <div className="mb-4 mt-4 grid grid-cols-2 gap-4 lg:grid-cols-5">
                 {foldersWithCounts.map((folder) => (
                   <div
@@ -410,16 +452,18 @@ export const InventoryPage = () => {
                 />
               </div>
             )}
-            <div className="mt-4">
-              <Pagination
-                page={page}
-                totalPages={totalPages}
-                total={total}
-                pageSize={pageSize}
-                onPageChange={setPage}
-                onPageSizeChange={setPageSize}
-              />
-            </div>
+                <div className="mt-4">
+                  <Pagination
+                    page={page}
+                    totalPages={totalPages}
+                    total={total}
+                    pageSize={pageSize}
+                    onPageChange={setPage}
+                    onPageSizeChange={setPageSize}
+                  />
+                </div>
+              </>
+            )}
           </div>
         </div>
       </div>

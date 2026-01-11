@@ -1,6 +1,3 @@
-// react
-import { useState } from "react";
-
 // third-party
 import {
   FileDown,
@@ -18,6 +15,7 @@ import { Button } from "@shared/components/ui/button";
 // @domains - inventory
 import { InventorySearchBox } from "@domains/inventory/components/InventorySearchBox";
 import { useInventorySelectionStore } from "@domains/inventory/stores/useInventorySelectionStore";
+import { useInventoryUiStore } from "@domains/inventory/stores/useInventoryUiStore";
 import { type InventoryViewMode } from "@domains/inventory/types/inventoryUi";
 
 type InventoryToolbarProps = {
@@ -31,8 +29,6 @@ type InventoryToolbarProps = {
   onOpenExport: () => void;
 };
 
-type TabType = "artworks" | "artists";
-
 export const InventoryToolbar = ({
   searchName,
   onSearchChange,
@@ -44,7 +40,8 @@ export const InventoryToolbar = ({
   onOpenExport,
 }: InventoryToolbarProps) => {
   // -- state --
-  const [activeTab, setActiveTab] = useState<TabType>("artworks");
+  const activeTab = useInventoryUiStore((state) => state.activeTab);
+  const setActiveTab = useInventoryUiStore((state) => state.setActiveTab);
   const selectedIds = useInventorySelectionStore((state) => state.selectedIds);
   const clear = useInventorySelectionStore((state) => state.clear);
   const selectAll = useInventorySelectionStore((state) => state.selectAll);
@@ -53,6 +50,9 @@ export const InventoryToolbar = ({
   const selectedCount = selectedIds.length;
   const isSelectionMode = selectedCount > 0;
   const isSelectAllDisabled = idsOnPage.length === 0;
+  const searchPlaceholder =
+    activeTab === "artists" ? "Search by artist name" : "Search by artwork title";
+  const showFilterButton = activeTab !== "artists";
 
   // -- handlers --
   const handleClearSelection = () => {
@@ -171,7 +171,7 @@ export const InventoryToolbar = ({
           <InventorySearchBox
             value={searchName}
             onChange={onSearchChange}
-            placeholder="Search by artwork title"
+            placeholder={searchPlaceholder}
           />
         </div>
         <div className="flex items-center overflow-hidden rounded-xl border border-slate-200 bg-white">
@@ -202,15 +202,17 @@ export const InventoryToolbar = ({
             <LayoutGrid className="h-4 w-4" />
           </button>
         </div>
-        <Button
-          variant="outline"
-          size="sm"
-          onClick={handleFilterClick}
-          className="h-10 gap-2 rounded-xl border-slate-200 bg-white text-[14px]! font-semibold text-slate-800 hover:bg-slate-50"
-        >
-          <SlidersHorizontal className="h-4 w-4" />
-          Filter
-        </Button>
+        {showFilterButton ? (
+          <Button
+            variant="outline"
+            size="sm"
+            onClick={handleFilterClick}
+            className="h-10 gap-2 rounded-xl border-slate-200 bg-white text-[14px]! font-semibold text-slate-800 hover:bg-slate-50"
+          >
+            <SlidersHorizontal className="h-4 w-4" />
+            Filter
+          </Button>
+        ) : null}
       </div>
     </div>
   );
