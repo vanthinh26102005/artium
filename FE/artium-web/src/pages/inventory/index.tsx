@@ -1,3 +1,6 @@
+// next
+import dynamic from "next/dynamic";
+
 // @shared - layout
 import { SidebarLayout } from "@shared/components/layout/SidebarLayout";
 
@@ -5,7 +8,13 @@ import { SidebarLayout } from "@shared/components/layout/SidebarLayout";
 import type { NextPageWithLayout } from "@shared/types/next";
 
 // @domains - inventory
-import { InventoryPage } from "@domains/inventory/views/InventoryPage";
+const InventoryPage = dynamic(
+  () =>
+    import("@domains/inventory/views/InventoryPage").then(
+      (module) => module.InventoryPage,
+    ),
+  { ssr: false },
+);
 
 const InventoryRoute: NextPageWithLayout = () => {
   // -- state --

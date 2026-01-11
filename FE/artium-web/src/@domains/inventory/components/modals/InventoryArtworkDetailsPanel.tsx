@@ -65,7 +65,7 @@ export const InventoryArtworkDetailsPanel = ({
       <DialogPortal>
         <DialogOverlay className="bg-black/40 backdrop-blur-sm data-[state=open]:animate-in data-[state=closed]:animate-out data-[state=closed]:fade-out-0 data-[state=open]:fade-in-0 data-[state=open]:duration-300 data-[state=closed]:duration-200" />
         <DialogPrimitive.Content
-          className="fixed right-0 top-0 z-[210] flex h-full w-[99vw] max-w-[1530px] flex-col bg-white shadow-2xl outline-none data-[state=open]:animate-in data-[state=open]:slide-in-from-right-1/2 data-[state=closed]:animate-out data-[state=closed]:slide-out-to-right-1/2 data-[state=open]:duration-300 data-[state=closed]:duration-200"
+          className="fixed right-0 top-0 z-210 flex h-full w-[99vw] max-w-[1530px] flex-col bg-white shadow-2xl outline-none data-[state=open]:animate-slide-in-right data-[state=closed]:animate-slide-out-right"
           onOpenAutoFocus={(event) => event.preventDefault()}
         >
           {/* Header */}
