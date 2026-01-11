@@ -1,3 +1,6 @@
+// react
+import { useState } from "react";
+
 // next
 import Link from "next/link";
 
@@ -14,6 +17,7 @@ import {
 
 // @domains - inventory
 import { InventoryArtworkListViewItem } from "@domains/inventory/components/InventoryArtworkListViewItem";
+import { useInventoryDataStore } from "@domains/inventory/stores/useInventoryDataStore";
 import { type InventoryArtwork } from "@domains/inventory/types/inventoryArtwork";
 import { type InventoryFolder } from "@domains/inventory/types/inventoryFolder";
 
@@ -38,19 +42,67 @@ export const InventoryArtworkList = ({
   onDeleteFolder,
   onHideFolder,
 }: InventoryArtworkListProps) => {
+  // -- state --
+  const [draggedIndex, setDraggedIndex] = useState<number | null>(null);
+  const [dragOverIndex, setDragOverIndex] = useState<number | null>(null);
+  const reorderFolders = useInventoryDataStore((state) => state.reorderFolders);
+
+  // -- handlers --
+  const handleDragStart = (index: number) => (e: React.DragEvent) => {
+    setDraggedIndex(index);
+    e.dataTransfer.effectAllowed = "move";
+  };
+
+  const handleDragOver = (index: number) => (e: React.DragEvent) => {
+    e.preventDefault();
+    e.dataTransfer.dropEffect = "move";
+    if (draggedIndex !== null && draggedIndex !== index) {
+      setDragOverIndex(index);
+    }
+  };
+
+  const handleDragLeave = () => {
+    setDragOverIndex(null);
+  };
+
+  const handleDrop = (index: number) => (e: React.DragEvent) => {
+    e.preventDefault();
+    if (draggedIndex !== null && draggedIndex !== index) {
+      reorderFolders(draggedIndex, index);
+    }
+    setDraggedIndex(null);
+    setDragOverIndex(null);
+  };
+
+  const handleDragEnd = () => {
+    setDraggedIndex(null);
+    setDragOverIndex(null);
+  };
+
   // -- render --
   return (
     <div className="space-y-6">
-      {folders.map((folder) => (
+      {folders.map((folder, index) => (
         <div
           key={folder.id}
-          className="flex items-center justify-between rounded-2xl border border-black/10 bg-white px-4 py-4"
+          draggable
+          onDragStart={handleDragStart(index)}
+          onDragOver={handleDragOver(index)}
+          onDragLeave={handleDragLeave}
+          onDrop={handleDrop(index)}
+          onDragEnd={handleDragEnd}
+          className={`flex items-center justify-between rounded-2xl border border-black/10 bg-white px-4 py-4 transition-all ${
+            draggedIndex === index ? "opacity-50" : ""
+          } ${
+            dragOverIndex === index ? "border-blue-500 bg-blue-50" : ""
+          }`}
         >
           <div className="flex items-center gap-4">
             <button
               type="button"
               className="inline-flex h-8 w-8 cursor-grab items-center justify-center text-slate-400 transition hover:text-slate-500 active:cursor-grabbing"
               aria-label="Drag to reorder folder"
+              onMouseDown={(e) => e.stopPropagation()}
             >
               <GripVertical className="h-4 w-4" />
             </button>

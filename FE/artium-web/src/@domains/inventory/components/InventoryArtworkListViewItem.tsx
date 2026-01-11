@@ -1,5 +1,5 @@
 // third-party
-import { Copy, Eye, EyeOff, Folder, Link2, MoreHorizontal, Pencil, Repeat2, Trash2 } from "lucide-react";
+import { Copy, Eye, EyeOff, Folder, Info, Link2, MoreHorizontal, Pencil, Repeat2, Trash2 } from "lucide-react";
 
 // @shared - components
 import { Checkbox } from "@shared/components/ui/checkbox";
@@ -197,27 +197,32 @@ export const InventoryArtworkListViewItem = ({
         </div>
       </div>
 
-      <div className="mt-4 grid gap-4 text-xs text-slate-500 sm:grid-cols-2">
-        <div className="space-y-2">
-          <div className="flex items-center justify-between">
-            <span className="font-semibold text-slate-400">Material</span>
-            <span className="text-sm text-slate-900">—</span>
+      <div className="mt-3 ml-[2rem] flex items-start gap-8 text-sm">
+        <div className="flex min-w-0 flex-1 gap-8">
+          <div className="flex min-w-0 flex-1 flex-col gap-2">
+            <div className="flex items-center justify-between gap-4">
+              <span className="text-xs text-slate-400">Material</span>
+              <span className="text-sm font-medium text-slate-900">—</span>
+            </div>
+            <div className="flex items-center justify-between gap-4">
+              <div className="flex items-center gap-1">
+                <span className="text-xs text-slate-400">Dimensions</span>
+                <Info className="h-3 w-3 text-slate-400" />
+              </div>
+              <span className="text-sm font-medium text-slate-900">
+                {DIMENSIONS_PLACEHOLDER}
+              </span>
+            </div>
           </div>
-          <div className="flex items-center justify-between">
-            <span className="font-semibold text-slate-400">Dimensions</span>
-            <span className="text-sm text-slate-900">
-              {DIMENSIONS_PLACEHOLDER}
-            </span>
-          </div>
-        </div>
-        <div className="space-y-2">
-          <div className="flex items-center justify-between">
-            <span className="font-semibold text-slate-400">Location</span>
-            <span className="text-sm text-slate-900">—</span>
-          </div>
-          <div className="flex items-center justify-between">
-            <span className="font-semibold text-slate-400">Listing status</span>
-            <span className="text-sm text-slate-900">—</span>
+          <div className="flex min-w-0 flex-1 flex-col gap-2">
+            <div className="flex items-center justify-between gap-4">
+              <span className="text-xs text-slate-400">Location</span>
+              <span className="text-sm font-medium text-slate-900">—</span>
+            </div>
+            <div className="flex items-center justify-between gap-4">
+              <span className="text-xs text-slate-400">Listing status</span>
+              <span className="text-sm font-medium text-slate-900">—</span>
+            </div>
           </div>
         </div>
       </div>
