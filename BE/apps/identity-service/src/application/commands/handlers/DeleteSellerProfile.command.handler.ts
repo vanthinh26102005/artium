@@ -1,5 +1,5 @@
 import { CommandHandler, ICommandHandler } from '@nestjs/cqrs';
-import { ForbiddenException, Logger, BadRequestException, NotFoundException, Inject } from '@nestjs/common';
+import { ForbiddenException, Logger, BadRequestException, NotFoundException, HttpException, Inject } from '@nestjs/common';
 import { DeleteSellerProfileCommand, DeleteSellerProfileResult } from '../DeleteSellerProfile.command';
 import { ISellerProfileRepository } from '../../../domain/interfaces/seller-profile.repository.interface';
 
@@ -59,11 +59,7 @@ export class DeleteSellerProfileHandler
     } catch (error) {
       this.logger.error(`Failed to delete seller profile: ${error.message}`, error.stack);
 
-      if (
-        error instanceof BadRequestException ||
-        error instanceof NotFoundException ||
-        error instanceof ForbiddenException
-      ) {
+      if (error instanceof HttpException) {
         throw error;
       }
 

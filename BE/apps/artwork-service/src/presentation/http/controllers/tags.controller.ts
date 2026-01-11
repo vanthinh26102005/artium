@@ -6,6 +6,7 @@ import {
   Get,
   HttpCode,
   HttpStatus,
+  HttpException,
   InternalServerErrorException,
   Logger,
   NotFoundException,
@@ -90,11 +91,11 @@ export class TagsController {
       this.logger.log(`[TagsController] [ReqID: ${requestId}] - Tag retrieved successfully: ${id}`);
       return tag;
     } catch (error) {
-      if (error instanceof BadRequestException || error instanceof NotFoundException) {
+      if (error instanceof HttpException) {
         throw error;
       }
 
-      this.logger.error(`[TagsController] [ReqID: ${requestId}] - Failed to get tag`, {
+      this.logger.error(`[TagsController] [ReqID: ${requestId}] - Unexpected error: get tag`, {
         id,
         error: error.message,
         stack: error.stack
@@ -168,11 +169,11 @@ export class TagsController {
 
       return tags;
     } catch (error) {
-      if (error instanceof BadRequestException) {
+      if (error instanceof HttpException) {
         throw error;
       }
 
-      this.logger.error(`[TagsController] [ReqID: ${requestId}] - Failed to list tags`, {
+      this.logger.error(`[TagsController] [ReqID: ${requestId}] - Unexpected error: list tags`, {
         filters,
         error: error.message,
         stack: error.stack
@@ -249,11 +250,11 @@ export class TagsController {
 
       return tags;
     } catch (error) {
-      if (error instanceof BadRequestException) {
+      if (error instanceof HttpException) {
         throw error;
       }
 
-      this.logger.error(`[TagsController] [ReqID: ${requestId}] - Failed to search tags`, {
+      this.logger.error(`[TagsController] [ReqID: ${requestId}] - Unexpected error: search tags`, {
         query,
         error: error.message,
         stack: error.stack
@@ -319,11 +320,11 @@ export class TagsController {
 
       return result;
     } catch (error) {
-      if (error instanceof BadRequestException) {
+      if (error instanceof HttpException) {
         throw error;
       }
 
-      this.logger.error(`[TagsController] [ReqID: ${requestId}] - Failed to create tag`, {
+      this.logger.error(`[TagsController] [ReqID: ${requestId}] - Unexpected error: create tag`, {
         name: input?.name,
         error: error.message,
         stack: error.stack
@@ -408,11 +409,11 @@ export class TagsController {
       this.logger.log(`[TagsController] [ReqID: ${requestId}] - Tag updated successfully: ${id}`);
       return updated;
     } catch (error) {
-      if (error instanceof BadRequestException || error instanceof NotFoundException) {
+      if (error instanceof HttpException) {
         throw error;
       }
 
-      this.logger.error(`[TagsController] [ReqID: ${requestId}] - Failed to update tag`, {
+      this.logger.error(`[TagsController] [ReqID: ${requestId}] - Unexpected error: update tag`, {
         id,
         error: error.message,
         stack: error.stack
@@ -473,11 +474,11 @@ export class TagsController {
       this.logger.log(`[TagsController] [ReqID: ${requestId}] - Tag deleted successfully: ${id}`);
       return { success: true };
     } catch (error) {
-      if (error instanceof BadRequestException || error instanceof NotFoundException) {
+      if (error instanceof HttpException) {
         throw error;
       }
 
-      this.logger.error(`[TagsController] [ReqID: ${requestId}] - Failed to delete tag`, {
+      this.logger.error(`[TagsController] [ReqID: ${requestId}] - Unexpected error: delete tag`, {
         id,
         error: error.message,
         stack: error.stack

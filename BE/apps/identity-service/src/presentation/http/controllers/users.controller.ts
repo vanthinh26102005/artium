@@ -5,6 +5,7 @@ import {
   Get,
   HttpCode,
   HttpStatus,
+  HttpException,
   InternalServerErrorException,
   Logger,
   NotFoundException,
@@ -55,7 +56,6 @@ export class UsersController {
   ) {}
 
   @Get('me')
-  @UseGuards(JwtAuthGuard)
   @ApiBearerAuth()
   @ApiOperation({ 
     summary: 'Get current user profile',
@@ -119,7 +119,7 @@ export class UsersController {
       }
 
       const user = await this.queryBus.execute(new GetUserByIdQuery(userId));
-      
+
       if (!user) {
         this.logger.warn(`[UsersController] [ReqID: ${requestId}] - User not found: ${userId}`);
         throw new NotFoundException(`User with ID ${userId} not found`);
@@ -128,11 +128,11 @@ export class UsersController {
       this.logger.log(`[UsersController] [ReqID: ${requestId}] - User retrieved successfully: ${userId}`);
       return user;
     } catch (error) {
-      if (error instanceof BadRequestException || error instanceof NotFoundException) {
+      if (error instanceof HttpException) {
         throw error;
       }
 
-      this.logger.error(`[UsersController] [ReqID: ${requestId}] - Failed to get user by ID`, {
+      this.logger.error(`[UsersController] [ReqID: ${requestId}] - Unexpected error getting user by ID`, {
         userId,
         error: error.message,
         stack: error.stack
@@ -151,18 +151,22 @@ export class UsersController {
     type: EmailLoginInput,
     description: 'User login credentials'
   })
-  @ApiResponse({ 
-    status: 200, 
-    description: 'Login successful',
-    type: LoginResponse 
+  @ApiResponse({
+    status: 200,
+    description: 'Login successful - Returns user data and access tokens',
+    type: LoginResponse
   })
-  @ApiResponse({ 
-    status: 401, 
-    description: 'Invalid credentials' 
+  @ApiResponse({
+    status: 400,
+    description: 'Bad Request - Missing or invalid email/password format'
   })
-  @ApiResponse({ 
-    status: 400, 
-    description: 'Invalid input format' 
+  @ApiResponse({
+    status: 401,
+    description: 'Unauthorized - Invalid credentials provided'
+  })
+  @ApiResponse({
+    status: 500,
+    description: 'Internal Server Error - Unexpected system error'
   })
   async login(@Body() loginInput: EmailLoginInput): Promise<LoginResponse> {
     const requestId = uuidv4();
@@ -188,23 +192,23 @@ export class UsersController {
       }
 
       const result = await this.commandBus.execute(new LoginByEmailCommand(loginInput));
-      
+
       this.logger.log(`[UsersController] [ReqID: ${requestId}] - Login successful`, {
         email: this.sanitizeEmail(loginInput.email)
       });
-      
+
       return result;
     } catch (error) {
-      if (error instanceof BadRequestException) {
+      if (error instanceof HttpException) {
         throw error;
       }
 
-      this.logger.error(`[UsersController] [ReqID: ${requestId}] - Login failed`, {
+      this.logger.error(`[UsersController] [ReqID: ${requestId}] - Unexpected login error`, {
         email: this.sanitizeEmail(loginInput?.email),
         error: error.message,
         stack: error.stack
       });
-      
+
       throw new InternalServerErrorException('Login failed. Please try again later.');
     }
   }
@@ -219,18 +223,22 @@ export class UsersController {
     type: GoogleLoginInput,
     description: 'Google authentication credentials'
   })
-  @ApiResponse({ 
-    status: 200, 
-    description: 'Login successful',
-    type: LoginResponse 
+  @ApiResponse({
+    status: 200,
+    description: 'Login successful - Returns user data and access tokens',
+    type: LoginResponse
   })
-  @ApiResponse({ 
-    status: 401, 
-    description: 'Invalid or expired Google token' 
+  @ApiResponse({
+    status: 400,
+    description: 'Bad Request - Missing or invalid Google ID token'
   })
-  @ApiResponse({ 
-    status: 400, 
-    description: 'Invalid input format' 
+  @ApiResponse({
+    status: 401,
+    description: 'Unauthorized - Invalid or expired Google token'
+  })
+  @ApiResponse({
+    status: 500,
+    description: 'Internal Server Error - Unexpected system error'
   })
   async loginWithGoogle(@Body() loginInput: GoogleLoginInput): Promise<LoginResponse> {
     const requestId = uuidv4();
@@ -244,22 +252,22 @@ export class UsersController {
       if (!loginInput.idToken || loginInput.idToken.trim() === '') {
         throw new BadRequestException('Google ID token is required');
       }
-      
+
       const result = await this.commandBus.execute(new LoginByGoogleCommand(loginInput));
-      
+
       this.logger.log(`[UsersController] [ReqID: ${requestId}] - Google login successful`);
-      
+
       return result;
     } catch (error) {
-      if (error instanceof BadRequestException) {
+      if (error instanceof HttpException) {
         throw error;
       }
 
-      this.logger.error(`[UsersController] [ReqID: ${requestId}] - Google login failed`, {
+      this.logger.error(`[UsersController] [ReqID: ${requestId}] - Unexpected Google login error`, {
         error: error.message,
         stack: error.stack
       });
-      
+
       throw new InternalServerErrorException('Google login failed. Please try again later.');
     }
   }
@@ -273,14 +281,22 @@ export class UsersController {
     type: UserRegisterInput,
     description: 'User registration information'
   })
-  @ApiResponse({ 
-    status: 201, 
-    description: 'Registration initiated successfully',
-    type: RequestOtpResponse 
+  @ApiResponse({
+    status: 201,
+    description: 'Registration initiated successfully - OTP sent to email',
+    type: RequestOtpResponse
   })
-  @ApiResponse({ 
-    status: 400, 
-    description: 'Invalid input or email already exists' 
+  @ApiResponse({
+    status: 400,
+    description: 'Bad Request - Invalid email format or password requirements not met'
+  })
+  @ApiResponse({
+    status: 409,
+    description: 'Conflict - Email already registered'
+  })
+  @ApiResponse({
+    status: 500,
+    description: 'Internal Server Error - Unexpected system error'
   })
   async initiateRegistration(@Body() input: UserRegisterInput): Promise<RequestOtpResponse> {
     const requestId = uuidv4();
@@ -314,23 +330,23 @@ export class UsersController {
       }
 
       await this.commandBus.execute(new InitiateUserRegistrationCommand(input));
-      
+
       this.logger.log(`[UsersController] [ReqID: ${requestId}] - Registration initiated successfully`, {
         email: this.sanitizeEmail(input.email)
       });
-      
+
       return { success: true, message: 'OTP sent successfully' };
     } catch (error) {
-      if (error instanceof BadRequestException) {
+      if (error instanceof HttpException) {
         throw error;
       }
 
-      this.logger.error(`[UsersController] [ReqID: ${requestId}] - Registration initiation failed`, {
+      this.logger.error(`[UsersController] [ReqID: ${requestId}] - Unexpected registration initiation error`, {
         email: this.sanitizeEmail(input?.email),
         error: error.message,
         stack: error.stack
       });
-      
+
       throw new InternalServerErrorException('Failed to initiate registration. Please try again later.');
     }
   }
@@ -344,14 +360,18 @@ export class UsersController {
     type: CompleteUserRegisterInput,
     description: 'Registration completion data with OTP'
   })
-  @ApiResponse({ 
-    status: 201, 
-    description: 'Registration completed successfully',
-    type: LoginResponse 
+  @ApiResponse({
+    status: 201,
+    description: 'Registration completed successfully - Returns user data and access tokens',
+    type: LoginResponse
   })
-  @ApiResponse({ 
-    status: 400, 
-    description: 'Invalid OTP or registration data' 
+  @ApiResponse({
+    status: 400,
+    description: 'Bad Request - Invalid, expired, or incorrect OTP'
+  })
+  @ApiResponse({
+    status: 500,
+    description: 'Internal Server Error - Unexpected system error'
   })
   async completeRegistration(@Body() input: CompleteUserRegisterInput): Promise<LoginResponse> {
     const requestId = uuidv4();
@@ -381,23 +401,23 @@ export class UsersController {
       }
 
       const result = await this.commandBus.execute(new CompleteUserRegistrationCommand(input));
-      
+
       this.logger.log(`[UsersController] [ReqID: ${requestId}] - Registration completed successfully`, {
         email: this.sanitizeEmail(input.email)
       });
-      
+
       return result;
     } catch (error) {
-      if (error instanceof BadRequestException) {
+      if (error instanceof HttpException) {
         throw error;
       }
 
-      this.logger.error(`[UsersController] [ReqID: ${requestId}] - Registration completion failed`, {
+      this.logger.error(`[UsersController] [ReqID: ${requestId}] - Unexpected registration completion error`, {
         email: this.sanitizeEmail(input?.email),
         error: error.message,
         stack: error.stack
       });
-      
+
       throw new InternalServerErrorException('Failed to complete registration. Please try again later.');
     }
   }
@@ -440,23 +460,23 @@ export class UsersController {
       }
 
       await this.commandBus.execute(new RequestPasswordResetCommand(input));
-      
+
       this.logger.log(`[UsersController] [ReqID: ${requestId}] - Password reset request processed`, {
         email: this.sanitizeEmail(input.email)
       });
-      
+
       return { success: true, message: 'If email exists, reset instructions will be sent' };
     } catch (error) {
-      if (error instanceof BadRequestException) {
+      if (error instanceof HttpException) {
         throw error;
       }
 
-      this.logger.error(`[UsersController] [ReqID: ${requestId}] - Password reset request failed`, {
+      this.logger.error(`[UsersController] [ReqID: ${requestId}] - Unexpected password reset request error`, {
         email: this.sanitizeEmail(input?.email),
         error: error.message,
         stack: error.stack
       });
-      
+
       throw new InternalServerErrorException('Failed to process password reset request. Please try again later.');
     }
   }
@@ -499,23 +519,23 @@ export class UsersController {
       }
 
       const result = await this.commandBus.execute(new VerifyPasswordResetCommand(input));
-      
+
       this.logger.log(`[UsersController] [ReqID: ${requestId}] - Password reset verified successfully`, {
         email: this.sanitizeEmail(input.email)
       });
-      
+
       return result;
     } catch (error) {
-      if (error instanceof BadRequestException) {
+      if (error instanceof HttpException) {
         throw error;
       }
 
-      this.logger.error(`[UsersController] [ReqID: ${requestId}] - Password reset verification failed`, {
+      this.logger.error(`[UsersController] [ReqID: ${requestId}] - Unexpected password reset verification error`, {
         email: this.sanitizeEmail(input?.email),
         error: error.message,
         stack: error.stack
       });
-      
+
       throw new InternalServerErrorException('Failed to verify password reset token. Please try again later.');
     }
   }
@@ -586,23 +606,23 @@ export class UsersController {
       }
 
       const result = await this.commandBus.execute(new ConfirmNewPasswordCommand(input));
-      
+
       this.logger.log(`[UsersController] [ReqID: ${requestId}] - Password reset confirmation successful`, {
         email: this.sanitizeEmail(input.email)
       });
-      
+
       return result;
     } catch (error) {
-      if (error instanceof BadRequestException) {
+      if (error instanceof HttpException) {
         throw error;
       }
 
-      this.logger.error(`[UsersController] [ReqID: ${requestId}] - Password reset confirmation failed`, {
+      this.logger.error(`[UsersController] [ReqID: ${requestId}] - Unexpected password reset confirmation error`, {
         email: this.sanitizeEmail(input?.email),
         error: error.message,
         stack: error.stack
       });
-      
+
       throw new InternalServerErrorException('Failed to confirm new password. Please try again later.');
     }
   }
