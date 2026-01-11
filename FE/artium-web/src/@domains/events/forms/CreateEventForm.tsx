@@ -12,11 +12,21 @@ import {
 import Image from "next/image";
 
 // third-party
-import { Check, ChevronDown, Search, X } from "lucide-react";
+import { Check, ChevronDown, X } from "lucide-react";
 import { Controller, useForm, type FieldError } from "react-hook-form";
 
 // @shared - utils
 import { cn } from "@shared/lib/utils";
+
+// @shared - components
+import { Popover, PopoverContent, PopoverTrigger } from "@shared/components/ui/popover";
+import {
+  Command,
+  CommandEmpty,
+  CommandInput,
+  CommandItem,
+  CommandList,
+} from "@shared/components/ui/command";
 
 // @domains - events
 import { DateTimePicker } from "@domains/events/components/fields/DateTimePicker";
@@ -551,7 +561,7 @@ const FieldBlock = ({ children }: { children: ReactNode }) => {
   return <div className="space-y-2">{children}</div>;
 };
 
-const FieldErrorMessage = ({ error }: { error?: FieldError }) => {
+const FieldErrorMessage = ({ error }: { error?: FieldError | { message?: string } }) => {
   if (!error) {
     return null;
   }
@@ -641,33 +651,33 @@ const TimeZoneSelect = ({
 }: TimeZoneSelectProps) => {
   // -- state --
   const [isOpen, setIsOpen] = useState(false);
-  const [search, setSearch] = useState("");
-  const wrapperRef = useRef<HTMLDivElement | null>(null);
+
+  // -- derived --
+  const selectedOption = options.find((option) => option.value === value);
+  const selectedIndex = options.findIndex((option) => option.value === value);
 
   // -- effects --
   useEffect(() => {
-    if (!isOpen) {
-      return;
+    if (isOpen && selectedIndex >= 0) {
+      // Wait for the list and items to render
+      const timer = setTimeout(() => {
+        // Find the selected item
+        const selectedItem = document.querySelector('[data-timezone-selected="true"]') as HTMLElement;
+        if (!selectedItem) {
+          console.log('Selected item not found');
+          return;
+        }
+
+        // Scroll the item into view, centered
+        selectedItem.scrollIntoView({
+          behavior: "auto",
+          block: "center",
+        });
+      }, 100);
+
+      return () => clearTimeout(timer);
     }
-    const handleClickOutside = (event: MouseEvent) => {
-      const target = event.target as Node;
-      if (wrapperRef.current && wrapperRef.current.contains(target)) {
-        return;
-      }
-      setIsOpen(false);
-    };
-
-    document.addEventListener("mousedown", handleClickOutside);
-    return () => {
-      document.removeEventListener("mousedown", handleClickOutside);
-    };
-  }, [isOpen]);
-
-  // -- derived --
-  const filteredOptions = options.filter((option) =>
-    option.label.toLowerCase().includes(search.trim().toLowerCase()),
-  );
-  const selectedOption = options.find((option) => option.value === value);
+  }, [isOpen, selectedIndex]);
 
   // -- handlers --
   const handleSelect = (optionValue: string) => {
@@ -677,71 +687,63 @@ const TimeZoneSelect = ({
 
   // -- render --
   return (
-    <div ref={wrapperRef} className="relative">
-      <button
-        type="button"
-        onClick={() => setIsOpen((prev) => !prev)}
-        className="flex h-9 w-full items-center justify-between rounded-full border border-slate-200 bg-white px-4 text-sm font-semibold text-slate-900"
+    <Popover open={isOpen} onOpenChange={setIsOpen} modal={false}>
+      <PopoverTrigger asChild>
+        <button
+          type="button"
+          role="combobox"
+          className="flex h-9 w-full items-center justify-between rounded-full border border-slate-200 bg-white px-4 text-sm font-semibold text-slate-900 hover:bg-slate-50 focus:outline-none"
+        >
+          <span className={cn(selectedOption ? "text-slate-900" : "text-slate-400")}>
+            {selectedOption ? selectedOption.label : placeholder}
+          </span>
+          <ChevronDown className="h-4 w-4 text-slate-400" />
+        </button>
+      </PopoverTrigger>
+      <PopoverContent
+        className="z-[230] w-[400px] p-0"
+        align="start"
+        side="bottom"
+        sideOffset={8}
+        onWheel={(e) => e.stopPropagation()}
       >
-        <span className={cn(selectedOption ? "text-slate-900" : "text-slate-400")}>
-          {selectedOption ? selectedOption.label : placeholder}
-        </span>
-        <ChevronDown className="h-4 w-4 text-slate-400" />
-      </button>
-      {isOpen ? (
-        <div className="absolute left-0 top-full z-30 mt-2 min-w-[280px] rounded-xl border border-slate-200 bg-white shadow-lg">
-          <div className="flex items-center gap-2 border-b border-slate-200 px-3 py-2">
-            <Search className="h-4 w-4 text-slate-400" />
-            <input
-              value={search}
-              onChange={(event) => setSearch(event.target.value)}
-              placeholder={placeholder}
-              className="w-full border-none bg-transparent text-sm text-slate-700 outline-none placeholder:text-slate-400"
-            />
-          </div>
-          <div className="max-h-72 overflow-y-auto p-2">
+        <Command className="rounded-lg border-0 shadow-none">
+          <CommandInput placeholder={placeholder || "Search..."} className="h-9" />
+          <CommandList className="max-h-[280px] overflow-y-auto">
             {isLoading ? (
               <div className="px-3 py-4 text-sm text-slate-500">Loading...</div>
-            ) : filteredOptions.length ? (
-              filteredOptions.map((option) => (
-                <button
-                  key={option.value}
-                  type="button"
-                  onClick={() => handleSelect(option.value)}
-                  className={cn(
-                    "flex w-full items-center gap-3 rounded-lg px-2 py-2 text-left text-sm text-slate-900 hover:bg-slate-50",
-                    option.value === value ? "bg-slate-50" : null,
-                  )}
-                >
-                  <span
-                    className={cn(
-                      "flex h-4 w-4 items-center justify-center rounded border border-slate-300",
-                      option.value === value
-                        ? "border-blue-600 bg-blue-600 text-white"
-                        : "bg-white",
-                    )}
-                  >
-                    {option.value === value ? (
-                      <Check className="h-3 w-3" />
-                    ) : null}
-                  </span>
-                  <span className="truncate">{option.label}</span>
-                </button>
-              ))
             ) : (
-              <div className="px-3 py-4 text-sm text-slate-500">
-                No results found.
-              </div>
+              <>
+                <CommandEmpty>No results found.</CommandEmpty>
+                {options.map((option) => {
+                  const isSelected = option.value === value;
+                  return (
+                    <CommandItem
+                      key={option.value}
+                      value={option.label}
+                      onSelect={() => handleSelect(option.value)}
+                      className={cn(
+                        "cursor-pointer",
+                        isSelected && "bg-blue-50 text-blue-600"
+                      )}
+                      data-timezone-selected={isSelected}
+                    >
+                      {isSelected && <Check className="mr-2 h-4 w-4" />}
+                      <span className="truncate">{option.label}</span>
+                    </CommandItem>
+                  );
+                })}
+              </>
             )}
-          </div>
-        </div>
-      ) : null}
-    </div>
+          </CommandList>
+        </Command>
+      </PopoverContent>
+    </Popover>
   );
 };
 
 type TypeMultiSelectProps = {
-  options: Array<{ value: string; label: string }>;
+  options: ReadonlyArray<{ readonly value: string; readonly label: string }>;
   value: string[];
   onChange: (value: string[]) => void;
   placeholder?: string;
@@ -753,34 +755,7 @@ const TypeMultiSelect = ({
   onChange,
   placeholder = "Select event type",
 }: TypeMultiSelectProps) => {
-  // -- state --
-  const [isOpen, setIsOpen] = useState(false);
-  const [search, setSearch] = useState("");
-  const wrapperRef = useRef<HTMLDivElement | null>(null);
-
-  // -- effects --
-  useEffect(() => {
-    if (!isOpen) {
-      return;
-    }
-    const handleClickOutside = (event: MouseEvent) => {
-      const target = event.target as Node;
-      if (wrapperRef.current && wrapperRef.current.contains(target)) {
-        return;
-      }
-      setIsOpen(false);
-    };
-
-    document.addEventListener("mousedown", handleClickOutside);
-    return () => {
-      document.removeEventListener("mousedown", handleClickOutside);
-    };
-  }, [isOpen]);
-
   // -- derived --
-  const filteredOptions = options.filter((option) =>
-    option.label.toLowerCase().includes(search.trim().toLowerCase()),
-  );
   const selectedOptions = options
     .filter((option) => value.includes(option.value))
     .map((option) => option);
@@ -796,105 +771,97 @@ const TypeMultiSelect = ({
 
   // -- render --
   return (
-    <div ref={wrapperRef} className="relative">
-      <button
-        type="button"
-        onClick={() => setIsOpen((prev) => !prev)}
-        className="flex min-h-[44px] w-full items-center justify-between gap-2 rounded-[8px] border border-slate-200 bg-white px-3 py-2 text-sm text-slate-900"
-      >
-        <div className="flex flex-1 flex-wrap items-center gap-2">
-          {value.length ? (
-            selectedOptions.map((option) => (
-              <span
-                key={option.value}
-                className="inline-flex items-center gap-2 rounded-full bg-blue-600 px-3 py-1 text-xs font-semibold text-white"
-              >
-                {option.label}
+    <Popover modal={false}>
+      <PopoverTrigger asChild>
+        <button
+          type="button"
+          role="combobox"
+          className="flex min-h-[44px] w-full items-center justify-between gap-2 rounded-[8px] border border-slate-200 bg-white px-3 py-2 text-sm text-slate-900 hover:bg-slate-50 focus:outline-none focus:ring-2 focus:ring-blue-500 focus:ring-offset-2"
+        >
+          <div className="flex flex-1 flex-wrap items-center gap-2">
+            {value.length ? (
+              selectedOptions.map((option) => (
+                <span
+                  key={option.value}
+                  className="inline-flex items-center gap-2 rounded-full bg-blue-600 px-3 py-1 text-xs font-semibold text-white"
+                >
+                  {option.label}
+                  <button
+                    type="button"
+                    onClick={(event) => {
+                      event.preventDefault();
+                      event.stopPropagation();
+                      handleToggle(option.value);
+                    }}
+                    className="inline-flex h-4 w-4 items-center justify-center rounded-full border border-white/60 text-[10px] hover:bg-white/20"
+                    aria-label={`Remove ${option.label}`}
+                  >
+                    <X className="h-3 w-3" />
+                  </button>
+                </span>
+              ))
+            ) : (
+              <span className="text-slate-400">{placeholder}</span>
+            )}
+          </div>
+          <div className="flex items-center gap-2">
+            {value.length ? (
+              <>
                 <button
                   type="button"
                   onClick={(event) => {
+                    event.preventDefault();
                     event.stopPropagation();
-                    handleToggle(option.value);
+                    onChange([]);
                   }}
-                  className="inline-flex h-4 w-4 items-center justify-center rounded-full border border-white/60 text-[10px]"
-                  aria-label={`Remove ${option.label}`}
+                  className="inline-flex h-6 w-6 items-center justify-center rounded-full border border-slate-200 text-slate-400 hover:bg-slate-100 hover:text-slate-600"
+                  aria-label="Clear selection"
                 >
-                  <X className="h-3 w-3" />
+                  <X className="h-4 w-4" />
                 </button>
-              </span>
-            ))
-          ) : (
-            <span className="text-slate-400">{placeholder}</span>
-          )}
-        </div>
-        <div className="flex items-center gap-2">
-          {value.length ? (
-            <>
-              <button
-                type="button"
-                onClick={(event) => {
-                  event.stopPropagation();
-                  onChange([]);
-                }}
-                className="inline-flex h-6 w-6 items-center justify-center rounded-full border border-slate-200 text-slate-400 hover:text-slate-600"
-                aria-label="Clear selection"
+                <span className="h-5 w-px bg-slate-200" />
+              </>
+            ) : null}
+            <ChevronDown className="h-4 w-4 text-slate-400" />
+          </div>
+        </button>
+      </PopoverTrigger>
+      <PopoverContent
+        className="z-[230] w-[360px] p-0"
+        align="start"
+        side="bottom"
+        sideOffset={8}
+        onWheel={(e) => e.stopPropagation()}
+      >
+        <Command className="rounded-lg border-0 shadow-none">
+          <CommandInput placeholder="Search..." className="h-9" />
+          <CommandList className="max-h-[280px] overflow-y-auto">
+            <CommandEmpty>No results found.</CommandEmpty>
+            {options.map((option) => (
+              <CommandItem
+                key={option.value}
+                value={option.label}
+                onSelect={() => handleToggle(option.value)}
+                className="cursor-pointer"
               >
-                <X className="h-4 w-4" />
-              </button>
-              <span className="h-5 w-px bg-slate-200" />
-            </>
-          ) : null}
-          <ChevronDown className="h-4 w-4 text-slate-400" />
-        </div>
-      </button>
-      {isOpen ? (
-        <div className="absolute left-0 top-full z-20 mt-2 w-full rounded-xl border border-slate-200 bg-white shadow-lg">
-          <div className="flex items-center gap-2 border-b border-slate-200 px-3 py-2">
-            <Search className="h-4 w-4 text-slate-400" />
-            <input
-              value={search}
-              onChange={(event) => setSearch(event.target.value)}
-              placeholder="Search..."
-              className="w-full border-none bg-transparent text-sm text-slate-700 outline-none placeholder:text-slate-400"
-            />
-          </div>
-          <div className="max-h-60 overflow-y-auto p-2">
-            {filteredOptions.length ? (
-              filteredOptions.map((option) => (
-                <label
-                  key={option.value}
-                  onMouseDown={(event) => event.preventDefault()}
-                  className="flex cursor-pointer items-center gap-3 rounded-lg px-2 py-2 text-sm text-slate-900 hover:bg-slate-50"
+                <span
+                  className={cn(
+                    "flex h-4 w-4 items-center justify-center rounded border border-slate-300",
+                    value.includes(option.value)
+                      ? "border-blue-600 bg-blue-600 text-white"
+                      : "bg-white",
+                  )}
                 >
-                  <span
-                    className={cn(
-                      "flex h-4 w-4 items-center justify-center rounded border border-slate-300",
-                      value.includes(option.value)
-                        ? "border-blue-600 bg-blue-600 text-white"
-                        : "bg-white",
-                    )}
-                  >
-                    {value.includes(option.value) ? (
-                      <Check className="h-3 w-3" />
-                    ) : null}
-                  </span>
-                  <input
-                    type="checkbox"
-                    checked={value.includes(option.value)}
-                    onChange={() => handleToggle(option.value)}
-                    className="sr-only"
-                  />
-                  {option.label}
-                </label>
-              ))
-            ) : (
-              <div className="px-3 py-4 text-sm text-slate-500">
-                No results found.
-              </div>
-            )}
-          </div>
-        </div>
-      ) : null}
-    </div>
+                  {value.includes(option.value) ? (
+                    <Check className="h-3 w-3" />
+                  ) : null}
+                </span>
+                {option.label}
+              </CommandItem>
+            ))}
+          </CommandList>
+        </Command>
+      </PopoverContent>
+    </Popover>
   );
 };
