@@ -169,6 +169,16 @@ export const InventoryFolderPage = () => {
     setToastMessage("Artwork moved successfully.");
   };
 
+  const handleMoveSelected = () => {
+    const target = artworks.find((artwork) =>
+      selectedIds.includes(artwork.id),
+    );
+
+    if (target) {
+      setMoveTarget(target);
+    }
+  };
+
   const handleOpenDetails = (artwork: InventoryArtwork) => {
     setDetailsTarget(artwork);
   };
@@ -234,6 +244,7 @@ export const InventoryFolderPage = () => {
               filteredCount={filteredArtworks.length}
               totalCount={folderArtworks.length}
               idsOnPage={idsOnPage}
+              onMoveSelected={handleMoveSelected}
               onOpenExport={handleOpenExportModal}
             />
           </div>

@@ -148,6 +148,8 @@ export const InventoryArtworkListViewItem = ({
             </DropdownMenuTrigger>
             <DropdownMenuContent
               align="end"
+              onClick={(event) => event.stopPropagation()}
+              onPointerDown={(event) => event.stopPropagation()}
               className="w-64 rounded-2xl border-black/10 bg-white p-2 shadow-lg"
             >
               <DropdownMenuItem

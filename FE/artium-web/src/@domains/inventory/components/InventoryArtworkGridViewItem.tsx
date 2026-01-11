@@ -136,7 +136,7 @@ export const InventoryArtworkGridViewItem = ({
             checked={isSelected}
             onCheckedChange={handleToggleSelection}
             aria-label={`Select ${artwork.title}`}
-            className="h-5 w-5 rounded border-2 border-white bg-white shadow-md data-[state=checked]:border-blue-600 data-[state=checked]:bg-blue-600"
+            className="h-5 w-5 rounded border-2 border-white bg-white shadow-md data-[state=checked]:border-blue-600 data-[state=checked]:bg-blue-600 data-[state=checked]:text-white"
           />
         </div>
         <div
@@ -157,6 +157,8 @@ export const InventoryArtworkGridViewItem = ({
             </DropdownMenuTrigger>
             <DropdownMenuContent
               align="end"
+              onClick={(event) => event.stopPropagation()}
+              onPointerDown={(event) => event.stopPropagation()}
               className="w-64 rounded-2xl border-black/5 bg-white/98 p-2 shadow-xl backdrop-blur-xl"
             >
               <DropdownMenuItem

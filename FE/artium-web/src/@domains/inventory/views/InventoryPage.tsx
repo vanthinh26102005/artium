@@ -225,6 +225,16 @@ export const InventoryPage = () => {
     setToastMessage("Artwork moved successfully.");
   };
 
+  const handleMoveSelected = () => {
+    const target = artworks.find((artwork) =>
+      selectedIds.includes(artwork.id),
+    );
+
+    if (target) {
+      setMoveTarget(target);
+    }
+  };
+
   const handleOpenDetails = (artwork: InventoryArtwork) => {
     setDetailsTarget(artwork);
   };
@@ -331,16 +341,17 @@ export const InventoryPage = () => {
         {/* content */}
         <div className="mx-4 rounded-3xl border border-black/10 bg-white shadow-sm sm:mx-6 lg:mx-8">
           <div className="sticky top-20 z-40 rounded-t-3xl border-b border-black/10 bg-white px-6 py-5">
-            <InventoryToolbar
-              searchName={searchName}
-              onSearchChange={handleSearchChange}
-              viewMode={viewMode}
-              onViewModeChange={handleViewModeChange}
-              filteredCount={filteredArtworks.length}
-              totalCount={rootArtworks.length}
-              idsOnPage={idsOnPage}
-              onOpenExport={handleOpenExportModal}
-            />
+              <InventoryToolbar
+                searchName={searchName}
+                onSearchChange={handleSearchChange}
+                viewMode={viewMode}
+                onViewModeChange={handleViewModeChange}
+                filteredCount={filteredArtworks.length}
+                totalCount={rootArtworks.length}
+                idsOnPage={idsOnPage}
+                onMoveSelected={handleMoveSelected}
+                onOpenExport={handleOpenExportModal}
+              />
           </div>
 
           <div className="px-6 pb-6">
