@@ -249,7 +249,7 @@ export const CreateEventForm = ({
         <FieldErrorMessage error={errors.types} />
       </FieldBlock>
 
-      <div className="grid gap-4 sm:grid-cols-2">
+      <div className="flex flex-col gap-4">
         <FieldBlock>
           <FieldHeader label="Start Date" required />
           <Controller
