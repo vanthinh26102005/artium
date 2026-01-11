@@ -84,7 +84,8 @@ export const CreateEventForm = ({
       description: "",
       coverImage: null,
     },
-    mode: "onBlur",
+    mode: "onSubmit",
+    reValidateMode: "onChange",
   });
 
   const titleValue = watch("title") ?? "";
@@ -206,7 +207,7 @@ export const CreateEventForm = ({
       onSubmit={handleSubmit(handleSubmitForm)}
       className="flex max-h-[75vh] flex-col overflow-hidden"
     >
-      <div className="min-h-0 flex-1 space-y-6 overflow-y-auto px-8 pb-8">
+      <div className="min-h-0 flex-1 space-y-6 overflow-y-auto px-8 pb-8 pt-6">
         <FieldBlock>
           <FieldHeader
             label="Event Title"
@@ -507,12 +508,19 @@ export const CreateEventForm = ({
         </FieldBlock>
       </div>
 
-      <div className="border-t border-slate-200 bg-white px-8 py-4">
+      <div className="border-t border-slate-200 bg-white px-8 py-6">
         <div className="flex flex-col items-center justify-center gap-4 sm:flex-row">
-          <EventButton type="button" variant="outline" onClick={onCancel}>
+          <EventButton
+            type="button"
+            variant="outline"
+            onClick={onCancel}
+            className="h-11 w-[140px]"
+          >
             Close
           </EventButton>
-          <EventButton type="submit">Create</EventButton>
+          <EventButton type="submit" className="h-11 w-[140px]">
+            Create
+          </EventButton>
         </div>
       </div>
     </form>
@@ -855,6 +863,7 @@ const TypeMultiSelect = ({
               filteredOptions.map((option) => (
                 <label
                   key={option.value}
+                  onMouseDown={(event) => event.preventDefault()}
                   className="flex cursor-pointer items-center gap-3 rounded-lg px-2 py-2 text-sm text-slate-900 hover:bg-slate-50"
                 >
                   <span

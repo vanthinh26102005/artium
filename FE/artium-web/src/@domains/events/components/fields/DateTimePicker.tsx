@@ -327,7 +327,7 @@ export const DateTimePicker = ({
           {/* Hours */}
           <div className="flex flex-col border-t border-slate-200 pt-2 sm:border-l sm:border-t-0 sm:pl-3 sm:pt-0">
             <div
-              className="time-scroll-container relative max-h-[220px] overflow-y-auto pr-0.5"
+              className="time-scroll-container relative max-h-[260px] overflow-y-auto pr-0.5"
               style={{
                 scrollbarWidth: 'thin',
                 scrollbarColor: 'transparent transparent',
@@ -369,7 +369,7 @@ export const DateTimePicker = ({
           {/* Minutes */}
           <div className="flex flex-col border-t border-slate-200 pt-2 sm:border-l sm:border-t-0 sm:pl-3 sm:pt-0">
             <div
-              className="time-scroll-container relative max-h-[220px] overflow-y-auto pr-0.5"
+              className="time-scroll-container relative max-h-[260px] overflow-y-auto pr-0.5"
               style={{
                 scrollbarWidth: 'thin',
                 scrollbarColor: 'transparent transparent',

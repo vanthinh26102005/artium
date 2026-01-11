@@ -1,9 +1,9 @@
-// @shared - components
+// @domains - events
 import {
-  Dialog,
-  DialogContent,
-  DialogTitle,
-} from "@shared/components/ui/dialog";
+  EventDialog,
+  EventDialogContent,
+  EventDialogTitle,
+} from "@domains/events/modals/EventDialog";
 
 // @domains - events
 import { CreateEventForm } from "@domains/events/forms/CreateEventForm";
@@ -19,18 +19,15 @@ export const CreateEventModal = ({
 }: CreateEventModalProps) => {
   // -- render --
   return (
-    <Dialog open={open} onOpenChange={onOpenChange}>
-      <DialogContent
-        size="3xl"
-        className="max-h-[90vh] overflow-hidden rounded-2xl bg-white p-0 pb-0 pt-0 font-inter"
-      >
-        <div className="border-b border-slate-200 pb-6 pt-4 text-center">
-          <DialogTitle className="text-2xl font-semibold text-slate-900">
+    <EventDialog open={open} onOpenChange={onOpenChange}>
+      <EventDialogContent className="max-h-[85vh] overflow-hidden font-inter">
+        <div className="border-b border-slate-200 pb-5 pt-4 text-center">
+          <EventDialogTitle className="text-3xl leading-tight">
             Create Event
-          </DialogTitle>
+          </EventDialogTitle>
         </div>
         <CreateEventForm onCancel={() => onOpenChange(false)} />
-      </DialogContent>
-    </Dialog>
+      </EventDialogContent>
+    </EventDialog>
   );
 };
