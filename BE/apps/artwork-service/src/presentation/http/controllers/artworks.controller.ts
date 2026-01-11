@@ -30,6 +30,7 @@ import {
   UpdateArtworkCommand,
   DeleteArtworkCommand,
   MarkArtworkAsSoldCommand,
+  DuplicateArtworkCommand,
   AddImagesToArtworkCommand,
   RemoveImagesFromArtworkCommand,
   UpdateArtworkImagesCommand,
@@ -889,8 +890,100 @@ export class ArtworksController {
     }
   }
 
+  @Post(':id/duplicate')
+  @ApiOperation({
+    summary: 'Duplicate artwork',
+    description: 'Creates a copy of an existing artwork with a new title'
+  })
+  @ApiParam({
+    name: 'id',
+    description: 'The unique identifier of the artwork to duplicate',
+    type: 'string'
+  })
+  @ApiBody({
+    description: 'Duplicate artwork request',
+    schema: {
+      type: 'object',
+      required: ['sellerId'],
+      properties: {
+        sellerId: {
+          type: 'string',
+          description: 'The seller ID who owns the artwork',
+          example: '123e4567-e89b-12d3-a456-426614174000'
+        },
+        title: {
+          type: 'string',
+          description: 'Optional custom title for the duplicate (defaults to "[Original Title] (Copy)")',
+          example: 'My Artwork - Copy'
+        }
+      }
+    }
+  })
+  @ApiResponse({
+    status: 201,
+    description: 'Artwork duplicated successfully',
+    schema: {
+      type: 'object',
+      properties: {
+        original: { $ref: '#/components/schemas/ArtworkObject' },
+        duplicate: { $ref: '#/components/schemas/ArtworkObject' }
+      }
+    }
+  })
+  @ApiNotFoundResponse({
+    description: 'Original artwork not found'
+  })
+  async duplicateArtwork(
+    @Param('id') id: string,
+    @Body() body: { sellerId: string; title?: string }
+  ): Promise<{ original: ArtworkObject; duplicate: ArtworkObject }> {
+    const requestId = uuidv4();
+    this.logger.log(`[ArtworksController] [ReqID: ${requestId}] - Duplicating artwork`, { id, sellerId: body.sellerId });
+
+    try {
+      if (!id || id.trim() === '') {
+        throw new BadRequestException('Artwork ID is required');
+      }
+
+      if (id.length < 10) {
+        throw new BadRequestException('Invalid artwork ID format');
+      }
+
+      if (!body.sellerId || body.sellerId.trim() === '') {
+        throw new BadRequestException('Seller ID is required');
+      }
+
+      if (body.sellerId.length < 10) {
+        throw new BadRequestException('Invalid seller ID format');
+      }
+
+      const result = await this.commandBus.execute(
+        new DuplicateArtworkCommand(id, body.sellerId, body.title)
+      );
+
+      this.logger.log(`[ArtworksController] [ReqID: ${requestId}] - Artwork duplicated successfully`, {
+        originalId: result.original.id,
+        duplicateId: result.duplicate.id
+      });
+
+      return result;
+    } catch (error) {
+      if (error instanceof HttpException) {
+        throw error;
+      }
+
+      this.logger.error(`[ArtworksController] [ReqID: ${requestId}] - Unexpected error: duplicate artwork`, {
+        id,
+        sellerId: body.sellerId,
+        error: error.message,
+        stack: error.stack
+      });
+      throw new InternalServerErrorException('Failed to duplicate artwork');
+    }
+  }
+
   @Post(':id/images')
-  @ApiOperation({ 
+  @ApiOperation({
     summary: 'Add images to artwork',
     description: 'Add new images to an existing artwork with Cloudinary integration'
   })

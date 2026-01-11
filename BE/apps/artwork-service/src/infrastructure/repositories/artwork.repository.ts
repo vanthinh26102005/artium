@@ -93,6 +93,19 @@ export class ArtworkRepository implements IArtworkRepository {
     return this.getRepo(transactionManager).find(typeOrmOptions);
   }
 
+  async findAndCount(
+    options: FindManyOptions<Artwork> = {},
+    transactionManager?: EntityManager,
+  ): Promise<[Artwork[], number]> {
+    const { where, orderBy, ...rest } = options;
+    const typeOrmOptions: TypeOrmFindManyOptions<Artwork> = {
+      ...rest,
+      where: mapToTypeOrmWhere(where),
+      order: orderBy as FindOptionsOrder<Artwork>,
+    };
+    return this.getRepo(transactionManager).findAndCount(typeOrmOptions);
+  }
+
   async count(
     where?: WhereOperator<Artwork>,
     transactionManager?: EntityManager,
@@ -210,6 +223,7 @@ export class ArtworkRepository implements IArtworkRepository {
       { sellerId, title: Like(searchQuery) },
       { sellerId, description: Like(searchQuery) },
       { sellerId, materials: Like(searchQuery) },
+      { sellerId, creatorName: Like(searchQuery) },
     ];
 
     const typeOrmOptions: TypeOrmFindManyOptions<Artwork> = {

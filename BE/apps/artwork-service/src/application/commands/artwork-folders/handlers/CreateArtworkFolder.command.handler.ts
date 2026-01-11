@@ -26,6 +26,8 @@ export class CreateArtworkFolderHandler implements ICommandHandler<CreateArtwork
       const newFolder: Omit<ArtworkFolder, 'id' | 'createdAt'> = {
         sellerId,
         name: name.trim(),
+        position: 0,
+        isHidden: false,
         parentId: parentId || undefined,
         parent: null,
         children: [],

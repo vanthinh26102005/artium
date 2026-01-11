@@ -5,6 +5,11 @@ import { Artwork } from "../entities/artworks.entity";
 export const IArtworkRepository = Symbol("IArtworkRepository");
 
 export interface IArtworkRepository extends IRepository<Artwork, string> {
+  findAndCount(
+    options?: FindManyOptions<Artwork>,
+    transactionManager?: EntityManager
+  ): Promise<[Artwork[], number]>;
+
   findManyBySellerId(
     sellerId: string,
     options?: FindManyOptions<Artwork>,

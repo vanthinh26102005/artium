@@ -21,6 +21,18 @@ export class ArtworkFolderObject extends AbstractEntity {
   name!: string;
 
   @ApiProperty({
+    example: 0,
+    description: 'Display position/order of folder',
+  })
+  position!: number;
+
+  @ApiProperty({
+    example: false,
+    description: 'Whether folder is hidden from display',
+  })
+  isHidden!: boolean;
+
+  @ApiProperty({
     example: 'parent-folder-id',
     nullable: true,
     description: 'Parent folder ID (null if root folder)',

@@ -6,6 +6,7 @@ import { Artwork } from "./artworks.entity";
 @Index(['sellerId'])
 @Index(['parentId'])
 @Index(['sellerId', 'name'])
+@Index(['sellerId', 'position'])
 export class ArtworkFolder extends AbstractEntity {
   @PrimaryGeneratedColumn('uuid')
   id!: string;
@@ -15,6 +16,12 @@ export class ArtworkFolder extends AbstractEntity {
 
   @Column({ type: "varchar", length: 255 })
   name!: string;
+
+  @Column({ type: "int", default: 0 })
+  position!: number;
+
+  @Column({ name: "is_hidden", type: "boolean", default: false })
+  isHidden!: boolean;
 
   @Column({ name: "parent_id", type: "uuid", nullable: true })
   parentId?: string;

@@ -14,6 +14,9 @@ export class Artwork extends AbstractEntity {
   @Column({ name: "seller_id", type: "uuid" })
   sellerId!: string;
 
+  @Column({ name: "creator_name", type: "varchar", length: 100, nullable: true })
+  creatorName?: string;
+
   @Column({ type: "varchar", length: 100 })
   title!: string;
 

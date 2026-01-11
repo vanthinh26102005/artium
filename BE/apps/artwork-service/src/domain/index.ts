@@ -1,3 +1,4 @@
+export * from './dtos/common/paginated-response.dto';
 export * from './dtos/artwork-folder/artwork-folder.object';
 export * from './dtos/artwork-folder/create-artwork-folder.input';
 export * from './dtos/artwork-folder/find-many-artwork-folder.input';
