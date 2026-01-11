@@ -19,6 +19,7 @@ type InventoryArtworkListViewItemProps = {
   onEdit: (artwork: InventoryArtwork) => void;
   onDelete: (artwork: InventoryArtwork) => void;
   onMove: (artwork: InventoryArtwork) => void;
+  onOpenDetails: (artwork: InventoryArtwork) => void;
 };
 
 const DIMENSIONS_PLACEHOLDER = "36 × 24 × 1.9 in";
@@ -28,6 +29,7 @@ export const InventoryArtworkListViewItem = ({
   onEdit,
   onDelete,
   onMove,
+  onOpenDetails,
 }: InventoryArtworkListViewItemProps) => {
   // -- state --
   const selectedIds = useInventorySelectionStore((state) => state.selectedIds);
@@ -61,6 +63,10 @@ export const InventoryArtworkListViewItem = ({
     onMove(artwork);
   };
 
+  const handleOpenDetails = () => {
+    onOpenDetails(artwork);
+  };
+
   const handleDuplicate = () => {
     if (typeof window !== "undefined") {
       window.alert(`Duplicate "${artwork.title}" (stub)`);
@@ -88,9 +94,10 @@ export const InventoryArtworkListViewItem = ({
   // -- render --
   return (
     <div
-      className={`rounded-2xl border border-black/10 bg-white px-4 py-4 ${
+      className={`cursor-pointer rounded-2xl border border-black/10 bg-white px-4 py-4 ${
         isSelected ? "ring-1 ring-blue-200" : ""
       }`}
+      onClick={handleOpenDetails}
     >
       <div className="flex items-start justify-between gap-4">
         <div className="flex min-w-0 items-start gap-3">

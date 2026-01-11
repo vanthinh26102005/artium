@@ -27,6 +27,7 @@ type InventoryArtworkListProps = {
   onEdit: (artwork: InventoryArtwork) => void;
   onDelete: (artwork: InventoryArtwork) => void;
   onMove: (artwork: InventoryArtwork) => void;
+  onOpenDetails: (artwork: InventoryArtwork) => void;
   onRenameFolder?: (folder: InventoryFolder) => void;
   onDeleteFolder?: (folder: InventoryFolder) => void;
   onHideFolder?: (folder: InventoryFolder) => void;
@@ -38,6 +39,7 @@ export const InventoryArtworkList = ({
   onEdit,
   onDelete,
   onMove,
+  onOpenDetails,
   onRenameFolder,
   onDeleteFolder,
   onHideFolder,
@@ -163,6 +165,7 @@ export const InventoryArtworkList = ({
           onEdit={onEdit}
           onDelete={onDelete}
           onMove={onMove}
+          onOpenDetails={onOpenDetails}
         />
       ))}
     </div>

@@ -31,6 +31,7 @@ type InventoryArtworkGridViewItemProps = {
   onEdit: (artwork: InventoryArtwork) => void;
   onDelete: (artwork: InventoryArtwork) => void;
   onMove: (artwork: InventoryArtwork) => void;
+  onOpenDetails: (artwork: InventoryArtwork) => void;
 };
 
 const STATUS_CONFIG: Record<
@@ -54,6 +55,7 @@ export const InventoryArtworkGridViewItem = ({
   onEdit,
   onDelete,
   onMove,
+  onOpenDetails,
 }: InventoryArtworkGridViewItemProps) => {
   // -- state --
   const selectedIds = useInventorySelectionStore((state) => state.selectedIds);
@@ -85,6 +87,10 @@ export const InventoryArtworkGridViewItem = ({
     onMove(artwork);
   };
 
+  const handleOpenDetails = () => {
+    onOpenDetails(artwork);
+  };
+
   const handleDuplicate = () => {
     if (typeof window !== "undefined") {
       window.alert(`Duplicate "${artwork.title}" (stub)`);
@@ -112,11 +118,12 @@ export const InventoryArtworkGridViewItem = ({
   // -- render --
   return (
     <article
-      className={`group relative flex h-full flex-col overflow-hidden rounded-3xl border bg-white shadow-sm transition-all duration-200 hover:shadow-xl ${
+      className={`group relative flex h-full cursor-pointer flex-col overflow-hidden rounded-3xl border bg-white shadow-sm transition-all duration-200 hover:shadow-xl ${
         isSelected
           ? "border-blue-500 ring-2 ring-blue-500/20"
           : "border-black/5"
       }`}
+      onClick={handleOpenDetails}
     >
       {/* Selection & Actions Overlay */}
       <div className="absolute inset-x-0 top-0 z-10 flex items-start justify-between p-4">
@@ -232,6 +239,7 @@ export const InventoryArtworkGridViewItem = ({
           </span>
           <button
             type="button"
+            onClick={(event) => event.stopPropagation()}
             className="ml-auto text-slate-400 opacity-0 transition hover:text-slate-600 group-hover:opacity-100"
           >
             <MoreHorizontal className="h-4 w-4" />

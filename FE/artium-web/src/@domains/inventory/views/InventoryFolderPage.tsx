@@ -19,6 +19,7 @@ import { InventoryArtworkGrid } from "@domains/inventory/components/InventoryArt
 import { InventoryArtworkList } from "@domains/inventory/components/InventoryArtworkList";
 import { InventoryPageModals } from "@domains/inventory/components/InventoryPageModals";
 import { Pagination } from "@domains/inventory/components/Pagination";
+import { InventoryArtworkDetailsPanel } from "@domains/inventory/components/modals/InventoryArtworkDetailsPanel";
 import { InventoryToolbar } from "@domains/inventory/components/InventoryToolbar";
 import { useDebounce } from "@domains/inventory/hooks/useDebounce";
 import { useInventoryPagination } from "@domains/inventory/hooks/useInventoryPagination";
@@ -40,6 +41,9 @@ export const InventoryFolderPage = () => {
     null,
   );
   const [moveTarget, setMoveTarget] = useState<InventoryArtwork | null>(null);
+  const [detailsTarget, setDetailsTarget] = useState<InventoryArtwork | null>(
+    null,
+  );
   const [toastMessage, setToastMessage] = useState<string | null>(null);
 
   const viewMode = useInventoryUiStore((state) => state.viewMode);
@@ -165,6 +169,14 @@ export const InventoryFolderPage = () => {
     setToastMessage("Artwork moved successfully.");
   };
 
+  const handleOpenDetails = (artwork: InventoryArtwork) => {
+    setDetailsTarget(artwork);
+  };
+
+  const handleCloseDetails = () => {
+    setDetailsTarget(null);
+  };
+
   useEffect(() => {
     setPage(1);
   }, [debouncedSearchName, folderId, setPage]);
@@ -238,6 +250,7 @@ export const InventoryFolderPage = () => {
                 onEdit={handleEditArtwork}
                 onMove={handleMoveArtwork}
                 onDelete={handleOpenDeleteModal}
+                onOpenDetails={handleOpenDetails}
               />
             ) : (
               <InventoryArtworkList
@@ -245,6 +258,7 @@ export const InventoryFolderPage = () => {
                 onEdit={handleEditArtwork}
                 onMove={handleMoveArtwork}
                 onDelete={handleOpenDeleteModal}
+                onOpenDetails={handleOpenDetails}
               />
             )}
 
@@ -263,6 +277,11 @@ export const InventoryFolderPage = () => {
       </div>
 
       {/* modals */}
+      <InventoryArtworkDetailsPanel
+        isOpen={Boolean(detailsTarget)}
+        artwork={detailsTarget}
+        onClose={handleCloseDetails}
+      />
       <InventoryPageModals
         isCreateFolderOpen={false}
         onCloseCreateFolder={() => {}}

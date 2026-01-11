@@ -184,6 +184,8 @@ module.exports = {
         'collapsible-up': 'collapsible-up 0.2s linear',
         'modal-fade-in': 'modal-fade-in 500ms ease-out',
         'modal-fade-out': 'modal-fade-out 500ms ease-in',
+        'slide-in-right': 'slide-in-right 0.3s cubic-bezier(0.16, 1, 0.3, 1)',
+        'slide-out-right': 'slide-out-right 0.25s cubic-bezier(0.16, 1, 0.3, 1)',
       },
       keyframes: {
         fadein: {
@@ -356,6 +358,22 @@ module.exports = {
           },
           '100%': {
             opacity: '0',
+          },
+        },
+        'slide-in-right': {
+          '0%': {
+            transform: 'translateX(100%)',
+          },
+          '100%': {
+            transform: 'translateX(0)',
+          },
+        },
+        'slide-out-right': {
+          '0%': {
+            transform: 'translateX(0)',
+          },
+          '100%': {
+            transform: 'translateX(100%)',
           },
         },
       },

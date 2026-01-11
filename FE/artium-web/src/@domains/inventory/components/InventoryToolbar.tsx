@@ -1,16 +1,33 @@
+// react
+import { useState } from "react";
+
 // third-party
 import {
+  ChevronDown,
   FileDown,
   Folder,
   LayoutGrid,
   List,
   Lock,
+  Search,
   SlidersHorizontal,
   X,
 } from "lucide-react";
 
 // @shared - components
 import { Button } from "@shared/components/ui/button";
+import { Checkbox } from "@shared/components/ui/checkbox";
+import {
+  DropdownMenu,
+  DropdownMenuContent,
+  DropdownMenuItem,
+  DropdownMenuTrigger,
+} from "@shared/components/ui/dropdown-menu";
+import {
+  Popover,
+  PopoverContent,
+  PopoverTrigger,
+} from "@shared/components/ui/popover";
 
 // @domains - inventory
 import { InventorySearchBox } from "@domains/inventory/components/InventorySearchBox";
@@ -45,6 +62,8 @@ export const InventoryToolbar = ({
   const selectedIds = useInventorySelectionStore((state) => state.selectedIds);
   const clear = useInventorySelectionStore((state) => state.clear);
   const selectAll = useInventorySelectionStore((state) => state.selectAll);
+  const [isFilterOpen, setIsFilterOpen] = useState(false);
+  const [selectedStatuses, setSelectedStatuses] = useState<string[]>([]);
 
   // -- derived --
   const selectedCount = selectedIds.length;
@@ -83,10 +102,16 @@ export const InventoryToolbar = ({
     }
   };
 
-  const handleFilterClick = () => {
-    if (typeof window !== "undefined") {
-      window.alert("Filter functionality (stub)");
-    }
+  const handleToggleStatus = (status: string) => {
+    setSelectedStatuses((prev) =>
+      prev.includes(status)
+        ? prev.filter((item) => item !== status)
+        : [...prev, status]
+    );
+  };
+
+  const handleCloseFilter = () => {
+    setIsFilterOpen(false);
   };
 
   // -- render --
@@ -203,15 +228,114 @@ export const InventoryToolbar = ({
           </button>
         </div>
         {showFilterButton ? (
-          <Button
-            variant="outline"
-            size="sm"
-            onClick={handleFilterClick}
-            className="h-10 gap-2 rounded-xl border-slate-200 bg-white text-[14px]! font-semibold text-slate-800 hover:bg-slate-50"
-          >
-            <SlidersHorizontal className="h-4 w-4" />
-            Filter
-          </Button>
+          <Popover open={isFilterOpen} onOpenChange={setIsFilterOpen}>
+            <PopoverTrigger asChild>
+              <Button
+                variant="outline"
+                size="sm"
+                className="h-10 gap-2 rounded-xl border-slate-200 bg-white text-[14px]! font-semibold text-slate-800 hover:bg-slate-50"
+              >
+                <SlidersHorizontal className="h-4 w-4" />
+                Filter
+              </Button>
+            </PopoverTrigger>
+            <PopoverContent
+              align="end"
+              className="w-[320px] rounded-2xl border border-black/10 bg-white p-5 shadow-xl"
+            >
+              <div className="space-y-4">
+                <p className="text-base font-semibold text-slate-700">Filters</p>
+
+                <DropdownMenu>
+                  <DropdownMenuTrigger asChild>
+                    <button
+                      type="button"
+                      className="flex h-12 w-full cursor-pointer items-center justify-between rounded-xl border border-black/10 px-4 text-sm font-semibold text-slate-500"
+                    >
+                      Status
+                      <ChevronDown className="h-4 w-4" />
+                    </button>
+                  </DropdownMenuTrigger>
+                  <DropdownMenuContent
+                    align="start"
+                    className="w-64 rounded-2xl border-black/10 bg-white p-2 shadow-lg"
+                  >
+                    <div className="flex items-center gap-2 rounded-xl border border-black/10 px-3 py-2 text-sm text-slate-500">
+                      <Search className="h-4 w-4 text-slate-400" />
+                      <input
+                        type="text"
+                        placeholder="Search..."
+                        className="w-full bg-transparent text-sm text-slate-600 outline-none placeholder:text-slate-400"
+                      />
+                    </div>
+                    <DropdownMenuItem
+                      onSelect={(event) => event.preventDefault()}
+                      className="mt-2 flex items-center gap-3 rounded-lg px-3 py-2 text-sm font-semibold text-slate-900"
+                    >
+                      <Checkbox
+                        checked={selectedStatuses.includes("Published")}
+                        onCheckedChange={() => handleToggleStatus("Published")}
+                        aria-label="Published status"
+                        className="border-black/30 bg-white data-[state=checked]:bg-blue-600 data-[state=checked]:text-white"
+                      />
+                      Published
+                    </DropdownMenuItem>
+                    <DropdownMenuItem
+                      onSelect={(event) => event.preventDefault()}
+                      className="flex items-center gap-3 rounded-lg px-3 py-2 text-sm font-semibold text-slate-900"
+                    >
+                      <Checkbox
+                        checked={selectedStatuses.includes("Draft")}
+                        onCheckedChange={() => handleToggleStatus("Draft")}
+                        aria-label="Draft status"
+                        className="border-black/30 bg-white data-[state=checked]:bg-blue-600 data-[state=checked]:text-white"
+                      />
+                      Draft
+                    </DropdownMenuItem>
+                  </DropdownMenuContent>
+                </DropdownMenu>
+
+                <button
+                  type="button"
+                  className="flex h-12 w-full cursor-pointer items-center justify-between rounded-xl border border-black/10 px-4 text-sm font-semibold text-slate-500"
+                >
+                  Listing Type
+                  <ChevronDown className="h-4 w-4" />
+                </button>
+                <button
+                  type="button"
+                  className="flex h-12 w-full cursor-pointer items-center justify-between rounded-xl border border-black/10 px-4 text-sm font-semibold text-slate-500"
+                >
+                  Location
+                  <ChevronDown className="h-4 w-4" />
+                </button>
+                <button
+                  type="button"
+                  className="flex h-12 w-full cursor-pointer items-center justify-between rounded-xl border border-black/10 px-4 text-sm font-semibold text-slate-500"
+                >
+                  Custom tags
+                  <ChevronDown className="h-4 w-4" />
+                </button>
+
+                <div className="flex items-center justify-end gap-3 pt-2">
+                  <button
+                    type="button"
+                    onClick={handleCloseFilter}
+                    className="h-11 min-w-[120px] rounded-full border border-black/10 bg-white text-sm font-semibold text-slate-800 transition hover:bg-slate-50"
+                  >
+                    Cancel
+                  </button>
+                  <button
+                    type="button"
+                    onClick={handleCloseFilter}
+                    className="h-11 min-w-[120px] rounded-full bg-blue-600 text-sm font-semibold text-white transition hover:bg-blue-500"
+                  >
+                    Apply
+                  </button>
+                </div>
+              </div>
+            </PopoverContent>
+          </Popover>
         ) : null}
       </div>
     </div>
