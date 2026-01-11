@@ -1,5 +1,5 @@
 import { CommandHandler, ICommandHandler } from '@nestjs/cqrs';
-import { UnauthorizedException, Logger, BadRequestException } from '@nestjs/common';
+import { UnauthorizedException, Logger, BadRequestException, HttpException } from '@nestjs/common';
 import * as bcrypt from 'bcryptjs';
 import { Inject } from '@nestjs/common';
 import {
@@ -49,7 +49,7 @@ export class LoginByEmailHandler implements ICommandHandler<LoginByEmailCommand,
     } catch (error) {
       this.logger.error(`Login failed: ${error.message}`, error.stack);
 
-      if (error instanceof UnauthorizedException || error instanceof BadRequestException) {
+      if (error instanceof HttpException) {
         throw error;
       }
 

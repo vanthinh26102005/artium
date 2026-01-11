@@ -1,5 +1,5 @@
 import { CommandHandler, ICommandHandler } from '@nestjs/cqrs';
-import { Logger, BadRequestException, NotFoundException, Inject } from '@nestjs/common';
+import { Logger, BadRequestException, NotFoundException, HttpException, Inject } from '@nestjs/common';
 import { UpdateVerificationStatusCommand, UpdateVerificationStatusResult } from '../UpdateVerificationStatus.command';
 import { ISellerProfileRepository } from '../../../domain/interfaces/seller-profile.repository.interface';
 
@@ -70,12 +70,10 @@ export class UpdateVerificationStatusHandler
     } catch (error) {
       this.logger.error(`Failed to update verification status: ${error.message}`, error.stack);
 
-      // Re-throw known errors
-      if (error instanceof BadRequestException || error instanceof NotFoundException) {
+      if (error instanceof HttpException) {
         throw error;
       }
 
-      // Log unexpected errors and throw generic message
       throw new BadRequestException('Failed to update verification status');
     }
   }

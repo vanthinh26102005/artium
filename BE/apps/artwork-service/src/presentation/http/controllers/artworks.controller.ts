@@ -6,6 +6,7 @@ import {
   Get,
   HttpCode,
   HttpStatus,
+  HttpException,
   InternalServerErrorException,
   Logger,
   NotFoundException,
@@ -91,11 +92,11 @@ export class ArtworksController {
       this.logger.log(`[ArtworksController] [ReqID: ${requestId}] - Artwork retrieved successfully: ${id}`);
       return result;
     } catch (error) {
-      if (error instanceof BadRequestException || error instanceof NotFoundException) {
+      if (error instanceof HttpException) {
         throw error;
       }
 
-      this.logger.error(`[ArtworksController] [ReqID: ${requestId}] - Failed to get artwork`, {
+      this.logger.error(`[ArtworksController] [ReqID: ${requestId}] - Unexpected error: get artwork`, {
         id,
         error: error.message,
         stack: error.stack
@@ -193,11 +194,11 @@ export class ArtworksController {
       
       return result;
     } catch (error) {
-      if (error instanceof BadRequestException) {
+      if (error instanceof HttpException) {
         throw error;
       }
 
-      this.logger.error(`[ArtworksController] [ReqID: ${requestId}] - Failed to list artworks`, {
+      this.logger.error(`[ArtworksController] [ReqID: ${requestId}] - Unexpected error: list artworks`, {
         options,
         error: error.message,
         stack: error.stack
@@ -288,11 +289,11 @@ export class ArtworksController {
       
       return result;
     } catch (error) {
-      if (error instanceof BadRequestException) {
+      if (error instanceof HttpException) {
         throw error;
       }
 
-      this.logger.error(`[ArtworksController] [ReqID: ${requestId}] - Failed to search artworks`, {
+      this.logger.error(`[ArtworksController] [ReqID: ${requestId}] - Unexpected error: search artworks`, {
         sellerId,
         query,
         error: error.message,
@@ -409,11 +410,11 @@ export class ArtworksController {
       
       return result;
     } catch (error) {
-      if (error instanceof BadRequestException) {
+      if (error instanceof HttpException) {
         throw error;
       }
 
-      this.logger.error(`[ArtworksController] [ReqID: ${requestId}] - Failed to get artworks by tags`, {
+      this.logger.error(`[ArtworksController] [ReqID: ${requestId}] - Unexpected error: get artworks by tags`, {
         sellerId,
         tagCount: tagIds?.length,
         match,
@@ -464,11 +465,11 @@ export class ArtworksController {
 
       return JSON.stringify(result);
     } catch (error) {
-      if (error instanceof BadRequestException) {
+      if (error instanceof HttpException) {
         throw error;
       }
 
-      this.logger.error(`[ArtworksController] [ReqID: ${requestId}] - Failed to get counts by status`, {
+      this.logger.error(`[ArtworksController] [ReqID: ${requestId}] - Unexpected error: get counts by status`, {
         sellerId,
         error: error.message,
         stack: error.stack
@@ -550,11 +551,11 @@ export class ArtworksController {
       
       return result;
     } catch (error) {
-      if (error instanceof BadRequestException) {
+      if (error instanceof HttpException) {
         throw error;
       }
 
-      this.logger.error(`[ArtworksController] [ReqID: ${requestId}] - Failed to get seller artworks`, {
+      this.logger.error(`[ArtworksController] [ReqID: ${requestId}] - Unexpected error: get seller artworks`, {
         sellerId,
         error: error.message,
         stack: error.stack
@@ -636,11 +637,11 @@ export class ArtworksController {
       
       return result;
     } catch (error) {
-      if (error instanceof BadRequestException) {
+      if (error instanceof HttpException) {
         throw error;
       }
 
-      this.logger.error(`[ArtworksController] [ReqID: ${requestId}] - Failed to create artwork`, {
+      this.logger.error(`[ArtworksController] [ReqID: ${requestId}] - Unexpected error: create artwork`, {
         title: input?.title,
         sellerId: input?.sellerId,
         error: error.message,
@@ -729,11 +730,11 @@ export class ArtworksController {
       return result;
     } catch (error) {
       // Re-throw known exceptions
-      if (error instanceof BadRequestException || error instanceof NotFoundException) {
+      if (error instanceof HttpException) {
         throw error;
       }
 
-      this.logger.error(`[ArtworksController] [ReqID: ${requestId}] - Failed to update artwork`, {
+      this.logger.error(`[ArtworksController] [ReqID: ${requestId}] - Unexpected error: update artwork`, {
         id,
         error: error.message,
         stack: error.stack
@@ -789,11 +790,11 @@ export class ArtworksController {
       this.logger.log(`[ArtworksController] [ReqID: ${requestId}] - Artwork deleted successfully: ${id}`);
       return { success: true };
     } catch (error) {
-      if (error instanceof BadRequestException || error instanceof NotFoundException) {
+      if (error instanceof HttpException) {
         throw error;
       }
 
-      this.logger.error(`[ArtworksController] [ReqID: ${requestId}] - Failed to delete artwork`, {
+      this.logger.error(`[ArtworksController] [ReqID: ${requestId}] - Unexpected error: delete artwork`, {
         id,
         error: error.message,
         stack: error.stack
@@ -871,11 +872,11 @@ export class ArtworksController {
       this.logger.log(`[ArtworksController] [ReqID: ${requestId}] - Artwork marked as sold successfully: ${id}`, { quantity });
       return result;
     } catch (error) {
-      if (error instanceof BadRequestException || error instanceof NotFoundException) {
+      if (error instanceof HttpException) {
         throw error;
       }
 
-      this.logger.error(`[ArtworksController] [ReqID: ${requestId}] - Failed to mark artwork as sold`, {
+      this.logger.error(`[ArtworksController] [ReqID: ${requestId}] - Unexpected error: mark artwork as sold`, {
         id,
         quantity,
         error: error.message,
@@ -938,8 +939,8 @@ export class ArtworksController {
       });
       return result;
     } catch (error) {
-      this.logger.error(`[ArtworksController] [ReqID: ${requestId}] - Failed to add images to artwork`, error.stack);
-      if (error instanceof BadRequestException || error instanceof NotFoundException) {
+      this.logger.error(`[ArtworksController] [ReqID: ${requestId}] - Unexpected error: add images to artwork`, error.stack);
+      if (error instanceof HttpException) {
         throw error;
       }
       throw new InternalServerErrorException('Failed to add images to artwork');
@@ -993,8 +994,8 @@ export class ArtworksController {
       });
       return result;
     } catch (error) {
-      this.logger.error(`[ArtworksController] [ReqID: ${requestId}] - Failed to remove images from artwork`, error.stack);
-      if (error instanceof BadRequestException || error instanceof NotFoundException) {
+      this.logger.error(`[ArtworksController] [ReqID: ${requestId}] - Unexpected error: remove images from artwork`, error.stack);
+      if (error instanceof HttpException) {
         throw error;
       }
       throw new InternalServerErrorException('Failed to remove images from artwork');
@@ -1054,8 +1055,8 @@ export class ArtworksController {
       });
       return result;
     } catch (error) {
-      this.logger.error(`[ArtworksController] [ReqID: ${requestId}] - Failed to update artwork images`, error.stack);
-      if (error instanceof BadRequestException || error instanceof NotFoundException) {
+      this.logger.error(`[ArtworksController] [ReqID: ${requestId}] - Unexpected error: update artwork images`, error.stack);
+      if (error instanceof HttpException) {
         throw error;
       }
       throw new InternalServerErrorException('Failed to update artwork images');

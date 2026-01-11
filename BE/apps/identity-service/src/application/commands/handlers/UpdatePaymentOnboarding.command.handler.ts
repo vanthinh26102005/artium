@@ -1,5 +1,5 @@
 import { CommandHandler, ICommandHandler } from '@nestjs/cqrs';
-import { Logger, BadRequestException, NotFoundException, Inject } from '@nestjs/common';
+import { Logger, BadRequestException, NotFoundException, HttpException, Inject } from '@nestjs/common';
 import { UpdatePaymentOnboardingCommand, UpdatePaymentOnboardingResult } from '../UpdatePaymentOnboarding.command';
 import { ISellerProfileRepository } from '../../../domain/interfaces/seller-profile.repository.interface';
 
@@ -78,7 +78,7 @@ export class UpdatePaymentOnboardingHandler
     } catch (error) {
       this.logger.error(`Failed to update payment onboarding: ${error.message}`, error.stack);
 
-      if (error instanceof BadRequestException || error instanceof NotFoundException) {
+      if (error instanceof HttpException) {
         throw error;
       }
 

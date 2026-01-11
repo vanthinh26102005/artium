@@ -84,7 +84,7 @@ export class EmailLoginInput {
   @IsString()
   email: string;
 
-  @ApiProperty({ minLength: 6, example: '123456' })
+  @ApiProperty({ minLength: 6, example: 'Thinh123$' })
   @IsString()
   @MinLength(6)
   password: string;

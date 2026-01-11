@@ -6,6 +6,7 @@ import {
   Get,
   HttpCode,
   HttpStatus,
+  HttpException,
   InternalServerErrorException,
   Logger,
   NotFoundException,
@@ -47,11 +48,8 @@ import {
   GetFeaturedSellerProfilesQuery
 } from '../../../application';
 import { JwtAuthGuard } from '@app/auth';
+import { ProfileType } from '@app/common';
 
-/**
- * Controller for seller profile management operations
- * Handles REST API endpoints for creating, updating, and retrieving seller profiles
- */
 @ApiTags('seller-profiles')
 @Controller('seller-profiles')
 export class SellerProfilesController {
@@ -108,11 +106,11 @@ export class SellerProfilesController {
       this.logger.log(`[SellerProfilesController] [ReqID: ${requestId}] - Seller profile retrieved successfully: ${profileId}`);
       return profile;
     } catch (error) {
-      if (error instanceof BadRequestException || error instanceof NotFoundException) {
+      if (error instanceof HttpException) {
         throw error;
       }
 
-      this.logger.error(`[SellerProfilesController] [ReqID: ${requestId}] - Failed to get seller profile by ID`, {
+      this.logger.error(`[SellerProfilesController] [ReqID: ${requestId}] - Unexpected error: get seller profile by ID`, {
         profileId,
         error: error.message,
         stack: error.stack
@@ -163,11 +161,11 @@ export class SellerProfilesController {
       this.logger.log(`[SellerProfilesController] [ReqID: ${requestId}] - Seller profile retrieved successfully for user: ${userId}`);
       return profile;
     } catch (error) {
-      if (error instanceof BadRequestException || error instanceof NotFoundException) {
+      if (error instanceof HttpException) {
         throw error;
       }
 
-      this.logger.error(`[SellerProfilesController] [ReqID: ${requestId}] - Failed to get seller profile by user ID`, {
+      this.logger.error(`[SellerProfilesController] [ReqID: ${requestId}] - Unexpected error: get seller profile by user ID`, {
         userId,
         error: error.message,
         stack: error.stack
@@ -218,11 +216,11 @@ export class SellerProfilesController {
       this.logger.log(`[SellerProfilesController] [ReqID: ${requestId}] - Seller profile retrieved successfully for slug: ${slug}`);
       return profile;
     } catch (error) {
-      if (error instanceof BadRequestException || error instanceof NotFoundException) {
+      if (error instanceof HttpException) {
         throw error;
       }
 
-      this.logger.error(`[SellerProfilesController] [ReqID: ${requestId}] - Failed to get seller profile by slug`, {
+      this.logger.error(`[SellerProfilesController] [ReqID: ${requestId}] - Unexpected error: get seller profile by slug`, {
         slug,
         error: error.message,
         stack: error.stack
@@ -256,7 +254,7 @@ export class SellerProfilesController {
     description: 'Invalid query parameters'
   })
   async listSellerProfiles(
-    @Query('profileType') profileType?: string,
+    @Query('profileType') profileType?: ProfileType,
     @Query('isActive') isActive?: string,
     @Query('isVerified') isVerified?: string,
     @Query('isFeatured') isFeatured?: string,
@@ -304,11 +302,11 @@ export class SellerProfilesController {
       this.logger.log(`[SellerProfilesController] [ReqID: ${requestId}] - Seller profiles listed successfully`);
       return result;
     } catch (error) {
-      if (error instanceof BadRequestException) {
+      if (error instanceof HttpException) {
         throw error;
       }
 
-      this.logger.error(`[SellerProfilesController] [ReqID: ${requestId}] - Failed to list seller profiles`, {
+      this.logger.error(`[SellerProfilesController] [ReqID: ${requestId}] - Unexpected error: list seller profiles`, {
         error: error.message,
         stack: error.stack
       });
@@ -345,11 +343,11 @@ export class SellerProfilesController {
       this.logger.log(`[SellerProfilesController] [ReqID: ${requestId}] - Featured seller profiles retrieved successfully`);
       return profiles;
     } catch (error) {
-      if (error instanceof BadRequestException) {
+      if (error instanceof HttpException) {
         throw error;
       }
 
-      this.logger.error(`[SellerProfilesController] [ReqID: ${requestId}] - Failed to get featured seller profiles`, {
+      this.logger.error(`[SellerProfilesController] [ReqID: ${requestId}] - Unexpected error: get featured seller profiles`, {
         error: error.message,
         stack: error.stack
       });
@@ -358,7 +356,6 @@ export class SellerProfilesController {
   }
 
   @Post()
-  @UseGuards(JwtAuthGuard)
   @ApiBearerAuth()
   @ApiOperation({
     summary: 'Create seller profile',
@@ -426,11 +423,11 @@ export class SellerProfilesController {
         sellerProfile: result.sellerProfile
       };
     } catch (error) {
-      if (error instanceof BadRequestException) {
+      if (error instanceof HttpException) {
         throw error;
       }
 
-      this.logger.error(`[SellerProfilesController] [ReqID: ${requestId}] - Failed to create seller profile`, {
+      this.logger.error(`[SellerProfilesController] [ReqID: ${requestId}] - Unexpected error: create seller profile`, {
         userId,
         error: error.message,
         stack: error.stack
@@ -440,7 +437,6 @@ export class SellerProfilesController {
   }
 
   @Put(':profileId')
-  @UseGuards(JwtAuthGuard)
   @ApiBearerAuth()
   @ApiOperation({
     summary: 'Update seller profile',
@@ -507,11 +503,11 @@ export class SellerProfilesController {
         sellerProfile: result.sellerProfile
       };
     } catch (error) {
-      if (error instanceof BadRequestException || error instanceof NotFoundException) {
+      if (error instanceof HttpException) {
         throw error;
       }
 
-      this.logger.error(`[SellerProfilesController] [ReqID: ${requestId}] - Failed to update seller profile`, {
+      this.logger.error(`[SellerProfilesController] [ReqID: ${requestId}] - Unexpected error: update seller profile`, {
         profileId,
         userId,
         error: error.message,
@@ -522,7 +518,6 @@ export class SellerProfilesController {
   }
 
   @Delete(':profileId')
-  @UseGuards(JwtAuthGuard)
   @ApiBearerAuth()
   @HttpCode(HttpStatus.OK)
   @ApiOperation({
@@ -582,11 +577,11 @@ export class SellerProfilesController {
 
       return result;
     } catch (error) {
-      if (error instanceof BadRequestException || error instanceof NotFoundException) {
+      if (error instanceof HttpException) {
         throw error;
       }
 
-      this.logger.error(`[SellerProfilesController] [ReqID: ${requestId}] - Failed to delete seller profile`, {
+      this.logger.error(`[SellerProfilesController] [ReqID: ${requestId}] - Unexpected error: delete seller profile`, {
         profileId,
         userId,
         error: error.message,
@@ -597,7 +592,6 @@ export class SellerProfilesController {
   }
 
   @Put(':profileId/verification')
-  @UseGuards(JwtAuthGuard)
   @ApiBearerAuth()
   @ApiOperation({
     summary: 'Update verification status (admin only)',
@@ -664,11 +658,11 @@ export class SellerProfilesController {
         sellerProfile: result.sellerProfile
       };
     } catch (error) {
-      if (error instanceof BadRequestException || error instanceof NotFoundException) {
+      if (error instanceof HttpException) {
         throw error;
       }
 
-      this.logger.error(`[SellerProfilesController] [ReqID: ${requestId}] - Failed to update verification status`, {
+      this.logger.error(`[SellerProfilesController] [ReqID: ${requestId}] - Unexpected error: update verification status`, {
         profileId,
         adminUserId,
         error: error.message,
@@ -679,7 +673,6 @@ export class SellerProfilesController {
   }
 
   @Put(':profileId/visibility')
-  @UseGuards(JwtAuthGuard)
   @ApiBearerAuth()
   @ApiOperation({
     summary: 'Update profile visibility',
@@ -747,11 +740,11 @@ export class SellerProfilesController {
         sellerProfile: result.sellerProfile
       };
     } catch (error) {
-      if (error instanceof BadRequestException || error instanceof NotFoundException) {
+      if (error instanceof HttpException) {
         throw error;
       }
 
-      this.logger.error(`[SellerProfilesController] [ReqID: ${requestId}] - Failed to update profile visibility`, {
+      this.logger.error(`[SellerProfilesController] [ReqID: ${requestId}] - Unexpected error: update profile visibility`, {
         profileId,
         userId,
         error: error.message,
@@ -762,7 +755,6 @@ export class SellerProfilesController {
   }
 
   @Put(':profileId/payment-onboarding')
-  @UseGuards(JwtAuthGuard)
   @ApiBearerAuth()
   @ApiOperation({
     summary: 'Update payment onboarding status (system/admin only)',
@@ -823,11 +815,11 @@ export class SellerProfilesController {
         sellerProfile: result.sellerProfile
       };
     } catch (error) {
-      if (error instanceof BadRequestException || error instanceof NotFoundException) {
+      if (error instanceof HttpException) {
         throw error;
       }
 
-      this.logger.error(`[SellerProfilesController] [ReqID: ${requestId}] - Failed to update payment onboarding`, {
+      this.logger.error(`[SellerProfilesController] [ReqID: ${requestId}] - Unexpected error: update payment onboarding`, {
         profileId,
         error: error.message,
         stack: error.stack

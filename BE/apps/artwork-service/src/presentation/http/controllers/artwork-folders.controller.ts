@@ -6,6 +6,7 @@ import {
   Get,
   HttpCode,
   HttpStatus,
+  HttpException,
   InternalServerErrorException,
   Logger,
   NotFoundException,
@@ -96,11 +97,11 @@ export class ArtworkFoldersController {
       this.logger.log(`[ArtworkFoldersController] [ReqID: ${requestId}] - Artwork folder retrieved successfully: ${id}`);
       return folder;
     } catch (error) {
-      if (error instanceof BadRequestException || error instanceof NotFoundException) {
+      if (error instanceof HttpException) {
         throw error;
       }
 
-      this.logger.error(`[ArtworkFoldersController] [ReqID: ${requestId}] - Failed to get artwork folder`, {
+      this.logger.error(`[ArtworkFoldersController] [ReqID: ${requestId}] - Unexpected error: get artwork folder`, {
         id,
         error: error.message,
         stack: error.stack
@@ -148,11 +149,11 @@ export class ArtworkFoldersController {
 
       return folders;
     } catch (error) {
-      if (error instanceof BadRequestException) {
+      if (error instanceof HttpException) {
         throw error;
       }
 
-      this.logger.error(`[ArtworkFoldersController] [ReqID: ${requestId}] - Failed to list artwork folders`, {
+      this.logger.error(`[ArtworkFoldersController] [ReqID: ${requestId}] - Unexpected error: list artwork folders`, {
         options,
         error: error.message,
         stack: error.stack
@@ -202,11 +203,11 @@ export class ArtworkFoldersController {
 
       return tree;
     } catch (error) {
-      if (error instanceof BadRequestException) {
+      if (error instanceof HttpException) {
         throw error;
       }
 
-      this.logger.error(`[ArtworkFoldersController] [ReqID: ${requestId}] - Failed to get folder tree`, {
+      this.logger.error(`[ArtworkFoldersController] [ReqID: ${requestId}] - Unexpected error: get folder tree`, {
         sellerId,
         error: error.message,
         stack: error.stack
@@ -256,11 +257,11 @@ export class ArtworkFoldersController {
 
       return artworks;
     } catch (error) {
-      if (error instanceof BadRequestException) {
+      if (error instanceof HttpException) {
         throw error;
       }
 
-      this.logger.error(`[ArtworkFoldersController] [ReqID: ${requestId}] - Failed to get artworks in folder`, {
+      this.logger.error(`[ArtworkFoldersController] [ReqID: ${requestId}] - Unexpected error: get artworks in folder`, {
         folderId,
         error: error.message,
         stack: error.stack
@@ -313,11 +314,11 @@ export class ArtworkFoldersController {
 
       return count;
     } catch (error) {
-      if (error instanceof BadRequestException) {
+      if (error instanceof HttpException) {
         throw error;
       }
 
-      this.logger.error(`[ArtworkFoldersController] [ReqID: ${requestId}] - Failed to count artworks in folder`, {
+      this.logger.error(`[ArtworkFoldersController] [ReqID: ${requestId}] - Unexpected error: count artworks in folder`, {
         folderId,
         error: error.message,
         stack: error.stack
@@ -385,11 +386,11 @@ export class ArtworkFoldersController {
 
       return created;
     } catch (error) {
-      if (error instanceof BadRequestException) {
+      if (error instanceof HttpException) {
         throw error;
       }
 
-      this.logger.error(`[ArtworkFoldersController] [ReqID: ${requestId}] - Failed to create artwork folder`, {
+      this.logger.error(`[ArtworkFoldersController] [ReqID: ${requestId}] - Unexpected error: create artwork folder`, {
         sellerId: input?.sellerId,
         name: input?.name,
         error: error.message,
@@ -469,11 +470,11 @@ export class ArtworkFoldersController {
       this.logger.log(`[ArtworkFoldersController] [ReqID: ${requestId}] - Artwork folder updated successfully: ${id}`);
       return updated;
     } catch (error) {
-      if (error instanceof BadRequestException || error instanceof NotFoundException) {
+      if (error instanceof HttpException) {
         throw error;
       }
 
-      this.logger.error(`[ArtworkFoldersController] [ReqID: ${requestId}] - Failed to update artwork folder`, {
+      this.logger.error(`[ArtworkFoldersController] [ReqID: ${requestId}] - Unexpected error: update artwork folder`, {
         id,
         error: error.message,
         stack: error.stack
@@ -534,11 +535,11 @@ export class ArtworkFoldersController {
       this.logger.log(`[ArtworkFoldersController] [ReqID: ${requestId}] - Artwork folder deleted successfully: ${id}`);
       return { success: true };
     } catch (error) {
-      if (error instanceof BadRequestException || error instanceof NotFoundException) {
+      if (error instanceof HttpException) {
         throw error;
       }
 
-      this.logger.error(`[ArtworkFoldersController] [ReqID: ${requestId}] - Failed to delete artwork folder`, {
+      this.logger.error(`[ArtworkFoldersController] [ReqID: ${requestId}] - Unexpected error: delete artwork folder`, {
         id,
         error: error.message,
         stack: error.stack
@@ -618,11 +619,11 @@ export class ArtworkFoldersController {
 
       return moved;
     } catch (error) {
-      if (error instanceof BadRequestException || error instanceof NotFoundException) {
+      if (error instanceof HttpException) {
         throw error;
       }
 
-      this.logger.error(`[ArtworkFoldersController] [ReqID: ${requestId}] - Failed to move artwork folder`, {
+      this.logger.error(`[ArtworkFoldersController] [ReqID: ${requestId}] - Unexpected error: move artwork folder`, {
         folderId: input?.folderId,
         newParentId: input?.newParentId,
         error: error.message,
@@ -673,11 +674,11 @@ export class ArtworkFoldersController {
 
       return folder;
     } catch (error) {
-      if (error instanceof BadRequestException) {
+      if (error instanceof HttpException) {
         throw error;
       }
 
-      this.logger.error(`[ArtworkFoldersController] [ReqID: ${requestId}] - Failed to create default root folder`, {
+      this.logger.error(`[ArtworkFoldersController] [ReqID: ${requestId}] - Unexpected error: create default root folder`, {
         sellerId,
         error: error.message,
         stack: error.stack
