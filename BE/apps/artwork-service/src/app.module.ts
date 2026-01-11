@@ -24,12 +24,15 @@ import {
 import { ArtworkFoldersController, ArtworksController, HealthController, TagsController, UploadController } from './presentation';
 
 import {
+  AddImagesToArtworkHandler,
+  BulkDeleteArtworksHandler,
+  BulkMoveArtworksHandler,
+  BulkUpdateArtworkStatusHandler,
   CountArtworksByStatusHandler,
   CountArtworksInFolderHandler,
   CreateArtworkFolderHandler,
   CreateArtworkHandler,
   CreateDefaultRootFolderHandler,
-
   CreateTagHandler,
   DeleteArtworkFolderHandler,
   DeleteArtworkHandler,
@@ -39,16 +42,18 @@ import {
   GetArtworkFolderHandler,
   GetArtworkHandler,
   GetFolderTreeHandler,
-
   GetTagHandler,
   ListArtworkFoldersHandler,
   ListArtworksHandler,
   ListTagsHandler,
   MarkArtworkAsSoldHandler,
   MoveArtworkFolderHandler,
+  RemoveImagesFromArtworkHandler,
   SearchArtworksHandler,
   SearchTagsHandler,
   UpdateArtworkFolderHandler,
+  UpdateArtworkHandler,
+  UpdateArtworkImagesHandler,
   UpdateTagHandler,
 } from './application';
 import { SeederModule } from './db/seeder.module';
@@ -61,9 +66,16 @@ export const CommandHandlers = [
   MoveArtworkFolderHandler,
   UpdateArtworkFolderHandler,
 
+  AddImagesToArtworkHandler,
+  BulkDeleteArtworksHandler,
+  BulkMoveArtworksHandler,
+  BulkUpdateArtworkStatusHandler,
   CreateArtworkHandler,
   DeleteArtworkHandler,
   MarkArtworkAsSoldHandler,
+  RemoveImagesFromArtworkHandler,
+  UpdateArtworkHandler,
+  UpdateArtworkImagesHandler,
 
   CreateTagHandler,
   UpdateTagHandler,

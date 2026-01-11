@@ -113,7 +113,7 @@ export class ArtworkFoldersController {
   @Get()
   @ApiOperation({
     summary: 'List artwork folders',
-    description: 'Retrieves a list of artwork folders with optional filtering'
+    description: 'Retrieves a list of artwork folders with optional filtering and item counts'
   })
   @ApiQuery({
     name: 'sellerId',
@@ -127,24 +127,43 @@ export class ArtworkFoldersController {
     description: 'Filter by parent folder ID',
     type: 'string'
   })
+  @ApiQuery({
+    name: 'includeCounts',
+    required: false,
+    description: 'Include artwork counts for each folder',
+    type: 'boolean'
+  })
   @ApiResponse({
     status: 200,
-    description: 'Artwork folders listed successfully',
+    description: 'Artwork folders listed successfully (with itemCount if includeCounts=true)',
     type: [ArtworkFolderObject]
   })
-  async listArtworkFolders(@Query() options?: FindManyArtworkFolderInput): Promise<ArtworkFolderObject[]> {
+  async listArtworkFolders(
+    @Query('sellerId') sellerId?: string,
+    @Query('parentId') parentId?: string,
+    @Query('includeCounts') includeCounts?: string
+  ): Promise<ArtworkFolderObject[]> {
     const requestId = uuidv4();
-    this.logger.log(`[ArtworkFoldersController] [ReqID: ${requestId}] - Listing artwork folders`, { options });
+    const includeCountsBool = includeCounts === 'true' || includeCounts === '1';
+    const options = { sellerId, parentId };
+
+    this.logger.log(`[ArtworkFoldersController] [ReqID: ${requestId}] - Listing artwork folders`, {
+      options,
+      includeCounts: includeCountsBool
+    });
 
     try {
-      if (options?.sellerId && options.sellerId.length < 10) {
+      if (sellerId && sellerId.length < 10) {
         throw new BadRequestException('Invalid seller ID format');
       }
 
-      const folders = await this.queryBus.execute(new ListArtworkFoldersQuery(options || {}));
+      const folders = await this.queryBus.execute(
+        new ListArtworkFoldersQuery(options, includeCountsBool)
+      );
 
       this.logger.log(`[ArtworkFoldersController] [ReqID: ${requestId}] - Artwork folders listed successfully`, {
-        count: folders.length
+        count: folders.length,
+        withCounts: includeCountsBool
       });
 
       return folders;
