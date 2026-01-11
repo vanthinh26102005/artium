@@ -82,27 +82,35 @@ export const Services = [
 
     MailerModule.forRootAsync({
       inject: [ConfigService],
-      useFactory: (configService: ConfigService) => ({
-        transport: {
-          host: configService.get<string>('SMTP_HOST'),
-          port: configService.get<number>('SMTP_PORT'),
-          secure: false,
-          auth: {
-            user: configService.get<string>('SMTP_USER'),
-            pass: configService.get<string>('SMTP_PASS'),
+      useFactory: (configService: ConfigService) => {
+        const smtpUser = configService.get<string>('SMTP_USER');
+        const smtpPass = configService.get<string>('SMTP_PASS');
+        const requiresAuth = smtpUser && smtpPass && smtpUser.trim() !== '' && smtpPass.trim() !== '';
+
+        return {
+          transport: {
+            host: configService.get<string>('SMTP_HOST'),
+            port: configService.get<number>('SMTP_PORT'),
+            secure: false,
+            ...(requiresAuth && {
+              auth: {
+                user: smtpUser,
+                pass: smtpPass,
+              },
+            }),
           },
-        },
-        defaults: {
-          from: `"Artium" <${configService.get<string>('SMTP_FROM')}>`,
-        },
-        template: {
-          dir: join(process.cwd(), 'apps/notifications-service/src/templates'),
-          adapter: new HandlebarsAdapter(),
-          options: {
-            strict: true,
+          defaults: {
+            from: `"Artium" <${configService.get<string>('SMTP_FROM')}>`,
           },
-        },
-      }),
+          template: {
+            dir: join(process.cwd(), 'apps/notifications-service/src/templates'),
+            adapter: new HandlebarsAdapter(),
+            options: {
+              strict: false,
+            },
+          },
+        };
+      },
     }),
 
     OutboxModule,

@@ -18,6 +18,7 @@
     "strictBindCallApply": false,
     "noFallthroughCasesInSwitch": false,
     "esModuleInterop": true,
+    "types": ["node", "express", "multer"],
     "paths": {
       "@app/api-clients": [
         "libs/api-clients/src"
@@ -32,10 +33,10 @@
         "libs/auth/src/*"
       ],
       "@app/common": [
-        "libs/common"
+        "libs/common/src"
       ],
       "@app/common/*": [
-        "libs/common/*"
+        "libs/common/src/*"
       ],
       "@app/metrics": [
         "libs/metrics/src"

@@ -1,5 +1,5 @@
 # Base image
-FROM node:20-alpine AS base
+FROM node:20-slim AS base
 
 WORKDIR /app
 
@@ -20,15 +20,15 @@ RUN yarn run build:orders
 
 
 # Production stage
-FROM node:20-alpine AS production
+FROM node:20-slim AS production
 WORKDIR /app
 ENV NODE_ENV=production
 
 COPY --from=builder /app/node_modules ./node_modules
-COPY --from=builder /app/dist/apps/orders-service ./dist/
+COPY --from=builder /app/dist/apps/orders-service ./dist/apps/orders-service
 COPY --from=builder /app/libs ./dist/libs
 
 
 
 EXPOSE 3006
-CMD ["node", "dist/apps/orders-service/src/main.js"]
+CMD ["node", "dist/apps/orders-service/main.js"]

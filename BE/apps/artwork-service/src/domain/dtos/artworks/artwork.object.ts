@@ -1,67 +1,135 @@
-import { Field, ObjectType, Float, Int } from '@nestjs/graphql';
-import { ArtworkImage, ArtworkStatus, GraphQLJSONObject, Weight, Dimensions } from '@app/common';
+import { ApiProperty, ApiPropertyOptional } from '@nestjs/swagger';
+import {
+  ArtworkImage,
+  ArtworkStatus,
+  Weight,
+  Dimensions,
+} from '@app/common';
 import { ArtworkFolderObject } from '../artwork-folder/artwork-folder.object';
 import { TagObject } from '../tags/tag.object';
 
-@ObjectType()
 export class ArtworkObject {
-  @Field(() => String)
+  @ApiProperty({
+    example: 'artwork-uuid-123',
+    description: 'Artwork unique identifier',
+  })
   id!: string;
 
-  @Field(() => String)
+  @ApiProperty({
+    example: 'seller-uuid-456',
+    description: 'Seller ID who owns the artwork',
+  })
   sellerId!: string;
 
-  @Field(() => String)
+  @ApiProperty({
+    example: 'Sunset Over Water',
+    description: 'Artwork title',
+  })
   title!: string;
 
-  @Field({ nullable: true })
+  @ApiPropertyOptional({
+    example: 'An abstract painting inspired by sunsets.',
+    description: 'Artwork description',
+  })
   description?: string;
 
-  @Field(() => Int, { nullable: true })
+  @ApiPropertyOptional({
+    example: 2023,
+    description: 'Year the artwork was created',
+  })
   creationYear?: number;
 
-  @Field({ nullable: true })
+  @ApiPropertyOptional({
+    example: 'Limited Edition of 10',
+    description: 'Edition run information',
+  })
   editionRun?: string;
 
-  @Field(() => GraphQLJSONObject, { nullable: true })
-  dimensions?: Dimensions; 
+  @ApiPropertyOptional({
+    type: Object,
+    example: { width: 100, height: 80, unit: 'cm' },
+    description: 'Artwork dimensions',
+  })
+  dimensions?: Dimensions;
 
-  @Field(() => GraphQLJSONObject, { nullable: true })
-  weight?: Weight; 
+  @ApiPropertyOptional({
+    type: Object,
+    example: { value: 2.5, unit: 'kg' },
+    description: 'Artwork weight',
+  })
+  weight?: Weight;
 
-  @Field({ nullable: true })
+  @ApiPropertyOptional({
+    example: 'Oil on canvas',
+    description: 'Materials used in the artwork',
+  })
   materials?: string;
 
-  @Field(() => [String], { nullable: true })
+  @ApiPropertyOptional({
+    type: [String],
+    example: ['Paris', 'France'],
+    description: 'Artwork location',
+  })
   location?: string[];
 
-  @Field(() => Float, { nullable: true })
+  @ApiPropertyOptional({
+    example: 1200,
+    description: 'Artwork price',
+  })
   price?: number;
 
-  @Field({ nullable: true })
+  @ApiPropertyOptional({
+    example: 'USD',
+    description: 'Currency code',
+  })
   currency?: string;
 
-  @Field(() => Int)
+  @ApiProperty({
+    example: 1,
+    description: 'Available quantity',
+  })
   quantity!: number;
 
-  @Field(() => ArtworkStatus)
+  @ApiProperty({
+    enum: ArtworkStatus,
+    example: ArtworkStatus.DRAFT,
+    description: 'Artwork status',
+  })
   status!: ArtworkStatus;
 
-  @Field(() => Boolean)
+  @ApiProperty({
+    example: true,
+    description: 'Whether the artwork is published',
+  })
   isPublished!: boolean;
 
-  @Field(() => ArtworkFolderObject, { nullable: true })
+  @ApiPropertyOptional({
+    type: () => ArtworkFolderObject,
+    description: 'Folder containing the artwork',
+  })
   folder?: ArtworkFolderObject;
 
-  @Field(() => [TagObject], { nullable: true })
+  @ApiPropertyOptional({
+    type: () => [TagObject],
+    description: 'Associated tags',
+  })
   tags?: TagObject[];
 
-  @Field(() => [ArtworkImage], { nullable: true })
+  @ApiPropertyOptional({
+    type: () => [ArtworkImage],
+    description: 'Artwork images',
+  })
   images?: ArtworkImage[];
 
-  @Field()
+  @ApiProperty({
+    example: '2024-01-01T12:00:00.000Z',
+    description: 'Creation timestamp',
+  })
   createdAt!: Date;
 
-  @Field()
+  @ApiProperty({
+    example: '2024-01-10T08:30:00.000Z',
+    description: 'Last update timestamp',
+  })
   updatedAt!: Date;
 }

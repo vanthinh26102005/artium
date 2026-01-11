@@ -1,13 +1,12 @@
-import { Field, InputType } from '@nestjs/graphql';
+import { ApiProperty, ApiPropertyOptional } from '@nestjs/swagger';
 import { IsOptional, IsString } from 'class-validator';
 
-@InputType()
 export class MoveFolderInput {
-  @Field()
+  @ApiProperty({ description: 'The ID of the folder to move', example: '123e4567-e89b-12d3-a456-426614174000' })
   @IsString()
   folderId!: string;
 
-  @Field({ nullable: true })
+  @ApiPropertyOptional({ description: 'The new parent folder ID (null to move to root)', example: '123e4567-e89b-12d3-a456-426614174001' })
   @IsOptional()
   @IsString()
   newParentId?: string;

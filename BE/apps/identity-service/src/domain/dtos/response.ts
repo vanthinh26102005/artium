@@ -1,40 +1,42 @@
-import { Field, ObjectType } from '@nestjs/graphql';
+import { ObjectType } from '@nestjs/graphql';
+import { ApiProperty } from '@nestjs/swagger';
 import { UserPayload } from './payload';
 
 @ObjectType()
 export class LoginResponse {
-  @Field()
+  @ApiProperty({ example: 'eyJhbGciOiJIUzI1NiIsInR5cCI6IkpXVCJ9...', description: 'JWT access token for authentication' })
   accessToken: string;
 
-  @Field()
+  @ApiProperty({ example: 'eyJhbGciOiJIUzI1NiIsInR5cCI6IkpXVCJ9...', description: 'JWT refresh token for renewing access token' })
   refreshToken: string;
 
-  @Field(() => UserPayload)
+  @ApiProperty({ type: () => UserPayload, description: 'User profile information' })
   user: UserPayload;
 }
 
 @ObjectType()
 export class RequestOtpResponse {
-  @Field()
+  @ApiProperty({ example: true, description: 'Whether the OTP was sent successfully' })
   success: boolean;
 
-  @Field()
+  @ApiProperty({ example: 'OTP đã được gửi đến email của bạn', description: 'Response message' })
   message: string;
 }
+
 @ObjectType()
 export class RequestPasswordResetResponse {
-  @Field()
+  @ApiProperty({ example: true, description: 'Whether the password reset request was successful' })
   success: boolean;
 
-  @Field()
+  @ApiProperty({ example: 'Email đặt lại mật khẩu đã được gửi', description: 'Response message' })
   message: string;
 }
 
 @ObjectType()
 export class VerifyPasswordResetResponse {
-  @Field()
-  success: boolean;
-
-  @Field({ description: 'Token tạm thời để xác nhận mật khẩu mới' })
+  @ApiProperty({ example: 'reset-token-abc123xyz', description: 'Temporary token to confirm new password' })
   resetToken: string;
+
+  @ApiProperty({ example: true, description: 'Whether the OTP verification was successful' })
+  success: boolean;
 }

@@ -40,11 +40,6 @@ import {
   CountArtworksByStatusQuery
 } from '../../../application';
 
-/**
- * Controller for artwork management operations
- * Handles REST API endpoints for creating, reading, updating, deleting artworks
- * Provides search, filtering, and status management functionalities
- */
 @ApiTags('artworks')
 @Controller('artworks')
 export class ArtworksController {
@@ -55,10 +50,6 @@ export class ArtworksController {
     private readonly queryBus: QueryBus,
   ) {}
 
-  /**
-   * Get a single artwork by ID
-   * Retrieves detailed information about a specific artwork
-   */
   @Get(':id')
   @ApiOperation({ 
     summary: 'Get artwork by ID',
@@ -82,7 +73,6 @@ export class ArtworksController {
     this.logger.log(`[ArtworksController] [ReqID: ${requestId}] - Getting artwork by ID: ${id}`);
 
     try {
-      // Input validation
       if (!id || id.trim() === '') {
         throw new BadRequestException('Artwork ID is required');
       }
@@ -101,7 +91,6 @@ export class ArtworksController {
       this.logger.log(`[ArtworksController] [ReqID: ${requestId}] - Artwork retrieved successfully: ${id}`);
       return result;
     } catch (error) {
-      // Re-throw known exceptions
       if (error instanceof BadRequestException || error instanceof NotFoundException) {
         throw error;
       }
@@ -115,10 +104,6 @@ export class ArtworksController {
     }
   }
 
-  /**
-   * Get a list of artworks with optional filtering and pagination
-   * Supports filtering by seller, status, price range and other parameters
-   */
   @Get()
   @ApiOperation({ 
     summary: 'List artworks',
@@ -170,7 +155,6 @@ export class ArtworksController {
     this.logger.log(`[ArtworksController] [ReqID: ${requestId}] - Listing artworks`, { options });
 
     try {
-      // Input validation for pagination and filters
       if (options) {
         if (options.skip !== undefined && (options.skip < 0 || !Number.isInteger(options.skip))) {
           throw new BadRequestException('Skip must be a non-negative integer');
@@ -180,12 +164,10 @@ export class ArtworksController {
           throw new BadRequestException('Take must be a positive integer not exceeding 100');
         }
 
-        // Validate status if provided
         if (options.status && !['available', 'sold', 'reserved', 'draft'].includes(options.status)) {
           throw new BadRequestException('Invalid status. Allowed values: available, sold, reserved, draft');
         }
 
-        // Validate prices if provided
         if (options.minPrice !== undefined && (options.minPrice < 0 || isNaN(Number(options.minPrice)))) {
           throw new BadRequestException('Min price must be a non-negative number');
         }
@@ -198,7 +180,6 @@ export class ArtworksController {
           throw new BadRequestException('Min price cannot be greater than max price');
         }
 
-        // Validate seller ID if provided
         if (options.sellerId && options.sellerId.length < 10) {
           throw new BadRequestException('Invalid seller ID format');
         }
@@ -212,7 +193,6 @@ export class ArtworksController {
       
       return result;
     } catch (error) {
-      // Re-throw known exceptions
       if (error instanceof BadRequestException) {
         throw error;
       }
@@ -226,10 +206,6 @@ export class ArtworksController {
     }
   }
 
-  /**
-   * Search artworks by query string
-   * Performs text search across artwork titles and descriptions
-   */
   @Get('search')
   @ApiOperation({ 
     summary: 'Search artworks',
@@ -274,7 +250,6 @@ export class ArtworksController {
     this.logger.log(`[ArtworksController] [ReqID: ${requestId}] - Searching artworks`, { sellerId, query });
 
     try {
-      // Input validation
       if (!sellerId || sellerId.trim() === '') {
         throw new BadRequestException('Seller ID is required');
       }
@@ -295,7 +270,6 @@ export class ArtworksController {
         throw new BadRequestException('Search query must be less than 100 characters');
       }
 
-      // Validate pagination parameters
       if (skip !== undefined && (skip < 0 || !Number.isInteger(skip))) {
         throw new BadRequestException('Skip must be a non-negative integer');
       }
@@ -314,7 +288,6 @@ export class ArtworksController {
       
       return result;
     } catch (error) {
-      // Re-throw known exceptions
       if (error instanceof BadRequestException) {
         throw error;
       }
@@ -329,10 +302,6 @@ export class ArtworksController {
     }
   }
 
-  /**
-   * Get artworks by tags
-   * Filters artworks by one or more tags
-   */
   @Get('by-tags')
   @ApiOperation({ 
     summary: 'Get artworks by tags',
@@ -390,7 +359,6 @@ export class ArtworksController {
     });
 
     try {
-      // Input validation
       if (!sellerId || sellerId.trim() === '') {
         throw new BadRequestException('Seller ID is required');
       }
@@ -407,7 +375,6 @@ export class ArtworksController {
         throw new BadRequestException('Maximum 50 tags can be specified at once');
       }
 
-      // Validate each tag ID
       for (const tagId of tagIds) {
         if (!tagId || tagId.trim() === '') {
           throw new BadRequestException('All tag IDs must be non-empty strings');
@@ -417,12 +384,10 @@ export class ArtworksController {
         }
       }
 
-      // Validate match parameter
       if (!['any', 'all'].includes(match)) {
         throw new BadRequestException('Match parameter must be either "any" or "all"');
       }
 
-      // Validate pagination parameters
       if (skip !== undefined && (skip < 0 || !Number.isInteger(skip))) {
         throw new BadRequestException('Skip must be a non-negative integer');
       }
@@ -444,7 +409,6 @@ export class ArtworksController {
       
       return result;
     } catch (error) {
-      // Re-throw known exceptions
       if (error instanceof BadRequestException) {
         throw error;
       }
@@ -460,10 +424,6 @@ export class ArtworksController {
     }
   }
 
-  /**
-   * Get artwork counts by status for a seller
-   * Returns counts of artworks grouped by their status
-   */
   @Get('counts/by-status')
   @ApiOperation({ 
     summary: 'Get artwork counts by status',
@@ -488,7 +448,6 @@ export class ArtworksController {
     this.logger.log(`[ArtworksController] [ReqID: ${requestId}] - Getting artwork counts by status`, { sellerId });
 
     try {
-      // Input validation
       if (!sellerId || sellerId.trim() === '') {
         throw new BadRequestException('Seller ID is required');
       }
@@ -502,11 +461,9 @@ export class ArtworksController {
       this.logger.log(`[ArtworksController] [ReqID: ${requestId}] - Status count retrieval completed`, {
         sellerId
       });
-      
-      // Return as JSON string for GraphQL compatibility
+
       return JSON.stringify(result);
     } catch (error) {
-      // Re-throw known exceptions
       if (error instanceof BadRequestException) {
         throw error;
       }
@@ -520,10 +477,6 @@ export class ArtworksController {
     }
   }
 
-  /**
-   * Get artworks by seller
-   * Retrieves all artworks for a specific seller
-   */
   @Get('seller/:sellerId')
   @ApiOperation({ 
     summary: 'Get artworks by seller',
@@ -565,7 +518,6 @@ export class ArtworksController {
     this.logger.log(`[ArtworksController] [ReqID: ${requestId}] - Getting artworks by seller`, { sellerId });
 
     try {
-      // Input validation
       if (!sellerId || sellerId.trim() === '') {
         throw new BadRequestException('Seller ID is required');
       }
@@ -574,7 +526,6 @@ export class ArtworksController {
         throw new BadRequestException('Invalid seller ID format');
       }
 
-      // Validate options
       if (options) {
         if (options.status && !['available', 'sold', 'reserved', 'draft'].includes(options.status)) {
           throw new BadRequestException('Invalid status. Allowed values: available, sold, reserved, draft');
@@ -599,7 +550,6 @@ export class ArtworksController {
       
       return result;
     } catch (error) {
-      // Re-throw known exceptions
       if (error instanceof BadRequestException) {
         throw error;
       }
@@ -613,10 +563,6 @@ export class ArtworksController {
     }
   }
 
-  /**
-   * Create a new artwork
-   * Creates a new artwork record with the provided details
-   */
   @Post()
   @ApiOperation({ 
     summary: 'Create artwork',
@@ -656,22 +602,18 @@ export class ArtworksController {
         throw new BadRequestException('Title is required');
       }
 
-      // Validate seller ID format
       if (input.sellerId.length < 10) {
         throw new BadRequestException('Invalid seller ID format');
       }
 
-      // Title validation
       if (input.title.length > 200) {
         throw new BadRequestException('Title must be less than 200 characters');
       }
 
-      // Description validation
       if (input.description && input.description.length > 2000) {
         throw new BadRequestException('Description must be less than 2000 characters');
       }
 
-      // Price validation
       if (input.price !== undefined) {
         if (isNaN(Number(input.price)) || Number(input.price) < 0) {
           throw new BadRequestException('Price must be a valid positive number');
@@ -681,7 +623,6 @@ export class ArtworksController {
         }
       }
 
-      // Status validation if provided
       if (input.status && !['available', 'sold', 'reserved', 'draft'].includes(input.status)) {
         throw new BadRequestException('Invalid status. Allowed values: available, sold, reserved, draft');
       }
@@ -695,7 +636,6 @@ export class ArtworksController {
       
       return result;
     } catch (error) {
-      // Re-throw known exceptions
       if (error instanceof BadRequestException) {
         throw error;
       }
@@ -710,10 +650,6 @@ export class ArtworksController {
     }
   }
 
-  /**
-   * Update an existing artwork
-   * Updates artwork details such as title, description, price, etc.
-   */
   @Put(':id')
   @ApiOperation({ 
     summary: 'Update artwork',
@@ -744,7 +680,6 @@ export class ArtworksController {
     this.logger.log(`[ArtworksController] [ReqID: ${requestId}] - Updating artwork`, { id });
 
     try {
-      // Input validation
       if (!id || id.trim() === '') {
         throw new BadRequestException('Artwork ID is required');
       }
@@ -757,7 +692,6 @@ export class ArtworksController {
         throw new BadRequestException('Update input is required');
       }
 
-      // Title validation if provided
       if (input.title !== undefined) {
         if (!input.title || input.title.trim() === '') {
           throw new BadRequestException('Title cannot be empty');
@@ -767,12 +701,10 @@ export class ArtworksController {
         }
       }
 
-      // Description validation if provided
       if (input.description !== undefined && input.description && input.description.length > 2000) {
         throw new BadRequestException('Description must be less than 2000 characters');
       }
 
-      // Price validation if provided
       if (input.price !== undefined) {
         if (isNaN(Number(input.price)) || Number(input.price) < 0) {
           throw new BadRequestException('Price must be a valid positive number');
@@ -782,7 +714,6 @@ export class ArtworksController {
         }
       }
 
-      // Status validation if provided
       if (input.status !== undefined && !['available', 'sold', 'reserved', 'draft'].includes(input.status)) {
         throw new BadRequestException('Invalid status. Allowed values: available, sold, reserved, draft');
       }
@@ -811,10 +742,6 @@ export class ArtworksController {
     }
   }
 
-  /**
-   * Delete an artwork
-   * Permanently removes an artwork from the system
-   */
   @Delete(':id')
   @HttpCode(HttpStatus.OK)
   @ApiOperation({ 
@@ -844,7 +771,6 @@ export class ArtworksController {
     this.logger.log(`[ArtworksController] [ReqID: ${requestId}] - Deleting artwork: ${id}`);
 
     try {
-      // Input validation
       if (!id || id.trim() === '') {
         throw new BadRequestException('Artwork ID is required');
       }
@@ -863,7 +789,6 @@ export class ArtworksController {
       this.logger.log(`[ArtworksController] [ReqID: ${requestId}] - Artwork deleted successfully: ${id}`);
       return { success: true };
     } catch (error) {
-      // Re-throw known exceptions
       if (error instanceof BadRequestException || error instanceof NotFoundException) {
         throw error;
       }
@@ -877,10 +802,6 @@ export class ArtworksController {
     }
   }
 
-  /**
-   * Mark artwork as sold
-   * Updates artwork status to sold and records sale information
-   */
   @Post(':id/mark-sold')
   @ApiOperation({ 
     summary: 'Mark artwork as sold',
@@ -923,7 +844,6 @@ export class ArtworksController {
     this.logger.log(`[ArtworksController] [ReqID: ${requestId}] - Marking artwork as sold`, { id, quantity });
 
     try {
-      // Input validation
       if (!id || id.trim() === '') {
         throw new BadRequestException('Artwork ID is required');
       }
@@ -951,7 +871,6 @@ export class ArtworksController {
       this.logger.log(`[ArtworksController] [ReqID: ${requestId}] - Artwork marked as sold successfully: ${id}`, { quantity });
       return result;
     } catch (error) {
-      // Re-throw known exceptions
       if (error instanceof BadRequestException || error instanceof NotFoundException) {
         throw error;
       }
@@ -966,10 +885,6 @@ export class ArtworksController {
     }
   }
 
-  /**
-   * Add images to an artwork
-   * Supports adding multiple images to an existing artwork with Cloudinary metadata
-   */
   @Post(':id/images')
   @ApiOperation({ 
     summary: 'Add images to artwork',
@@ -1004,7 +919,6 @@ export class ArtworksController {
         throw new BadRequestException('Images array is required and cannot be empty');
       }
 
-      // Basic image validation
       for (const image of body.images) {
         if (!image.publicId || !image.secureUrl) {
           throw new BadRequestException('Each image must have publicId and secureUrl');
@@ -1032,10 +946,6 @@ export class ArtworksController {
     }
   }
 
-  /**
-   * Remove images from an artwork
-   * Safely removes images and deletes them from Cloudinary storage
-   */
   @Delete(':id/images')
   @ApiOperation({ 
     summary: 'Remove images from artwork',
@@ -1091,10 +1001,6 @@ export class ArtworksController {
     }
   }
 
-  /**
-   * Update artwork images
-   * Replaces all artwork images with new set and cleans up old images from Cloudinary
-   */
   @Put(':id/images')
   @ApiOperation({ 
     summary: 'Update artwork images',
@@ -1129,7 +1035,6 @@ export class ArtworksController {
         throw new BadRequestException('Images array is required');
       }
 
-      // Basic image validation
       for (const image of body.images) {
         if (!image.publicId || !image.secureUrl) {
           throw new BadRequestException('Each image must have publicId and secureUrl');

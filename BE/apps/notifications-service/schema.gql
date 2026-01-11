@@ -79,7 +79,7 @@ type NotificationHistory {
   """Notification title"""
   title: String!
   triggerEvent: NotificationTriggerEvent!
-  userId: String!
+  userId: String
 }
 
 input NotificationHistoryOrderByInput {
@@ -127,6 +127,7 @@ enum NotificationTriggerEvent {
   RSVP_CONFIRMED
   SELLER_PROFILE_APPROVED
   USER_REGISTERED_WELCOME
+  USER_REGISTRATION_OTP
 }
 
 type Query {

@@ -1,15 +1,14 @@
-import { Field, InputType } from '@nestjs/graphql';
+import { ApiPropertyOptional } from '@nestjs/swagger';
 import { IsOptional, IsString } from 'class-validator';
 import { TagStatus } from '@app/common';
 
-@InputType()
 export class UpdateTagInput {
-  @Field({ nullable: true })
+  @ApiPropertyOptional({ description: 'The new name of the tag', example: 'Updated Tag Name' })
   @IsOptional()
   @IsString()
   name?: string;
 
-  @Field(() => String, { nullable: true })
+  @ApiPropertyOptional({ description: 'The new status of the tag', enum: TagStatus, example: 'INACTIVE' })
   @IsOptional()
   status?: TagStatus;
 }

@@ -2,10 +2,6 @@ import { Controller, Get, HttpCode, HttpStatus } from '@nestjs/common';
 import { ApiOperation, ApiResponse, ApiTags } from '@nestjs/swagger';
 import { Logger } from '@nestjs/common';
 
-/**
- * Health check controller for the Identity service
- * Provides endpoints for monitoring service health and status
- */
 @ApiTags('health')
 @Controller('health')
 export class HealthController {
@@ -13,10 +9,6 @@ export class HealthController {
 
   constructor() {}
 
-  /**
-   * Basic health check endpoint
-   * Returns the service status and basic information
-   */
   @Get()
   @HttpCode(HttpStatus.OK)
   @ApiOperation({ 
@@ -47,10 +39,6 @@ export class HealthController {
     };
   }
 
-  /**
-   * Detailed health check with service dependencies
-   * Returns comprehensive health information including database connectivity
-   */
   @Get('detailed')
   @HttpCode(HttpStatus.OK)
   @ApiOperation({ 
@@ -80,9 +68,7 @@ export class HealthController {
   })
   async detailedHealthCheck() {
     this.logger.debug('[HealthController] Detailed health check requested');
-    
-    // In a real implementation, you would check actual dependencies here
-    // For now, we'll return mock data
+
     return {
       status: 'healthy',
       service: 'identity-service',

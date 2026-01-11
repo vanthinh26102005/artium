@@ -1,19 +1,18 @@
-import { Field, InputType } from '@nestjs/graphql';
+import { ApiProperty, ApiPropertyOptional } from '@nestjs/swagger';
 import { IsNotEmpty, IsOptional, IsString } from 'class-validator';
 
-@InputType()
 export class CreateArtworkFolderInput {
-  @Field(() => String)
+  @ApiProperty({ description: 'The unique identifier of the seller', example: '123e4567-e89b-12d3-a456-426614174000' })
   @IsString()
   @IsNotEmpty()
   sellerId!: string;
 
-  @Field()
+  @ApiProperty({ description: 'The name of the folder', example: 'My Paintings' })
   @IsString()
   @IsNotEmpty()
   name!: string;
 
-  @Field({ nullable: true })
+  @ApiPropertyOptional({ description: 'The parent folder ID if this is a subfolder', example: '123e4567-e89b-12d3-a456-426614174001' })
   @IsOptional()
   @IsString()
   parentId?: string;

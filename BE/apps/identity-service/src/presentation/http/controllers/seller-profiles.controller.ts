@@ -17,7 +17,7 @@ import {
   UseGuards
 } from '@nestjs/common';
 import { CommandBus, QueryBus } from '@nestjs/cqrs';
-import { ApiBearerAuth, ApiBody, ApiOperation, ApiParam, ApiQuery, ApiResponse, ApiTags } from '@nestjs/swagger';
+import { ApiBearerAuth, ApiBody, ApiOperation, ApiParam, ApiQuery, ApiResponse, ApiTags, ApiUnauthorizedResponse } from '@nestjs/swagger';
 import { v4 as uuidv4 } from 'uuid';
 
 import {
@@ -62,10 +62,6 @@ export class SellerProfilesController {
     private readonly queryBus: QueryBus,
   ) { }
 
-  /**
-   * Get seller profile by ID
-   * Retrieves a seller profile by its unique profile ID
-   */
   @Get(':profileId')
   @ApiOperation({
     summary: 'Get seller profile by ID',
@@ -94,7 +90,6 @@ export class SellerProfilesController {
     this.logger.log(`[SellerProfilesController] [ReqID: ${requestId}] - Getting seller profile by ID: ${profileId}`);
 
     try {
-      // Input validation
       if (!profileId || profileId.trim() === '') {
         throw new BadRequestException('Profile ID is required');
       }
@@ -113,7 +108,6 @@ export class SellerProfilesController {
       this.logger.log(`[SellerProfilesController] [ReqID: ${requestId}] - Seller profile retrieved successfully: ${profileId}`);
       return profile;
     } catch (error) {
-      // Re-throw known exceptions
       if (error instanceof BadRequestException || error instanceof NotFoundException) {
         throw error;
       }
@@ -127,10 +121,6 @@ export class SellerProfilesController {
     }
   }
 
-  /**
-   * Get seller profile by user ID
-   * Retrieves a seller profile by its associated user ID
-   */
   @Get('user/:userId')
   @ApiOperation({
     summary: 'Get seller profile by user ID',
@@ -159,7 +149,6 @@ export class SellerProfilesController {
     this.logger.log(`[SellerProfilesController] [ReqID: ${requestId}] - Getting seller profile by user ID: ${userId}`);
 
     try {
-      // Input validation
       if (!userId || userId.trim() === '') {
         throw new BadRequestException('User ID is required');
       }
@@ -174,7 +163,6 @@ export class SellerProfilesController {
       this.logger.log(`[SellerProfilesController] [ReqID: ${requestId}] - Seller profile retrieved successfully for user: ${userId}`);
       return profile;
     } catch (error) {
-      // Re-throw known exceptions
       if (error instanceof BadRequestException || error instanceof NotFoundException) {
         throw error;
       }
@@ -188,10 +176,6 @@ export class SellerProfilesController {
     }
   }
 
-  /**
-   * Get seller profile by slug
-   * Retrieves a seller profile by its unique slug (for public profile pages)
-   */
   @Get('slug/:slug')
   @ApiOperation({
     summary: 'Get seller profile by slug',
@@ -220,7 +204,6 @@ export class SellerProfilesController {
     this.logger.log(`[SellerProfilesController] [ReqID: ${requestId}] - Getting seller profile by slug: ${slug}`);
 
     try {
-      // Input validation
       if (!slug || slug.trim() === '') {
         throw new BadRequestException('Slug is required');
       }
@@ -235,7 +218,6 @@ export class SellerProfilesController {
       this.logger.log(`[SellerProfilesController] [ReqID: ${requestId}] - Seller profile retrieved successfully for slug: ${slug}`);
       return profile;
     } catch (error) {
-      // Re-throw known exceptions
       if (error instanceof BadRequestException || error instanceof NotFoundException) {
         throw error;
       }
@@ -249,10 +231,6 @@ export class SellerProfilesController {
     }
   }
 
-  /**
-   * List seller profiles with filters and pagination
-   * Retrieves a paginated list of seller profiles with optional filters
-   */
   @Get()
   @ApiOperation({
     summary: 'List seller profiles',
@@ -293,7 +271,6 @@ export class SellerProfilesController {
     this.logger.log(`[SellerProfilesController] [ReqID: ${requestId}] - Listing seller profiles`);
 
     try {
-      // Parse and validate query parameters
       const skipNum = skip ? parseInt(skip, 10) : 0;
       const takeNum = take ? parseInt(take, 10) : 20;
 
@@ -327,7 +304,6 @@ export class SellerProfilesController {
       this.logger.log(`[SellerProfilesController] [ReqID: ${requestId}] - Seller profiles listed successfully`);
       return result;
     } catch (error) {
-      // Re-throw known exceptions
       if (error instanceof BadRequestException) {
         throw error;
       }
@@ -340,10 +316,6 @@ export class SellerProfilesController {
     }
   }
 
-  /**
-   * Get featured seller profiles
-   * Retrieves a list of featured seller profiles for homepage
-   */
   @Get('featured/list')
   @ApiOperation({
     summary: 'Get featured seller profiles',
@@ -373,7 +345,6 @@ export class SellerProfilesController {
       this.logger.log(`[SellerProfilesController] [ReqID: ${requestId}] - Featured seller profiles retrieved successfully`);
       return profiles;
     } catch (error) {
-      // Re-throw known exceptions
       if (error instanceof BadRequestException) {
         throw error;
       }
@@ -386,10 +357,6 @@ export class SellerProfilesController {
     }
   }
 
-  /**
-   * Create a new seller profile
-   * Creates a new seller profile for the authenticated user
-   */
   @Post()
   @UseGuards(JwtAuthGuard)
   @ApiBearerAuth()
@@ -410,10 +377,7 @@ export class SellerProfilesController {
     status: 400,
     description: 'Invalid input or user already has a seller profile'
   })
-  @ApiResponse({
-    status: 401,
-    description: 'Unauthorized'
-  })
+  @ApiUnauthorizedResponse({ description: 'Unauthorized - Invalid or missing JWT token' })
   async createSellerProfile(
     @Request() req: any,
     @Body() input: CreateSellerProfileInputType
@@ -423,7 +387,6 @@ export class SellerProfilesController {
     this.logger.log(`[SellerProfilesController] [ReqID: ${requestId}] - Creating seller profile for user: ${userId}`);
 
     try {
-      // Input validation
       if (!input) {
         throw new BadRequestException('Seller profile input is required');
       }
@@ -436,7 +399,6 @@ export class SellerProfilesController {
         throw new BadRequestException('Slug is required');
       }
 
-      // Slug format validation
       if (!/^[a-z0-9-]+$/.test(input.slug)) {
         throw new BadRequestException('Slug must contain only lowercase letters, numbers, and hyphens');
       }
@@ -464,7 +426,6 @@ export class SellerProfilesController {
         sellerProfile: result.sellerProfile
       };
     } catch (error) {
-      // Re-throw known exceptions
       if (error instanceof BadRequestException) {
         throw error;
       }
@@ -478,10 +439,6 @@ export class SellerProfilesController {
     }
   }
 
-  /**
-   * Update seller profile
-   * Updates an existing seller profile
-   */
   @Put(':profileId')
   @UseGuards(JwtAuthGuard)
   @ApiBearerAuth()
@@ -507,10 +464,7 @@ export class SellerProfilesController {
     status: 400,
     description: 'Invalid input'
   })
-  @ApiResponse({
-    status: 401,
-    description: 'Unauthorized'
-  })
+  @ApiUnauthorizedResponse({ description: 'Unauthorized - Invalid or missing JWT token' })
   @ApiResponse({
     status: 403,
     description: 'Forbidden - user does not own this profile'
@@ -529,7 +483,6 @@ export class SellerProfilesController {
     this.logger.log(`[SellerProfilesController] [ReqID: ${requestId}] - Updating seller profile: ${profileId}`);
 
     try {
-      // Input validation
       if (!profileId || profileId.trim() === '') {
         throw new BadRequestException('Profile ID is required');
       }
@@ -538,7 +491,6 @@ export class SellerProfilesController {
         throw new BadRequestException('Update input is required');
       }
 
-      // Slug format validation if provided
       if (input.slug && !/^[a-z0-9-]+$/.test(input.slug)) {
         throw new BadRequestException('Slug must contain only lowercase letters, numbers, and hyphens');
       }
@@ -555,7 +507,6 @@ export class SellerProfilesController {
         sellerProfile: result.sellerProfile
       };
     } catch (error) {
-      // Re-throw known exceptions
       if (error instanceof BadRequestException || error instanceof NotFoundException) {
         throw error;
       }
@@ -570,10 +521,6 @@ export class SellerProfilesController {
     }
   }
 
-  /**
-   * Delete seller profile
-   * Deletes an existing seller profile (soft delete by default)
-   */
   @Delete(':profileId')
   @UseGuards(JwtAuthGuard)
   @ApiBearerAuth()
@@ -602,10 +549,7 @@ export class SellerProfilesController {
     status: 400,
     description: 'Invalid profile ID'
   })
-  @ApiResponse({
-    status: 401,
-    description: 'Unauthorized'
-  })
+  @ApiUnauthorizedResponse({ description: 'Unauthorized - Invalid or missing JWT token' })
   @ApiResponse({
     status: 403,
     description: 'Forbidden - user does not own this profile'
@@ -624,7 +568,6 @@ export class SellerProfilesController {
     this.logger.log(`[SellerProfilesController] [ReqID: ${requestId}] - Deleting seller profile: ${profileId}`);
 
     try {
-      // Input validation
       if (!profileId || profileId.trim() === '') {
         throw new BadRequestException('Profile ID is required');
       }
@@ -639,7 +582,6 @@ export class SellerProfilesController {
 
       return result;
     } catch (error) {
-      // Re-throw known exceptions
       if (error instanceof BadRequestException || error instanceof NotFoundException) {
         throw error;
       }
@@ -654,10 +596,6 @@ export class SellerProfilesController {
     }
   }
 
-  /**
-   * Update verification status
-   * Updates the verification status of a seller profile (admin only)
-   */
   @Put(':profileId/verification')
   @UseGuards(JwtAuthGuard)
   @ApiBearerAuth()
@@ -683,10 +621,7 @@ export class SellerProfilesController {
     status: 400,
     description: 'Invalid input'
   })
-  @ApiResponse({
-    status: 401,
-    description: 'Unauthorized'
-  })
+  @ApiUnauthorizedResponse({ description: 'Unauthorized - Invalid or missing JWT token' })
   @ApiResponse({
     status: 403,
     description: 'Forbidden - admin access required'
@@ -705,7 +640,6 @@ export class SellerProfilesController {
     this.logger.log(`[SellerProfilesController] [ReqID: ${requestId}] - Updating verification status for profile: ${profileId}`);
 
     try {
-      // Input validation
       if (!profileId || profileId.trim() === '') {
         throw new BadRequestException('Profile ID is required');
       }
@@ -730,7 +664,6 @@ export class SellerProfilesController {
         sellerProfile: result.sellerProfile
       };
     } catch (error) {
-      // Re-throw known exceptions
       if (error instanceof BadRequestException || error instanceof NotFoundException) {
         throw error;
       }
@@ -745,10 +678,6 @@ export class SellerProfilesController {
     }
   }
 
-  /**
-   * Update profile visibility
-   * Updates the visibility settings of a seller profile
-   */
   @Put(':profileId/visibility')
   @UseGuards(JwtAuthGuard)
   @ApiBearerAuth()
@@ -774,10 +703,7 @@ export class SellerProfilesController {
     status: 400,
     description: 'Invalid input'
   })
-  @ApiResponse({
-    status: 401,
-    description: 'Unauthorized'
-  })
+  @ApiUnauthorizedResponse({ description: 'Unauthorized - Invalid or missing JWT token' })
   @ApiResponse({
     status: 403,
     description: 'Forbidden - user does not own this profile or is not admin'
@@ -793,11 +719,10 @@ export class SellerProfilesController {
   ): Promise<UpdateSellerProfileResponse> {
     const requestId = uuidv4();
     const userId = req.user.id;
-    const isAdmin = req.user.role === 'ADMIN'; // Adjust based on your auth implementation
+    const isAdmin = req.user.role === 'ADMIN';
     this.logger.log(`[SellerProfilesController] [ReqID: ${requestId}] - Updating profile visibility for: ${profileId}`);
 
     try {
-      // Input validation
       if (!profileId || profileId.trim() === '') {
         throw new BadRequestException('Profile ID is required');
       }
@@ -822,7 +747,6 @@ export class SellerProfilesController {
         sellerProfile: result.sellerProfile
       };
     } catch (error) {
-      // Re-throw known exceptions
       if (error instanceof BadRequestException || error instanceof NotFoundException) {
         throw error;
       }
@@ -837,10 +761,6 @@ export class SellerProfilesController {
     }
   }
 
-  /**
-   * Update payment onboarding status
-   * Updates the payment provider onboarding status (system/admin only)
-   */
   @Put(':profileId/payment-onboarding')
   @UseGuards(JwtAuthGuard)
   @ApiBearerAuth()
@@ -866,10 +786,7 @@ export class SellerProfilesController {
     status: 400,
     description: 'Invalid input'
   })
-  @ApiResponse({
-    status: 401,
-    description: 'Unauthorized'
-  })
+  @ApiUnauthorizedResponse({ description: 'Unauthorized - Invalid or missing JWT token' })
   @ApiResponse({
     status: 403,
     description: 'Forbidden - system/admin access required'
@@ -886,7 +803,6 @@ export class SellerProfilesController {
     this.logger.log(`[SellerProfilesController] [ReqID: ${requestId}] - Updating payment onboarding for profile: ${profileId}`);
 
     try {
-      // Input validation
       if (!profileId || profileId.trim() === '') {
         throw new BadRequestException('Profile ID is required');
       }
@@ -907,7 +823,6 @@ export class SellerProfilesController {
         sellerProfile: result.sellerProfile
       };
     } catch (error) {
-      // Re-throw known exceptions
       if (error instanceof BadRequestException || error instanceof NotFoundException) {
         throw error;
       }

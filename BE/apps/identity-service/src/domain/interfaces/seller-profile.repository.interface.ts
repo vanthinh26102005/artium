@@ -1,4 +1,4 @@
-import { IRepository } from "@app/common";
+import { IRepository, ProfileType } from "@app/common";
 import { EntityManager } from "typeorm";
 import { SellerProfile } from "../entities/seller_profiles.entity";
 import { CreateSellerProfileInput, UpdateSellerProfileInput } from "../dtos/seller-profile.input";
@@ -73,7 +73,7 @@ export interface ISellerProfileRepository extends IRepository<SellerProfile, str
 
   findWithFilters(
     filters: {
-      profileType?: string;
+      profileType?: ProfileType;
       isActive?: boolean;
       isVerified?: boolean;
       isFeatured?: boolean;

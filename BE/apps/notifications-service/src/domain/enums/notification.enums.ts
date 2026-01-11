@@ -1,23 +1,17 @@
-/**
- * Định nghĩa các kênh gửi thông báo để biết thông báo được gửi qua đâu.
- */
 export enum NotificationChannel {
   EMAIL = 'EMAIL',
-  PUSH = 'PUSH', // Mobile push notification
+  PUSH = 'PUSH',
   SMS = 'SMS',
-  IN_APP = 'IN_APP', // Thông báo trong ứng dụng (ví dụ: biểu tượng chuông)
-  WEBHOOK = 'WEBHOOK', // Gửi đến hệ thống bên thứ ba
+  IN_APP = 'IN_APP',
+  WEBHOOK = 'WEBHOOK',
 }
 
-/**
- * Các loại sự kiện nghiệp vụ (Business Events).
- */
 export enum NotificationTriggerEvent {
   // Identity Service
   USER_REGISTERED_WELCOME = 'USER_REGISTERED_WELCOME',
+  USER_REGISTRATION_OTP = 'USER_REGISTRATION_OTP',
   PASSWORD_RESET_REQUESTED = 'PASSWORD_RESET_REQUESTED',
 
-  // Seller Profile Service
   SELLER_PROFILE_APPROVED = 'SELLER_PROFILE_APPROVED',
 
   // Orders & Checkout Service
@@ -43,9 +37,9 @@ export enum NotificationTriggerEvent {
 }
 
 export enum NotificationStatus {
-  PENDING = 'PENDING',    // Đang chờ trong hàng đợi để gửi
-  SENT = 'SENT',          // Đã gửi thành công từ service
-  DELIVERED = 'DELIVERED',  // Nhà cung cấp (ví dụ: SendGrid, FCM) xác nhận đã giao
-  READ = 'READ',          // Người dùng đã đọc (chủ yếu cho IN_APP và EMAIL có tracking pixel)
-  FAILED = 'FAILED',        // Gửi thất bại
+  PENDING = 'PENDING',
+  SENT = 'SENT',
+  DELIVERED = 'DELIVERED',
+  READ = 'READ',
+  FAILED = 'FAILED', 
 }

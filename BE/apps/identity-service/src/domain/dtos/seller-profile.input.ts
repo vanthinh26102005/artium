@@ -1,13 +1,12 @@
 import { ProfileType } from "@app/common";
-import { Field, InputType } from '@nestjs/graphql';
+import { ApiProperty } from "@nestjs/swagger";
 import { IsBoolean, IsEnum, IsNotEmpty, IsNumber, IsOptional, IsString, IsUrl, MaxLength, Min } from 'class-validator';
 import { SellerProfile } from "../entities/seller_profiles.entity";
-import { BusinessAddress } from "./bussiness-addess.object";
 import { BusinessAddressInput } from "./input";
 
 export type CreateSellerProfileInput = Omit<
   SellerProfile,
-  | "profileId"
+  | "id"
   | "createdAt"
   | "updatedAt"
   | "artworkCount"
@@ -23,7 +22,7 @@ export type CreateSellerProfileInput = Omit<
 export type UpdateSellerProfileInput = Partial<
   Omit<
     SellerProfile,
-    | "profileId"
+    | "id"
     | "userId"
     | "createdAt"
     | "updatedAt"
@@ -38,308 +37,247 @@ export type UpdateSellerProfileInput = Partial<
   >
 >;
 
-@InputType()
 export class CreateSellerProfileInputType {
-  @Field(() => ProfileType)
+  @ApiProperty({ enum: ProfileType, example: ProfileType.INDIVIDUAL, description: 'Type of seller profile (INDIVIDUAL, BUSINESS, ARTIST, etc.)' })
   @IsEnum(ProfileType)
   @IsNotEmpty()
   profileType: ProfileType;
 
-  @Field()
+  @ApiProperty({ example: 'Artisan Gallery', description: 'Display name for the seller profile', maxLength: 255 })
   @IsString()
   @IsNotEmpty()
   @MaxLength(255)
   displayName: string;
 
-  @Field()
+  @ApiProperty({ example: 'artisan-gallery', description: 'URL-friendly slug (lowercase letters, numbers, and hyphens only)', maxLength: 255 })
   @IsString()
   @IsNotEmpty()
   @MaxLength(255)
   slug: string;
 
-  @Field({ nullable: true })
+  @ApiProperty({ example: 'Contemporary artist specializing in abstract paintings and modern art', required: false, description: 'Biography or description of the seller' })
   @IsString()
   @IsOptional()
   bio?: string;
 
-  @Field({ nullable: true })
+  @ApiProperty({ example: 'https://example.com/profile.jpg', required: false, description: 'URL to profile image' })
   @IsUrl()
   @IsOptional()
   profileImageUrl?: string;
 
-  @Field({ nullable: true })
-  @IsUrl()
-  @IsOptional()
-  coverImageUrl?: string;
-
-  @Field({ nullable: true })
-  @IsUrl()
-  @IsOptional()
-  websiteUrl?: string;
-
-  @Field({ nullable: true })
-  @IsString()
-  @IsOptional()
-  @MaxLength(255)
-  location?: string;
-
-  @Field({ nullable: true })
-  @IsUrl()
-  @IsOptional()
-  instagramUrl?: string;
-
-  @Field({ nullable: true })
-  @IsUrl()
-  @IsOptional()
-  facebookUrl?: string;
-
-  @Field({ nullable: true })
-  @IsUrl()
-  @IsOptional()
-  twitterUrl?: string;
-
-  @Field({ nullable: true })
-  @IsUrl()
-  @IsOptional()
-  linkedinUrl?: string;
-
-  @Field({ nullable: true })
-  @IsString()
-  @IsOptional()
-  @MaxLength(255)
-  businessRegistration?: string;
-
-  @Field({ nullable: true })
-  @IsString()
-  @IsOptional()
-  @MaxLength(255)
-  taxId?: string;
-
-  @Field({ nullable: true })
-  @IsString()
-  @IsOptional()
-  @MaxLength(50)
-  businessPhone?: string;
-
-  @Field(() => BusinessAddressInput, { nullable: true })
+  @ApiProperty({ type: () => BusinessAddressInput, required: false, description: 'Business address information' })
   @IsOptional()
   businessAddress?: BusinessAddressInput | null;
 
-  // SEO fields
-  @Field({ nullable: true })
+  @ApiProperty({ example: 'Contemporary art gallery specializing in abstract and modern pieces', required: false, description: 'SEO meta description', maxLength: 500 })
   @IsString()
   @IsOptional()
   @MaxLength(500)
   metaDescription?: string;
 
-  @Field(() => [String], { nullable: true })
+  @ApiProperty({ type: [String], example: ['tag-uuid-1', 'tag-uuid-2', 'tag-uuid-3'], required: false, description: 'Array of Tag IDs from artwork-service Tag table' })
   @IsOptional()
-  tags?: string[];
+  tagIds?: string[];
 }
 
-@InputType()
 export class UpdateSellerProfileInputType {
-  @Field(() => ProfileType, { nullable: true })
+  @ApiProperty({ enum: ProfileType, example: ProfileType.INDIVIDUAL, required: false, description: 'Type of seller profile' })
   @IsEnum(ProfileType)
   @IsOptional()
   profileType?: ProfileType;
 
-  @Field({ nullable: true })
+  @ApiProperty({ example: 'Updated Gallery Name', required: false, description: 'Display name for the seller profile', maxLength: 255 })
   @IsString()
   @IsOptional()
   @MaxLength(255)
   displayName?: string;
 
-  @Field({ nullable: true })
+  @ApiProperty({ example: 'updated-gallery-name', required: false, description: 'URL-friendly slug', maxLength: 255 })
   @IsString()
   @IsOptional()
   @MaxLength(255)
   slug?: string;
 
-  @Field({ nullable: true })
+  @ApiProperty({ example: 'Updated biography with more details about the artist and their work', required: false, description: 'Biography or description' })
   @IsString()
   @IsOptional()
   bio?: string;
 
-  @Field({ nullable: true })
+  @ApiProperty({ example: 'https://example.com/new-profile.jpg', required: false, description: 'URL to profile image' })
   @IsUrl()
   @IsOptional()
   profileImageUrl?: string;
 
-  @Field({ nullable: true })
+  @ApiProperty({ example: 'https://example.com/cover.jpg', required: false, description: 'URL to cover image' })
   @IsUrl()
   @IsOptional()
   coverImageUrl?: string;
 
-  @Field({ nullable: true })
+  @ApiProperty({ example: 'https://my-art-website.com', required: false, description: 'Personal website URL' })
   @IsUrl()
   @IsOptional()
   websiteUrl?: string;
 
-  @Field({ nullable: true })
+  @ApiProperty({ example: 'Ho Chi Minh City, Vietnam', required: false, description: 'Location of the seller', maxLength: 255 })
   @IsString()
   @IsOptional()
   @MaxLength(255)
   location?: string;
 
-  @Field({ nullable: true })
+  @ApiProperty({ example: 'https://instagram.com/artisan_gallery', required: false, description: 'Instagram profile URL' })
   @IsUrl()
   @IsOptional()
   instagramUrl?: string;
 
-  @Field({ nullable: true })
+  @ApiProperty({ example: 'https://facebook.com/artisan.gallery', required: false, description: 'Facebook page URL' })
   @IsUrl()
   @IsOptional()
   facebookUrl?: string;
 
-  @Field({ nullable: true })
+  @ApiProperty({ example: 'https://twitter.com/artisan_gallery', required: false, description: 'Twitter profile URL' })
   @IsUrl()
   @IsOptional()
   twitterUrl?: string;
 
-  @Field({ nullable: true })
+  @ApiProperty({ example: 'https://linkedin.com/in/artisan-gallery', required: false, description: 'LinkedIn profile URL' })
   @IsUrl()
   @IsOptional()
   linkedinUrl?: string;
 
-  @Field({ nullable: true })
+  @ApiProperty({ example: '0123456789', required: false, description: 'Business registration number', maxLength: 255 })
   @IsString()
   @IsOptional()
   @MaxLength(255)
   businessRegistration?: string;
 
-  @Field({ nullable: true })
+  @ApiProperty({ example: '0123456789-001', required: false, description: 'Tax identification number', maxLength: 255 })
   @IsString()
   @IsOptional()
   @MaxLength(255)
   taxId?: string;
 
-  @Field({ nullable: true })
+  @ApiProperty({ example: '+84123456789', required: false, description: 'Business phone number', maxLength: 50 })
   @IsString()
   @IsOptional()
   @MaxLength(50)
   businessPhone?: string;
 
-  @Field(() => BusinessAddressInput, { nullable: true })
+  @ApiProperty({ type: () => BusinessAddressInput, required: false, description: 'Business address information' })
   @IsOptional()
   businessAddress?: BusinessAddressInput | null;
 
-  @Field({ nullable: true })
+  @ApiProperty({ example: true, required: false, description: 'Whether the profile is active' })
   @IsBoolean()
   @IsOptional()
   isActive?: boolean;
 
-  @Field({ nullable: true })
+  @ApiProperty({ example: 'Professional art gallery in Ho Chi Minh City', required: false, description: 'SEO meta description', maxLength: 500 })
   @IsString()
   @IsOptional()
   @MaxLength(500)
   metaDescription?: string;
 
-  @Field(() => [String], { nullable: true })
+  @ApiProperty({ type: [String], example: ['tag-uuid-4', 'tag-uuid-5', 'tag-uuid-6'], required: false, description: 'Array of Tag IDs from artwork-service Tag table' })
   @IsOptional()
-  tags?: string[];
+  tagIds?: string[];
 }
 
-@InputType()
 export class UpdatePaymentOnboardingInput {
-  @Field({ nullable: true })
+  @ApiProperty({ example: 'acct_1234567890', required: false, description: 'Stripe connected account ID' })
   @IsString()
   @IsOptional()
   stripeAccountId?: string;
 
-  @Field({ nullable: true })
+  @ApiProperty({ example: true, required: false, description: 'Whether Stripe onboarding is completed' })
   @IsBoolean()
   @IsOptional()
   stripeOnboardingComplete?: boolean;
 
-  @Field({ nullable: true })
+  @ApiProperty({ example: 'MERCHANT123456', required: false, description: 'PayPal merchant ID' })
   @IsString()
   @IsOptional()
   paypalMerchantId?: string;
 
-  @Field({ nullable: true })
+  @ApiProperty({ example: false, required: false, description: 'Whether PayPal onboarding is completed' })
   @IsBoolean()
   @IsOptional()
   paypalOnboardingComplete?: boolean;
 }
 
-@InputType()
 export class UpdateVerificationStatusInput {
-  @Field()
+  @ApiProperty({ example: true, description: 'Whether the seller profile is verified by admin' })
   @IsBoolean()
   @IsNotEmpty()
   isVerified: boolean;
 
-  @Field({ nullable: true })
+  @ApiProperty({ example: 'Verified after reviewing business documents and portfolio', required: false, description: 'Admin notes about the verification', maxLength: 500 })
   @IsString()
   @IsOptional()
   @MaxLength(500)
   verificationNotes?: string;
 }
 
-@InputType()
 export class UpdateProfileVisibilityInput {
-  @Field()
+  @ApiProperty({ example: true, description: 'Whether the profile is active and visible to public' })
   @IsBoolean()
   @IsNotEmpty()
   isActive: boolean;
 
-  @Field({ nullable: true })
+  @ApiProperty({ example: false, required: false, description: 'Whether the profile is featured on homepage (admin only)' })
   @IsBoolean()
   @IsOptional()
   isFeatured?: boolean;
 }
 
-@InputType()
 export class ListSellerProfilesInput {
-  @Field(() => ProfileType, { nullable: true })
+  @ApiProperty({ enum: ProfileType, example: ProfileType.INDIVIDUAL, required: false, description: 'Filter by profile type' })
   @IsEnum(ProfileType)
   @IsOptional()
   profileType?: ProfileType;
 
-  @Field({ nullable: true })
+  @ApiProperty({ example: true, required: false, description: 'Filter by active status' })
   @IsBoolean()
   @IsOptional()
   isActive?: boolean;
 
-  @Field({ nullable: true })
+  @ApiProperty({ example: true, required: false, description: 'Filter by verified status' })
   @IsBoolean()
   @IsOptional()
   isVerified?: boolean;
 
-  @Field({ nullable: true })
+  @ApiProperty({ example: false, required: false, description: 'Filter by featured status' })
   @IsBoolean()
   @IsOptional()
   isFeatured?: boolean;
 
-  @Field({ nullable: true })
+  @ApiProperty({ example: 'Ho Chi Minh City', required: false, description: 'Filter by location' })
   @IsString()
   @IsOptional()
   location?: string;
 
-  @Field({ nullable: true })
+  @ApiProperty({ example: 'contemporary art', required: false, description: 'Search query for display name and bio' })
   @IsString()
   @IsOptional()
   searchQuery?: string;
 
-  @Field({ nullable: true, defaultValue: 0 })
+  @ApiProperty({ example: 0, required: false, default: 0, description: 'Number of records to skip for pagination' })
   @IsNumber()
   @Min(0)
   @IsOptional()
   skip?: number;
 
-  @Field({ nullable: true, defaultValue: 20 })
+  @ApiProperty({ example: 20, required: false, default: 20, description: 'Number of records to return (max 100)' })
   @IsNumber()
   @Min(1)
   @IsOptional()
   take?: number;
 
-  @Field({ nullable: true, defaultValue: 'createdAt' })
+  @ApiProperty({ example: 'createdAt', required: false, default: 'createdAt', description: 'Field to sort by' })
   @IsString()
   @IsOptional()
   sortBy?: string;
 
-  @Field({ nullable: true, defaultValue: 'DESC' })
+  @ApiProperty({ example: 'DESC', required: false, default: 'DESC', description: 'Sort order (ASC or DESC)', enum: ['ASC', 'DESC'] })
   @IsString()
   @IsOptional()
   sortOrder?: 'ASC' | 'DESC';

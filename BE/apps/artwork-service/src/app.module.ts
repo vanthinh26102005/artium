@@ -1,16 +1,14 @@
-import { ApolloDriver, ApolloDriverConfig } from '@nestjs/apollo';
+import { ITransactionService, TransactionService } from '@app/common';
 import { Module, OnApplicationBootstrap } from '@nestjs/common';
 import { ConfigModule, ConfigService } from '@nestjs/config';
 import { CqrsModule } from '@nestjs/cqrs';
-import { GraphQLModule } from '@nestjs/graphql';
 import { TypeOrmModule } from '@nestjs/typeorm';
-import { ITransactionService, TransactionService } from '@app/common';
 import { OutboxEntity, OutboxModule } from 'libs/outbox';
-import { join } from 'path';
 
 import {
   Artwork,
   ArtworkFolder,
+  GcsStorageService,
   IArtworkFolderRepository,
   IArtworkRepository,
   ITagRepository,
@@ -23,8 +21,7 @@ import {
   TagRepository,
 } from './infrastructure';
 
-import { ArtworksController, HealthController, TagsResolver } from './presentation';
-import { ArtworksResolver } from './presentation/graphql/artworks.resolver';
+import { ArtworkFoldersController, ArtworksController, HealthController, TagsController, UploadController } from './presentation';
 
 import {
   CountArtworksByStatusHandler,
@@ -99,12 +96,16 @@ export const Repositories = [
 
 export const Services = [
   { provide: ITransactionService, useClass: TransactionService },
+  GcsStorageService,
 ];
 
 
 export const Controllers = [
   HealthController,
-  ArtworksController,  
+  ArtworksController,
+  ArtworkFoldersController,
+  TagsController,
+  UploadController,
 ];
 
 @Module({

@@ -1,22 +1,21 @@
-import { ObjectType, Field } from '@nestjs/graphql';
+import { ApiProperty } from '@nestjs/swagger';
 
-@ObjectType()
 export class BusinessAddress {
-  @Field({ nullable: true })
+  @ApiProperty({ example: '123 Main Street', required: false, description: 'Address line 1' })
   line1?: string;
 
-  @Field({ nullable: true })
+  @ApiProperty({ example: 'Suite 456', required: false, description: 'Address line 2' })
   line2?: string;
 
-  @Field({ nullable: true })
+  @ApiProperty({ example: 'Ho Chi Minh City', required: false, description: 'City name' })
   city?: string;
 
-  @Field({ nullable: true })
+  @ApiProperty({ example: 'Ho Chi Minh', required: false, description: 'State or province' })
   state?: string;
 
-  @Field({ nullable: true })
+  @ApiProperty({ example: '700000', required: false, description: 'Postal or ZIP code' })
   postalCode?: string;
 
-  @Field({ nullable: true })
+  @ApiProperty({ example: 'Vietnam', required: false, description: 'Country name' })
   country?: string;
 }

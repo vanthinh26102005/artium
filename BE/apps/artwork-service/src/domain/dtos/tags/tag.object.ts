@@ -1,17 +1,28 @@
-import { extend, Field, ID, ObjectType } from '@nestjs/graphql';
+import { ApiProperty, ApiPropertyOptional } from '@nestjs/swagger';
 import { AbstractEntity, TagStatus } from '@app/common';
 
-@ObjectType('Tag')
 export class TagObject extends AbstractEntity {
-  @Field(() => ID)
+  @ApiProperty({
+    example: 'tag-uuid-123',
+    description: 'Unique identifier of the tag',
+  })
   id!: string;
 
-  @Field()
+  @ApiProperty({
+    example: 'Abstract',
+    description: 'Tag name',
+  })
   name!: string;
 
-  @Field(() => String)
+  @ApiProperty({
+    enum: TagStatus,
+    example: TagStatus.CUSTOM,
+  })
   status!: TagStatus;
 
-  @Field({ nullable: true })
+  @ApiPropertyOptional({
+    example: 'seller-uuid-456',
+    description: 'Seller ID associated with the tag (optional)',
+  })
   sellerId?: string;
 }

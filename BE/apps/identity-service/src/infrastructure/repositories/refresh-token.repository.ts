@@ -25,8 +25,6 @@ export class RefreshTokenRepository implements IRefreshTokenRepository {
     });
   }
 
-  // ------- WRITE methods -------
-  
   async save(
     refreshToken: RefreshToken,
     manager?: EntityManager,

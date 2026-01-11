@@ -37,7 +37,7 @@ export class RequestPasswordResetHandler implements ICommandHandler<RequestPassw
                 eventType: RoutingKey.SEND_TRANSACTIONAL_EMAIL,
                 payload: {
                     to: email,
-                    subject: '[MedPlusApp] Yêu cầu đặt lại mật khẩu',
+                    subject: '[Artium] Yêu cầu đặt lại mật khẩu',
                     template: 'password-reset',
                     context: { otp },
                     history: {

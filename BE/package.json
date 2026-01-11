@@ -11,7 +11,6 @@
     "libs/*"
   ],
   "scripts": {
-    "//": "--- CHẤT LƯỢNG MÃ NGUỒN & KIỂM THỬ ---",
     "dev:artwork": "nest start artwork-service --webpack --webpackPath webpack-hmr.config.js --watch",
     "dev:community": "nest start community-service --webpack --webpackPath webpack-hmr.config.js --watch",
     "dev:crm": "nest start crm-service --webpack --webpackPath webpack-hmr.config.js --watch",
@@ -49,6 +48,7 @@
     "@apollo/subgraph": "^2.11.2",
     "@as-integrations/express5": "^1.1.2",
     "@golevelup/nestjs-rabbitmq": "^6.0.2",
+    "@google-cloud/storage": "^7.18.0",
     "@nestjs-modules/mailer": "^2.0.2",
     "@nestjs/apollo": "^13.2.1",
     "@nestjs/axios": "^4.0.1",
@@ -98,7 +98,7 @@
     "@swc/cli": "^0.7.8",
     "@swc/core": "^1.13.5",
     "@types/bcryptjs": "^3.0.0",
-    "@types/express": "^5.0.3",
+    "@types/express": "^5.0.6",
     "@types/jest": "^30.0.0",
     "@types/multer": "^2.0.0",
     "@types/node": "^24.6.2",
