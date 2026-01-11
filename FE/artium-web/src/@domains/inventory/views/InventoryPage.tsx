@@ -2,38 +2,23 @@
 import { useEffect, useMemo, useState } from "react";
 
 // next
-import Link from "next/link";
-
-// third-party
-import { EyeOff, Folder, MoreHorizontal, Pencil, Plus, Trash2 } from "lucide-react";
+import { Plus } from "lucide-react";
 
 // internal - components
 import { Metadata } from "@/components/SEO/Metadata";
 
 // @shared - components
 import { Button } from "@shared/components/ui/button";
-import {
-  DropdownMenu,
-  DropdownMenuContent,
-  DropdownMenuItem,
-  DropdownMenuTrigger,
-} from "@shared/components/ui/dropdown-menu";
 
 // @domains - inventory
 import { InventoryArtistGrid } from "@domains/inventory/components/InventoryArtistGrid";
 import { InventoryArtistList } from "@domains/inventory/components/InventoryArtistList";
 import { InventoryArtworkGrid } from "@domains/inventory/components/InventoryArtworkGrid";
 import { InventoryArtworkList } from "@domains/inventory/components/InventoryArtworkList";
-import { InventoryToast } from "@domains/inventory/components/InventoryToast";
+import { InventoryFolderGrid } from "@domains/inventory/components/InventoryFolderGrid";
+import { InventoryPageModals } from "@domains/inventory/components/InventoryPageModals";
 import { Pagination } from "@domains/inventory/components/Pagination";
 import { InventoryToolbar } from "@domains/inventory/components/InventoryToolbar";
-import { CreateFolderModal } from "@domains/inventory/components/modals/CreateFolderModal";
-import { ConfirmDeleteModal } from "@domains/inventory/components/modals/ConfirmDeleteModal";
-import { DeleteFolderModal } from "@domains/inventory/components/modals/DeleteFolderModal";
-import { HideFolderModal } from "@domains/inventory/components/modals/HideFolderModal";
-import { InventoryExportModal } from "@domains/inventory/components/modals/InventoryExportModal";
-import { MoveArtworkModal } from "@domains/inventory/components/modals/MoveArtworkModal";
-import { RenameFolderModal } from "@domains/inventory/components/modals/RenameFolderModal";
 import { UploadArtworkMenu } from "@domains/inventory/components/menus/UploadArtworkMenu";
 import { useDebounce } from "@domains/inventory/hooks/useDebounce";
 import { useInventoryPagination } from "@domains/inventory/hooks/useInventoryPagination";
@@ -63,6 +48,7 @@ export const InventoryPage = () => {
   const [hideFolderTarget, setHideFolderTarget] =
     useState<InventoryFolder | null>(null);
   const [toastMessage, setToastMessage] = useState<string | null>(null);
+
   const viewMode = useInventoryUiStore((state) => state.viewMode);
   const setViewMode = useInventoryUiStore((state) => state.setViewMode);
   const activeTab = useInventoryUiStore((state) => state.activeTab);
@@ -94,10 +80,12 @@ export const InventoryPage = () => {
 
     return counts;
   }, [artworks]);
+
   const rootArtworks = useMemo(
     () => artworks.filter((artwork) => !artwork.folderId),
     [artworks],
   );
+
   const foldersWithCounts = useMemo<FolderWithCount[]>(
     () =>
       folders.map((folder) => ({
@@ -106,8 +94,10 @@ export const InventoryPage = () => {
       })),
     [folders, folderCounts],
   );
+
   const debouncedSearchName = useDebounce(searchName, 400);
   const normalizedSearchName = debouncedSearchName.trim().toLowerCase();
+
   const filteredArtworks = useMemo(() => {
     if (!normalizedSearchName) {
       return rootArtworks;
@@ -119,6 +109,7 @@ export const InventoryPage = () => {
         artwork.creatorName.toLowerCase().includes(normalizedSearchName),
     );
   }, [normalizedSearchName, rootArtworks]);
+
   const filteredArtists = useMemo(() => {
     if (!normalizedSearchName) {
       return mockInventoryArtists;
@@ -128,6 +119,7 @@ export const InventoryPage = () => {
       artist.name.toLowerCase().includes(normalizedSearchName),
     );
   }, [normalizedSearchName]);
+
   const {
     page,
     pageSize,
@@ -138,6 +130,7 @@ export const InventoryPage = () => {
     setPage,
     setPageSize,
   } = useInventoryPagination(filteredArtworks, 20, 1);
+
   const idsOnPage = useMemo(
     () => pageItems.map((artwork) => artwork.id),
     [pageItems],
@@ -302,11 +295,14 @@ export const InventoryPage = () => {
   return (
     <>
       <Metadata title="Inventory | Artium" />
+
       <div className="min-h-screen -mx-6 -my-4 sm:-mx-8 lg:-mx-12">
+        {/* header */}
         <div className="flex items-center justify-between gap-4 px-4 pb-4 pt-4 sm:px-6 lg:px-8">
           <h1 className="text-2xl font-semibold leading-[120%] text-slate-900">
             Inventory
           </h1>
+
           <div className="flex items-center gap-2">
             <Button
               variant="outline"
@@ -319,6 +315,8 @@ export const InventoryPage = () => {
             <UploadArtworkMenu onClick={handleUploadArtwork} />
           </div>
         </div>
+
+        {/* content */}
         <div className="mx-4 rounded-3xl border border-black/10 bg-white shadow-sm sm:mx-6 lg:mx-8">
           <div className="sticky top-20 z-40 rounded-t-3xl border-b border-black/10 bg-white px-6 py-5">
             <InventoryToolbar
@@ -332,9 +330,11 @@ export const InventoryPage = () => {
               onOpenExport={handleOpenExportModal}
             />
           </div>
+
           <div className="px-6 pb-6">
             {activeTab === "artists" ? (
               <>
+                {/* artists view */}
                 {isLoading ? (
                   <div className="mt-4 rounded-2xl border border-black/10 bg-white py-10 text-center text-sm text-slate-500">
                     Loading...
@@ -348,6 +348,7 @@ export const InventoryPage = () => {
                     <InventoryArtistGrid artists={filteredArtists} />
                   </div>
                 )}
+
                 <div className="mt-4">
                   <Pagination
                     page={1}
@@ -361,97 +362,42 @@ export const InventoryPage = () => {
               </>
             ) : (
               <>
+                {/* artworks view */}
                 {viewMode === "grid" && foldersWithCounts.length > 0 ? (
-              <div className="mb-4 mt-4 grid grid-cols-2 gap-4 lg:grid-cols-5">
-                {foldersWithCounts.map((folder) => (
-                  <div
-                    key={folder.id}
-                    className="group relative flex h-full flex-col overflow-hidden rounded-2xl border border-black/10 bg-white transition-shadow hover:shadow-lg"
-                  >
-                    <div className="absolute right-3 top-3 z-10">
-                      <DropdownMenu>
-                        <DropdownMenuTrigger asChild>
-                          <button
-                            type="button"
-                            className="inline-flex h-8 w-8 items-center justify-center rounded-full border border-black/10 bg-white text-slate-600 shadow-sm transition hover:bg-slate-50"
-                            aria-label="Folder actions"
-                          >
-                            <MoreHorizontal className="h-4 w-4" />
-                          </button>
-                        </DropdownMenuTrigger>
-                        <DropdownMenuContent
-                          align="end"
-                          className="w-56 rounded-2xl border-black/10 bg-white p-2 shadow-lg"
-                        >
-                          <DropdownMenuItem
-                            onSelect={() => handleOpenRenameFolder(folder)}
-                            className="gap-2 px-3 py-2 text-sm font-semibold text-slate-900"
-                          >
-                            <Pencil className="h-4 w-4 text-slate-600" />
-                            Rename
-                          </DropdownMenuItem>
-                          <DropdownMenuItem
-                            onSelect={() => handleOpenDeleteFolder(folder)}
-                            className="gap-2 px-3 py-2 text-sm font-semibold text-rose-600"
-                          >
-                            <Trash2 className="h-4 w-4 text-rose-500" />
-                            Delete folder
-                          </DropdownMenuItem>
-                          <DropdownMenuItem
-                            onSelect={() => handleOpenHideFolder(folder)}
-                            className="gap-2 px-3 py-2 text-sm font-semibold text-slate-900"
-                          >
-                            <EyeOff className="h-4 w-4 text-slate-600" />
-                            Hide folder on profile
-                          </DropdownMenuItem>
-                        </DropdownMenuContent>
-                      </DropdownMenu>
-                    </div>
-                    <Link
-                      href={`/inventory/folder/${folder.id}`}
-                      className="flex h-full flex-col"
-                    >
-                      <div className="flex h-[150px] items-center justify-center bg-[#F5F5F5]">
-                        <Folder className="h-8 w-8 text-slate-400" />
-                      </div>
-                      <div className="flex min-h-[100px] flex-1 flex-col gap-1 px-3 pb-3 pt-3">
-                        <p className="text-sm font-medium text-slate-900">
-                          {folder.name}
-                        </p>
-                        <p className="text-xs text-[#898788]">
-                          {folder.itemCount} items
-                        </p>
-                      </div>
-                    </Link>
+                  <InventoryFolderGrid
+                    folders={foldersWithCounts}
+                    onRename={handleOpenRenameFolder}
+                    onDelete={handleOpenDeleteFolder}
+                    onHide={handleOpenHideFolder}
+                  />
+                ) : null}
+
+                {isLoading ? (
+                  <div className="rounded-2xl border border-black/10 bg-white py-10 text-center text-sm text-slate-500">
+                    Loading...
                   </div>
-                ))}
-              </div>
-            ) : null}
-            {isLoading ? (
-              <div className="rounded-2xl border border-black/10 bg-white py-10 text-center text-sm text-slate-500">
-                Loading...
-              </div>
-            ) : viewMode === "grid" ? (
-              <InventoryArtworkGrid
-                artworks={pageItems}
-                onEdit={handleEditArtwork}
-                onMove={handleMoveArtwork}
-                onDelete={handleOpenDeleteModal}
-              />
-            ) : (
-              <div className="mt-4">
-                <InventoryArtworkList
-                  artworks={pageItems}
-                  folders={foldersWithCounts}
-                  onEdit={handleEditArtwork}
-                  onMove={handleMoveArtwork}
-                  onDelete={handleOpenDeleteModal}
-                  onRenameFolder={handleOpenRenameFolder}
-                  onDeleteFolder={handleOpenDeleteFolder}
-                  onHideFolder={handleOpenHideFolder}
-                />
-              </div>
-            )}
+                ) : viewMode === "grid" ? (
+                  <InventoryArtworkGrid
+                    artworks={pageItems}
+                    onEdit={handleEditArtwork}
+                    onMove={handleMoveArtwork}
+                    onDelete={handleOpenDeleteModal}
+                  />
+                ) : (
+                  <div className="mt-4">
+                    <InventoryArtworkList
+                      artworks={pageItems}
+                      folders={foldersWithCounts}
+                      onEdit={handleEditArtwork}
+                      onMove={handleMoveArtwork}
+                      onDelete={handleOpenDeleteModal}
+                      onRenameFolder={handleOpenRenameFolder}
+                      onDeleteFolder={handleOpenDeleteFolder}
+                      onHideFolder={handleOpenHideFolder}
+                    />
+                  </div>
+                )}
+
                 <div className="mt-4">
                   <Pagination
                     page={page}
@@ -467,53 +413,34 @@ export const InventoryPage = () => {
           </div>
         </div>
       </div>
-      <CreateFolderModal
-        isOpen={isCreateFolderOpen}
-        onClose={handleCloseCreateFolder}
-        onCreate={handleCreateFolder}
-      />
-      <InventoryExportModal
-        isOpen={isExportModalOpen}
-        onClose={handleCloseExportModal}
+
+      {/* modals */}
+      <InventoryPageModals
+        isCreateFolderOpen={isCreateFolderOpen}
+        onCloseCreateFolder={handleCloseCreateFolder}
+        onCreateFolder={handleCreateFolder}
+        isExportModalOpen={isExportModalOpen}
+        onCloseExportModal={handleCloseExportModal}
         onExport={() => setToastMessage("Export started.")}
-      />
-      <ConfirmDeleteModal
-        isOpen={Boolean(deleteTarget)}
-        artworkTitle={deleteTarget?.title ?? ""}
-        onCancel={handleCloseDeleteModal}
-        onConfirm={handleConfirmDelete}
-      />
-      <RenameFolderModal
-        isOpen={Boolean(renameFolderTarget)}
-        folder={renameFolderTarget}
-        onClose={handleCloseRenameFolder}
-        onSave={handleSaveRenameFolder}
-      />
-      <DeleteFolderModal
-        isOpen={Boolean(deleteFolderTarget)}
-        folder={deleteFolderTarget}
-        onCancel={handleCloseDeleteFolder}
-        onConfirm={handleConfirmDeleteFolder}
-      />
-      <HideFolderModal
-        isOpen={Boolean(hideFolderTarget)}
-        folder={hideFolderTarget}
-        onCancel={handleCloseHideFolder}
-        onConfirm={handleConfirmHideFolder}
-      />
-      <MoveArtworkModal
-        isOpen={Boolean(moveTarget)}
-        artwork={moveTarget}
+        deleteTarget={deleteTarget}
+        onCloseDeleteModal={handleCloseDeleteModal}
+        onConfirmDelete={handleConfirmDelete}
+        renameFolderTarget={renameFolderTarget}
+        onCloseRenameFolder={handleCloseRenameFolder}
+        onSaveRenameFolder={handleSaveRenameFolder}
+        deleteFolderTarget={deleteFolderTarget}
+        onCloseDeleteFolder={handleCloseDeleteFolder}
+        onConfirmDeleteFolder={handleConfirmDeleteFolder}
+        hideFolderTarget={hideFolderTarget}
+        onCloseHideFolder={handleCloseHideFolder}
+        onConfirmHideFolder={handleConfirmHideFolder}
+        moveTarget={moveTarget}
         folders={folders}
-        onClose={handleCloseMoveModal}
-        onMove={handleConfirmMove}
+        onCloseMoveModal={handleCloseMoveModal}
+        onConfirmMove={handleConfirmMove}
+        toastMessage={toastMessage}
+        onCloseToast={() => setToastMessage(null)}
       />
-      {toastMessage ? (
-        <InventoryToast
-          message={toastMessage}
-          onClose={() => setToastMessage(null)}
-        />
-      ) : null}
     </>
   );
 };
