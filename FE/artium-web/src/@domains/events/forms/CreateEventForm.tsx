@@ -204,312 +204,316 @@ export const CreateEventForm = ({
   return (
     <form
       onSubmit={handleSubmit(handleSubmitForm)}
-      className="max-h-[75vh] space-y-6 overflow-y-auto px-8 pb-8"
+      className="flex max-h-[75vh] flex-col overflow-hidden"
     >
-      <FieldBlock>
-        <FieldHeader
-          label="Event Title"
-          required
-          counter={`${titleValue.length}/${TITLE_LIMIT}`}
-        />
-        <EventInput
-          placeholder="Enter event title"
-          maxLength={TITLE_LIMIT}
-          {...register("title", {
-            required: "Event title is required",
-            maxLength: {
-              value: TITLE_LIMIT,
-              message: `Max ${TITLE_LIMIT} characters`,
-            },
-          })}
-        />
-        <FieldErrorMessage error={errors.title} />
-      </FieldBlock>
-
-      <FieldBlock>
-        <FieldHeader label="Type" required />
-        <Controller
-          name="types"
-          control={control}
-          rules={{
-            validate: (value) =>
-              value && value.length > 0
-                ? true
-                : "Event type is required",
-          }}
-          render={({ field }) => (
-            <TypeMultiSelect
-              options={EVENT_TYPE_OPTIONS}
-              value={field.value ?? []}
-              onChange={field.onChange}
-              placeholder="Select event type"
-            />
-          )}
-        />
-        <FieldErrorMessage error={errors.types} />
-      </FieldBlock>
-
-      <div className="flex flex-col gap-4">
+      <div className="min-h-0 flex-1 space-y-6 overflow-y-auto px-8 pb-8">
         <FieldBlock>
-          <FieldHeader label="Start Date" required />
-          <Controller
-            name="startDateTime"
-            control={control}
-            rules={{ required: "Start date is required" }}
-            render={({ field }) => (
-              <DateTimePicker
-                value={field.value}
-                onChange={field.onChange}
-                placeholder="Select start date"
-              />
-            )}
+          <FieldHeader
+            label="Event Title"
+            required
+            counter={`${titleValue.length}/${TITLE_LIMIT}`}
           />
-          <FieldErrorMessage error={errors.startDateTime} />
+          <EventInput
+            placeholder="Enter event title"
+            maxLength={TITLE_LIMIT}
+            {...register("title", {
+              required: "Event title is required",
+              maxLength: {
+                value: TITLE_LIMIT,
+                message: `Max ${TITLE_LIMIT} characters`,
+              },
+            })}
+          />
+          <FieldErrorMessage error={errors.title} />
         </FieldBlock>
+  
         <FieldBlock>
-          <FieldHeader label="End Date" required />
+          <FieldHeader label="Type" required />
           <Controller
-            name="endDateTime"
+            name="types"
             control={control}
             rules={{
-              required: "End date is required",
-              validate: (value) => {
-                const start = watch("startDateTime");
-                if (start && value) {
-                  return new Date(value) > new Date(start)
-                    ? true
-                    : "End date must be after start";
-                }
-                return true;
-              },
+              validate: (value) =>
+                value && value.length > 0
+                  ? true
+                  : "Event type is required",
             }}
             render={({ field }) => (
-              <DateTimePicker
-                value={field.value}
+              <TypeMultiSelect
+                options={EVENT_TYPE_OPTIONS}
+                value={field.value ?? []}
                 onChange={field.onChange}
-                placeholder="Select end date"
+                placeholder="Select event type"
               />
             )}
           />
-          <FieldErrorMessage error={errors.endDateTime} />
+          <FieldErrorMessage error={errors.types} />
         </FieldBlock>
-      </div>
-
-      <FieldBlock>
-        <div className="flex flex-wrap items-center gap-3">
-          <span className="text-sm font-medium text-slate-500">
-            Time Zone<span className="ml-1 text-rose-500">*</span>
-          </span>
-          <div className="min-w-[240px]">
+  
+        <div className="flex flex-col gap-4">
+          <FieldBlock>
+            <FieldHeader label="Start Date" required />
             <Controller
-              name="timeZone"
+              name="startDateTime"
               control={control}
-              rules={{ required: "Time zone is required" }}
+              rules={{ required: "Start date is required" }}
               render={({ field }) => (
-                <TimeZoneSelect
-                  options={timeZoneOptions}
+                <DateTimePicker
                   value={field.value}
                   onChange={field.onChange}
-                  isLoading={isLoading}
-                  placeholder="Search..."
+                  placeholder="Select start date"
                 />
               )}
             />
-          </div>
-        </div>
-        <FieldErrorMessage error={errors.timeZone} />
-      </FieldBlock>
-
-      <FieldBlock>
-        <FieldHeader label="Location" required />
-        <div className="flex flex-wrap gap-6">
-          <EventRadioLabel>
-            <input
-              type="radio"
-              value="in-person"
-              className="h-4 w-4 accent-blue-600"
-              {...register("locationType", { required: "Location is required" })}
+            <FieldErrorMessage error={errors.startDateTime} />
+          </FieldBlock>
+          <FieldBlock>
+            <FieldHeader label="End Date" required />
+            <Controller
+              name="endDateTime"
+              control={control}
+              rules={{
+                required: "End date is required",
+                validate: (value) => {
+                  const start = watch("startDateTime");
+                  if (start && value) {
+                    return new Date(value) > new Date(start)
+                      ? true
+                      : "End date must be after start";
+                  }
+                  return true;
+                },
+              }}
+              render={({ field }) => (
+                <DateTimePicker
+                  value={field.value}
+                  onChange={field.onChange}
+                  placeholder="Select end date"
+                />
+              )}
             />
-            In-person
-          </EventRadioLabel>
-          <EventRadioLabel>
-            <input
-              type="radio"
-              value="online"
-              className="h-4 w-4 accent-blue-600"
-              {...register("locationType", { required: "Location is required" })}
-            />
-            Online
-          </EventRadioLabel>
+            <FieldErrorMessage error={errors.endDateTime} />
+          </FieldBlock>
         </div>
-        <FieldErrorMessage error={errors.locationType} />
-      </FieldBlock>
-
-      {locationType === "online" ? (
+  
         <FieldBlock>
-          <EventInput
-            placeholder="https://www.example.com"
-            {...register("onlineUrl", {
-              validate: (value) =>
-                locationType === "online" && !value
-                  ? "Event URL is required"
-                  : true,
-            })}
-          />
-          <FieldErrorMessage error={errors.onlineUrl} />
+          <div className="flex flex-wrap items-center gap-3">
+            <span className="text-sm font-medium text-slate-500">
+              Time Zone<span className="ml-1 text-rose-500">*</span>
+            </span>
+            <div className="min-w-[240px]">
+              <Controller
+                name="timeZone"
+                control={control}
+                rules={{ required: "Time zone is required" }}
+                render={({ field }) => (
+                  <TimeZoneSelect
+                    options={timeZoneOptions}
+                    value={field.value}
+                    onChange={field.onChange}
+                    isLoading={isLoading}
+                    placeholder="Search..."
+                  />
+                )}
+              />
+            </div>
+          </div>
+          <FieldErrorMessage error={errors.timeZone} />
         </FieldBlock>
-      ) : (
-        <>
+  
+        <FieldBlock>
+          <FieldHeader label="Location" required />
+          <div className="flex flex-wrap gap-6">
+            <EventRadioLabel>
+              <input
+                type="radio"
+                value="in-person"
+                className="h-4 w-4 accent-blue-600"
+                {...register("locationType", { required: "Location is required" })}
+              />
+              In-person
+            </EventRadioLabel>
+            <EventRadioLabel>
+              <input
+                type="radio"
+                value="online"
+                className="h-4 w-4 accent-blue-600"
+                {...register("locationType", { required: "Location is required" })}
+              />
+              Online
+            </EventRadioLabel>
+          </div>
+          <FieldErrorMessage error={errors.locationType} />
+        </FieldBlock>
+  
+        {locationType === "online" ? (
           <FieldBlock>
             <EventInput
-              placeholder="Search address"
-              {...register("address", {
+              placeholder="https://www.example.com"
+              {...register("onlineUrl", {
                 validate: (value) =>
-                  locationType === "in-person" && !value
-                    ? "Address is required"
+                  locationType === "online" && !value
+                    ? "Event URL is required"
                     : true,
               })}
             />
-            <FieldErrorMessage error={errors.address} />
+            <FieldErrorMessage error={errors.onlineUrl} />
           </FieldBlock>
-          <FieldBlock>
-            <div className="relative">
+        ) : (
+          <>
+            <FieldBlock>
               <EventInput
-                placeholder="Venue details (Optional)"
-                maxLength={VENUE_LIMIT}
-                className="pr-14"
-                {...register("venueDetails", {
-                  maxLength: {
-                    value: VENUE_LIMIT,
-                    message: `Max ${VENUE_LIMIT} characters`,
-                  },
+                placeholder="Search address"
+                {...register("address", {
+                  validate: (value) =>
+                    locationType === "in-person" && !value
+                      ? "Address is required"
+                      : true,
                 })}
               />
-              <span className="absolute right-3 top-1/2 -translate-y-1/2 text-xs text-slate-400">
-                {venueValue.length}/{VENUE_LIMIT}
-              </span>
-            </div>
-            <FieldErrorMessage error={errors.venueDetails} />
-          </FieldBlock>
-        </>
-      )}
-
-      <FieldBlock>
-        <FieldHeader label="Visibility" />
-        <div className="flex flex-wrap gap-6">
-          {VISIBILITY_OPTIONS.map((option) => (
-            <EventRadioLabel key={option.value}>
-              <input
-                type="radio"
-                value={option.value}
-                className="h-4 w-4 accent-blue-600"
-                {...register("visibility", { required: "Visibility is required" })}
-              />
-              {option.label}
-            </EventRadioLabel>
-          ))}
-        </div>
-        <FieldErrorMessage error={errors.visibility} />
-      </FieldBlock>
-
-      <FieldBlock>
-        <FieldHeader
-          label="Description"
-          required
-          counter={`${descriptionValue.length}/${DESCRIPTION_LIMIT}`}
-        />
-        <EventTextarea
-          rows={5}
-          placeholder="Tell people a little more about your event"
-          maxLength={DESCRIPTION_LIMIT}
-          {...register("description", {
-            required: "Description is required",
-            maxLength: {
-              value: DESCRIPTION_LIMIT,
-              message: `Max ${DESCRIPTION_LIMIT} characters`,
-            },
-          })}
-        />
-        <FieldErrorMessage error={errors.description} />
-      </FieldBlock>
-
-      <FieldBlock>
-        <FieldHeader label="Cover Image" required />
-        <div
-          className={cn(
-            "rounded-2xl border border-dashed border-slate-200 bg-slate-50 p-6 text-center transition",
-            isDragging ? "border-blue-500 bg-blue-50" : null,
-          )}
-          onDrop={handleDrop}
-          onDragOver={handleDragOver}
-          onDragLeave={handleDragLeave}
-        >
-          <div className="flex w-full flex-col items-center gap-2">
-            {previewUrl ? (
-              <div className="flex w-full items-center justify-start gap-4">
-                <div className="relative h-24 w-32 overflow-hidden rounded-lg border border-slate-200 bg-white">
-                  <Image
-                    src={previewUrl}
-                    alt="Cover preview"
-                    fill
-                    className="object-cover"
-                    sizes="128px"
-                    unoptimized
-                  />
-                  <button
-                    type="button"
-                    onClick={handleRemoveImage}
-                    className="absolute right-1 top-1 inline-flex h-6 w-6 items-center justify-center rounded-full border border-slate-200 bg-white text-xs text-slate-600 shadow-sm"
-                    aria-label="Remove image"
-                  >
-                    ×
-                  </button>
+              <FieldErrorMessage error={errors.address} />
+            </FieldBlock>
+            <FieldBlock>
+              <div className="relative">
+                <EventInput
+                  placeholder="Venue details (Optional)"
+                  maxLength={VENUE_LIMIT}
+                  className="pr-14"
+                  {...register("venueDetails", {
+                    maxLength: {
+                      value: VENUE_LIMIT,
+                      message: `Max ${VENUE_LIMIT} characters`,
+                    },
+                  })}
+                />
+                <span className="absolute right-3 top-1/2 -translate-y-1/2 text-xs text-slate-400">
+                  {venueValue.length}/{VENUE_LIMIT}
+                </span>
+              </div>
+              <FieldErrorMessage error={errors.venueDetails} />
+            </FieldBlock>
+          </>
+        )}
+  
+        <FieldBlock>
+          <FieldHeader label="Visibility" />
+          <div className="flex flex-wrap gap-6">
+            {VISIBILITY_OPTIONS.map((option) => (
+              <EventRadioLabel key={option.value}>
+                <input
+                  type="radio"
+                  value={option.value}
+                  className="h-4 w-4 accent-blue-600"
+                  {...register("visibility", { required: "Visibility is required" })}
+                />
+                {option.label}
+              </EventRadioLabel>
+            ))}
+          </div>
+          <FieldErrorMessage error={errors.visibility} />
+        </FieldBlock>
+  
+        <FieldBlock>
+          <FieldHeader
+            label="Description"
+            required
+            counter={`${descriptionValue.length}/${DESCRIPTION_LIMIT}`}
+          />
+          <EventTextarea
+            rows={5}
+            placeholder="Tell people a little more about your event"
+            maxLength={DESCRIPTION_LIMIT}
+            {...register("description", {
+              required: "Description is required",
+              maxLength: {
+                value: DESCRIPTION_LIMIT,
+                message: `Max ${DESCRIPTION_LIMIT} characters`,
+              },
+            })}
+          />
+          <FieldErrorMessage error={errors.description} />
+        </FieldBlock>
+  
+        <FieldBlock>
+          <FieldHeader label="Cover Image" required />
+          <div
+            className={cn(
+              "rounded-2xl border border-dashed border-slate-200 bg-slate-50 p-6 text-center transition",
+              isDragging ? "border-blue-500 bg-blue-50" : null,
+            )}
+            onDrop={handleDrop}
+            onDragOver={handleDragOver}
+            onDragLeave={handleDragLeave}
+          >
+            <div className="flex w-full flex-col items-center gap-2">
+              {previewUrl ? (
+                <div className="flex w-full items-center justify-start gap-4">
+                  <div className="relative h-24 w-32 overflow-hidden rounded-lg border border-slate-200 bg-white">
+                    <Image
+                      src={previewUrl}
+                      alt="Cover preview"
+                      fill
+                      className="object-cover"
+                      sizes="128px"
+                      unoptimized
+                    />
+                    <button
+                      type="button"
+                      onClick={handleRemoveImage}
+                      className="absolute right-1 top-1 inline-flex h-6 w-6 items-center justify-center rounded-full border border-slate-200 bg-white text-xs text-slate-600 shadow-sm"
+                      aria-label="Remove image"
+                    >
+                      ×
+                    </button>
+                  </div>
+                  <div className="text-left">
+                    <div className="text-sm font-semibold text-slate-700">
+                      Cover image selected
+                    </div>
+                    <div className="text-xs text-slate-500">
+                      PNG, JPG. Max 2MB.
+                    </div>
+                  </div>
                 </div>
-                <div className="text-left">
+              ) : (
+                <>
                   <div className="text-sm font-semibold text-slate-700">
-                    Cover image selected
+                    Drag image or upload from device
                   </div>
                   <div className="text-xs text-slate-500">
-                    PNG, JPG. Max 2MB.
+                    Supported formats: PNG, JPG. Max: 2MB. A high-resolution image
+                    is recommended.
                   </div>
-                </div>
-              </div>
-            ) : (
-              <>
-                <div className="text-sm font-semibold text-slate-700">
-                  Drag image or upload from device
-                </div>
-                <div className="text-xs text-slate-500">
-                  Supported formats: PNG, JPG. Max: 2MB. A high-resolution image
-                  is recommended.
-                </div>
-                <EventButton
-                  type="button"
-                  variant="outline"
-                  onClick={() => fileInputRef.current?.click()}
-                  className="mt-2"
-                >
-                  Upload file
-                </EventButton>
-              </>
-            )}
+                  <EventButton
+                    type="button"
+                    variant="outline"
+                    onClick={() => fileInputRef.current?.click()}
+                    className="mt-2"
+                  >
+                    Upload file
+                  </EventButton>
+                </>
+              )}
+            </div>
           </div>
-        </div>
-        <input
-          ref={fileInputRef}
-          type="file"
-          accept={ALLOWED_IMAGE_TYPES.join(",")}
-          className="hidden"
-          onChange={handleFileChange}
-        />
-        <FieldErrorMessage error={errors.coverImage} />
-      </FieldBlock>
+          <input
+            ref={fileInputRef}
+            type="file"
+            accept={ALLOWED_IMAGE_TYPES.join(",")}
+            className="hidden"
+            onChange={handleFileChange}
+          />
+          <FieldErrorMessage error={errors.coverImage} />
+        </FieldBlock>
+      </div>
 
-      <div className="flex flex-col items-center justify-center gap-4 pt-2 sm:flex-row">
-        <EventButton type="button" variant="outline" onClick={onCancel}>
-          Close
-        </EventButton>
-        <EventButton type="submit">Create</EventButton>
+      <div className="border-t border-slate-200 bg-white px-8 py-4">
+        <div className="flex flex-col items-center justify-center gap-4 sm:flex-row">
+          <EventButton type="button" variant="outline" onClick={onCancel}>
+            Close
+          </EventButton>
+          <EventButton type="submit">Create</EventButton>
+        </div>
       </div>
     </form>
   );

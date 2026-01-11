@@ -24,7 +24,7 @@ export const CreateEventModal = ({
         size="3xl"
         className="max-h-[90vh] overflow-hidden rounded-2xl bg-white p-0 pb-0 pt-0 font-inter"
       >
-        <div className="border-b border-slate-200 px-8 py-6 text-center">
+        <div className="border-b border-slate-200 pb-6 pt-4 text-center">
           <DialogTitle className="text-2xl font-semibold text-slate-900">
             Create Event
           </DialogTitle>

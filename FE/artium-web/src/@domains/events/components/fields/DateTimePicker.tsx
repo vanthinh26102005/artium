@@ -258,38 +258,38 @@ export const DateTimePicker = ({
         side="bottom"
         sideOffset={8}
         collisionPadding={16}
-        className="z-[9999] w-[520px] max-w-[calc(100vw-32px)] rounded-2xl border border-slate-200 bg-white p-4 shadow-xl"
+        className="z-[9999] w-auto max-w-[calc(100vw-32px)] rounded-xl border border-slate-200 bg-white p-3 shadow-xl"
       >
-        <div className="grid items-start gap-4 sm:grid-cols-[minmax(0,1fr)_84px_84px]">
+        <div className="grid items-start gap-3 sm:grid-cols-[minmax(0,1fr)_64px_64px]">
           {/* Calendar */}
           <div className="w-full">
             {/* Header */}
-            <div className="mb-4 flex items-center justify-center gap-2">
+            <div className="mb-3 flex items-center justify-center gap-1.5">
               <button
                 type="button"
                 onClick={handlePrevMonth}
-                className="flex h-8 w-8 items-center justify-center rounded-md text-slate-600 transition-colors hover:bg-slate-100 active:bg-slate-200"
+                className="flex h-7 w-7 items-center justify-center rounded-md text-slate-600 transition-colors hover:bg-slate-100 active:bg-slate-200"
               >
-                <ChevronLeft className="h-4 w-4" />
+                <ChevronLeft className="h-3.5 w-3.5" />
               </button>
-              <div className="min-w-[140px] text-center text-sm font-semibold text-slate-900">
+              <div className="min-w-[120px] text-center text-[13px] font-semibold text-slate-900">
                 {MONTH_NAMES[viewDate.getMonth()]} {viewDate.getFullYear()}
               </div>
               <button
                 type="button"
                 onClick={handleNextMonth}
-                className="flex h-8 w-8 items-center justify-center rounded-md text-slate-600 transition-colors hover:bg-slate-100 active:bg-slate-200"
+                className="flex h-7 w-7 items-center justify-center rounded-md text-slate-600 transition-colors hover:bg-slate-100 active:bg-slate-200"
               >
-                <ChevronRight className="h-4 w-4" />
+                <ChevronRight className="h-3.5 w-3.5" />
               </button>
             </div>
 
             {/* Weekdays */}
-            <div className="mb-2 grid grid-cols-7 gap-1">
+            <div className="mb-1.5 grid grid-cols-7 gap-0.5">
               {WEEKDAYS.map((day) => (
                 <div
                   key={day}
-                  className="flex h-8 items-center justify-center text-xs font-medium text-slate-500"
+                  className="flex h-6 items-center justify-center text-[11px] font-medium text-slate-500"
                 >
                   {day}
                 </div>
@@ -297,7 +297,7 @@ export const DateTimePicker = ({
             </div>
 
             {/* Days */}
-            <div className="grid grid-cols-7 gap-1">
+            <div className="grid grid-cols-7 gap-0.5">
               {calendarDays.map((day, index) => {
                 const isSelected = selectedDate && isSameDay(day.fullDate, selectedDate);
                 const isToday = isSameDay(day.fullDate, today);
@@ -308,7 +308,7 @@ export const DateTimePicker = ({
                     type="button"
                     onClick={() => handleDateSelect(day.fullDate)}
                     className={cn(
-                      "flex h-9 w-full items-center justify-center rounded-md text-sm transition-colors",
+                      "flex h-8 w-full items-center justify-center rounded-md text-[13px] transition-colors",
                       day.isCurrentMonth
                         ? "font-normal text-slate-900 hover:bg-slate-100 active:bg-slate-200"
                         : "font-normal text-slate-400 hover:bg-slate-50",
@@ -325,9 +325,9 @@ export const DateTimePicker = ({
           </div>
 
           {/* Hours */}
-          <div className="flex flex-col border-t border-slate-200 pt-3 sm:border-l sm:border-t-0 sm:pl-4 sm:pt-0">
+          <div className="flex flex-col border-t border-slate-200 pt-2 sm:border-l sm:border-t-0 sm:pl-3 sm:pt-0">
             <div
-              className="time-scroll-container relative max-h-[280px] overflow-y-auto pr-1"
+              className="time-scroll-container relative max-h-[220px] overflow-y-auto pr-0.5"
               style={{
                 scrollbarWidth: 'thin',
                 scrollbarColor: 'transparent transparent',
@@ -343,7 +343,7 @@ export const DateTimePicker = ({
                 e.stopPropagation();
               }}
             >
-              <div className="space-y-1">
+              <div className="space-y-0.5">
                 {HOURS.map((hour) => {
                   const isActive = hour === selectedTime.hour;
                   return (
@@ -352,7 +352,7 @@ export const DateTimePicker = ({
                       type="button"
                       onClick={() => handleHourSelect(hour)}
                       className={cn(
-                        "w-full rounded-full px-3 py-1.5 text-center text-sm font-medium transition-colors",
+                        "w-full rounded-full px-2 py-1 text-center text-[13px] font-medium transition-colors",
                         isActive
                           ? "bg-blue-600 text-white"
                           : "text-slate-700 hover:bg-slate-100 active:bg-slate-200",
@@ -367,9 +367,9 @@ export const DateTimePicker = ({
           </div>
 
           {/* Minutes */}
-          <div className="flex flex-col border-t border-slate-200 pt-3 sm:border-l sm:border-t-0 sm:pl-4 sm:pt-0">
+          <div className="flex flex-col border-t border-slate-200 pt-2 sm:border-l sm:border-t-0 sm:pl-3 sm:pt-0">
             <div
-              className="time-scroll-container relative max-h-[280px] overflow-y-auto pr-1"
+              className="time-scroll-container relative max-h-[220px] overflow-y-auto pr-0.5"
               style={{
                 scrollbarWidth: 'thin',
                 scrollbarColor: 'transparent transparent',
@@ -385,7 +385,7 @@ export const DateTimePicker = ({
                 e.stopPropagation();
               }}
             >
-              <div className="space-y-1">
+              <div className="space-y-0.5">
                 {MINUTES.map((minute) => {
                   const isActive = minute === selectedTime.minute;
                   return (
@@ -394,7 +394,7 @@ export const DateTimePicker = ({
                       type="button"
                       onClick={() => handleMinuteSelect(minute)}
                       className={cn(
-                        "w-full rounded-full px-3 py-1.5 text-center text-sm font-medium transition-colors",
+                        "w-full rounded-full px-2 py-1 text-center text-[13px] font-medium transition-colors",
                         isActive
                           ? "bg-blue-600 text-white"
                           : "text-slate-700 hover:bg-slate-100 active:bg-slate-200",
