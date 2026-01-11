@@ -15,7 +15,6 @@ import { Metadata } from "@/components/SEO/Metadata";
 import { Button } from "@shared/components/ui/button";
 
 // @domains - inventory
-import { InventoryBulkActionsBar } from "@domains/inventory/components/InventoryBulkActionsBar";
 import { InventoryArtworkGrid } from "@domains/inventory/components/InventoryArtworkGrid";
 import { InventoryArtworkList } from "@domains/inventory/components/InventoryArtworkList";
 import { InventoryToast } from "@domains/inventory/components/InventoryToast";
@@ -184,7 +183,7 @@ export const InventoryFolderPage = () => {
       <Metadata title={`Inventory | ${folderName}`} />
       <div className="min-h-screen -mx-6 -my-4 sm:-mx-8 lg:-mx-12">
         <div className="mx-4 rounded-3xl border border-black/10 bg-white shadow-sm sm:mx-6 lg:mx-8">
-          <div className="border-b border-black/10 px-6 py-5">
+          <div className="border-b border-black/10 bg-white px-6 py-5">
             <Button
               variant="outline"
               size="sm"
@@ -208,7 +207,7 @@ export const InventoryFolderPage = () => {
               </p>
             </div>
           </div>
-          <div className="border-b border-black/10 px-6 py-4">
+          <div className="sticky top-20 z-40 border-b border-black/10 bg-white px-6 py-4">
             <InventoryToolbar
               searchName={searchName}
               onSearchChange={handleSearchChange}
@@ -216,12 +215,10 @@ export const InventoryFolderPage = () => {
               onViewModeChange={handleViewModeChange}
               filteredCount={filteredArtworks.length}
               totalCount={folderArtworks.length}
+              idsOnPage={idsOnPage}
+              onOpenExport={handleOpenExportModal}
             />
           </div>
-          <InventoryBulkActionsBar
-            idsOnPage={idsOnPage}
-            onOpenExport={handleOpenExportModal}
-          />
           <div className="px-6 pb-6">
             {isLoading ? (
               <div className="rounded-2xl border border-black/10 bg-white py-10 text-center text-sm text-slate-500">

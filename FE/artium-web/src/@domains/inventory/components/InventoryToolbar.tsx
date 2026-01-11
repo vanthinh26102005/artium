@@ -2,13 +2,22 @@
 import { useState } from "react";
 
 // third-party
-import { LayoutGrid, List, SlidersHorizontal } from "lucide-react";
+import {
+  FileDown,
+  Folder,
+  LayoutGrid,
+  List,
+  Lock,
+  SlidersHorizontal,
+  X,
+} from "lucide-react";
 
 // @shared - components
 import { Button } from "@shared/components/ui/button";
 
 // @domains - inventory
 import { InventorySearchBox } from "@domains/inventory/components/InventorySearchBox";
+import { useInventorySelectionStore } from "@domains/inventory/stores/useInventorySelectionStore";
 import { type InventoryViewMode } from "@domains/inventory/types/inventoryUi";
 
 type InventoryToolbarProps = {
@@ -18,6 +27,8 @@ type InventoryToolbarProps = {
   onViewModeChange: (viewMode: InventoryViewMode) => void;
   filteredCount: number;
   totalCount: number;
+  idsOnPage: string[];
+  onOpenExport: () => void;
 };
 
 type TabType = "artworks" | "artists";
@@ -29,13 +40,49 @@ export const InventoryToolbar = ({
   onViewModeChange,
   filteredCount,
   totalCount,
+  idsOnPage,
+  onOpenExport,
 }: InventoryToolbarProps) => {
   // -- state --
   const [activeTab, setActiveTab] = useState<TabType>("artworks");
+  const selectedIds = useInventorySelectionStore((state) => state.selectedIds);
+  const clear = useInventorySelectionStore((state) => state.clear);
+  const selectAll = useInventorySelectionStore((state) => state.selectAll);
 
   // -- derived --
+  const selectedCount = selectedIds.length;
+  const isSelectionMode = selectedCount > 0;
+  const isSelectAllDisabled = idsOnPage.length === 0;
 
   // -- handlers --
+  const handleClearSelection = () => {
+    clear();
+  };
+
+  const handleSelectAllOnPage = () => {
+    if (isSelectAllDisabled) {
+      return;
+    }
+
+    selectAll(idsOnPage);
+  };
+
+  const handleMoveToFolder = () => {
+    if (typeof window !== "undefined") {
+      window.alert("Move selected to folder (stub)");
+    }
+  };
+
+  const handleOpenExport = () => {
+    onOpenExport();
+  };
+
+  const handleCreatePrivateView = () => {
+    if (typeof window !== "undefined") {
+      window.alert("Create private view (stub)");
+    }
+  };
+
   const handleFilterClick = () => {
     if (typeof window !== "undefined") {
       window.alert("Filter functionality (stub)");
@@ -43,6 +90,55 @@ export const InventoryToolbar = ({
   };
 
   // -- render --
+  if (isSelectionMode) {
+    return (
+      <div className="flex flex-wrap items-center gap-4 text-sm font-semibold text-slate-900">
+        <button
+          type="button"
+          onClick={handleClearSelection}
+          className="inline-flex h-8 w-8 cursor-pointer items-center justify-center text-slate-600 transition hover:text-slate-900"
+          aria-label="Clear selection"
+        >
+          <X className="h-5 w-5" />
+        </button>
+        <span>{selectedCount} selected</span>
+        <button
+          type="button"
+          onClick={handleSelectAllOnPage}
+          disabled={isSelectAllDisabled}
+          className="cursor-pointer text-slate-900 transition hover:text-slate-700 disabled:cursor-not-allowed disabled:text-slate-400"
+        >
+          Select All
+        </button>
+        <span className="h-5 w-px bg-slate-200" />
+        <button
+          type="button"
+          onClick={handleMoveToFolder}
+          className="inline-flex cursor-pointer items-center gap-2 text-slate-900 transition hover:text-slate-700"
+        >
+          <Folder className="h-4 w-4 text-slate-500" />
+          Move to folder
+        </button>
+        <button
+          type="button"
+          onClick={handleOpenExport}
+          className="inline-flex cursor-pointer items-center gap-2 text-slate-900 transition hover:text-slate-700"
+        >
+          <FileDown className="h-4 w-4 text-slate-500" />
+          Export as
+        </button>
+        <button
+          type="button"
+          onClick={handleCreatePrivateView}
+          className="inline-flex cursor-pointer items-center gap-2 text-slate-400 transition hover:text-slate-500"
+        >
+          <Lock className="h-4 w-4 text-slate-400" />
+          Create private view
+        </button>
+      </div>
+    );
+  }
+
   return (
     <div className="flex flex-wrap items-center justify-between gap-4">
       <div className="flex items-center gap-2">
@@ -76,7 +172,6 @@ export const InventoryToolbar = ({
             value={searchName}
             onChange={onSearchChange}
             placeholder="Search by artwork title"
-            
           />
         </div>
         <div className="flex items-center overflow-hidden rounded-xl border border-slate-200 bg-white">

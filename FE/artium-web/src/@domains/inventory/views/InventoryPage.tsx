@@ -20,7 +20,6 @@ import {
 } from "@shared/components/ui/dropdown-menu";
 
 // @domains - inventory
-import { InventoryBulkActionsBar } from "@domains/inventory/components/InventoryBulkActionsBar";
 import { InventoryArtworkGrid } from "@domains/inventory/components/InventoryArtworkGrid";
 import { InventoryArtworkList } from "@domains/inventory/components/InventoryArtworkList";
 import { InventoryToast } from "@domains/inventory/components/InventoryToast";
@@ -307,7 +306,7 @@ export const InventoryPage = () => {
           </div>
         </div>
         <div className="mx-4 rounded-3xl border border-black/10 bg-white shadow-sm sm:mx-6 lg:mx-8">
-          <div className="border-b border-black/10 px-6 py-5">
+          <div className="sticky top-20 z-40 rounded-t-3xl border-b border-black/10 bg-white px-6 py-5">
             <InventoryToolbar
               searchName={searchName}
               onSearchChange={handleSearchChange}
@@ -315,12 +314,10 @@ export const InventoryPage = () => {
               onViewModeChange={handleViewModeChange}
               filteredCount={filteredArtworks.length}
               totalCount={rootArtworks.length}
+              idsOnPage={idsOnPage}
+              onOpenExport={handleOpenExportModal}
             />
           </div>
-          <InventoryBulkActionsBar
-            idsOnPage={idsOnPage}
-            onOpenExport={handleOpenExportModal}
-          />
           <div className="px-6 pb-6">
             {viewMode === "grid" && foldersWithCounts.length > 0 ? (
               <div className="mb-4 mt-4 grid grid-cols-2 gap-4 lg:grid-cols-5">
@@ -400,16 +397,18 @@ export const InventoryPage = () => {
                 onDelete={handleOpenDeleteModal}
               />
             ) : (
-              <InventoryArtworkList
-                artworks={pageItems}
-                folders={foldersWithCounts}
-                onEdit={handleEditArtwork}
-                onMove={handleMoveArtwork}
-                onDelete={handleOpenDeleteModal}
-                onRenameFolder={handleOpenRenameFolder}
-                onDeleteFolder={handleOpenDeleteFolder}
-                onHideFolder={handleOpenHideFolder}
-              />
+              <div className="mt-4">
+                <InventoryArtworkList
+                  artworks={pageItems}
+                  folders={foldersWithCounts}
+                  onEdit={handleEditArtwork}
+                  onMove={handleMoveArtwork}
+                  onDelete={handleOpenDeleteModal}
+                  onRenameFolder={handleOpenRenameFolder}
+                  onDeleteFolder={handleOpenDeleteFolder}
+                  onHideFolder={handleOpenHideFolder}
+                />
+              </div>
             )}
             <div className="mt-4">
               <Pagination
