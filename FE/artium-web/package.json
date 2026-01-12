@@ -34,7 +34,8 @@
     "react-dom": "19.2.3",
     "react-hook-form": "^7.70.0",
     "react-share": "^5.1.0",
-    "tailwindcss-animate": "^1.0.7"
+    "tailwindcss-animate": "^1.0.7",
+    "zustand": "^4.5.7"
   },
   "devDependencies": {
     "@headlessui/tailwindcss": "^0.2.2",

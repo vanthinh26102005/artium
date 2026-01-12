@@ -1,14 +1,19 @@
+// react
+import { useMemo } from "react";
+
 // next
 import Image from "next/image";
 
 // third-party
 import {
-  CheckCircle2,
-  ChevronDown,
-  HelpCircle,
+  Copy,
+  Lock,
   Mail,
+  MoreHorizontal,
+  PencilLine,
   Share2,
-  XCircle,
+  Trash2,
+  Unlock,
 } from "lucide-react";
 
 // @shared - components
@@ -24,50 +29,65 @@ import {
 import { cn } from "@shared/lib/utils";
 
 // @domains - events
-import { StatusButton } from "@domains/events/components/buttons/StatusButton";
-import {
-  type HostingEvent,
-  type HostingEventStatus,
-} from "@domains/events/mock/mockHostingEvents";
+import { type HostingEvent } from "@domains/events/state/useHostingEventsStore";
+import { EVENT_TYPE_OPTIONS } from "@domains/events/constants/eventFormOptions";
 
 type HostingEventCardProps = {
   event: HostingEvent;
-  status: HostingEventStatus;
-  onStatusChange: (nextStatus: HostingEventStatus) => void;
   className?: string;
+  onInvite?: (event: HostingEvent) => void;
+  onShare?: (event: HostingEvent) => void;
+  onEdit?: (event: HostingEvent) => void;
+  onCopyLink?: (event: HostingEvent) => void;
+  onDelete?: (event: HostingEvent) => void;
 };
 
-const statusLabels: Record<HostingEventStatus, string> = {
-  going: "Going",
-  maybe: "Maybe",
-  notGoing: "Not Going",
-  rsvp: "RSVP",
+const formatBadge = (date: Date, timeZone?: string) => {
+  const month = new Intl.DateTimeFormat("en-US", {
+    month: "short",
+    timeZone,
+  }).format(date);
+  const day = new Intl.DateTimeFormat("en-US", {
+    day: "2-digit",
+    timeZone,
+  }).format(date);
+  return { month, day };
 };
 
-const StatusIcon = ({ status }: { status: HostingEventStatus }) => {
-  // -- render --
-  if (status === "going") {
-    return <CheckCircle2 className="h-4 w-4" />;
-  }
-
-  if (status === "maybe") {
-    return <HelpCircle className="h-4 w-4" />;
-  }
-
-  if (status === "notGoing") {
-    return <XCircle className="h-4 w-4" />;
-  }
-
-  return null;
+const formatMeta = (event: HostingEvent) => {
+  const date = new Date(event.startDateTime);
+  const timeZone = event.timeZone || undefined;
+  const weekdayTime = new Intl.DateTimeFormat("en-GB", {
+    weekday: "short",
+    hour: "2-digit",
+    minute: "2-digit",
+    hour12: false,
+    timeZone,
+  }).format(date);
+  return `${event.location} · ${weekdayTime}`;
 };
 
 export const HostingEventCard = ({
   event,
-  status,
-  onStatusChange,
   className,
+  onInvite,
+  onShare,
+  onEdit,
+  onCopyLink,
+  onDelete,
 }: HostingEventCardProps) => {
-  // -- render --
+  const typeMap = useMemo(() => {
+    const map = new Map<string, string>();
+    EVENT_TYPE_OPTIONS.forEach((opt) => map.set(opt.value, opt.label));
+    return map;
+  }, []);
+  const badge = formatBadge(new Date(event.startDateTime), event.timeZone);
+  const meta = formatMeta(event);
+  const typeText = event.types.length
+    ? event.types.map((t) => typeMap.get(t) ?? t).join(", ")
+    : "Other";
+  const isPrivate = event.visibility === "private";
+
   return (
     <article
       className={cn(
@@ -78,9 +98,9 @@ export const HostingEventCard = ({
       {/* cover */}
       <div className="relative overflow-hidden rounded-t-2xl">
         <div className="relative aspect-video w-full">
-          {event.imageUrl ? (
+          {event.coverImageUrl ? (
             <Image
-              src={event.imageUrl}
+              src={event.coverImageUrl}
               alt={event.title}
               fill
               sizes="(min-width: 1024px) 33vw, (min-width: 640px) 50vw, 100vw"
@@ -95,10 +115,10 @@ export const HostingEventCard = ({
         {/* date badge */}
         <div className="absolute right-4 top-4 flex flex-col items-center rounded-xl border border-slate-200 bg-white px-2 py-1 shadow-sm">
           <span className="rounded-full bg-blue-600 px-2 py-0.5 text-[10px] font-semibold uppercase text-white">
-            {event.month}
+            {badge.month}
           </span>
           <span className="text-lg font-semibold text-slate-900">
-            {event.day}
+            {badge.day}
           </span>
         </div>
       </div>
@@ -107,7 +127,7 @@ export const HostingEventCard = ({
       <div className="space-y-3 px-4 pb-4 pt-3">
         {/* meta */}
         <div className="text-[12px] font-normal leading-[12px] text-slate-500">
-          {event.location} | {event.startTime}
+          {meta}
         </div>
 
         {/* title */}
@@ -115,63 +135,77 @@ export const HostingEventCard = ({
           {event.title}
         </h3>
 
-        {/* attendees */}
-        <div className="text-[12px] font-normal leading-[12px] text-slate-500">
-          {event.category} | {event.attendees} attendee
-          {event.attendees === 1 ? "" : "s"}
-        </div>
+        <p className="text-[12px] text-muted-foreground">
+          <span>{typeText}</span>
+          <span className="relative top-[-2px] mx-1">•</span>
+          <span className="text-nowrap">
+            {event.attendees} attendee{event.attendees === 1 ? "" : "s"}
+          </span>
+          {isPrivate ? (
+            <Lock className="ml-1 inline-block h-[16px] w-[16px] align-text-bottom" strokeWidth="1.5" />
+          ) : (
+            <Unlock className="ml-1 inline-block h-[16px] w-[16px] align-text-bottom" strokeWidth="1.5" />
+          )}
+        </p>
 
         {/* actions */}
         <div className="flex items-center gap-2 pt-2">
-          {/* rsvp */}
-          <DropdownMenu>
-            <DropdownMenuTrigger asChild>
-              <StatusButton status={status} className="flex-1">
-                <StatusIcon status={status} />
-                {statusLabels[status]}
-                <ChevronDown className="h-4 w-4" />
-              </StatusButton>
-            </DropdownMenuTrigger>
-            <DropdownMenuContent className="min-w-[10rem] rounded-xl border-slate-200 bg-white p-2 font-inter text-slate-900 shadow-lg">
-              {([
-                { value: "going", label: "Going" },
-                { value: "maybe", label: "Maybe" },
-                { value: "notGoing", label: "Not Going" },
-              ] as Array<{ value: HostingEventStatus; label: string }>).map(
-                (option) => (
-                  <DropdownMenuItem
-                    key={option.value}
-                    onSelect={() => onStatusChange(option.value)}
-                    className="flex cursor-pointer items-center gap-2 text-[12px] font-medium text-slate-700 focus:bg-slate-50 focus:text-slate-900"
-                  >
-                    <StatusIcon status={option.value} />
-                    {option.label}
-                  </DropdownMenuItem>
-                ),
-              )}
-            </DropdownMenuContent>
-          </DropdownMenu>
-
-          {/* invite */}
           <Button
             type="button"
             variant="outline"
-            className="flex-1 border-slate-200 bg-white text-sm font-semibold text-slate-700"
+            className="flex-1 cursor-pointer justify-center gap-2 rounded-full border-slate-200 bg-white text-sm font-semibold text-slate-700 transition-colors hover:bg-slate-50 hover:text-slate-900"
+            onClick={() => onInvite?.(event)}
           >
             <Mail className="h-4 w-4" />
             Invite
           </Button>
 
-          {/* share */}
           <Button
             type="button"
             variant="outline"
-            size="icon"
-            aria-label="Share"
-            className="rounded-full border-slate-200 bg-white text-slate-700"
+            className="flex-1 cursor-pointer justify-center gap-2 rounded-full border-slate-200 bg-white text-sm font-semibold text-slate-700 transition-colors hover:bg-slate-50 hover:text-slate-900"
+            onClick={() => onShare?.(event)}
           >
             <Share2 className="h-4 w-4" />
+            Share
           </Button>
+
+          <DropdownMenu>
+            <DropdownMenuTrigger asChild>
+              <Button
+                type="button"
+                variant="outline"
+                size="icon"
+                aria-label="More actions"
+                className="h-10 w-10 cursor-pointer rounded-full border-slate-200 bg-white text-slate-700 transition-colors hover:bg-slate-50 hover:text-slate-900"
+              >
+                <MoreHorizontal className="h-5 w-5" />
+              </Button>
+            </DropdownMenuTrigger>
+            <DropdownMenuContent className="min-w-[10rem] rounded-xl border-slate-200 bg-white p-2 font-inter text-slate-900 shadow-lg">
+            <DropdownMenuItem
+              onSelect={() => onEdit?.(event)}
+              className="flex cursor-pointer items-center gap-2 rounded-lg text-[13px] font-medium text-slate-800 transition-colors hover:bg-slate-50 focus:bg-slate-100"
+            >
+              <PencilLine className="h-4 w-4" />
+              Edit event
+            </DropdownMenuItem>
+            <DropdownMenuItem
+              onSelect={() => onCopyLink?.(event)}
+              className="flex cursor-pointer items-center gap-2 rounded-lg text-[13px] font-medium text-slate-800 transition-colors hover:bg-slate-50 focus:bg-slate-100"
+            >
+              <Copy className="h-4 w-4" />
+              Copy link
+            </DropdownMenuItem>
+            <DropdownMenuItem
+              onSelect={() => onDelete?.(event)}
+              className="flex cursor-pointer items-center gap-2 rounded-lg text-[13px] font-medium text-rose-600 transition-colors hover:bg-rose-50 focus:bg-rose-100"
+            >
+              <Trash2 className="h-4 w-4" />
+                Delete event
+              </DropdownMenuItem>
+            </DropdownMenuContent>
+          </DropdownMenu>
         </div>
       </div>
     </article>

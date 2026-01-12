@@ -4,14 +4,19 @@ export type HostingEvent = {
   id: string;
   title: string;
   location: string;
-  startTime: string;
-  month: string;
-  day: string;
-  eventDate: string;
-  createdAt: string;
-  category: string;
+  locationType: "in-person" | "online";
+  address?: string;
+  venueDetails?: string;
+  onlineUrl?: string;
+  startDateTime: string; // ISO string
+  endDateTime: string; // ISO string
+  timeZone?: string;
+  types: string[];
+  visibility: "public" | "private";
+  description: string;
   attendees: number;
-  imageUrl?: string;
+  coverImageUrl?: string;
+  createdAt: string;
 };
 
 const createEventImage = (primary: string, secondary: string) => {
@@ -19,50 +24,65 @@ const createEventImage = (primary: string, secondary: string) => {
   return `data:image/svg+xml;charset=UTF-8,${encodeURIComponent(svg)}`;
 };
 
-const eventImages = [
+export const eventImages = [
   createEventImage("#0f172a", "#334155"),
   createEventImage("#111827", "#1e293b"),
   createEventImage("#0f172a", "#1e40af"),
 ];
+
+const addHours = (iso: string, hours: number) => {
+  const d = new Date(iso);
+  d.setHours(d.getHours() + hours);
+  return d.toISOString();
+};
 
 export const mockHostingEvents: HostingEvent[] = [
   {
     id: "host-001",
     title: "The Other Art Fair Los Angeles - 2026",
     location: "3021 Airport Avenue, Santa Monica, CA, USA",
-    startTime: "Thu, 23:00",
-    month: "Feb",
-    day: "26",
-    eventDate: "2026-02-26T23:00:00Z",
+    locationType: "in-person",
+    address: "3021 Airport Avenue, Santa Monica, CA, USA",
+    startDateTime: "2026-02-26T23:00:00Z",
+    endDateTime: addHours("2026-02-26T23:00:00Z", 1),
+    timeZone: "UTC",
     createdAt: "2025-11-20T09:00:00Z",
-    category: "Art Fair",
+    types: ["art-fair"],
+    visibility: "public",
+    description: "Discover emerging artists in Los Angeles.",
     attendees: 0,
-    imageUrl: eventImages[0],
+    coverImageUrl: eventImages[0],
   },
   {
     id: "host-002",
     title: "Harlem Fine Art Show",
     location: "The Glasshouse, 660 12th Ave, New York, NY, USA",
-    startTime: "Sat, 06:00",
-    month: "Feb",
-    day: "21",
-    eventDate: "2026-02-21T06:00:00Z",
+    locationType: "in-person",
+    address: "The Glasshouse, 660 12th Ave, New York, NY, USA",
+    startDateTime: "2026-02-21T06:00:00Z",
+    endDateTime: addHours("2026-02-21T06:00:00Z", 1),
+    timeZone: "UTC",
     createdAt: "2025-10-02T13:30:00Z",
-    category: "Exhibition, Art Fair",
+    types: ["exhibition", "art-fair"],
+    visibility: "public",
+    description: "Annual fine art showcase in NYC.",
     attendees: 0,
-    imageUrl: eventImages[1],
+    coverImageUrl: eventImages[1],
   },
   {
     id: "host-003",
     title: "The Superfair, Austin TX",
     location: "Fair Market Austin, 1100 E 5th St, Austin, TX 78702, USA",
-    startTime: "Sat, 05:00",
-    month: "Feb",
-    day: "21",
-    eventDate: "2026-02-21T05:00:00Z",
+    locationType: "in-person",
+    address: "Fair Market Austin, 1100 E 5th St, Austin, TX 78702, USA",
+    startDateTime: "2026-02-21T05:00:00Z",
+    endDateTime: addHours("2026-02-21T05:00:00Z", 1),
+    timeZone: "UTC",
     createdAt: "2025-09-18T15:45:00Z",
-    category: "Art Fair",
+    types: ["art-fair"],
+    visibility: "public",
+    description: "Large-scale art fair in Austin.",
     attendees: 0,
-    imageUrl: eventImages[2],
+    coverImageUrl: eventImages[2],
   },
 ];

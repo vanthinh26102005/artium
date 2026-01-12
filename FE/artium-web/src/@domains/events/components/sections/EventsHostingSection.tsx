@@ -12,6 +12,7 @@ import {
   SelectTrigger,
   SelectValue,
 } from "@shared/components/ui/select";
+import { cn } from "@shared/lib/utils";
 
 // @domains - events
 import { HostingEventCard } from "@domains/events/components/cards/HostingEventCard";
@@ -20,19 +21,14 @@ import {
   EVENTS_HOSTING_SORT_OPTIONS,
   type EventsHostingSortValue,
 } from "@domains/events/constants/hostingSortOptions";
+import { type CreateEventFormValues } from "@domains/events/forms/CreateEventForm";
 import {
   type HostingEvent,
-  type HostingEventStatus,
-} from "@domains/events/mock/mockHostingEvents";
+  useHostingEventsStore,
+} from "@domains/events/state/useHostingEventsStore";
 
 const DEFAULT_SORT_VALUE: EventsHostingSortValue =
   EVENTS_HOSTING_SORT_OPTIONS[0].value;
-
-const buildInitialStatuses = (events: HostingEvent[]) =>
-  events.reduce<Record<string, HostingEventStatus>>((acc, event) => {
-    acc[event.id] = "rsvp";
-    return acc;
-  }, {});
 
 export const EventsHostingSection = () => {
   // -- state --
@@ -40,23 +36,27 @@ export const EventsHostingSection = () => {
     DEFAULT_SORT_VALUE,
   );
   const [isCreateModalOpen, setIsCreateModalOpen] = useState(false);
-  const hostingEvents = useMemo<HostingEvent[]>(() => [], []);
-  const [statusById, setStatusById] = useState(() =>
-    buildInitialStatuses(hostingEvents),
-  );
+  const [isCreating, setIsCreating] = useState(false);
+  const [toast, setToast] = useState<{ message: string; variant: "success" | "error" } | null>(null);
+  const events = useHostingEventsStore((state) => state.events);
+  const addEvent = useHostingEventsStore((state) => state.addEvent);
+  const deleteEvent = useHostingEventsStore((state) => state.deleteEvent);
+  const copyLink = useHostingEventsStore((state) => state.copyLink);
+  const updateEventFromForm = useHostingEventsStore((state) => state.updateEventFromForm);
+  const [editingEvent, setEditingEvent] = useState<HostingEvent | null>(null);
 
   // -- derived --
   const sortedEvents = useMemo(() => {
-    const nextEvents = [...hostingEvents];
+    const nextEvents = [...events];
 
     switch (sortValue) {
       case "eventDateNewest":
         return nextEvents.sort(
-          (a, b) => Date.parse(b.eventDate) - Date.parse(a.eventDate),
+          (a, b) => Date.parse(b.startDateTime) - Date.parse(a.startDateTime),
         );
       case "eventDateOldest":
         return nextEvents.sort(
-          (a, b) => Date.parse(a.eventDate) - Date.parse(b.eventDate),
+          (a, b) => Date.parse(a.startDateTime) - Date.parse(b.startDateTime),
         );
       case "createdDateNewest":
         return nextEvents.sort(
@@ -77,28 +77,72 @@ export const EventsHostingSection = () => {
       default:
         return nextEvents;
     }
-  }, [hostingEvents, sortValue]);
+  }, [events, sortValue]);
 
   const hasEvents = sortedEvents.length > 0;
 
   // -- handlers --
-  const handleStatusChange = (
-    eventId: string,
-    nextStatus: HostingEventStatus,
-  ) => {
-    setStatusById((prev) => ({
-      ...prev,
-      [eventId]: nextStatus,
-    }));
+  const handleCreateEvent = async (values: CreateEventFormValues) => {
+    setIsCreating(true);
+    try {
+      addEvent(values);
+      setToast({ message: "Event created successfully", variant: "success" });
+      setIsCreateModalOpen(false);
+      setEditingEvent(null);
+    } catch (error) {
+      console.error(error);
+      setToast({ message: "Failed to create event", variant: "error" });
+    } finally {
+      setIsCreating(false);
+      window.setTimeout(() => setToast(null), 2200);
+    }
+  };
+
+  const handleUpdateEvent = async (id: string, values: CreateEventFormValues) => {
+    setIsCreating(true);
+    try {
+      updateEventFromForm(id, values);
+      setToast({ message: "Event updated successfully", variant: "success" });
+      setIsCreateModalOpen(false);
+      setEditingEvent(null);
+    } catch (error) {
+      console.error(error);
+      setToast({ message: "Failed to update event", variant: "error" });
+    } finally {
+      setIsCreating(false);
+      window.setTimeout(() => setToast(null), 2200);
+    }
+  };
+
+  const handleCopyLink = async (event: HostingEvent) => {
+    try {
+      await copyLink?.(event.id);
+    } catch (error) {
+      console.warn("Copy failed", error);
+    }
   };
 
   // -- render --
   return (
     <section className="rounded-3xl border border-slate-200 bg-white p-6 font-inter">
       <div className="flex flex-col gap-4">
-        <h2 className="text-xl font-semibold text-slate-900">
-          Events You&apos;re Hosting
-        </h2>
+        <div className="flex flex-wrap items-center justify-between gap-3">
+          <h2 className="text-xl font-semibold text-slate-900">
+            Events You&apos;re Hosting
+          </h2>
+          {hasEvents ? (
+            <button
+              type="button"
+              onClick={() => setIsCreateModalOpen(true)}
+              className="inline-flex h-[42px] cursor-pointer items-center justify-center gap-2 rounded-full border border-blue-500 bg-white px-4 text-[14px] font-semibold text-blue-600 transition hover:bg-blue-50"
+            >
+              <span className="flex h-6 w-6 items-center justify-center rounded-full bg-blue-600 text-white">
+                <Plus className="h-4 w-4" />
+              </span>
+              Create event
+            </button>
+          ) : null}
+        </div>
 
         <div className="w-fit">
           <Select
@@ -128,16 +172,33 @@ export const EventsHostingSection = () => {
         </div>
       </div>
 
+      {toast ? (
+        <div
+          className={cn(
+            "pointer-events-none fixed left-1/2 top-6 z-[240] -translate-x-1/2 rounded-lg border px-4 py-2 text-sm font-semibold shadow-[0_4px_12px_rgba(0,0,0,0.15)]",
+            toast.variant === "success"
+              ? "border-green-200 bg-white text-green-700"
+              : "border-rose-200 bg-white text-rose-700",
+          )}
+        >
+          {toast.message}
+        </div>
+      ) : null}
+
       {hasEvents ? (
-        <div className="mt-6 grid grid-cols-1 gap-4 lg:grid-cols-3">
+        <div className="mt-6 grid grid-cols-1 gap-4 lg:grid-cols-2 2xl:grid-cols-3">
           {sortedEvents.map((event) => (
             <HostingEventCard
               key={event.id}
               event={event}
-              status={statusById[event.id] ?? "rsvp"}
-              onStatusChange={(nextStatus) =>
-                handleStatusChange(event.id, nextStatus)
-              }
+              onInvite={() => console.log("invite", event.id)}
+              onShare={() => handleCopyLink(event)}
+              onCopyLink={() => handleCopyLink(event)}
+              onDelete={() => deleteEvent(event.id)}
+              onEdit={() => {
+                setEditingEvent(event);
+                setIsCreateModalOpen(true);
+              }}
             />
           ))}
         </div>
@@ -166,6 +227,9 @@ export const EventsHostingSection = () => {
       <CreateEventModal
         open={isCreateModalOpen}
         onOpenChange={setIsCreateModalOpen}
+        onCreate={handleCreateEvent}
+        onUpdate={handleUpdateEvent}
+        editingEvent={editingEvent}
       />
     </section>
   );

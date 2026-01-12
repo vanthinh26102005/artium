@@ -6,6 +6,7 @@ import {
   useMemo,
   useRef,
   useState,
+  useCallback,
   type ComponentProps,
   type ReactNode,
 } from "react";
@@ -38,7 +39,7 @@ import {
 } from "@domains/events/constants/eventFormOptions";
 import { useTimeZoneOptions } from "@domains/events/hooks/useTimeZoneOptions";
 
-type CreateEventFormValues = {
+export type CreateEventFormValues = {
   title: string;
   startDateTime: string;
   endDateTime: string;
@@ -55,7 +56,10 @@ type CreateEventFormValues = {
 
 type CreateEventFormProps = {
   onCancel: () => void;
-  onSubmitSuccess?: (values: CreateEventFormValues) => void;
+  onSubmitSuccess?: (values: CreateEventFormValues) => Promise<void> | void;
+  initialValues?: Partial<CreateEventFormValues>;
+  initialCoverImageUrl?: string | null;
+  mode?: "create" | "edit";
 };
 
 const TITLE_LIMIT = 255;
@@ -76,6 +80,9 @@ const formatDateTimeLocal = (date: Date) => {
 export const CreateEventForm = ({
   onCancel,
   onSubmitSuccess,
+  initialValues,
+  initialCoverImageUrl,
+  mode = "create",
 }: CreateEventFormProps) => {
   const defaultDateTimes = useMemo(() => {
     const now = new Date();
@@ -96,6 +103,9 @@ export const CreateEventForm = ({
   const [isDragging, setIsDragging] = useState(false);
   const fileInputRef = useRef<HTMLInputElement | null>(null);
   const { options: timeZoneOptions, isLoading } = useTimeZoneOptions();
+  const [hasExistingCover, setHasExistingCover] = useState(
+    Boolean(initialCoverImageUrl),
+  );
 
   const {
     register,
@@ -103,7 +113,8 @@ export const CreateEventForm = ({
     handleSubmit,
     setValue,
     watch,
-    formState: { errors },
+    reset,
+    formState: { errors, isSubmitting },
   } = useForm<CreateEventFormValues>({
     defaultValues: {
       title: "",
@@ -118,6 +129,7 @@ export const CreateEventForm = ({
       visibility: "public",
       description: "",
       coverImage: null,
+      ...initialValues,
     },
     mode: "onSubmit",
     reValidateMode: "onChange",
@@ -133,10 +145,12 @@ export const CreateEventForm = ({
   // -- effects --
   useEffect(() => {
     register("coverImage", {
-      required: "Cover image is required",
       validate: (file) => {
-        if (!file) {
+        if (hasExistingCover) {
           return true;
+        }
+        if (!file) {
+          return "Cover image is required";
         }
         if (!ALLOWED_IMAGE_TYPES.includes(file.type)) {
           return "Only PNG or JPG files are allowed";
@@ -146,19 +160,20 @@ export const CreateEventForm = ({
           : "Max file size is 2MB";
       },
     });
-  }, [register]);
+  }, [register, hasExistingCover]);
 
   useEffect(() => {
-    if (!coverImage) {
-      setPreviewUrl(null);
-      return;
+    if (coverImage) {
+      const url = URL.createObjectURL(coverImage);
+      setPreviewUrl(url);
+      setHasExistingCover(true);
+      return () => {
+        URL.revokeObjectURL(url);
+      };
     }
-    const url = URL.createObjectURL(coverImage);
-    setPreviewUrl(url);
-    return () => {
-      URL.revokeObjectURL(url);
-    };
-  }, [coverImage]);
+    setPreviewUrl(initialCoverImageUrl || null);
+    setHasExistingCover(Boolean(initialCoverImageUrl));
+  }, [coverImage, initialCoverImageUrl]);
 
   useEffect(() => {
     if (!timeZoneOptions.length || timeZoneValue) {
@@ -229,12 +244,17 @@ export const CreateEventForm = ({
     if (fileInputRef.current) {
       fileInputRef.current.value = "";
     }
+    setPreviewUrl(null);
+    setHasExistingCover(false);
   };
 
-  const handleSubmitForm = (values: CreateEventFormValues) => {
-    onSubmitSuccess?.(values);
-    onCancel();
-  };
+  const handleSubmitForm = useCallback(
+    async (values: CreateEventFormValues) => {
+      await onSubmitSuccess?.(values);
+      onCancel();
+    },
+    [onCancel, onSubmitSuccess],
+  );
 
   // -- render --
   return (
@@ -554,7 +574,13 @@ export const CreateEventForm = ({
             Close
           </EventButton>
           <EventButton type="submit" className="h-11 w-[140px]">
-            Create
+            {isSubmitting
+              ? mode === "edit"
+                ? "Updating..."
+                : "Creating..."
+              : mode === "edit"
+                ? "Update"
+                : "Create"}
           </EventButton>
         </div>
       </div>
