@@ -378,7 +378,7 @@ export const DateTimePicker = ({
                         className={cn(
                           "w-full rounded-full px-2 py-1 text-center text-[13px] font-semibold transition",
                           isActive
-                            ? "bg-blue-600 text-white shadow-[0_4px_10px_rgba(59,130,246,0.35)]"
+                            ? "bg-blue-600 text-white"
                             : "bg-white text-slate-800 hover:bg-slate-100 active:bg-slate-200",
                         )}
                       >
@@ -413,7 +413,7 @@ export const DateTimePicker = ({
                         className={cn(
                           "w-full rounded-full px-2 py-1 text-center text-[13px] font-semibold transition",
                           isActive
-                            ? "bg-blue-600 text-white shadow-[0_4px_10px_rgba(59,130,246,0.35)]"
+                            ? "bg-blue-600 text-white"
                             : "bg-white text-slate-800 hover:bg-slate-100 active:bg-slate-200",
                         )}
                       >
@@ -449,7 +449,7 @@ export const DateTimePicker = ({
                     className={cn(
                       "min-w-[46px] rounded-full border border-slate-200 px-3 py-1.5 text-center text-[12px] font-semibold transition",
                       isActive
-                        ? "bg-blue-600 text-white shadow-[0_4px_10px_rgba(59,130,246,0.35)]"
+                        ? "bg-blue-600 text-white"
                         : "bg-white text-slate-800 hover:bg-slate-100 active:bg-slate-200",
                     )}
                   >
@@ -481,7 +481,7 @@ export const DateTimePicker = ({
                     className={cn(
                       "min-w-[46px] rounded-full border border-slate-200 px-3 py-1.5 text-center text-[12px] font-semibold transition",
                       isActive
-                        ? "bg-blue-600 text-white shadow-[0_4px_10px_rgba(59,130,246,0.35)]"
+                        ? "bg-blue-600 text-white"
                         : "bg-white text-slate-800 hover:bg-slate-100 active:bg-slate-200",
                     )}
                   >

@@ -818,7 +818,7 @@ const TypeMultiSelect = ({
           aria-haspopup="listbox"
           aria-expanded={isOpen}
           aria-controls={listId}
-          className="flex min-h-[44px] w-full items-center justify-between gap-2 rounded-[8px] border border-slate-200 bg-white px-3 py-2 text-sm text-slate-900 hover:bg-slate-50 focus:outline-none focus:ring-2 focus:ring-blue-500 focus:ring-offset-2"
+          className="flex min-h-[44px] w-full items-center justify-between gap-2 rounded-[8px] border border-slate-200 bg-white px-3 py-2 text-sm text-slate-900 hover:bg-slate-50 focus:outline-none"
         >
           <div className="flex flex-1 items-center gap-2 overflow-hidden">
             {value.length ? (
