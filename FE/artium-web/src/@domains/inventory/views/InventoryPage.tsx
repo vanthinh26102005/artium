@@ -328,7 +328,7 @@ export const InventoryPage = () => {
           <div className="flex items-center gap-2">
             <Button
               variant="outline"
-              className="border-blue-500 bg-white font-bold! text-blue-600 hover:bg-blue-50"
+              className="border-primary font-bold text-primary hover:bg-primary/10"
               onClick={handleOpenCreateFolder}
             >
               <Plus className="h-4 w-4" />

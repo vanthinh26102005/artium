@@ -118,7 +118,7 @@ export const CreateFolderModal = ({
                 variant="outline"
                 size="sm"
                 onClick={onClose}
-                className="h-11 rounded-full border-black/10 bg-white px-8 text-sm text-slate-700 hover:bg-slate-50"
+                className="h-11 rounded-full px-8 text-sm"
               >
                 Cancel
               </Button>
@@ -126,7 +126,7 @@ export const CreateFolderModal = ({
                 size="sm"
                 onClick={handleCreate}
                 disabled={isCreateDisabled}
-                className="h-11 rounded-full bg-blue-600 px-8 text-sm font-semibold text-white hover:bg-blue-700 hover:shadow-lg disabled:bg-slate-200 disabled:text-slate-400"
+                className="h-11 rounded-full px-8 text-sm font-semibold hover:shadow-lg disabled:bg-muted disabled:text-muted-foreground"
               >
                 Create
               </Button>

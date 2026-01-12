@@ -231,7 +231,7 @@ export const InventoryToolbar = ({
               <Button
                 variant="outline"
                 size="sm"
-                className="h-10 gap-2 rounded-xl border-slate-200 bg-white text-[14px]! font-semibold text-slate-800 hover:bg-slate-50"
+                className="h-10 gap-2 rounded-xl text-[14px] font-semibold"
               >
                 <SlidersHorizontal className="h-4 w-4" />
                 Filter

@@ -216,7 +216,6 @@ export const InventoryFolderPage = () => {
               variant="outline"
               size="sm"
               asChild
-              className="border-black/10 bg-white text-slate-700 hover:bg-slate-50"
             >
               <Link href="/inventory">
                 <ArrowLeft className="h-4 w-4" />
