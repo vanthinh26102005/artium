@@ -3,6 +3,7 @@ import {
   forwardRef,
   useEffect,
   useId,
+  useMemo,
   useRef,
   useState,
   type ComponentProps,
@@ -63,10 +64,33 @@ const DESCRIPTION_LIMIT = 10000;
 const MAX_IMAGE_SIZE = 2 * 1024 * 1024;
 const ALLOWED_IMAGE_TYPES = ["image/png", "image/jpeg"];
 
+const formatDateTimeLocal = (date: Date) => {
+  const yyyy = date.getFullYear();
+  const mm = String(date.getMonth() + 1).padStart(2, "0");
+  const dd = String(date.getDate()).padStart(2, "0");
+  const hh = String(date.getHours()).padStart(2, "0");
+  const min = String(date.getMinutes()).padStart(2, "0");
+  return `${yyyy}-${mm}-${dd}T${hh}:${min}`;
+};
+
 export const CreateEventForm = ({
   onCancel,
   onSubmitSuccess,
 }: CreateEventFormProps) => {
+  const defaultDateTimes = useMemo(() => {
+    const now = new Date();
+    const base = new Date(now);
+    base.setMinutes(0, 0, 0);
+    const start = new Date(base);
+    start.setDate(start.getDate() + 1);
+    const end = new Date(start);
+    end.setHours(end.getHours() + 1);
+    return {
+      startDateTime: formatDateTimeLocal(start),
+      endDateTime: formatDateTimeLocal(end),
+    };
+  }, []);
+
   // -- state --
   const [previewUrl, setPreviewUrl] = useState<string | null>(null);
   const [isDragging, setIsDragging] = useState(false);
@@ -83,8 +107,8 @@ export const CreateEventForm = ({
   } = useForm<CreateEventFormValues>({
     defaultValues: {
       title: "",
-      startDateTime: "",
-      endDateTime: "",
+      startDateTime: defaultDateTimes.startDateTime,
+      endDateTime: defaultDateTimes.endDateTime,
       timeZone: "",
       locationType: "in-person",
       types: [],
@@ -736,7 +760,7 @@ const TimeZoneSelect = ({
                       )}
                       data-timezone-selected={isSelected}
                     >
-                      {isSelected && <Check className="mr-2 h-4 w-4" />}
+                      {isSelected && <Check className="mr-2 h-4 w-4 text-blue-600" />}
                       <span className="truncate">{option.label}</span>
                     </CommandItem>
                   );
@@ -771,6 +795,9 @@ const TypeMultiSelect = ({
   const selectedOptions = options
     .filter((option) => value.includes(option.value))
     .map((option) => option);
+  const MAX_VISIBLE = 3;
+  const visibleOptions = selectedOptions.slice(0, MAX_VISIBLE);
+  const hiddenCount = Math.max(0, selectedOptions.length - MAX_VISIBLE);
 
   // -- handlers --
   const handleToggle = (optionValue: string) => {
@@ -793,28 +820,47 @@ const TypeMultiSelect = ({
           aria-controls={listId}
           className="flex min-h-[44px] w-full items-center justify-between gap-2 rounded-[8px] border border-slate-200 bg-white px-3 py-2 text-sm text-slate-900 hover:bg-slate-50 focus:outline-none focus:ring-2 focus:ring-blue-500 focus:ring-offset-2"
         >
-          <div className="flex flex-1 flex-wrap items-center gap-2">
+          <div className="flex flex-1 items-center gap-2 overflow-hidden">
             {value.length ? (
-              selectedOptions.map((option) => (
-                <span
-                  key={option.value}
-                  className="inline-flex items-center gap-2 rounded-full bg-blue-600 px-3 py-1 text-xs font-semibold text-white"
-                >
-                  {option.label}
-                  <button
-                    type="button"
-                    onClick={(event) => {
-                      event.preventDefault();
-                      event.stopPropagation();
-                      handleToggle(option.value);
-                    }}
-                    className="inline-flex h-4 w-4 items-center justify-center rounded-full border border-white/60 text-[10px] hover:bg-white/20"
-                    aria-label={`Remove ${option.label}`}
+              <div className="flex min-w-0 flex-1 items-center gap-2 overflow-hidden">
+                {visibleOptions.map((option) => (
+                  <span
+                    key={option.value}
+                    className="inline-flex shrink-0 items-center gap-1 rounded-full bg-blue-600 px-3 py-1 text-xs font-semibold text-white"
                   >
-                    <X className="h-3 w-3" />
-                  </button>
-                </span>
-              ))
+                    <span className="max-w-[120px] truncate">{option.label}</span>
+                    <button
+                      type="button"
+                      onClick={(event) => {
+                        event.preventDefault();
+                        event.stopPropagation();
+                        handleToggle(option.value);
+                      }}
+                      className="inline-flex h-4 w-4 items-center justify-center rounded-full border border-white/60 text-[10px] hover:bg-white/20"
+                      aria-label={`Remove ${option.label}`}
+                    >
+                      <X className="h-3 w-3" />
+                    </button>
+                  </span>
+                ))}
+                {hiddenCount > 0 ? (
+                  <span className="inline-flex shrink-0 items-center gap-1 rounded-full border border-slate-300 bg-white px-3 py-1 text-xs font-semibold text-slate-700">
+                    + {hiddenCount} more
+                    <button
+                      type="button"
+                      onClick={(event) => {
+                        event.preventDefault();
+                        event.stopPropagation();
+                        onChange([]);
+                      }}
+                      className="inline-flex h-4 w-4 items-center justify-center rounded-full border border-slate-300 text-[10px] hover:bg-slate-100"
+                      aria-label="Clear selection"
+                    >
+                      <X className="h-3 w-3" />
+                    </button>
+                  </span>
+                ) : null}
+              </div>
             ) : (
               <span className="text-slate-400">{placeholder}</span>
             )}
