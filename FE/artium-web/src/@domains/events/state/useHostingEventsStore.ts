@@ -8,6 +8,8 @@ import {
 } from "@domains/events/mock/mockHostingEvents";
 import { type CreateEventFormValues } from "@domains/events/forms/CreateEventForm";
 import { EVENT_TYPE_OPTIONS } from "@domains/events/constants/eventFormOptions";
+import { type EventInvitation } from "@domains/events/types/invitation";
+import { emailService } from "@domains/events/services/emailService";
 
 type HostingEventsState = {
   events: HostingEvent[];
@@ -16,6 +18,9 @@ type HostingEventsState = {
   updateEvent?: (event: HostingEvent) => void;
   updateEventFromForm: (id: string, values: CreateEventFormValues) => HostingEvent | undefined;
   copyLink?: (eventId: string) => Promise<void>;
+  invitations: EventInvitation[];
+  sendInvitations: (eventId: string, recipientIds: string[]) => Promise<void>;
+  getInvitationsForEvent: (eventId: string) => EventInvitation[];
 };
 
 const typeLabelMap = new Map<string, string>();
@@ -72,8 +77,9 @@ const buildEventFromForm = (values: CreateEventFormValues): HostingEvent => {
   };
 };
 
-export const useHostingEventsStore = create<HostingEventsState>((set) => ({
+export const useHostingEventsStore = create<HostingEventsState>((set, get) => ({
   events: [],
+  invitations: [],
   addEvent: (values) => {
     const event = buildEventFromForm(values);
     set((state) => ({ events: [event, ...state.events] }));
@@ -115,6 +121,27 @@ export const useHostingEventsStore = create<HostingEventsState>((set) => ({
     if (typeof navigator !== "undefined" && navigator?.clipboard) {
       await navigator.clipboard.writeText(window.location.href);
     }
+  },
+  sendInvitations: async (eventId, recipientIds) => {
+    // Use email service to send invitations (mock implementation)
+    await emailService.sendInvitations(eventId, recipientIds);
+
+    // Create invitation records
+    const invitations: EventInvitation[] = recipientIds.map((recipientId) => ({
+      id: `inv-${crypto.randomUUID?.() ?? Date.now()}-${recipientId}`,
+      eventId,
+      recipientId,
+      status: "sent",
+      sentAt: new Date().toISOString(),
+    }));
+
+    // Add to store
+    set((state) => ({
+      invitations: [...state.invitations, ...invitations],
+    }));
+  },
+  getInvitationsForEvent: (eventId) => {
+    return get().invitations.filter((inv) => inv.eventId === eventId);
   },
 }));
 

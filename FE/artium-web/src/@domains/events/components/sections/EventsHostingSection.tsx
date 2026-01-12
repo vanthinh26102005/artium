@@ -17,6 +17,7 @@ import { cn } from "@shared/lib/utils";
 // @domains - events
 import { HostingEventCard } from "@domains/events/components/cards/HostingEventCard";
 import { CreateEventModal } from "@domains/events/modals/CreateEventModal";
+import { InviteEventModal } from "@domains/events/modals/InviteEventModal";
 import {
   EVENTS_HOSTING_SORT_OPTIONS,
   type EventsHostingSortValue,
@@ -38,6 +39,8 @@ export const EventsHostingSection = () => {
   const [isCreateModalOpen, setIsCreateModalOpen] = useState(false);
   const [isCreating, setIsCreating] = useState(false);
   const [toast, setToast] = useState<{ message: string; variant: "success" | "error" } | null>(null);
+  const [inviteModalOpen, setInviteModalOpen] = useState(false);
+  const [inviteModalEvent, setInviteModalEvent] = useState<HostingEvent | null>(null);
   const events = useHostingEventsStore((state) => state.events);
   const addEvent = useHostingEventsStore((state) => state.addEvent);
   const deleteEvent = useHostingEventsStore((state) => state.deleteEvent);
@@ -191,7 +194,10 @@ export const EventsHostingSection = () => {
             <HostingEventCard
               key={event.id}
               event={event}
-              onInvite={() => console.log("invite", event.id)}
+              onInvite={(event) => {
+                setInviteModalEvent(event);
+                setInviteModalOpen(true);
+              }}
               onShare={() => handleCopyLink(event)}
               onCopyLink={() => handleCopyLink(event)}
               onDelete={() => deleteEvent(event.id)}
@@ -231,6 +237,21 @@ export const EventsHostingSection = () => {
         onUpdate={handleUpdateEvent}
         editingEvent={editingEvent}
       />
+
+      {inviteModalEvent && (
+        <InviteEventModal
+          open={inviteModalOpen}
+          onOpenChange={setInviteModalOpen}
+          event={inviteModalEvent}
+          onInviteSuccess={(recipientIds) => {
+            setToast({
+              message: `Invitations sent to ${recipientIds.length} ${recipientIds.length === 1 ? "person" : "people"}`,
+              variant: "success",
+            });
+            window.setTimeout(() => setToast(null), 3000);
+          }}
+        />
+      )}
     </section>
   );
 };
