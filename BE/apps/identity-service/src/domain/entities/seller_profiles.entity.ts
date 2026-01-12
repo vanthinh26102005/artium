@@ -26,49 +26,49 @@ export class SellerProfile extends AbstractEntity {
   slug!: string;
 
   @Column({ type: 'text', nullable: true })
-  bio?: string | null;
+  bio: string | null;
 
   @Column({ name: 'profile_image_url', type: 'varchar', length: 1024, nullable: true })
-  profileImageUrl?: string | null;
+  profileImageUrl: string | null;
 
   @Column({ name: 'cover_image_url', type: 'varchar', length: 1024, nullable: true })
-  coverImageUrl?: string | null;
+  coverImageUrl: string | null;
 
   @Column({ name: 'website_url', type: 'varchar', length: 1024, nullable: true })
-  websiteUrl?: string | null;
+  websiteUrl: string | null;
 
   @Column({ type: 'varchar', length: 255, nullable: true })
-  location?: string | null;
+  location: string | null;
 
   @Column({ name: 'stripe_account_id', type: 'varchar', length: 255, nullable: true })
-  stripeAccountId?: string | null;
+  stripeAccountId: string | null;
 
   @Column({ name: 'paypal_merchant_id', type: 'varchar', length: 255, nullable: true })
-  paypalMerchantId?: string | null;
+  paypalMerchantId: string | null;
 
   @Column({ name: 'instagram_url', type: 'varchar', length: 1024, nullable: true })
-  instagramUrl?: string | null;
+  instagramUrl: string | null;
 
   @Column({ name: 'facebook_url', type: 'varchar', length: 1024, nullable: true })
-  facebookUrl?: string | null;
+  facebookUrl: string | null;
 
   @Column({ name: 'twitter_url', type: 'varchar', length: 1024, nullable: true })
-  twitterUrl?: string | null;
+  twitterUrl: string | null;
 
   @Column({ name: 'linkedin_url', type: 'varchar', length: 1024, nullable: true })
-  linkedinUrl?: string | null;
+  linkedinUrl: string | null;
 
   @Column({ name: 'business_registration', type: 'varchar', length: 255, nullable: true })
-  businessRegistration?: string | null;
+  businessRegistration: string | null;
 
   @Column({ name: 'tax_id', type: 'varchar', length: 255, nullable: true })
-  taxId?: string | null;
+  taxId: string | null;
 
   @Column({ name: 'business_address', type: 'jsonb', nullable: true })
-  businessAddress?: BusinessAddress | null;
+  businessAddress: BusinessAddress | null;
 
   @Column({ name: 'business_phone', type: 'varchar', length: 50, nullable: true })
-  businessPhone?: string | null;
+  businessPhone: string | null;
 
   @Column({ name: 'is_active', type: 'boolean', default: true })
   isActive!: boolean;
@@ -77,7 +77,7 @@ export class SellerProfile extends AbstractEntity {
   isVerified!: boolean;
 
   @Column({ name: 'verified_at', type: 'timestamp', nullable: true })
-  verifiedAt?: Date | null;
+  verifiedAt: Date | null;
 
   @Column({ name: 'stripe_onboarding_complete', type: 'boolean', default: false })
   stripeOnboardingComplete!: boolean;
@@ -92,17 +92,17 @@ export class SellerProfile extends AbstractEntity {
   totalSales!: string;
 
   @Column({ name: 'average_rating', type: 'decimal', precision: 3, scale: 2, nullable: true })
-  averageRating?: string | null;
+  averageRating: string | null;
 
   @Column({ name: 'is_featured', type: 'boolean', default: false })
   isFeatured!: boolean;
 
   @Column({ name: 'meta_description', type: 'varchar', length: 500, nullable: true })
-  metaDescription?: string | null;
+  metaDescription: string | null;
 
   @Column({ name: 'tag_ids', type: 'jsonb', nullable: true })
-  tagIds?: string[] | null;  // Array of Tag UUIDs from artwork-service
+  tagIds: string[] | null;  // Array of Tag UUIDs from artwork-service
 
   @OneToMany(() => SellerWebsite, (website) => website.sellerProfile, { cascade: true })
-  websites?: SellerWebsite[];
+  websites: SellerWebsite[];
 }

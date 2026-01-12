@@ -18,16 +18,16 @@ export class User extends AbstractEntity {
   email!: string;
 
   @Column({ name: 'password', type: 'varchar', nullable: true })
-  password?: string;
+  password: string;
 
   @Column({ type: 'varchar', length: 255, nullable: true })
-  fullName?: string;
+  fullName: string | null;
 
   @Column({ name: 'avatar_url', type: 'varchar', length: 1024, nullable: true })
-  avatarUrl?: string;
+  avatarUrl: string | null;
 
   @Column({ name: 'google_id', type: 'varchar', length: 255, nullable: true, unique: true })
-  googleId?: string;
+  googleId: string | null;
 
   @Column({ name: 'is_email_verified', type: 'boolean', default: false })
   isEmailVerified!: boolean;
@@ -36,10 +36,10 @@ export class User extends AbstractEntity {
   roles!: UserRole[];
 
   @Column({ name: 'stripe_customer_id', type: 'varchar', length: 255, nullable: true })
-  stripeCustomerId?: string;
+  stripeCustomerId: string | null;
 
   @Column({ name: 'last_login', type: 'timestamp with time zone', nullable: true })
-  lastLogin?: Date;
+  lastLogin: Date | null;
 
   @Column({ name: 'is_active', type: 'boolean', default: true })
   isActive!: boolean;

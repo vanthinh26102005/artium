@@ -18,7 +18,7 @@ export class CreateArtworkHandler implements ICommandHandler<CreateArtworkComman
 
     try {
       // Process images if provided
-      let processedImages = undefined;
+      let processedImages = null;
       // if (command.input.images && command.input.images.length > 0) {
       //   this.logger.log(`[${reqId}] processing ${command.input.images.length} images`);
       //   processedImages = command.input.images.map((imageInput, index) => 
@@ -27,9 +27,25 @@ export class CreateArtworkHandler implements ICommandHandler<CreateArtworkComman
       // }
 
       // Create artwork with processed images
+      // Convert undefined to null for nullable fields to match entity expectations
       const artworkData = {
-        ...command.input,
+        sellerId: command.input.sellerId,
+        creatorName: command.input.creatorName ?? null,
+        title: command.input.title,
+        description: command.input.description ?? null,
+        creationYear: command.input.creationYear ?? null,
+        editionRun: command.input.editionRun ?? null,
+        dimensions: command.input.dimensions ?? null,
+        weight: command.input.weight ?? null,
+        materials: command.input.materials ?? null,
+        location: command.input.location ?? null,
+        price: command.input.price ?? null,
+        currency: command.input.currency ?? null,
+        quantity: command.input.quantity ?? 1,
+        status: command.input.status,
+        isPublished: command.input.isPublished,
         images: processedImages,
+        folderId: command.input.folderId ?? null,
         viewCount: 0,
         likeCount: 0,
         commentCount: 0,

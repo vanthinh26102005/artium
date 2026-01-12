@@ -11,7 +11,7 @@ export class CreateArtworkInput {
   @ApiPropertyOptional({ description: 'The name of the creator/artist', example: 'Vincent van Gogh' })
   @IsOptional()
   @IsString()
-  creatorName?: string;
+  creatorName: string | null;
 
   @ApiProperty({ description: 'The title of the artwork', example: 'Starry Night' })
   @IsString()

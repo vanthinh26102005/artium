@@ -1,73 +1,134 @@
-import { Field, Float, InputType, Int } from '@nestjs/graphql';
-import { IsBoolean, IsEnum, IsOptional, IsString } from 'class-validator';
+import { ApiProperty, ApiPropertyOptional } from '@nestjs/swagger';
+import { IsBoolean, IsEnum, IsOptional, IsString, IsNumber, IsArray } from 'class-validator';
 import { ArtworkStatus } from '../../enums';
 import { Dimensions, Weight } from '../../interfaces';
 
-@InputType()
 export class CreateArtworkInput {
-  @Field(() => String)
+  @ApiProperty({
+    description: 'The unique identifier of the seller',
+    example: '123e4567-e89b-12d3-a456-426614174000'
+  })
   @IsString()
   sellerId!: string;
 
-  @Field(() => String)
+  @ApiProperty({
+    description: 'The title of the artwork',
+    example: 'Starry Night'
+  })
   @IsString()
   title!: string;
 
-  @Field({ nullable: true })
+  @ApiPropertyOptional({
+    description: 'Detailed description of the artwork',
+    example: 'A beautiful painting of the night sky'
+  })
   @IsOptional()
+  @IsString()
   description?: string;
 
-  @Field(() => Int, { nullable: true })
+  @ApiPropertyOptional({
+    description: 'The year the artwork was created',
+    example: 2023
+  })
   @IsOptional()
+  @IsNumber()
   creationYear?: number;
 
-  @Field({ nullable: true })
+  @ApiPropertyOptional({
+    description: 'Edition run information',
+    example: '1/100'
+  })
   @IsOptional()
+  @IsString()
   editionRun?: string;
 
-  @Field(() => [Float], { nullable: true })
+  @ApiPropertyOptional({
+    description: 'Dimensions of the artwork',
+    type: () => Dimensions,
+  })
   @IsOptional()
   dimensions?: Dimensions;
 
-  @Field(() => [Float], { nullable: true })
+  @ApiPropertyOptional({
+    description: 'Weight of the artwork',
+    type: () => Weight,
+  })
   @IsOptional()
   weight?: Weight;
 
-  @Field({ nullable: true })
+  @ApiPropertyOptional({
+    description: 'Materials used in the artwork',
+    example: 'Oil on canvas'
+  })
   @IsOptional()
+  @IsString()
   materials?: string;
 
-  @Field(() => String, { nullable: true })
+  @ApiPropertyOptional({
+    description: 'Physical location of the artwork',
+    example: 'New York, NY'
+  })
   @IsOptional()
+  @IsString()
   location?: string;
 
-  @Field(() => Float, { nullable: true })
+  @ApiPropertyOptional({
+    description: 'Price of the artwork',
+    example: '1500.00'
+  })
   @IsOptional()
+  @IsString()
   price?: string;
 
-  @Field({ nullable: true })
+  @ApiPropertyOptional({
+    description: 'Currency code',
+    example: 'USD',
+    default: 'USD'
+  })
   @IsOptional()
+  @IsString()
   currency?: string;
 
-  @Field(() => Int, { defaultValue: 1 })
+  @ApiPropertyOptional({
+    description: 'Available quantity',
+    example: 1,
+    default: 1
+  })
   @IsOptional()
+  @IsNumber()
   quantity!: number;
 
-  @Field(() => ArtworkStatus, { defaultValue: ArtworkStatus.DRAFT })
+  @ApiPropertyOptional({
+    description: 'Current status of the artwork',
+    enum: ArtworkStatus,
+    default: ArtworkStatus.DRAFT
+  })
   @IsOptional()
   @IsEnum(ArtworkStatus)
   status!: ArtworkStatus;
 
-  @Field(() => Boolean, { defaultValue: false })
+  @ApiPropertyOptional({
+    description: 'Whether the artwork is published',
+    example: false,
+    default: false
+  })
   @IsOptional()
   @IsBoolean()
   isPublished!: boolean;
 
-  @Field(() => String, { nullable: true })
+  @ApiPropertyOptional({
+    description: 'The folder ID where this artwork belongs',
+    example: '123e4567-e89b-12d3-a456-426614174001'
+  })
   @IsOptional()
+  @IsString()
   folderId?: string;
 
-  @Field(() => [String], { nullable: true })
+  @ApiPropertyOptional({
+    description: 'Array of tag IDs associated with the artwork',
+    type: [String]
+  })
   @IsOptional()
+  @IsArray()
   tagIds?: string[];
 }

@@ -24,7 +24,7 @@ export class ArtworkFolder extends AbstractEntity {
   isHidden!: boolean;
 
   @Column({ name: "parent_id", type: "uuid", nullable: true })
-  parentId?: string;
+  parentId: string | null;
 
   @ManyToOne(() => ArtworkFolder, (folder) => folder.children, {
     nullable: true,

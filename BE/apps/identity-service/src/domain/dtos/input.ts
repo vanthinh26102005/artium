@@ -93,30 +93,30 @@ export class BusinessAddressInput {
   @ApiProperty({ required: false })
   @IsOptional()
   @IsString()
-  line1?: string;
+  line1: string | null;
 
   @ApiProperty({ required: false })
   @IsOptional()
   @IsString()
-  line2?: string;
+  line2: string | null;
 
   @ApiProperty({ required: false })
   @IsOptional()
   @IsString()
-  city?: string;
+  city: string | null;
 
   @ApiProperty({ required: false })
   @IsOptional()
   @IsString()
-  state?: string;
+  state: string | null;
 
   @ApiProperty({ required: false })
   @IsOptional()
   @IsString()
-  postalCode?: string;
+  postalCode: string | null;
 
   @ApiProperty({ required: false })
   @IsOptional()
   @IsString()
-  country?: string;
+  country: string | null;
 }

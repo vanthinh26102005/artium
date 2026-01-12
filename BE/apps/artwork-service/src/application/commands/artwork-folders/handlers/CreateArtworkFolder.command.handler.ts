@@ -28,7 +28,7 @@ export class CreateArtworkFolderHandler implements ICommandHandler<CreateArtwork
         name: name.trim(),
         position: 0,
         isHidden: false,
-        parentId: parentId || undefined,
+        parentId: parentId || null,
         parent: null,
         children: [],
         artworks: [],

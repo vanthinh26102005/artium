@@ -1,11 +1,11 @@
-export interface Dimensions {
+export class Dimensions {
   height?: number;
   width?: number;
   depth?: number;
   unit: "cm" | "in";
 }
 
-export interface Weight {
+export class Weight {
   value?: number;
   unit: "kg" | "lbs";
 }

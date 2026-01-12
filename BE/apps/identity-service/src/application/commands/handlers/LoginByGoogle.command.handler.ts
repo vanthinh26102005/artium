@@ -63,13 +63,15 @@ export class LoginByGoogleHandler implements ICommandHandler<LoginByGoogleComman
 
         user = await this.userRepository.create({
           email,
-          avatarUrl,
-          fullName,
+          avatarUrl: avatarUrl ?? null,
+          fullName: fullName ?? null,
           googleId,
           password: randomPassword,
           isEmailVerified: true,
           roles: [UserRole.COLLECTOR],
           isActive: true,
+          stripeCustomerId: null,
+          lastLogin: null,
         });
 
         this.logger.log(`Created new user ${user.id} via Google login.`);

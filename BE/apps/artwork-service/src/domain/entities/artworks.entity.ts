@@ -15,37 +15,37 @@ export class Artwork extends AbstractEntity {
   sellerId!: string;
 
   @Column({ name: "creator_name", type: "varchar", length: 100, nullable: true })
-  creatorName?: string;
+  creatorName: string | null;
 
   @Column({ type: "varchar", length: 100 })
   title!: string;
 
   @Column({ type: "varchar", nullable: true, length: 5000 })
-  description?: string;
+  description: string | null;
 
   @Column({ name: "creation_year", type: "smallint", nullable: true })
-  creationYear?: number;
+  creationYear: number | null;
 
   @Column({ name: "edition_run", type: "varchar", length: 24, nullable: true })
-  editionRun?: string;
+  editionRun: string | null;
 
   @Column({ type: "json", nullable: true })
-  dimensions?: Dimensions;
+  dimensions: Dimensions | null;
 
   @Column({ type: "json", nullable: true })
-  weight?: Weight;
+  weight: Weight | null;
 
   @Column({ type: "varchar", length: 80, nullable: true })
-  materials?: string;
+  materials: string | null;
 
   @Column({ type: "varchar", length: 255, nullable: true })
-  location?: string;
+  location: string | null;
 
   @Column({ type: "decimal", precision: 12, scale: 2, nullable: true })
-  price?: string;
+  price: string | null;
 
   @Column({ type: "varchar", length: 10, nullable: true })
-  currency?: string;
+  currency: string | null;
 
   @Column({ type: "int", default: 1 })
   quantity!: number;
@@ -57,10 +57,10 @@ export class Artwork extends AbstractEntity {
   isPublished!: boolean;
 
   @Column({ type: "jsonb", nullable: true })
-  images?: ArtworkImage[];
+  images: ArtworkImage[] | null;
 
   @Column({ name: "folder_id", type: "uuid", nullable: true })
-  folderId?: string | null;
+  folderId: string | null;
 
   @ManyToOne(() => ArtworkFolder, (folder) => folder.artworks, {
     onDelete: "SET NULL",

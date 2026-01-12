@@ -30,7 +30,7 @@ export class ArtworkRepository implements IArtworkRepository {
   }
 
   async create(
-    data: Omit<Artwork, 'id'>,
+    data: Omit<Artwork, 'id' | 'createdAt' | 'folder'>,
     transactionManager?: EntityManager,
   ): Promise<Artwork> {
     const repo = this.getRepo(transactionManager);
