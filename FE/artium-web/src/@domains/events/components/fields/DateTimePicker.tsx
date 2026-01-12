@@ -1,5 +1,5 @@
 // react
-import { useMemo, useState } from "react";
+import { useEffect, useMemo, useState } from "react";
 
 // third-party
 import { CalendarDays, ChevronLeft, ChevronRight } from "lucide-react";
@@ -43,6 +43,11 @@ const MONTH_NAMES = [
   "December",
 ];
 
+type CalendarCell = {
+  date: Date;
+  isCurrentMonth: boolean;
+};
+
 const formatDateTimeValue = (date: Date) => {
   const yyyy = date.getFullYear();
   const mm = String(date.getMonth() + 1).padStart(2, "0");
@@ -84,6 +89,49 @@ const isSameDay = (date1: Date, date2: Date) => {
   );
 };
 
+const buildCalendar = (viewDate: Date): CalendarCell[][] => {
+  const year = viewDate.getFullYear();
+  const month = viewDate.getMonth();
+  const firstDay = getFirstDayOfMonth(year, month);
+  const daysInMonth = getDaysInMonth(year, month);
+
+  const prevMonth = month === 0 ? 11 : month - 1;
+  const prevYear = month === 0 ? year - 1 : year;
+  const daysInPrevMonth = getDaysInMonth(prevYear, prevMonth);
+
+  const cells: CalendarCell[] = [];
+
+  for (let i = firstDay - 1; i >= 0; i--) {
+    cells.push({
+      date: new Date(prevYear, prevMonth, daysInPrevMonth - i),
+      isCurrentMonth: false,
+    });
+  }
+
+  for (let i = 1; i <= daysInMonth; i++) {
+    cells.push({
+      date: new Date(year, month, i),
+      isCurrentMonth: true,
+    });
+  }
+
+  const nextMonth = month === 11 ? 0 : month + 1;
+  const nextYear = month === 11 ? year + 1 : year;
+  while (cells.length < 42) {
+    const day = cells.length - (firstDay + daysInMonth) + 1;
+    cells.push({
+      date: new Date(nextYear, nextMonth, day),
+      isCurrentMonth: false,
+    });
+  }
+
+  const weeks: CalendarCell[][] = [];
+  for (let i = 0; i < cells.length; i += 7) {
+    weeks.push(cells.slice(i, i + 7));
+  }
+  return weeks;
+};
+
 export const DateTimePicker = ({
   value,
   onChange,
@@ -100,6 +148,19 @@ export const DateTimePicker = ({
     }
     return new Date();
   });
+
+  // -- effects --
+  // Sync calendar month when external value changes (edit/reset flow).
+  useEffect(() => {
+    if (!value) {
+      return;
+    }
+    const parsed = new Date(value);
+    if (!Number.isNaN(parsed.getTime())) {
+      // eslint-disable-next-line react-hooks/set-state-in-effect
+      setViewDate(parsed);
+    }
+  }, [value]);
 
   // -- derived --
   const selectedDate = useMemo(() => {
@@ -126,70 +187,23 @@ export const DateTimePicker = ({
     return { hour: hh, minute: min };
   }, [value]);
 
-  const calendarDays = useMemo(() => {
-    const year = viewDate.getFullYear();
-    const month = viewDate.getMonth();
-    const daysInMonth = getDaysInMonth(year, month);
-    const firstDay = getFirstDayOfMonth(year, month);
-
-    const days: Array<{
-      date: number;
-      isCurrentMonth: boolean;
-      fullDate: Date;
-    }> = [];
-
-    // Previous month days
-    const prevMonth = month === 0 ? 11 : month - 1;
-    const prevYear = month === 0 ? year - 1 : year;
-    const daysInPrevMonth = getDaysInMonth(prevYear, prevMonth);
-
-    for (let i = firstDay - 1; i >= 0; i--) {
-      days.push({
-        date: daysInPrevMonth - i,
-        isCurrentMonth: false,
-        fullDate: new Date(prevYear, prevMonth, daysInPrevMonth - i),
-      });
-    }
-
-    // Current month days
-    for (let i = 1; i <= daysInMonth; i++) {
-      days.push({
-        date: i,
-        isCurrentMonth: true,
-        fullDate: new Date(year, month, i),
-      });
-    }
-
-    // Next month days
-    const remainingDays = 42 - days.length; // 6 rows * 7 days
-    const nextMonth = month === 11 ? 0 : month + 1;
-    const nextYear = month === 11 ? year + 1 : year;
-
-    for (let i = 1; i <= remainingDays; i++) {
-      days.push({
-        date: i,
-        isCurrentMonth: false,
-        fullDate: new Date(nextYear, nextMonth, i),
-      });
-    }
-
-    return days;
-  }, [viewDate]);
+  const calendarWeeks = useMemo(() => buildCalendar(viewDate), [viewDate]);
+  const today = useMemo(() => new Date(), []);
 
   // -- handlers --
   const handlePrevMonth = () => {
     setViewDate((prev) => {
-      const newDate = new Date(prev);
-      newDate.setMonth(newDate.getMonth() - 1);
-      return newDate;
+      const next = new Date(prev);
+      next.setMonth(next.getMonth() - 1);
+      return next;
     });
   };
 
   const handleNextMonth = () => {
     setViewDate((prev) => {
-      const newDate = new Date(prev);
-      newDate.setMonth(newDate.getMonth() + 1);
-      return newDate;
+      const next = new Date(prev);
+      next.setMonth(next.getMonth() + 1);
+      return next;
     });
   };
 
@@ -199,8 +213,6 @@ export const DateTimePicker = ({
     const nextDate = new Date(day);
     nextDate.setHours(Number(hours), Number(minutes), 0, 0);
     onChange(formatDateTimeValue(nextDate));
-
-    // Update view date to selected date
     setViewDate(nextDate);
   };
 
@@ -216,200 +228,271 @@ export const DateTimePicker = ({
     onChange(formatDateTimeValue(baseDate));
   };
 
-  const today = new Date();
-
   // -- render --
   return (
     <>
       <style>{`
-        .time-scroll-container::-webkit-scrollbar {
+        .dtp-scroll-y::-webkit-scrollbar {
           width: 6px;
         }
-        .time-scroll-container::-webkit-scrollbar-track {
+        .dtp-scroll-y::-webkit-scrollbar-thumb {
           background: transparent;
+          border-radius: 12px;
         }
-        .time-scroll-container::-webkit-scrollbar-thumb {
-          background: transparent;
-          border-radius: 10px;
+        .dtp-scroll-y:hover::-webkit-scrollbar-thumb {
+          background: rgb(203 213 225);
         }
-        .time-scroll-container:hover::-webkit-scrollbar-thumb {
-          background: rgb(203, 213, 225);
+        .dtp-scroll-y {
+          scrollbar-width: thin;
+          scrollbar-color: transparent transparent;
+          overscroll-behavior: contain;
+        }
+        .dtp-scroll-x {
+          scrollbar-width: none;
+          scrollbar-color: transparent transparent;
+          overscroll-behavior-x: contain;
+          -webkit-overflow-scrolling: touch;
+          touch-action: pan-x;
+          -ms-overflow-style: none;
+          scrollbar-gutter: stable both-edges;
+        }
+        .dtp-scroll-x::-webkit-scrollbar {
+          display: none;
         }
       `}</style>
       <Popover modal={false}>
-      <PopoverTrigger asChild>
-        <button
-          type="button"
-          className={cn(
-            "flex h-[44px] w-full items-center gap-3 rounded-[8px] border border-slate-200 bg-white px-4 text-left text-sm font-medium text-slate-900 transition-colors hover:bg-slate-50",
-            className,
-          )}
+        <PopoverTrigger asChild>
+          <button
+            type="button"
+            className={cn(
+              "flex h-[44px] w-full items-center gap-3 rounded-[8px] border border-slate-200 bg-white px-4 text-left text-sm font-medium text-slate-900 transition-colors hover:bg-slate-50",
+              className,
+            )}
+          >
+            <CalendarDays className="h-4 w-4 text-slate-500" />
+            {value ? (
+              <span>{formatDisplay(value)}</span>
+            ) : (
+              <span className="text-slate-400">{placeholder}</span>
+            )}
+          </button>
+        </PopoverTrigger>
+        <PopoverContent
+          align="center"
+          side="bottom"
+          sideOffset={8}
+          collisionPadding={16}
+          className="z-[9999] w-[min(360px,calc(100vw-24px))] rounded-2xl border border-slate-200 bg-white p-3 shadow-xl sm:w-auto sm:min-w-[470px] sm:max-w-[520px]"
         >
-          <CalendarDays className="h-4 w-4 text-slate-500" />
-          {value ? (
-            <span>{formatDisplay(value)}</span>
-          ) : (
-            <span className="text-slate-400">{placeholder}</span>
-          )}
-        </button>
-      </PopoverTrigger>
-      <PopoverContent
-        align="center"
-        side="bottom"
-        sideOffset={8}
-        collisionPadding={16}
-        className="z-[9999] w-auto max-w-[calc(100vw-32px)] rounded-xl border border-slate-200 bg-white p-3 shadow-xl"
-      >
-        <div className="grid items-start gap-3 sm:grid-cols-[minmax(0,1fr)_64px_64px]">
-          {/* Calendar */}
-          <div className="w-full">
-            {/* Header */}
-            <div className="mb-3 flex items-center justify-center gap-1.5">
-              <button
-                type="button"
-                onClick={handlePrevMonth}
-                className="flex h-7 w-7 items-center justify-center rounded-md text-slate-600 transition-colors hover:bg-slate-100 active:bg-slate-200"
-              >
-                <ChevronLeft className="h-3.5 w-3.5" />
-              </button>
-              <div className="min-w-[120px] text-center text-[13px] font-semibold text-slate-900">
-                {MONTH_NAMES[viewDate.getMonth()]} {viewDate.getFullYear()}
-              </div>
-              <button
-                type="button"
-                onClick={handleNextMonth}
-                className="flex h-7 w-7 items-center justify-center rounded-md text-slate-600 transition-colors hover:bg-slate-100 active:bg-slate-200"
-              >
-                <ChevronRight className="h-3.5 w-3.5" />
-              </button>
-            </div>
-
-            {/* Weekdays */}
-            <div className="mb-1.5 grid grid-cols-7 gap-0.5">
-              {WEEKDAYS.map((day) => (
-                <div
-                  key={day}
-                  className="flex h-6 items-center justify-center text-[11px] font-medium text-slate-500"
+          <div className="grid gap-3 sm:grid-cols-[minmax(0,1fr)_70px_70px] sm:items-start">
+            <div className="w-full">
+              <div className="mb-3 flex items-center justify-center gap-2">
+                <button
+                  type="button"
+                  onClick={handlePrevMonth}
+                  className="flex h-8 w-8 items-center justify-center rounded-full text-slate-600 transition hover:bg-slate-100 active:bg-slate-200"
+                  aria-label="Previous month"
                 >
-                  {day}
+                  <ChevronLeft className="h-4 w-4" />
+                </button>
+                <div className="min-w-[150px] text-center text-sm font-semibold text-slate-900">
+                  {MONTH_NAMES[viewDate.getMonth()]} {viewDate.getFullYear()}
                 </div>
-              ))}
+                <button
+                  type="button"
+                  onClick={handleNextMonth}
+                  className="flex h-8 w-8 items-center justify-center rounded-full text-slate-600 transition hover:bg-slate-100 active:bg-slate-200"
+                  aria-label="Next month"
+                >
+                  <ChevronRight className="h-4 w-4" />
+                </button>
+              </div>
+
+              <table className="w-full table-fixed border-collapse">
+                <thead>
+                  <tr>
+                    {WEEKDAYS.map((day) => (
+                      <th
+                        key={day}
+                        className="h-6 text-[11px] font-medium text-slate-500"
+                      >
+                        {day}
+                      </th>
+                    ))}
+                  </tr>
+                </thead>
+                <tbody className="text-center">
+                  {calendarWeeks.map((week, rowIndex) => (
+                    <tr key={rowIndex}>
+                      {week.map((cell, cellIndex) => {
+                        const isSelected =
+                          selectedDate && isSameDay(cell.date, selectedDate);
+                        const isToday = isSameDay(cell.date, today);
+
+                        return (
+                          <td key={cellIndex} className="p-[2px]">
+                            <button
+                              type="button"
+                              onClick={() => handleDateSelect(cell.date)}
+                              className={cn(
+                                "flex h-9 w-full items-center justify-center rounded-full text-[13px] transition",
+                                cell.isCurrentMonth
+                                  ? "text-slate-900 hover:bg-slate-100 active:bg-slate-200"
+                                  : "text-slate-300 hover:bg-slate-50",
+                                isToday && !isSelected && "font-semibold text-slate-900 ring-1 ring-slate-200",
+                                isSelected &&
+                                  "!bg-blue-600 !font-semibold !text-white hover:!bg-blue-700 active:!bg-blue-700",
+                              )}
+                            >
+                              {cell.date.getDate()}
+                            </button>
+                          </td>
+                        );
+                      })}
+                    </tr>
+                  ))}
+                </tbody>
+              </table>
             </div>
 
-            {/* Days */}
-            <div className="grid grid-cols-7 gap-0.5">
-              {calendarDays.map((day, index) => {
-                const isSelected = selectedDate && isSameDay(day.fullDate, selectedDate);
-                const isToday = isSameDay(day.fullDate, today);
+            <div className="hidden flex-col gap-1 border-l border-slate-200 pl-3 sm:flex">
+              <div className="text-xs font-semibold text-slate-500">Hour</div>
+              <div
+                className="dtp-scroll-y max-h-[250px] overflow-y-auto pr-1"
+                onWheel={(event) => event.stopPropagation()}
+                onMouseEnter={(event) => {
+                  event.currentTarget.style.scrollbarColor = "rgb(203 213 225) transparent";
+                }}
+                onMouseLeave={(event) => {
+                  event.currentTarget.style.scrollbarColor = "transparent transparent";
+                }}
+              >
+                <div className="space-y-1">
+                  {HOURS.map((hour) => {
+                    const isActive = hour === selectedTime.hour;
+                    return (
+                      <button
+                        key={hour}
+                        type="button"
+                        onClick={() => handleHourSelect(hour)}
+                        className={cn(
+                          "w-full rounded-full px-2 py-1 text-center text-[13px] font-semibold transition",
+                          isActive
+                            ? "bg-blue-600 text-white shadow-[0_4px_10px_rgba(59,130,246,0.35)]"
+                            : "bg-white text-slate-800 hover:bg-slate-100 active:bg-slate-200",
+                        )}
+                      >
+                        {hour}
+                      </button>
+                    );
+                  })}
+                </div>
+              </div>
+            </div>
 
+            <div className="hidden flex-col gap-1 border-l border-slate-200 pl-3 sm:flex">
+              <div className="text-xs font-semibold text-slate-500">Minute</div>
+              <div
+                className="dtp-scroll-y max-h-[250px] overflow-y-auto pr-1"
+                onWheel={(event) => event.stopPropagation()}
+                onMouseEnter={(event) => {
+                  event.currentTarget.style.scrollbarColor = "rgb(203 213 225) transparent";
+                }}
+                onMouseLeave={(event) => {
+                  event.currentTarget.style.scrollbarColor = "transparent transparent";
+                }}
+              >
+                <div className="space-y-1">
+                  {MINUTES.map((minute) => {
+                    const isActive = minute === selectedTime.minute;
+                    return (
+                      <button
+                        key={minute}
+                        type="button"
+                        onClick={() => handleMinuteSelect(minute)}
+                        className={cn(
+                          "w-full rounded-full px-2 py-1 text-center text-[13px] font-semibold transition",
+                          isActive
+                            ? "bg-blue-600 text-white shadow-[0_4px_10px_rgba(59,130,246,0.35)]"
+                            : "bg-white text-slate-800 hover:bg-slate-100 active:bg-slate-200",
+                        )}
+                      >
+                        {minute}
+                      </button>
+                    );
+                  })}
+                </div>
+              </div>
+            </div>
+          </div>
+
+          <div className="mt-3 space-y-2 sm:hidden">
+            <div className="text-[11px] font-semibold uppercase text-slate-500">Hour</div>
+            <div
+              className="dtp-scroll-x flex w-full max-w-full min-w-0 flex-nowrap gap-1 overflow-x-auto pb-1 px-3"
+              style={{
+                WebkitOverflowScrolling: "touch",
+                touchAction: "pan-x",
+                msOverflowStyle: "none",
+              }}
+              onWheel={(e) => e.stopPropagation()}
+              onTouchStart={(e) => e.stopPropagation()}
+              onTouchMove={(e) => e.stopPropagation()}
+            >
+              {HOURS.map((hour) => {
+                const isActive = hour === selectedTime.hour;
                 return (
                   <button
-                    key={index}
+                    key={hour}
                     type="button"
-                    onClick={() => handleDateSelect(day.fullDate)}
+                    onClick={() => handleHourSelect(hour)}
                     className={cn(
-                      "flex h-8 w-full items-center justify-center rounded-md text-[13px] transition-colors",
-                      day.isCurrentMonth
-                        ? "font-normal text-slate-900 hover:bg-slate-100 active:bg-slate-200"
-                        : "font-normal text-slate-400 hover:bg-slate-50",
-                      isSelected &&
-                        "!bg-blue-600 !font-medium !text-white hover:!bg-blue-700 active:!bg-blue-700",
-                      isToday && !isSelected && "bg-slate-100 font-medium",
+                      "min-w-[46px] rounded-full border border-slate-200 px-3 py-1.5 text-center text-[12px] font-semibold transition",
+                      isActive
+                        ? "bg-blue-600 text-white shadow-[0_4px_10px_rgba(59,130,246,0.35)]"
+                        : "bg-white text-slate-800 hover:bg-slate-100 active:bg-slate-200",
                     )}
                   >
-                    {day.date}
+                    {hour}
+                  </button>
+                );
+              })}
+            </div>
+
+            <div className="text-[11px] font-semibold uppercase text-slate-500">Minute</div>
+            <div
+              className="dtp-scroll-x flex w-full max-w-full min-w-0 flex-nowrap gap-1 overflow-x-auto pb-1 px-3"
+              style={{
+                WebkitOverflowScrolling: "touch",
+                touchAction: "pan-x",
+                msOverflowStyle: "none",
+              }}
+              onWheel={(e) => e.stopPropagation()}
+              onTouchStart={(e) => e.stopPropagation()}
+              onTouchMove={(e) => e.stopPropagation()}
+            >
+              {MINUTES.map((minute) => {
+                const isActive = minute === selectedTime.minute;
+                return (
+                  <button
+                    key={minute}
+                    type="button"
+                    onClick={() => handleMinuteSelect(minute)}
+                    className={cn(
+                      "min-w-[46px] rounded-full border border-slate-200 px-3 py-1.5 text-center text-[12px] font-semibold transition",
+                      isActive
+                        ? "bg-blue-600 text-white shadow-[0_4px_10px_rgba(59,130,246,0.35)]"
+                        : "bg-white text-slate-800 hover:bg-slate-100 active:bg-slate-200",
+                    )}
+                  >
+                    {minute}
                   </button>
                 );
               })}
             </div>
           </div>
-
-          {/* Hours */}
-          <div className="flex flex-col border-t border-slate-200 pt-2 sm:border-l sm:border-t-0 sm:pl-3 sm:pt-0">
-            <div
-              className="time-scroll-container relative max-h-[260px] overflow-y-auto pr-0.5"
-              style={{
-                scrollbarWidth: 'thin',
-                scrollbarColor: 'transparent transparent',
-                overscrollBehavior: 'contain',
-              }}
-              onMouseEnter={(e) => {
-                e.currentTarget.style.scrollbarColor = 'rgb(203 213 225) transparent';
-              }}
-              onMouseLeave={(e) => {
-                e.currentTarget.style.scrollbarColor = 'transparent transparent';
-              }}
-              onWheel={(e) => {
-                e.stopPropagation();
-              }}
-            >
-              <div className="space-y-0.5">
-                {HOURS.map((hour) => {
-                  const isActive = hour === selectedTime.hour;
-                  return (
-                    <button
-                      key={hour}
-                      type="button"
-                      onClick={() => handleHourSelect(hour)}
-                      className={cn(
-                        "w-full rounded-full px-2 py-1 text-center text-[13px] font-medium transition-colors",
-                        isActive
-                          ? "bg-blue-600 text-white"
-                          : "text-slate-700 hover:bg-slate-100 active:bg-slate-200",
-                      )}
-                    >
-                      {hour}
-                    </button>
-                  );
-                })}
-              </div>
-            </div>
-          </div>
-
-          {/* Minutes */}
-          <div className="flex flex-col border-t border-slate-200 pt-2 sm:border-l sm:border-t-0 sm:pl-3 sm:pt-0">
-            <div
-              className="time-scroll-container relative max-h-[260px] overflow-y-auto pr-0.5"
-              style={{
-                scrollbarWidth: 'thin',
-                scrollbarColor: 'transparent transparent',
-                overscrollBehavior: 'contain',
-              }}
-              onMouseEnter={(e) => {
-                e.currentTarget.style.scrollbarColor = 'rgb(203 213 225) transparent';
-              }}
-              onMouseLeave={(e) => {
-                e.currentTarget.style.scrollbarColor = 'transparent transparent';
-              }}
-              onWheel={(e) => {
-                e.stopPropagation();
-              }}
-            >
-              <div className="space-y-0.5">
-                {MINUTES.map((minute) => {
-                  const isActive = minute === selectedTime.minute;
-                  return (
-                    <button
-                      key={minute}
-                      type="button"
-                      onClick={() => handleMinuteSelect(minute)}
-                      className={cn(
-                        "w-full rounded-full px-2 py-1 text-center text-[13px] font-medium transition-colors",
-                        isActive
-                          ? "bg-blue-600 text-white"
-                          : "text-slate-700 hover:bg-slate-100 active:bg-slate-200",
-                      )}
-                    >
-                      {minute}
-                    </button>
-                  );
-                })}
-              </div>
-            </div>
-          </div>
-        </div>
-      </PopoverContent>
-    </Popover>
+        </PopoverContent>
+      </Popover>
     </>
   );
 };

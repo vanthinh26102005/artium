@@ -2,6 +2,7 @@
 import {
   forwardRef,
   useEffect,
+  useId,
   useRef,
   useState,
   type ComponentProps,
@@ -651,6 +652,7 @@ const TimeZoneSelect = ({
 }: TimeZoneSelectProps) => {
   // -- state --
   const [isOpen, setIsOpen] = useState(false);
+  const listId = useId();
 
   // -- derived --
   const selectedOption = options.find((option) => option.value === value);
@@ -692,6 +694,9 @@ const TimeZoneSelect = ({
         <button
           type="button"
           role="combobox"
+          aria-haspopup="listbox"
+          aria-expanded={isOpen}
+          aria-controls={listId}
           className="flex h-9 w-full items-center justify-between rounded-full border border-slate-200 bg-white px-4 text-sm font-semibold text-slate-900 hover:bg-slate-50 focus:outline-none"
         >
           <span className={cn(selectedOption ? "text-slate-900" : "text-slate-400")}>
@@ -701,20 +706,23 @@ const TimeZoneSelect = ({
         </button>
       </PopoverTrigger>
       <PopoverContent
-        className="z-[230] w-[400px] p-0"
+        className="z-[230] w-[min(320px,calc(100vw-28px))] rounded-xl border border-slate-200 bg-white p-0 text-slate-900 shadow-xl sm:w-[360px]"
         align="start"
         side="bottom"
         sideOffset={8}
         onWheel={(e) => e.stopPropagation()}
       >
-        <Command className="rounded-lg border-0 shadow-none">
-          <CommandInput placeholder={placeholder || "Search..."} className="h-9" />
-          <CommandList className="max-h-[280px] overflow-y-auto">
+        <Command className="rounded-xl border-0 bg-white text-slate-900 shadow-none [&_[cmdk-input-wrapper]]:border-b [&_[cmdk-input-wrapper]]:border-slate-200 [&_[cmdk-input]]:text-slate-900 [&_[cmdk-input]]:placeholder:text-slate-500 [&_[cmdk-input-wrapper]_svg]:text-slate-500">
+          <CommandInput
+            placeholder={placeholder || "Search..."}
+            className="h-10 text-slate-900 placeholder:text-slate-500"
+          />
+          <CommandList id={listId} className="max-h-[260px] overflow-y-auto">
             {isLoading ? (
-              <div className="px-3 py-4 text-sm text-slate-500">Loading...</div>
+              <div className="px-3 py-4 text-sm text-slate-600">Loading...</div>
             ) : (
               <>
-                <CommandEmpty>No results found.</CommandEmpty>
+                <CommandEmpty className="py-3 text-center text-sm text-slate-500">No results found.</CommandEmpty>
                 {options.map((option) => {
                   const isSelected = option.value === value;
                   return (
@@ -723,8 +731,8 @@ const TimeZoneSelect = ({
                       value={option.label}
                       onSelect={() => handleSelect(option.value)}
                       className={cn(
-                        "cursor-pointer",
-                        isSelected && "bg-blue-50 text-blue-600"
+                        "cursor-pointer text-slate-900 transition hover:bg-slate-100 active:bg-slate-200",
+                        isSelected && "bg-blue-50 text-blue-700"
                       )}
                       data-timezone-selected={isSelected}
                     >
@@ -755,6 +763,10 @@ const TypeMultiSelect = ({
   onChange,
   placeholder = "Select event type",
 }: TypeMultiSelectProps) => {
+  // -- state --
+  const [isOpen, setIsOpen] = useState(false);
+  const listId = useId();
+
   // -- derived --
   const selectedOptions = options
     .filter((option) => value.includes(option.value))
@@ -771,11 +783,14 @@ const TypeMultiSelect = ({
 
   // -- render --
   return (
-    <Popover modal={false}>
+    <Popover open={isOpen} onOpenChange={setIsOpen} modal={false}>
       <PopoverTrigger asChild>
         <button
           type="button"
           role="combobox"
+          aria-haspopup="listbox"
+          aria-expanded={isOpen}
+          aria-controls={listId}
           className="flex min-h-[44px] w-full items-center justify-between gap-2 rounded-[8px] border border-slate-200 bg-white px-3 py-2 text-sm text-slate-900 hover:bg-slate-50 focus:outline-none focus:ring-2 focus:ring-blue-500 focus:ring-offset-2"
         >
           <div className="flex flex-1 flex-wrap items-center gap-2">
@@ -827,22 +842,28 @@ const TypeMultiSelect = ({
         </button>
       </PopoverTrigger>
       <PopoverContent
-        className="z-[230] w-[360px] p-0"
+        className="z-[230] w-[min(320px,calc(100vw-28px))] rounded-xl border border-slate-200 bg-white p-0 text-slate-900 shadow-xl sm:w-[340px]"
         align="start"
         side="bottom"
         sideOffset={8}
         onWheel={(e) => e.stopPropagation()}
       >
-        <Command className="rounded-lg border-0 shadow-none">
-          <CommandInput placeholder="Search..." className="h-9" />
-          <CommandList className="max-h-[280px] overflow-y-auto">
-            <CommandEmpty>No results found.</CommandEmpty>
+        <Command className="rounded-xl border-0 bg-white text-slate-900 shadow-none [&_[cmdk-input-wrapper]]:border-b [&_[cmdk-input-wrapper]]:border-slate-200 [&_[cmdk-input]]:text-slate-900 [&_[cmdk-input]]:placeholder:text-slate-500 [&_[cmdk-input-wrapper]_svg]:text-slate-500">
+          <CommandInput
+            placeholder="Search..."
+            className="h-10 text-slate-900 placeholder:text-slate-500"
+          />
+          <CommandList id={listId} className="max-h-[240px] overflow-y-auto">
+            <CommandEmpty className="py-3 text-center text-sm text-slate-500">No results found.</CommandEmpty>
             {options.map((option) => (
               <CommandItem
                 key={option.value}
                 value={option.label}
                 onSelect={() => handleToggle(option.value)}
-                className="cursor-pointer"
+                className={cn(
+                  "cursor-pointer text-slate-900 transition hover:bg-slate-100 active:bg-slate-200",
+                  value.includes(option.value) && "bg-blue-50 text-blue-700",
+                )}
               >
                 <span
                   className={cn(
