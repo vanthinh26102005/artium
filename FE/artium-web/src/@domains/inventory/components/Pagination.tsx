@@ -73,7 +73,7 @@ export const Pagination = ({
           size="sm"
           onClick={handlePrev}
           disabled={isPrevDisabled}
-          className="border-black/10 bg-white text-slate-700 hover:bg-slate-50 disabled:border-black/10 disabled:bg-slate-100 disabled:text-slate-400"
+          className="disabled:bg-muted disabled:text-muted-foreground"
         >
           Prev
         </Button>
@@ -82,7 +82,7 @@ export const Pagination = ({
           size="sm"
           onClick={handleNext}
           disabled={isNextDisabled}
-          className="border-black/10 bg-white text-slate-700 hover:bg-slate-50 disabled:border-black/10 disabled:bg-slate-100 disabled:text-slate-400"
+          className="disabled:bg-muted disabled:text-muted-foreground"
         >
           Next
         </Button>

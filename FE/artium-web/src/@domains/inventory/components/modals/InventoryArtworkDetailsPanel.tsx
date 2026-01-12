@@ -167,7 +167,7 @@ export const InventoryArtworkDetailsPanel = ({
                   </div>
                 </div>
 
-                <Button className="w-fit rounded-full bg-blue-600 px-5 py-2.5 text-sm font-semibold text-white shadow-sm hover:bg-blue-700">
+                <Button className="w-fit rounded-full px-5 py-2.5 text-sm font-semibold shadow-sm">
                   <DollarSign className="h-4 w-4" />
                   Quick Sell
                 </Button>

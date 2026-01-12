@@ -109,7 +109,7 @@ export const RenameFolderModal = ({
                 variant="outline"
                 size="lg"
                 onClick={onClose}
-                className="h-12 min-w-[140px] rounded-full border-black/10 bg-white px-10 text-base font-medium text-slate-700 hover:bg-slate-50"
+                className="h-12 min-w-[140px] rounded-full px-10 text-base font-medium"
               >
                 Cancel
               </Button>
@@ -117,7 +117,7 @@ export const RenameFolderModal = ({
                 size="lg"
                 onClick={handleSave}
                 disabled={isSaveDisabled}
-                className="h-12 min-w-[140px] rounded-full bg-blue-600 px-10 text-base font-semibold text-white hover:bg-blue-700 hover:shadow-lg disabled:bg-slate-200 disabled:text-slate-400"
+                className="h-12 min-w-[140px] rounded-full px-10 text-base font-semibold hover:shadow-lg disabled:bg-muted disabled:text-muted-foreground"
               >
                 Save
               </Button>

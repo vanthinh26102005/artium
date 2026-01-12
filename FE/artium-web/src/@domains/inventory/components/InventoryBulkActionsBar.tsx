@@ -50,7 +50,6 @@ export const InventoryBulkActionsBar = ({
           variant="outline"
           size="sm"
           onClick={handleClearSelection}
-          className="border-black/10 text-slate-700 hover:bg-slate-50"
         >
           Unselect
         </Button>
@@ -59,7 +58,6 @@ export const InventoryBulkActionsBar = ({
           size="sm"
           onClick={handleSelectAllOnPage}
           disabled={isSelectAllDisabled}
-          className="border-black/10 text-slate-700 hover:bg-slate-50"
         >
           Select all on page
         </Button>
