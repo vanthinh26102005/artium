@@ -186,7 +186,7 @@ export const EventsHostingSection = () => {
       ) : null}
 
       {hasEvents ? (
-        <div className="mt-6 grid grid-cols-1 gap-4 lg:grid-cols-2 2xl:grid-cols-3">
+        <div className="mt-6 grid auto-rows-fr grid-cols-1 gap-4 lg:grid-cols-2 2xl:grid-cols-3">
           {sortedEvents.map((event) => (
             <HostingEventCard
               key={event.id}

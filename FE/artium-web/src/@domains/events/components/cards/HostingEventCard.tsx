@@ -91,7 +91,7 @@ export const HostingEventCard = ({
   return (
     <article
       className={cn(
-        "rounded-2xl border border-slate-200 bg-white font-inter shadow-[0_6px_16px_rgba(15,23,42,0.08)]",
+        "flex h-full flex-col rounded-2xl border border-slate-200 bg-white font-inter shadow-[0_6px_16px_rgba(15,23,42,0.08)]",
         className,
       )}
     >
@@ -124,21 +124,21 @@ export const HostingEventCard = ({
       </div>
 
       {/* details */}
-      <div className="space-y-3 px-4 pb-4 pt-3">
+      <div className="flex flex-1 flex-col space-y-3 px-4 pb-4 pt-3">
         {/* meta */}
-        <div className="text-[12px] font-normal leading-[12px] text-slate-500">
+        <div className="break-words text-[12px] font-normal leading-[18px] text-slate-500">
           {meta}
         </div>
 
         {/* title */}
-        <h3 className="text-[18px] font-semibold leading-[18px] text-slate-900">
+        <h3 className="break-words text-[18px] font-semibold leading-[22px] text-slate-900">
           {event.title}
         </h3>
 
-        <p className="text-[12px] text-muted-foreground">
+        <p className="break-words text-[12px] leading-[18px] text-muted-foreground">
           <span>{typeText}</span>
           <span className="relative top-[-2px] mx-1">•</span>
-          <span className="text-nowrap">
+          <span className="whitespace-nowrap">
             {event.attendees} attendee{event.attendees === 1 ? "" : "s"}
           </span>
           {isPrivate ? (
@@ -149,7 +149,7 @@ export const HostingEventCard = ({
         </p>
 
         {/* actions */}
-        <div className="flex items-center gap-2 pt-2">
+        <div className="mt-auto flex items-center gap-2 pt-2">
           <Button
             type="button"
             variant="outline"
