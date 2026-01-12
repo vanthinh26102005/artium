@@ -1,5 +1,5 @@
 import { AbstractEntity } from "@app/common";
-import { EventStatus, EventType } from "@app/common/src/enums";
+import { EventStatus, EventType } from "@app/common";
 import { Column, Entity, Index, PrimaryGeneratedColumn } from "typeorm";
 
 @Entity({ name: 'events' })
@@ -8,7 +8,7 @@ import { Column, Entity, Index, PrimaryGeneratedColumn } from "typeorm";
 @Index(['isPublic', 'status'])
 export class Event extends AbstractEntity {
   @PrimaryGeneratedColumn('uuid', { name: 'event_id' })
-  eventId!: string;
+  id!: string;
 
   @Column({ name: 'creator_id', type: 'string' })
   creatorId!: string;

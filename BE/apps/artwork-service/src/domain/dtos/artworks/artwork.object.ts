@@ -21,11 +21,23 @@ export class ArtworkObject {
   })
   sellerId!: string;
 
+  @ApiPropertyOptional({
+    example: 'John Doe',
+    description: 'Creator/artist name',
+  })
+  creatorName?: string;
+
   @ApiProperty({
     example: 'Sunset Over Water',
     description: 'Artwork title',
   })
   title!: string;
+
+  @ApiPropertyOptional({
+    example: 'https://storage.googleapis.com/.../image1.jpg',
+    description: 'Primary thumbnail URL (first image)',
+  })
+  thumbnailUrl?: string;
 
   @ApiPropertyOptional({
     example: 'An abstract painting inspired by sunsets.',
@@ -96,6 +108,13 @@ export class ArtworkObject {
     description: 'Artwork status',
   })
   status!: ArtworkStatus;
+
+  @ApiProperty({
+    enum: ['Draft', 'Hidden'],
+    example: 'Draft',
+    description: 'Frontend display status (simplified from backend status)',
+  })
+  displayStatus!: 'Draft' | 'Hidden';
 
   @ApiProperty({
     example: true,

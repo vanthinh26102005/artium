@@ -11,6 +11,7 @@ import {
   Logger,
   NotFoundException,
   Param,
+  Patch,
   Post,
   Put,
   Query,
@@ -33,6 +34,8 @@ import {
   UpdateArtworkFolderCommand,
   DeleteArtworkFolderCommand,
   MoveArtworkFolderCommand,
+  ReorderFoldersCommand,
+  ToggleFolderVisibilityCommand,
   CreateDefaultRootFolderCommand,
   GetArtworkFolderQuery,
   ListArtworkFoldersQuery,
@@ -113,7 +116,7 @@ export class ArtworkFoldersController {
   @Get()
   @ApiOperation({
     summary: 'List artwork folders',
-    description: 'Retrieves a list of artwork folders with optional filtering'
+    description: 'Retrieves a list of artwork folders with optional filtering and item counts'
   })
   @ApiQuery({
     name: 'sellerId',
@@ -127,24 +130,43 @@ export class ArtworkFoldersController {
     description: 'Filter by parent folder ID',
     type: 'string'
   })
+  @ApiQuery({
+    name: 'includeCounts',
+    required: false,
+    description: 'Include artwork counts for each folder',
+    type: 'boolean'
+  })
   @ApiResponse({
     status: 200,
-    description: 'Artwork folders listed successfully',
+    description: 'Artwork folders listed successfully (with itemCount if includeCounts=true)',
     type: [ArtworkFolderObject]
   })
-  async listArtworkFolders(@Query() options?: FindManyArtworkFolderInput): Promise<ArtworkFolderObject[]> {
+  async listArtworkFolders(
+    @Query('sellerId') sellerId?: string,
+    @Query('parentId') parentId?: string,
+    @Query('includeCounts') includeCounts?: string
+  ): Promise<ArtworkFolderObject[]> {
     const requestId = uuidv4();
-    this.logger.log(`[ArtworkFoldersController] [ReqID: ${requestId}] - Listing artwork folders`, { options });
+    const includeCountsBool = includeCounts === 'true' || includeCounts === '1';
+    const options = { sellerId, parentId };
+
+    this.logger.log(`[ArtworkFoldersController] [ReqID: ${requestId}] - Listing artwork folders`, {
+      options,
+      includeCounts: includeCountsBool
+    });
 
     try {
-      if (options?.sellerId && options.sellerId.length < 10) {
+      if (sellerId && sellerId.length < 10) {
         throw new BadRequestException('Invalid seller ID format');
       }
 
-      const folders = await this.queryBus.execute(new ListArtworkFoldersQuery(options || {}));
+      const folders = await this.queryBus.execute(
+        new ListArtworkFoldersQuery(options, includeCountsBool)
+      );
 
       this.logger.log(`[ArtworkFoldersController] [ReqID: ${requestId}] - Artwork folders listed successfully`, {
-        count: folders.length
+        count: folders.length,
+        withCounts: includeCountsBool
       });
 
       return folders;
@@ -684,6 +706,182 @@ export class ArtworkFoldersController {
         stack: error.stack
       });
       throw new InternalServerErrorException('Failed to create default root folder');
+    }
+  }
+
+  @Put('reorder')
+  @ApiOperation({
+    summary: 'Reorder folders',
+    description: 'Reorder folders by providing an array of folder IDs in the desired order'
+  })
+  @ApiBody({
+    description: 'Reorder folders request',
+    schema: {
+      type: 'object',
+      required: ['sellerId', 'folderIds'],
+      properties: {
+        sellerId: {
+          type: 'string',
+          description: 'The seller ID who owns the folders',
+          example: '123e4567-e89b-12d3-a456-426614174000'
+        },
+        folderIds: {
+          type: 'array',
+          items: { type: 'string' },
+          description: 'Array of folder IDs in desired order',
+          example: ['folder-3', 'folder-1', 'folder-2']
+        }
+      }
+    }
+  })
+  @ApiResponse({
+    status: 200,
+    description: 'Folders reordered successfully',
+    schema: {
+      type: 'object',
+      properties: {
+        success: { type: 'boolean' },
+        folders: {
+          type: 'array',
+          items: { $ref: '#/components/schemas/ArtworkFolderObject' }
+        }
+      }
+    }
+  })
+  @ApiResponse({
+    status: 400,
+    description: 'Invalid input or folders not found'
+  })
+  async reorderFolders(
+    @Body() body: { sellerId: string; folderIds: string[] }
+  ): Promise<{ success: boolean; folders: ArtworkFolderObject[] }> {
+    const requestId = uuidv4();
+    this.logger.log(`[ArtworkFoldersController] [ReqID: ${requestId}] - Reordering folders`, {
+      sellerId: body.sellerId,
+      count: body.folderIds?.length
+    });
+
+    try {
+      if (!body.sellerId || body.sellerId.trim() === '') {
+        throw new BadRequestException('Seller ID is required');
+      }
+
+      if (!body.folderIds || !Array.isArray(body.folderIds) || body.folderIds.length === 0) {
+        throw new BadRequestException('Folder IDs array is required and must not be empty');
+      }
+
+      const result = await this.commandBus.execute(
+        new ReorderFoldersCommand(body.sellerId, body.folderIds)
+      );
+
+      this.logger.log(`[ArtworkFoldersController] [ReqID: ${requestId}] - Folders reordered successfully`, {
+        sellerId: body.sellerId,
+        reorderedCount: result.folders.length
+      });
+
+      return result;
+    } catch (error) {
+      if (error instanceof HttpException) {
+        throw error;
+      }
+
+      this.logger.error(`[ArtworkFoldersController] [ReqID: ${requestId}] - Unexpected error: reorder folders`, {
+        sellerId: body.sellerId,
+        error: error.message,
+        stack: error.stack
+      });
+      throw new InternalServerErrorException('Failed to reorder folders');
+    }
+  }
+
+  @Patch(':id/visibility')
+  @ApiOperation({
+    summary: 'Toggle folder visibility',
+    description: 'Show or hide a folder from display'
+  })
+  @ApiParam({
+    name: 'id',
+    description: 'The folder ID to toggle visibility for',
+    type: 'string'
+  })
+  @ApiBody({
+    description: 'Toggle visibility request',
+    schema: {
+      type: 'object',
+      required: ['sellerId', 'isHidden'],
+      properties: {
+        sellerId: {
+          type: 'string',
+          description: 'The seller ID who owns the folder',
+          example: '123e4567-e89b-12d3-a456-426614174000'
+        },
+        isHidden: {
+          type: 'boolean',
+          description: 'Whether the folder should be hidden',
+          example: true
+        }
+      }
+    }
+  })
+  @ApiResponse({
+    status: 200,
+    description: 'Folder visibility toggled successfully',
+    type: ArtworkFolderObject
+  })
+  @ApiResponse({
+    status: 400,
+    description: 'Invalid folder ID or seller ID'
+  })
+  @ApiResponse({
+    status: 404,
+    description: 'Folder not found'
+  })
+  async toggleFolderVisibility(
+    @Param('id') id: string,
+    @Body() body: { sellerId: string; isHidden: boolean }
+  ): Promise<{ folder: ArtworkFolderObject }> {
+    const requestId = uuidv4();
+    this.logger.log(`[ArtworkFoldersController] [ReqID: ${requestId}] - Toggling folder visibility`, {
+      folderId: id,
+      sellerId: body.sellerId,
+      isHidden: body.isHidden
+    });
+
+    try {
+      if (!id || id.trim() === '') {
+        throw new BadRequestException('Folder ID is required');
+      }
+
+      if (!body.sellerId || body.sellerId.trim() === '') {
+        throw new BadRequestException('Seller ID is required');
+      }
+
+      if (typeof body.isHidden !== 'boolean') {
+        throw new BadRequestException('isHidden must be a boolean value');
+      }
+
+      const result = await this.commandBus.execute(
+        new ToggleFolderVisibilityCommand(id, body.isHidden, body.sellerId)
+      );
+
+      this.logger.log(`[ArtworkFoldersController] [ReqID: ${requestId}] - Folder visibility toggled successfully`, {
+        folderId: id,
+        isHidden: body.isHidden
+      });
+
+      return result;
+    } catch (error) {
+      if (error instanceof HttpException) {
+        throw error;
+      }
+
+      this.logger.error(`[ArtworkFoldersController] [ReqID: ${requestId}] - Unexpected error: toggle folder visibility`, {
+        folderId: id,
+        sellerId: body.sellerId,
+        error: error.message,
+        stack: error.stack
+      });
+      throw new InternalServerErrorException('Failed to toggle folder visibility');
     }
   }
 }

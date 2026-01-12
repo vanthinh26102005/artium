@@ -269,6 +269,8 @@ export class ArtworkFolderRepository implements IArtworkFolderRepository {
     const defaultFolder = repo.create({
       name: "Root Folder",
       sellerId: sellerId,
+      position: 0,
+      isHidden: false,
       parent: null,
     });
     return repo.save(defaultFolder);

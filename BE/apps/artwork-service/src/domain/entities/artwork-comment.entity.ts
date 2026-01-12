@@ -21,16 +21,16 @@ export class ArtworkComment extends AbstractEntity {
   sellerId!: string;
 
   @Column({ name: 'parent_comment_id', type: 'uuid', nullable: true })
-  parentCommentId?: string | null;
+  parentCommentId: string | null;
 
   @Column({ type: 'text' })
   content!: string;
 
   @Column({ name: 'media_url', type: 'varchar', length: 1024, nullable: true })
-  mediaUrl?: string | null;
+  mediaUrl: string | null;
 
   @Column({ name: 'mentioned_user_ids', type: 'jsonb', nullable: true })
-  mentionedUserIds?: string[] | null;
+  mentionedUserIds: string[] | null;
 
   @Column({ name: 'like_count', type: 'int', default: 0 })
   likeCount!: number;
@@ -42,13 +42,13 @@ export class ArtworkComment extends AbstractEntity {
   isEdited!: boolean;
 
   @Column({ name: 'edited_at', type: 'timestamp', nullable: true })
-  editedAt?: Date | null;
+  editedAt: Date | null;
 
   @Column({ name: 'is_deleted', type: 'boolean', default: false })
   isDeleted!: boolean;
 
   @Column({ name: 'deleted_at', type: 'timestamp', nullable: true })
-  deletedAt?: Date | null;
+  deletedAt: Date | null;
 
   @Column({ name: 'is_flagged', type: 'boolean', default: false })
   isFlagged!: boolean;

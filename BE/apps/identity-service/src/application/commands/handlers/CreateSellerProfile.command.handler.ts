@@ -36,21 +36,21 @@ export class CreateSellerProfileHandler
       this.logger.debug(`Creating seller profile for userId: ${userId}`);
 
       // Validate user exists
-      const user = await this.userRepository.findById(userId);
+      const user = await this.userRepository.findById(userId!);
       if (!user) {
         this.logger.warn(`User not found: ${userId}`);
         throw new NotFoundException('User not found');
       }
 
       // Check if user already has a seller profile
-      const existingProfile = await this.sellerProfileRepository.findByUserId(userId);
+      const existingProfile = await this.sellerProfileRepository.findByUserId(userId!);
       if (existingProfile) {
         this.logger.warn(`User ${userId} already has a seller profile`);
         throw new ConflictException('User already has a seller profile');
       }
 
       // Check if slug is already taken
-      const slugTaken = await this.sellerProfileRepository.isSlugTaken(input.slug);
+      const slugTaken = await this.sellerProfileRepository.isSlugTaken(input.slug!);
       if (slugTaken) {
         this.logger.warn(`Slug already taken: ${input.slug}`);
         throw new ConflictException('Slug is already taken. Please choose a different one.');

@@ -18,6 +18,11 @@ export class FindManyArtworkInput {
   @IsEnum(ArtworkStatus)
   status?: ArtworkStatus;
 
+  @ApiPropertyOptional({ description: 'Filter by folder ID (use "null" string for root inventory)', example: '123e4567-e89b-12d3-a456-426614174000' })
+  @IsOptional()
+  @IsString()
+  folderId?: string;
+
   @ApiPropertyOptional({ description: 'Minimum price filter', example: 100 })
   @IsOptional()
   @IsNumber()
@@ -37,4 +42,22 @@ export class FindManyArtworkInput {
   @ApiPropertyOptional({ description: 'Number of records to return', example: 20 })
   @IsOptional()
   take?: number;
+
+  @ApiPropertyOptional({
+    description: 'Field to sort by',
+    enum: ['createdAt', 'updatedAt', 'title', 'price', 'status'],
+    example: 'createdAt'
+  })
+  @IsOptional()
+  @IsString()
+  sortBy?: string;
+
+  @ApiPropertyOptional({
+    description: 'Sort direction',
+    enum: ['ASC', 'DESC', 'asc', 'desc'],
+    example: 'DESC'
+  })
+  @IsOptional()
+  @IsString()
+  sortOrder?: string;
 }

@@ -20,5 +20,5 @@ export class Tag extends AbstractEntity {
     status!: TagStatus;
 
     @Column({ name: "seller_id", type: "uuid", nullable: true })
-    sellerId?: string;
+    sellerId: string | null;
 }

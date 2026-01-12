@@ -30,9 +30,13 @@ import {
   UpdateArtworkCommand,
   DeleteArtworkCommand,
   MarkArtworkAsSoldCommand,
+  DuplicateArtworkCommand,
   AddImagesToArtworkCommand,
   RemoveImagesFromArtworkCommand,
   UpdateArtworkImagesCommand,
+  BulkMoveArtworksCommand,
+  BulkDeleteArtworksCommand,
+  BulkUpdateArtworkStatusCommand,
   // Queries
   GetArtworkQuery,
   ListArtworksQuery,
@@ -886,8 +890,100 @@ export class ArtworksController {
     }
   }
 
+  @Post(':id/duplicate')
+  @ApiOperation({
+    summary: 'Duplicate artwork',
+    description: 'Creates a copy of an existing artwork with a new title'
+  })
+  @ApiParam({
+    name: 'id',
+    description: 'The unique identifier of the artwork to duplicate',
+    type: 'string'
+  })
+  @ApiBody({
+    description: 'Duplicate artwork request',
+    schema: {
+      type: 'object',
+      required: ['sellerId'],
+      properties: {
+        sellerId: {
+          type: 'string',
+          description: 'The seller ID who owns the artwork',
+          example: '123e4567-e89b-12d3-a456-426614174000'
+        },
+        title: {
+          type: 'string',
+          description: 'Optional custom title for the duplicate (defaults to "[Original Title] (Copy)")',
+          example: 'My Artwork - Copy'
+        }
+      }
+    }
+  })
+  @ApiResponse({
+    status: 201,
+    description: 'Artwork duplicated successfully',
+    schema: {
+      type: 'object',
+      properties: {
+        original: { $ref: '#/components/schemas/ArtworkObject' },
+        duplicate: { $ref: '#/components/schemas/ArtworkObject' }
+      }
+    }
+  })
+  @ApiNotFoundResponse({
+    description: 'Original artwork not found'
+  })
+  async duplicateArtwork(
+    @Param('id') id: string,
+    @Body() body: { sellerId: string; title?: string }
+  ): Promise<{ original: ArtworkObject; duplicate: ArtworkObject }> {
+    const requestId = uuidv4();
+    this.logger.log(`[ArtworksController] [ReqID: ${requestId}] - Duplicating artwork`, { id, sellerId: body.sellerId });
+
+    try {
+      if (!id || id.trim() === '') {
+        throw new BadRequestException('Artwork ID is required');
+      }
+
+      if (id.length < 10) {
+        throw new BadRequestException('Invalid artwork ID format');
+      }
+
+      if (!body.sellerId || body.sellerId.trim() === '') {
+        throw new BadRequestException('Seller ID is required');
+      }
+
+      if (body.sellerId.length < 10) {
+        throw new BadRequestException('Invalid seller ID format');
+      }
+
+      const result = await this.commandBus.execute(
+        new DuplicateArtworkCommand(id, body.sellerId, body.title)
+      );
+
+      this.logger.log(`[ArtworksController] [ReqID: ${requestId}] - Artwork duplicated successfully`, {
+        originalId: result.original.id,
+        duplicateId: result.duplicate.id
+      });
+
+      return result;
+    } catch (error) {
+      if (error instanceof HttpException) {
+        throw error;
+      }
+
+      this.logger.error(`[ArtworksController] [ReqID: ${requestId}] - Unexpected error: duplicate artwork`, {
+        id,
+        sellerId: body.sellerId,
+        error: error.message,
+        stack: error.stack
+      });
+      throw new InternalServerErrorException('Failed to duplicate artwork');
+    }
+  }
+
   @Post(':id/images')
-  @ApiOperation({ 
+  @ApiOperation({
     summary: 'Add images to artwork',
     description: 'Add new images to an existing artwork with Cloudinary integration'
   })
@@ -1060,6 +1156,287 @@ export class ArtworksController {
         throw error;
       }
       throw new InternalServerErrorException('Failed to update artwork images');
+    }
+  }
+
+  @Post('bulk/move')
+  @HttpCode(HttpStatus.OK)
+  @ApiOperation({
+    summary: 'Bulk move artworks to folder',
+    description: 'Move multiple artworks to a specified folder or root (null for root)'
+  })
+  @ApiBody({
+    description: 'Bulk move data',
+    schema: {
+      type: 'object',
+      required: ['artworkIds', 'sellerId'],
+      properties: {
+        artworkIds: {
+          type: 'array',
+          items: { type: 'string' },
+          description: 'Array of artwork IDs to move',
+          minItems: 1,
+          maxItems: 100
+        },
+        folderId: {
+          type: 'string',
+          nullable: true,
+          description: 'Target folder ID (null or undefined for root)'
+        },
+        sellerId: {
+          type: 'string',
+          description: 'Seller ID for authorization'
+        }
+      }
+    }
+  })
+  @ApiResponse({
+    status: 200,
+    description: 'Artworks moved successfully',
+    schema: {
+      type: 'object',
+      properties: {
+        movedCount: { type: 'number' },
+        artworks: { type: 'array', items: { type: 'object' } }
+      }
+    }
+  })
+  async bulkMoveArtworks(
+    @Body() body: { artworkIds: string[]; folderId: string | null; sellerId: string }
+  ) {
+    const requestId = uuidv4();
+    this.logger.log(`[ArtworksController] [ReqID: ${requestId}] - Bulk moving artworks`, {
+      count: body.artworkIds?.length,
+      folderId: body.folderId || 'root'
+    });
+
+    try {
+      if (!body.artworkIds || !Array.isArray(body.artworkIds) || body.artworkIds.length === 0) {
+        throw new BadRequestException('artworkIds must be a non-empty array');
+      }
+
+      if (body.artworkIds.length > 100) {
+        throw new BadRequestException('Maximum 100 artworks can be moved at once');
+      }
+
+      for (const id of body.artworkIds) {
+        if (!id || id.trim() === '' || id.length < 10) {
+          throw new BadRequestException('All artwork IDs must be valid');
+        }
+      }
+
+      if (!body.sellerId || body.sellerId.trim() === '' || body.sellerId.length < 10) {
+        throw new BadRequestException('Valid seller ID is required');
+      }
+
+      if (body.folderId !== null && body.folderId !== undefined) {
+        if (body.folderId.length < 10) {
+          throw new BadRequestException('Invalid folder ID format');
+        }
+      }
+
+      const result = await this.commandBus.execute(
+        new BulkMoveArtworksCommand(body.artworkIds, body.folderId ?? null, body.sellerId)
+      );
+
+      this.logger.log(`[ArtworksController] [ReqID: ${requestId}] - Bulk move completed`, {
+        movedCount: result.movedCount
+      });
+
+      return result;
+    } catch (error) {
+      if (error instanceof HttpException) {
+        throw error;
+      }
+
+      this.logger.error(`[ArtworksController] [ReqID: ${requestId}] - Unexpected error: bulk move artworks`, {
+        error: error.message,
+        stack: error.stack
+      });
+      throw new InternalServerErrorException('Failed to bulk move artworks');
+    }
+  }
+
+  @Delete('bulk')
+  @HttpCode(HttpStatus.OK)
+  @ApiOperation({
+    summary: 'Bulk delete artworks',
+    description: 'Delete multiple artworks at once'
+  })
+  @ApiBody({
+    description: 'Bulk delete data',
+    schema: {
+      type: 'object',
+      required: ['artworkIds', 'sellerId'],
+      properties: {
+        artworkIds: {
+          type: 'array',
+          items: { type: 'string' },
+          description: 'Array of artwork IDs to delete',
+          minItems: 1,
+          maxItems: 100
+        },
+        sellerId: {
+          type: 'string',
+          description: 'Seller ID for authorization'
+        }
+      }
+    }
+  })
+  @ApiResponse({
+    status: 200,
+    description: 'Artworks deleted successfully',
+    schema: {
+      type: 'object',
+      properties: {
+        deletedCount: { type: 'number' },
+        success: { type: 'boolean' }
+      }
+    }
+  })
+  async bulkDeleteArtworks(
+    @Body() body: { artworkIds: string[]; sellerId: string }
+  ) {
+    const requestId = uuidv4();
+    this.logger.log(`[ArtworksController] [ReqID: ${requestId}] - Bulk deleting artworks`, {
+      count: body.artworkIds?.length
+    });
+
+    try {
+      if (!body.artworkIds || !Array.isArray(body.artworkIds) || body.artworkIds.length === 0) {
+        throw new BadRequestException('artworkIds must be a non-empty array');
+      }
+
+      if (body.artworkIds.length > 100) {
+        throw new BadRequestException('Maximum 100 artworks can be deleted at once');
+      }
+
+      for (const id of body.artworkIds) {
+        if (!id || id.trim() === '' || id.length < 10) {
+          throw new BadRequestException('All artwork IDs must be valid');
+        }
+      }
+
+      if (!body.sellerId || body.sellerId.trim() === '' || body.sellerId.length < 10) {
+        throw new BadRequestException('Valid seller ID is required');
+      }
+
+      const result = await this.commandBus.execute(
+        new BulkDeleteArtworksCommand(body.artworkIds, body.sellerId)
+      );
+
+      this.logger.log(`[ArtworksController] [ReqID: ${requestId}] - Bulk delete completed`, {
+        deletedCount: result.deletedCount
+      });
+
+      return result;
+    } catch (error) {
+      if (error instanceof HttpException) {
+        throw error;
+      }
+
+      this.logger.error(`[ArtworksController] [ReqID: ${requestId}] - Unexpected error: bulk delete artworks`, {
+        error: error.message,
+        stack: error.stack
+      });
+      throw new InternalServerErrorException('Failed to bulk delete artworks');
+    }
+  }
+
+  @Post('bulk/status')
+  @HttpCode(HttpStatus.OK)
+  @ApiOperation({
+    summary: 'Bulk update artwork status',
+    description: 'Update status for multiple artworks at once'
+  })
+  @ApiBody({
+    description: 'Bulk status update data',
+    schema: {
+      type: 'object',
+      required: ['artworkIds', 'status', 'sellerId'],
+      properties: {
+        artworkIds: {
+          type: 'array',
+          items: { type: 'string' },
+          description: 'Array of artwork IDs to update',
+          minItems: 1,
+          maxItems: 100
+        },
+        status: {
+          type: 'string',
+          enum: ['DRAFT', 'ACTIVE', 'SOLD', 'RESERVED', 'INACTIVE', 'DELETED', 'PENDING_REVIEW'],
+          description: 'New status for all artworks'
+        },
+        sellerId: {
+          type: 'string',
+          description: 'Seller ID for authorization'
+        }
+      }
+    }
+  })
+  @ApiResponse({
+    status: 200,
+    description: 'Artwork statuses updated successfully',
+    schema: {
+      type: 'object',
+      properties: {
+        updatedCount: { type: 'number' },
+        artworks: { type: 'array', items: { type: 'object' } }
+      }
+    }
+  })
+  async bulkUpdateArtworkStatus(
+    @Body() body: { artworkIds: string[]; status: string; sellerId: string }
+  ) {
+    const requestId = uuidv4();
+    this.logger.log(`[ArtworksController] [ReqID: ${requestId}] - Bulk updating artwork status`, {
+      count: body.artworkIds?.length,
+      status: body.status
+    });
+
+    try {
+      if (!body.artworkIds || !Array.isArray(body.artworkIds) || body.artworkIds.length === 0) {
+        throw new BadRequestException('artworkIds must be a non-empty array');
+      }
+
+      if (body.artworkIds.length > 100) {
+        throw new BadRequestException('Maximum 100 artworks can be updated at once');
+      }
+
+      for (const id of body.artworkIds) {
+        if (!id || id.trim() === '' || id.length < 10) {
+          throw new BadRequestException('All artwork IDs must be valid');
+        }
+      }
+
+      if (!body.sellerId || body.sellerId.trim() === '' || body.sellerId.length < 10) {
+        throw new BadRequestException('Valid seller ID is required');
+      }
+
+      const validStatuses = ['DRAFT', 'ACTIVE', 'SOLD', 'RESERVED', 'INACTIVE', 'DELETED', 'PENDING_REVIEW'];
+      if (!body.status || !validStatuses.includes(body.status)) {
+        throw new BadRequestException(`Status must be one of: ${validStatuses.join(', ')}`);
+      }
+
+      const result = await this.commandBus.execute(
+        new BulkUpdateArtworkStatusCommand(body.artworkIds, body.status as any, body.sellerId)
+      );
+
+      this.logger.log(`[ArtworksController] [ReqID: ${requestId}] - Bulk status update completed`, {
+        updatedCount: result.updatedCount
+      });
+
+      return result;
+    } catch (error) {
+      if (error instanceof HttpException) {
+        throw error;
+      }
+
+      this.logger.error(`[ArtworksController] [ReqID: ${requestId}] - Unexpected error: bulk update status`, {
+        error: error.message,
+        stack: error.stack
+      });
+      throw new InternalServerErrorException('Failed to bulk update artwork status');
     }
   }
 }

@@ -4,19 +4,21 @@ import { IsBoolean, IsEnum, IsNotEmpty, IsNumber, IsOptional, IsString, IsUrl, M
 import { SellerProfile } from "../entities/seller_profiles.entity";
 import { BusinessAddressInput } from "./input";
 
-export type CreateSellerProfileInput = Omit<
-  SellerProfile,
-  | "id"
-  | "createdAt"
-  | "updatedAt"
-  | "artworkCount"
-  | "soldArtworkCount"
-  | "totalSales"
-  | "followerCount"
-  | "averageRating"
-  | "reviewCount"
-  | "user"
-  | "websites"
+export type CreateSellerProfileInput = Partial<
+  Omit<
+    SellerProfile,
+    | "id"
+    | "createdAt"
+    | "updatedAt"
+    | "artworkCount"
+    | "soldArtworkCount"
+    | "totalSales"
+    | "followerCount"
+    | "averageRating"
+    | "reviewCount"
+    | "user"
+    | "websites"
+  >
 >;
 
 export type UpdateSellerProfileInput = Partial<
