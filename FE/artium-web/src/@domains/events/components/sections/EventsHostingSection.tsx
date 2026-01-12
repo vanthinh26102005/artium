@@ -18,6 +18,7 @@ import { cn } from "@shared/lib/utils";
 import { HostingEventCard } from "@domains/events/components/cards/HostingEventCard";
 import { CreateEventModal } from "@domains/events/modals/CreateEventModal";
 import { InviteEventModal } from "@domains/events/modals/InviteEventModal";
+import { ShareEventModal } from "@domains/events/modals/ShareEventModal";
 import {
   EVENTS_HOSTING_SORT_OPTIONS,
   type EventsHostingSortValue,
@@ -41,6 +42,8 @@ export const EventsHostingSection = () => {
   const [toast, setToast] = useState<{ message: string; variant: "success" | "error" } | null>(null);
   const [inviteModalOpen, setInviteModalOpen] = useState(false);
   const [inviteModalEvent, setInviteModalEvent] = useState<HostingEvent | null>(null);
+  const [shareModalOpen, setShareModalOpen] = useState(false);
+  const [shareModalEvent, setShareModalEvent] = useState<HostingEvent | null>(null);
   const events = useHostingEventsStore((state) => state.events);
   const addEvent = useHostingEventsStore((state) => state.addEvent);
   const deleteEvent = useHostingEventsStore((state) => state.deleteEvent);
@@ -198,7 +201,10 @@ export const EventsHostingSection = () => {
                 setInviteModalEvent(event);
                 setInviteModalOpen(true);
               }}
-              onShare={() => handleCopyLink(event)}
+              onShare={(event) => {
+                setShareModalEvent(event);
+                setShareModalOpen(true);
+              }}
               onCopyLink={() => handleCopyLink(event)}
               onDelete={() => deleteEvent(event.id)}
               onEdit={() => {
@@ -250,6 +256,14 @@ export const EventsHostingSection = () => {
             });
             window.setTimeout(() => setToast(null), 3000);
           }}
+        />
+      )}
+
+      {shareModalEvent && (
+        <ShareEventModal
+          open={shareModalOpen}
+          onOpenChange={setShareModalOpen}
+          event={shareModalEvent}
         />
       )}
     </section>
