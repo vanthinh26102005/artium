@@ -3,7 +3,7 @@ import Image from "next/image";
 import Link from "next/link";
 import { useRouter } from "next/router";
 import { Bell, Camera, DollarSign, Plus, Search } from "lucide-react";
-import { useMockAuth } from "@shared/mocks/mockAuth";
+import { useAuthStore } from "@shared/stores/useAuthStore";
 
 const navLinks = [
   { href: "/discover", label: "Discover" },
@@ -13,7 +13,7 @@ const navLinks = [
 
 export const SiteHeader = () => {
   const router = useRouter();
-  const { isLoggedIn, user, login } = useMockAuth();
+  const user = useAuthStore((state) => state.user);
   const [isScrolled, setIsScrolled] = useState(false);
   const [isSearchOpen, setIsSearchOpen] = useState(false);
   const desktopInputRef = useRef<HTMLInputElement>(null);
@@ -111,6 +111,9 @@ export const SiteHeader = () => {
     "md:hidden overflow-hidden transition-all duration-300",
     isSearchVisible ? "max-h-24 opacity-100" : "max-h-0 opacity-0 pointer-events-none",
   ].join(" ");
+  const profileHandle = user?.username ?? user?.email ?? "profile";
+  const profileLabel = user?.username ?? user?.email ?? "user";
+  const avatarUrl = user?.avatarUrl ?? "/images/logo-dark-mode.png";
 
   return (
     <header
@@ -203,7 +206,7 @@ export const SiteHeader = () => {
           ) : null}
         </div>
         <div className="flex items-center gap-2 sm:gap-3">
-          {isLoggedIn ? (
+          {user ? (
             <>
               <button
                 type="button"
@@ -227,17 +230,17 @@ export const SiteHeader = () => {
                 <Bell className="h-4 w-4" />
               </button>
               <Link
-                href={`/profile/${user.username}`}
+                href={`/profile/${profileHandle}`}
                 className="hidden items-center gap-2 text-sm font-semibold text-slate-700 hover:text-slate-900 sm:inline-flex"
               >
-                <span>@{user.username}</span>
-              <Image
-                src={user.avatarUrl}
-                alt={user.username}
-                width={40}
-                height={40}
-                className="h-10 w-10 rounded-full border border-slate-200 object-cover"
-              />
+                <span>@{profileLabel}</span>
+                <Image
+                  src={avatarUrl}
+                  alt={profileLabel}
+                  width={40}
+                  height={40}
+                  className="h-10 w-10 rounded-full border border-slate-200 object-cover"
+                />
               </Link>
             </>
           ) : (
@@ -254,7 +257,6 @@ export const SiteHeader = () => {
               <button
                 type="button"
                 onClick={() => {
-                  login();
                   router.push("/");
                 }}
                 className="rounded-full bg-blue-600 px-5 py-2.5 text-sm font-semibold text-white shadow-sm transition hover:bg-blue-700"
