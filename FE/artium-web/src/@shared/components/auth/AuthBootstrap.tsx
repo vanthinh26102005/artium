@@ -4,17 +4,14 @@ import { useEffect } from "react";
 // @shared - apis
 import usersApi from "@shared/apis/usersApi";
 
-// @shared - services
-import type { ApiError } from "@shared/services/apiClient";
-
 // @shared - stores
 import { useAuthStore } from "@shared/stores/useAuthStore";
 
 export const AuthBootstrap = () => {
   // -- state --
   const hydrate = useAuthStore((state) => state.hydrate);
-  const setLogin = useAuthStore((state) => state.setLogin);
-  const logout = useAuthStore((state) => state.logout);
+  const setSession = useAuthStore((state) => state.setSession);
+  const user = useAuthStore((state) => state.user);
   const accessToken = useAuthStore((state) => state.accessToken);
   const refreshToken = useAuthStore((state) => state.refreshToken);
 
@@ -25,7 +22,7 @@ export const AuthBootstrap = () => {
   }, [hydrate]);
 
   useEffect(() => {
-    if (!accessToken || !refreshToken) {
+    if (!accessToken || !refreshToken || user) {
       return;
     }
 
@@ -37,14 +34,13 @@ export const AuthBootstrap = () => {
         if (!isActive) {
           return;
         }
-        setLogin({ accessToken, refreshToken, user });
+        if (!user || (!user.id && !user.email)) {
+          return;
+        }
+        setSession({ accessToken, refreshToken, user });
       } catch (error) {
         if (!isActive) {
           return;
-        }
-        const status = (error as ApiError).status;
-        if (status === 401 || status === 403) {
-          logout();
         }
       }
     };
@@ -54,7 +50,7 @@ export const AuthBootstrap = () => {
     return () => {
       isActive = false;
     };
-  }, [accessToken, refreshToken, setLogin, logout]);
+  }, [accessToken, refreshToken, user, setSession]);
 
   // -- render --
   return null;
