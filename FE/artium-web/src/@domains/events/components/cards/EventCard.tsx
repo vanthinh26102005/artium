@@ -47,6 +47,7 @@ type EventCardProps = {
   onRsvpChange?: (eventId: string, status: EventStatus) => void;
   onInvite?: (event: Event) => void;
   onShare?: (event: Event) => void;
+  onClick?: (eventId: string) => void;
 };
 
 const statusStyles: Record<EventStatus, string> = {
@@ -110,6 +111,7 @@ export const EventCard = ({
   onRsvpChange,
   onInvite,
   onShare,
+  onClick,
 }: EventCardProps) => {
   const [isRsvpOpen, setIsRsvpOpen] = useState(false);
 
@@ -131,12 +133,20 @@ export const EventCard = ({
     setIsRsvpOpen(false);
   };
 
+  const handleCardClick = () => {
+    if (onClick) {
+      onClick(event.id);
+    }
+  };
+
   return (
     <article
       className={cn(
-        "flex h-full flex-col rounded-2xl border border-slate-200 bg-white font-inter shadow-[0_6px_16px_rgba(15,23,42,0.08)]",
+        "flex h-full flex-col rounded-2xl border border-slate-200 bg-white font-inter shadow-[0_6px_16px_rgba(15,23,42,0.08)] transition hover:shadow-[0_10px_22px_rgba(15,23,42,0.12)]",
+        onClick && "cursor-pointer",
         className,
       )}
+      onClick={handleCardClick}
     >
       {/* cover */}
       <div className="relative overflow-hidden rounded-t-2xl">
@@ -202,7 +212,10 @@ export const EventCard = ({
                 "w-full cursor-pointer justify-center gap-2 rounded-full border text-sm font-semibold transition-colors",
                 statusStyles[event.rsvpStatus]
               )}
-              onClick={() => setIsRsvpOpen((prev) => !prev)}
+              onClick={(e) => {
+                e.stopPropagation();
+                setIsRsvpOpen((prev) => !prev);
+              }}
             >
               <StatusIcon status={event.rsvpStatus} />
               {statusLabels[event.rsvpStatus]}
@@ -223,7 +236,10 @@ export const EventCard = ({
                     <button
                       key={option.value}
                       type="button"
-                      onClick={() => handleSelectStatus(option.value)}
+                      onClick={(e) => {
+                        e.stopPropagation();
+                        handleSelectStatus(option.value);
+                      }}
                       className="flex w-full items-center gap-2 rounded-lg px-3 py-2 text-[13px] font-medium text-slate-700 transition-colors hover:bg-slate-50 focus:bg-slate-100"
                     >
                       <StatusIcon status={option.value} />
@@ -239,7 +255,10 @@ export const EventCard = ({
             type="button"
             variant="outline"
             className="w-full cursor-pointer justify-center gap-2 rounded-full border-slate-200 bg-white text-sm font-semibold text-slate-700 transition-colors hover:bg-slate-50 hover:text-slate-900"
-            onClick={() => onInvite?.(event)}
+            onClick={(e) => {
+              e.stopPropagation();
+              onInvite?.(event);
+            }}
           >
             <Mail className="h-4 w-4" />
             Invite
@@ -251,7 +270,10 @@ export const EventCard = ({
             size="icon"
             aria-label="Share"
             className="h-10 w-10 cursor-pointer rounded-full border-slate-200 bg-white text-slate-700 transition-colors hover:bg-slate-50 hover:text-slate-900"
-            onClick={() => onShare?.(event)}
+            onClick={(e) => {
+              e.stopPropagation();
+              onShare?.(event);
+            }}
           >
             <Share2 className="h-5 w-5" />
           </Button>

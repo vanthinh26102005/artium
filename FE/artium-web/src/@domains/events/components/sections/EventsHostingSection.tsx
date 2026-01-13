@@ -1,6 +1,9 @@
 // react
 import { useMemo, useState, useRef, useEffect } from "react";
 
+// next
+import { useRouter } from "next/router";
+
 // third-party
 import { Plus } from "lucide-react";
 
@@ -37,6 +40,7 @@ const DEFAULT_ITEMS_PER_PAGE = 12;
 export const EventsHostingSection = () => {
   // -- refs --
   const sectionRef = useRef<HTMLElement>(null);
+  const router = useRouter();
 
   // -- state --
   const [sortValue, setSortValue] = useState<EventsHostingSortValue>(
@@ -236,6 +240,7 @@ export const EventsHostingSection = () => {
                   setEditingEvent(event);
                   setIsCreateModalOpen(true);
                 }}
+                onClick={(id) => router.push(`/events/${id}`)}
               />
             ))}
           </div>

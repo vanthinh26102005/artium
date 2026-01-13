@@ -40,6 +40,7 @@ type HostingEventCardProps = {
   onEdit?: (event: HostingEvent) => void;
   onCopyLink?: (event: HostingEvent) => void;
   onDelete?: (event: HostingEvent) => void;
+  onClick?: (eventId: string) => void;
 };
 
 const formatBadge = (date: Date, timeZone?: string) => {
@@ -75,6 +76,7 @@ export const HostingEventCard = ({
   onEdit,
   onCopyLink,
   onDelete,
+  onClick,
 }: HostingEventCardProps) => {
   const typeMap = useMemo(() => {
     const map = new Map<string, string>();
@@ -88,12 +90,20 @@ export const HostingEventCard = ({
     : "Other";
   const isPrivate = event.visibility === "private";
 
+  const handleCardClick = () => {
+    if (onClick) {
+      onClick(event.id);
+    }
+  };
+
   return (
     <article
       className={cn(
-        "flex h-full flex-col rounded-2xl border border-slate-200 bg-white font-inter shadow-[0_6px_16px_rgba(15,23,42,0.08)]",
+        "flex h-full flex-col rounded-2xl border border-slate-200 bg-white font-inter shadow-[0_6px_16px_rgba(15,23,42,0.08)] transition hover:shadow-[0_10px_22px_rgba(15,23,42,0.12)]",
+        onClick && "cursor-pointer",
         className,
       )}
+      onClick={handleCardClick}
     >
       {/* cover */}
       <div className="relative overflow-hidden rounded-t-2xl">
@@ -154,7 +164,10 @@ export const HostingEventCard = ({
             type="button"
             variant="outline"
             className="cursor-pointer justify-center gap-2 rounded-full border-slate-200 bg-white text-sm font-semibold text-slate-700 transition-colors hover:bg-slate-50 hover:text-slate-900"
-            onClick={() => onInvite?.(event)}
+            onClick={(e) => {
+              e.stopPropagation();
+              onInvite?.(event);
+            }}
           >
             <Mail className="h-4 w-4" />
             Invite
@@ -164,14 +177,17 @@ export const HostingEventCard = ({
             type="button"
             variant="outline"
             className="cursor-pointer justify-center gap-2 rounded-full border-slate-200 bg-white text-sm font-semibold text-slate-700 transition-colors hover:bg-slate-50 hover:text-slate-900"
-            onClick={() => onShare?.(event)}
+            onClick={(e) => {
+              e.stopPropagation();
+              onShare?.(event);
+            }}
           >
             <Share2 className="h-4 w-4" />
             Share
           </Button>
 
           <DropdownMenu>
-            <DropdownMenuTrigger asChild>
+            <DropdownMenuTrigger asChild onClick={(e) => e.stopPropagation()}>
               <Button
                 type="button"
                 variant="outline"

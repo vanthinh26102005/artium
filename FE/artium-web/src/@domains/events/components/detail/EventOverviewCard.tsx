@@ -1,0 +1,143 @@
+// third-party
+import { CalendarRange, Clock4, MapPin, Shield } from "lucide-react";
+
+// @shared - utils
+import { cn } from "@shared/lib/utils";
+
+// @domains - events
+import { type HostingEvent } from "@domains/events/state/useHostingEventsStore";
+
+type EventOverviewCardProps = {
+  event: HostingEvent;
+  className?: string;
+};
+
+const formatDateRange = (start: string, end: string, timeZone?: string) => {
+  const startDate = new Date(start);
+  const endDate = new Date(end);
+  const options: Intl.DateTimeFormatOptions = {
+    month: "long",
+    day: "numeric",
+    year: "numeric",
+    timeZone: timeZone || undefined,
+  };
+
+  const startLabel = new Intl.DateTimeFormat("en-US", options).format(startDate);
+  const endLabel = new Intl.DateTimeFormat("en-US", options).format(endDate);
+  return startLabel === endLabel ? startLabel : `${startLabel} – ${endLabel}`;
+};
+
+const formatTimeRange = (start: string, end: string, timeZone?: string) => {
+  const startDate = new Date(start);
+  const endDate = new Date(end);
+  const options: Intl.DateTimeFormatOptions = {
+    hour: "2-digit",
+    minute: "2-digit",
+    hour12: false,
+    timeZone: timeZone || undefined,
+  };
+
+  const startLabel = new Intl.DateTimeFormat("en-US", options).format(startDate);
+  const endLabel = new Intl.DateTimeFormat("en-US", options).format(endDate);
+  const tzLabel = timeZone ? `(${timeZone.replace(/_/g, " ")})` : "(Local time)";
+  return `${startLabel} – ${endLabel} ${tzLabel}`;
+};
+
+export const EventOverviewCard = ({ event, className }: EventOverviewCardProps) => {
+  const visibilityLabel = event.visibility === "private" ? "Private event" : "Public event";
+  const locationLabel =
+    event.locationType === "online"
+      ? "Online event"
+      : event.location || event.address || "In-person";
+
+  const organizer = {
+    name: "Renata Rolfes Art",
+    username: "@renatarolfesart",
+    avatar: "https://i.pravatar.cc/80?img=32",
+  };
+
+  return (
+    <div className={cn("rounded-[24px] border border-slate-200 bg-white p-5 shadow-sm md:p-6", className)}>
+      <div className="space-y-6 font-inter">
+        <h2 className="text-lg font-semibold text-slate-900">Overview</h2>
+
+        <div className="space-y-4 text-sm text-slate-700">
+          <div className="flex items-start gap-3">
+            <MapPin className="h-5 w-5 text-slate-500" />
+            <div className="space-y-1">
+              <p className="font-semibold text-slate-900">{locationLabel}</p>
+              {event.locationType === "in-person" ? (
+                <>
+                  {event.address ? <p>{event.address}</p> : null}
+                  {event.venueDetails ? <p>{event.venueDetails}</p> : null}
+                </>
+              ) : null}
+              {event.locationType === "online" && event.onlineUrl ? (
+                <a
+                  className="font-semibold text-blue-600 hover:underline"
+                  href={event.onlineUrl}
+                  target="_blank"
+                  rel="noreferrer"
+                >
+                  {event.onlineUrl}
+                </a>
+              ) : null}
+            </div>
+          </div>
+
+          <div className="flex items-start gap-3">
+            <CalendarRange className="h-5 w-5 text-slate-500" />
+            <div className="space-y-1">
+              <p className="font-semibold text-slate-900">
+                {formatDateRange(event.startDateTime, event.endDateTime, event.timeZone)}
+              </p>
+            </div>
+          </div>
+
+          <div className="flex items-start gap-3">
+            <Clock4 className="h-5 w-5 text-slate-500" />
+            <div className="space-y-1">
+              <p className="font-semibold text-slate-900">
+                {formatTimeRange(event.startDateTime, event.endDateTime, event.timeZone)}
+              </p>
+            </div>
+          </div>
+
+          <div className="flex items-start gap-3">
+            <Shield className="h-5 w-5 text-slate-500" />
+            <div className="space-y-1">
+              <p className="font-semibold text-slate-900">{visibilityLabel}</p>
+              <p className="text-slate-700">
+                {event.visibility === "private"
+                  ? "Only invited guests can see this event."
+                  : "Anyone can view this event."}
+              </p>
+            </div>
+          </div>
+        </div>
+
+        <div className="space-y-3">
+          <h3 className="text-base font-semibold text-slate-900">About this event</h3>
+          <p className="whitespace-pre-line text-sm leading-relaxed text-slate-700">
+            {event.description || "No description provided yet."}
+          </p>
+        </div>
+
+        <div className="rounded-2xl bg-slate-50 p-4">
+          <p className="text-xs font-semibold uppercase tracking-wide text-slate-500">Organized by</p>
+          <div className="mt-3 flex items-center gap-3">
+            <img
+              src={organizer.avatar}
+              alt={organizer.name}
+              className="h-12 w-12 rounded-full object-cover"
+            />
+            <div>
+              <p className="text-sm font-semibold text-slate-900">{organizer.name}</p>
+              <p className="text-xs text-slate-600">{organizer.username}</p>
+            </div>
+          </div>
+        </div>
+      </div>
+    </div>
+  );
+};
