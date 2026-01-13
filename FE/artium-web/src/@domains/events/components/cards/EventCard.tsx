@@ -192,7 +192,7 @@ export const EventCard = ({
         </p>
 
         {/* actions */}
-        <div className="mt-auto grid grid-cols-[1fr_1fr_auto] gap-2 pt-2">
+        <div className="mt-auto grid grid-cols-[1fr_1fr_auto] items-center gap-2 pt-2">
           {/* RSVP dropdown */}
           <div className="relative">
             <Button
