@@ -224,7 +224,9 @@ export const EventDetailPage = () => {
             going={goingCount}
             maybe={maybeCount}
             invited={invitedCount}
-            onSeeAll={() => setInviteOpen(true)}
+            onSeeAll={() => {
+              router.push(`/events/${event.id}/guests?tab=going`);
+            }}
           />
         </div>
       </div>
