@@ -45,10 +45,14 @@ const formatTimeRange = (start: string, end: string, timeZone?: string) => {
 
 export const EventOverviewCard = ({ event, className }: EventOverviewCardProps) => {
   const visibilityLabel = event.visibility === "private" ? "Private event" : "Public event";
-  const locationLabel =
+  const primaryAddress =
     event.locationType === "online"
       ? "Online event"
-      : event.location || event.address || "In-person";
+      : event.address || event.location || "In-person";
+  const venueLine = event.venueDetails?.trim();
+  const showVenueLine =
+    Boolean(venueLine) &&
+    venueLine !== (event.address ?? "").trim();
 
   const organizer = {
     name: "Renata Rolfes Art",
@@ -65,12 +69,9 @@ export const EventOverviewCard = ({ event, className }: EventOverviewCardProps) 
           <div className="flex items-start gap-3">
             <MapPin className="h-5 w-5 text-slate-500" />
             <div className="space-y-1">
-              <p className="font-semibold text-slate-900">{locationLabel}</p>
-              {event.locationType === "in-person" ? (
-                <>
-                  {event.address ? <p>{event.address}</p> : null}
-                  {event.venueDetails ? <p>{event.venueDetails}</p> : null}
-                </>
+              <p className="font-semibold text-slate-900">{primaryAddress}</p>
+              {event.locationType === "in-person" && showVenueLine ? (
+                <p className="text-slate-700">{venueLine}</p>
               ) : null}
               {event.locationType === "online" && event.onlineUrl ? (
                 <a

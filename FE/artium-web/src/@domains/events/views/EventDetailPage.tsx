@@ -24,6 +24,7 @@ import { EventOverviewCard } from "@domains/events/components/detail/EventOvervi
 import { EventGuestsCard } from "@domains/events/components/detail/EventGuestsCard";
 import { InviteEventModal } from "@domains/events/modals/InviteEventModal";
 import { ShareEventModal } from "@domains/events/modals/ShareEventModal";
+import { CreateEventModal } from "@domains/events/modals/CreateEventModal";
 import { useHostingEventsStore } from "@domains/events/state/useHostingEventsStore";
 import { useEventsStore } from "@domains/events/state/useEventsStore";
 import { useEventDetailStore } from "@domains/events/state/useEventDetailStore";
@@ -32,7 +33,10 @@ import { type EventStatus, type Event } from "@domains/events/components/cards/E
 
 type EventDetailModel = HostingEvent & { sourceRsvp?: EventStatus };
 
-const normalizeEventToDetail = (item: HostingEvent | Event): EventDetailModel => {
+const normalizeEventToDetail = (
+  item: HostingEvent | Event,
+  isHosting: boolean,
+): EventDetailModel => {
   if ("locationType" in item) {
     return {
       ...(item as HostingEvent),
@@ -69,10 +73,14 @@ export const EventDetailPage = () => {
   const hostingEvents = useHostingEventsStore((state) => state.events);
   const discoverEvents = useEventsStore((state) => state.allEvents);
   const invitations = useHostingEventsStore((state) => state.invitations);
+  const copyLink = useHostingEventsStore((state) => state.copyLink);
+  const deleteEvent = useHostingEventsStore((state) => state.deleteEvent);
+  const updateEventFromForm = useHostingEventsStore((state) => state.updateEventFromForm);
   const updateGlobalRsvp = useEventsStore((state) => state.updateRsvpStatus);
 
   const [inviteOpen, setInviteOpen] = useState(false);
   const [shareOpen, setShareOpen] = useState(false);
+  const [editOpen, setEditOpen] = useState(false);
 
   const initializeStats = useEventDetailStore((state) => state.initializeStats);
   const setInvitedCount = useEventDetailStore((state) => state.setInvitedCount);
@@ -90,9 +98,20 @@ export const EventDetailPage = () => {
     );
   }, [eventId, hostingEvents, discoverEvents]);
 
+  const isHostingEvent = useMemo(() => {
+    const id = Array.isArray(eventId) ? eventId[0] : eventId;
+    if (!id) return false;
+    return hostingEvents.some((item) => item.id === id);
+  }, [eventId, hostingEvents]);
+
+  const editingHostingEvent = useMemo(
+    () => (isHostingEvent ? hostingEvents.find((item) => item.id === (Array.isArray(eventId) ? eventId[0] : eventId)) ?? null : null),
+    [isHostingEvent, hostingEvents, eventId],
+  );
+
   const event = useMemo<EventDetailModel | null>(
-    () => (eventRaw ? normalizeEventToDetail(eventRaw) : null),
-    [eventRaw],
+    () => (eventRaw ? normalizeEventToDetail(eventRaw, isHostingEvent) : null),
+    [eventRaw, isHostingEvent],
   );
 
   const stats = event ? guestStatsMap[event.id] : undefined;
@@ -188,6 +207,15 @@ export const EventDetailPage = () => {
           onRsvpChange={handleRsvpChange}
           onInvite={() => setInviteOpen(true)}
           onShare={() => setShareOpen(true)}
+          onCopyLink={() => copyLink?.(event.id)}
+          isHosting={isHostingEvent}
+          onDeleteHosting={() => {
+            const confirmed = window.confirm("Delete this event?");
+            if (!confirmed) return;
+            deleteEvent(event.id);
+            router.push("/events");
+          }}
+          onEditHosting={() => setEditOpen(true)}
         />
 
         <div className="grid grid-cols-1 gap-4 lg:grid-cols-[2fr_1fr] lg:items-start">
@@ -212,6 +240,17 @@ export const EventDetailPage = () => {
       />
 
       <ShareEventModal open={shareOpen} onOpenChange={setShareOpen} event={event} />
+
+      {isHostingEvent && editingHostingEvent ? (
+        <CreateEventModal
+          open={editOpen}
+          onOpenChange={setEditOpen}
+          editingEvent={editingHostingEvent}
+          onUpdate={(id, values) => {
+            updateEventFromForm(id, values);
+          }}
+        />
+      ) : null}
     </>
   );
 };

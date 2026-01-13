@@ -96,6 +96,12 @@ export const HostingEventCard = ({
     }
   };
 
+  const stopAnd = (e: any, cb?: () => void) => {
+    e.preventDefault();
+    e.stopPropagation();
+    cb?.();
+  };
+
   return (
     <article
       className={cn(
@@ -198,23 +204,26 @@ export const HostingEventCard = ({
                 <MoreHorizontal className="h-5 w-5" />
               </Button>
             </DropdownMenuTrigger>
-            <DropdownMenuContent className="min-w-[10rem] rounded-xl border-slate-200 bg-white p-2 font-inter text-slate-900 shadow-lg">
+            <DropdownMenuContent
+              className="min-w-[10rem] rounded-xl border-slate-200 bg-white p-2 font-inter text-slate-900 shadow-lg"
+              onClick={(e) => e.stopPropagation()}
+            >
               <DropdownMenuItem
-                onSelect={() => onEdit?.(event)}
+                onSelect={(e) => stopAnd(e, () => onEdit?.(event))}
                 className="flex cursor-pointer items-center gap-2 rounded-lg text-[13px] font-medium text-slate-800 transition-colors hover:bg-slate-50 focus:bg-slate-100"
               >
                 <PencilLine className="h-4 w-4" />
                 Edit event
               </DropdownMenuItem>
               <DropdownMenuItem
-                onSelect={() => onCopyLink?.(event)}
+                onSelect={(e) => stopAnd(e, () => onCopyLink?.(event))}
                 className="flex cursor-pointer items-center gap-2 rounded-lg text-[13px] font-medium text-slate-800 transition-colors hover:bg-slate-50 focus:bg-slate-100"
               >
                 <Copy className="h-4 w-4" />
                 Copy link
               </DropdownMenuItem>
               <DropdownMenuItem
-                onSelect={() => onDelete?.(event)}
+                onSelect={(e) => stopAnd(e, () => onDelete?.(event))}
                 className="flex cursor-pointer items-center gap-2 rounded-lg text-[13px] font-medium text-rose-600 transition-colors hover:bg-rose-50 focus:bg-rose-100"
               >
                 <Trash2 className="h-4 w-4" />

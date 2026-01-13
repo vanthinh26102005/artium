@@ -8,6 +8,7 @@ import Image from "next/image";
 import {
   CheckCircle2,
   ChevronDown,
+  MoreHorizontal,
   HelpCircle,
   Mail,
   Share2,
@@ -16,6 +17,12 @@ import {
 
 // @shared - components
 import { Button } from "@shared/components/ui/button";
+import {
+  DropdownMenu,
+  DropdownMenuContent,
+  DropdownMenuItem,
+  DropdownMenuTrigger,
+} from "@shared/components/ui/dropdown-menu";
 
 // @shared - utils
 import { cn } from "@shared/lib/utils";
@@ -31,6 +38,10 @@ type EventDetailHeroProps = {
   onRsvpChange: (status: EventStatus) => void;
   onInvite: () => void;
   onShare: () => void;
+  onCopyLink?: () => void;
+  isHosting?: boolean;
+  onDeleteHosting?: () => void;
+  onEditHosting?: () => void;
 };
 
 const statusStyles: Record<EventStatus, string> = {
@@ -69,6 +80,10 @@ export const EventDetailHero = ({
   onRsvpChange,
   onInvite,
   onShare,
+  onCopyLink,
+  isHosting = false,
+  onDeleteHosting,
+  onEditHosting,
 }: EventDetailHeroProps) => {
   const [isRsvpOpen, setIsRsvpOpen] = useState(false);
 
@@ -116,68 +131,130 @@ export const EventDetailHero = ({
           </h1>
 
           <div className="flex flex-wrap items-center justify-start gap-2 md:justify-end md:gap-3">
-            <div className="relative">
-              <Button
-                type="button"
-                variant="outline"
-                className={cn(
-                  "h-11 min-w-[130px] cursor-pointer justify-center gap-2 rounded-full border text-sm font-semibold transition-colors",
-                  statusStyles[rsvpStatus]
-                )}
-                onClick={() => setIsRsvpOpen((prev) => !prev)}
-              >
-                <StatusIcon status={rsvpStatus} />
-                {statusLabels[rsvpStatus]}
-                <ChevronDown className="h-4 w-4" />
-              </Button>
+            {isHosting ? null : (
+              <div className="relative">
+                <Button
+                  type="button"
+                  variant="outline"
+                  className={cn(
+                    "h-11 min-w-[130px] cursor-pointer justify-center gap-2 rounded-full border text-sm font-semibold transition-colors",
+                    statusStyles[rsvpStatus]
+                  )}
+                  onClick={() => setIsRsvpOpen((prev) => !prev)}
+                >
+                  <StatusIcon status={rsvpStatus} />
+                  {statusLabels[rsvpStatus]}
+                  <ChevronDown className="h-4 w-4" />
+                </Button>
 
-              {isRsvpOpen ? (
-                <>
-                  <div className="fixed inset-0 z-30" onClick={() => setIsRsvpOpen(false)} />
-                  <div className="absolute right-0 top-full z-40 mt-2 w-48 rounded-2xl border border-slate-200 bg-white p-2 shadow-xl">
-                    {([
-                      { value: "going" as EventStatus, label: "Going" },
-                      { value: "maybe" as EventStatus, label: "Maybe" },
-                      { value: "notGoing" as EventStatus, label: "Not Going" },
-                    ]).map((option) => (
-                      <button
-                        key={option.value}
-                        type="button"
-                        onClick={() => {
-                          onRsvpChange(option.value);
-                          setIsRsvpOpen(false);
-                        }}
-                        className="flex w-full items-center gap-2 rounded-xl px-3 py-2 text-sm font-medium text-slate-700 transition-colors hover:bg-slate-50"
-                      >
-                        <StatusIcon status={option.value} />
-                        {option.label}
-                      </button>
-                    ))}
-                  </div>
-                </>
-              ) : null}
-            </div>
+                {isRsvpOpen ? (
+                  <>
+                    <div className="fixed inset-0 z-30" onClick={() => setIsRsvpOpen(false)} />
+                    <div className="absolute right-0 top-full z-40 mt-2 w-48 rounded-2xl border border-slate-200 bg-white p-2 shadow-xl">
+                      {([
+                        { value: "going" as EventStatus, label: "Going" },
+                        { value: "maybe" as EventStatus, label: "Maybe" },
+                        { value: "notGoing" as EventStatus, label: "Not Going" },
+                      ]).map((option) => (
+                        <button
+                          key={option.value}
+                          type="button"
+                          onClick={() => {
+                            onRsvpChange(option.value);
+                            setIsRsvpOpen(false);
+                          }}
+                          className="flex w-full items-center gap-2 rounded-xl px-3 py-2 text-sm font-medium text-slate-700 transition-colors hover:bg-slate-50"
+                        >
+                          <StatusIcon status={option.value} />
+                          {option.label}
+                        </button>
+                      ))}
+                    </div>
+                  </>
+                ) : null}
+              </div>
+            )}
 
             <Button
               type="button"
               variant="outline"
-              className="h-11 cursor-pointer gap-2 rounded-full border-slate-200 bg-white px-5 text-sm font-semibold text-slate-800 transition-colors hover:bg-slate-50"
+              className="h-11 cursor-pointer justify-center gap-2 rounded-full border-slate-200 bg-white px-5 text-sm font-semibold text-slate-800 transition-colors hover:bg-slate-50"
               onClick={onInvite}
             >
               <Mail className="h-4 w-4" />
               Invite
             </Button>
 
-            <Button
-              type="button"
-              variant="outline"
-              size="icon"
-              aria-label="Share event"
-              className="h-11 w-11 cursor-pointer rounded-full border-slate-200 bg-white text-slate-800 transition-colors hover:bg-slate-50"
-              onClick={onShare}
-            >
-              <Share2 className="h-5 w-5" />
-            </Button>
+            {isHosting ? (
+              <>
+                <Button
+                  type="button"
+                  variant="outline"
+                  className="h-11 cursor-pointer justify-center gap-2 rounded-full border-slate-200 bg-white px-5 text-sm font-semibold text-slate-800 transition-colors hover:bg-slate-50"
+                  onClick={onShare}
+                >
+                  <Share2 className="h-4 w-4" />
+                  Share
+                </Button>
+
+                <DropdownMenu>
+                  <DropdownMenuTrigger asChild onClick={(e) => e.stopPropagation()}>
+                    <Button
+                      type="button"
+                      variant="outline"
+                      size="icon"
+                      aria-label="More actions"
+                      className="h-11 w-11 cursor-pointer rounded-full border-slate-200 bg-white text-slate-800 transition-colors hover:bg-slate-50"
+                    >
+                      <MoreHorizontal className="h-5 w-5" />
+                    </Button>
+                  </DropdownMenuTrigger>
+                  <DropdownMenuContent
+                    className="min-w-[10rem] rounded-xl border-slate-200 bg-white p-2 font-inter text-slate-900 shadow-lg"
+                    onClick={(e) => e.stopPropagation()}
+                  >
+                    <DropdownMenuItem
+                      onSelect={(e) => {
+                        e.preventDefault();
+                        onEditHosting?.();
+                      }}
+                      className="flex cursor-pointer items-center gap-2 rounded-lg text-[13px] font-medium text-slate-800 transition-colors hover:bg-slate-50 focus:bg-slate-100"
+                    >
+                      Edit event
+                    </DropdownMenuItem>
+                    <DropdownMenuItem
+                      onSelect={(e) => {
+                        e.preventDefault();
+                        onCopyLink?.();
+                      }}
+                      className="flex cursor-pointer items-center gap-2 rounded-lg text-[13px] font-medium text-slate-800 transition-colors hover:bg-slate-50 focus:bg-slate-100"
+                    >
+                      Copy link
+                    </DropdownMenuItem>
+                    <DropdownMenuItem
+                      onSelect={(e) => {
+                        e.preventDefault();
+                        onDeleteHosting?.();
+                      }}
+                      className="flex cursor-pointer items-center gap-2 rounded-lg text-[13px] font-medium text-rose-600 transition-colors hover:bg-rose-50 focus:bg-rose-100"
+                    >
+                      Delete event
+                    </DropdownMenuItem>
+                  </DropdownMenuContent>
+                </DropdownMenu>
+              </>
+            ) : (
+              <Button
+                type="button"
+                variant="outline"
+                size="icon"
+                aria-label="Share event"
+                className="h-11 w-11 cursor-pointer rounded-full border-slate-200 bg-white text-slate-800 transition-colors hover:bg-slate-50"
+                onClick={onShare}
+              >
+                <Share2 className="h-5 w-5" />
+              </Button>
+            )}
           </div>
         </div>
       </div>
