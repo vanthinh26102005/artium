@@ -1,6 +1,9 @@
 // react
 import { useMemo, useState, useRef, useEffect } from "react";
 
+// third-party
+import { X } from "lucide-react";
+
 // @shared
 import { cn } from "@shared/lib/utils";
 import { useDebounce } from "@shared/hooks/useDebounce";
@@ -8,7 +11,7 @@ import { useDebounce } from "@shared/hooks/useDebounce";
 // @domains - events
 import { EventFiltersBar } from "@domains/events/components/filters/EventFiltersBar";
 import { EventCard, type EventStatus } from "@domains/events/components/cards/EventCard";
-import { useYourEventsStore } from "@domains/events/state/useYourEventsStore";
+import { useEventsStore, useYourEvents } from "@domains/events/state/useEventsStore";
 import { InviteEventModal } from "@domains/events/modals/InviteEventModal";
 import { ShareEventModal } from "@domains/events/modals/ShareEventModal";
 import { EventsPagination } from "@domains/events/components/ui/EventsPagination";
@@ -37,8 +40,8 @@ export const YourEventsSection = () => {
   const [shareModalEvent, setShareModalEvent] = useState<any>(null);
   const [toast, setToast] = useState<{ message: string; variant: "success" | "error" } | null>(null);
 
-  const events = useYourEventsStore((state) => state.events);
-  const updateRsvpStatus = useYourEventsStore((state) => state.updateRsvpStatus);
+  const events = useYourEvents();
+  const updateRsvpStatus = useEventsStore((state) => state.updateRsvpStatus);
 
   // Scroll to top when page changes
   useEffect(() => {
@@ -114,6 +117,15 @@ export const YourEventsSection = () => {
   // -- handlers --
   const handleRsvpChange = (eventId: string, status: EventStatus) => {
     updateRsvpStatus(eventId, status);
+
+    // Show success toast (simplified)
+    setToast({
+      message: "Your response updated!",
+      variant: "success",
+    });
+
+    // Auto-hide toast after 3 seconds
+    window.setTimeout(() => setToast(null), 3000);
   };
 
   const handlePageChange = (page: number) => {
@@ -168,13 +180,19 @@ export const YourEventsSection = () => {
       {toast ? (
         <div
           className={cn(
-            "pointer-events-none fixed left-1/2 top-6 z-[240] -translate-x-1/2 rounded-lg border px-4 py-2 text-sm font-semibold shadow-[0_4px_12px_rgba(0,0,0,0.15)]",
+            "fixed left-1/2 top-6 z-[240] flex w-auto min-w-[300px] -translate-x-1/2 items-center justify-between gap-4 rounded-lg border bg-white px-4 py-3 shadow-[0_4px_12px_rgba(0,0,0,0.1)]",
             toast.variant === "success"
-              ? "border-green-200 bg-white text-green-700"
-              : "border-rose-200 bg-white text-rose-700",
+              ? "border-[#4ADE80]"
+              : "border-rose-200"
           )}
         >
-          {toast.message}
+          <span className="text-base font-medium text-slate-900">{toast.message}</span>
+          <button
+            onClick={() => setToast(null)}
+            className="text-slate-400 hover:text-slate-600 focus:outline-none"
+          >
+            <X className="size-4" />
+          </button>
         </div>
       ) : null}
 
@@ -216,10 +234,10 @@ export const YourEventsSection = () => {
       ) : (
         <div className="mt-6 flex min-h-[240px] flex-col items-center justify-center gap-3 rounded-2xl border border-slate-200 bg-slate-50 px-6 py-10 text-center">
           <h3 className="text-lg font-semibold text-slate-900">
-            No events found
+            No events in your list yet
           </h3>
           <p className="max-w-[720px] text-sm text-slate-600">
-            Try adjusting your filters or search query to find more events.
+            Events you RSVP to from the Discover section will appear here. Start exploring events below!
           </p>
         </div>
       )}

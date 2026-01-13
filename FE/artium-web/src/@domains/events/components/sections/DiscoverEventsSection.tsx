@@ -1,6 +1,9 @@
 // react
 import { useMemo, useState, useRef, useEffect } from "react";
 
+// third-party
+import { X } from "lucide-react";
+
 // @shared
 import { cn } from "@shared/lib/utils";
 import { useDebounce } from "@shared/hooks/useDebounce";
@@ -8,7 +11,7 @@ import { useDebounce } from "@shared/hooks/useDebounce";
 // @domains - events
 import { EventFiltersBar } from "@domains/events/components/filters/EventFiltersBar";
 import { EventCard, type EventStatus } from "@domains/events/components/cards/EventCard";
-import { useDiscoverEventsStore } from "@domains/events/state/useDiscoverEventsStore";
+import { useEventsStore, useDiscoverEvents } from "@domains/events/state/useEventsStore";
 import { InviteEventModal } from "@domains/events/modals/InviteEventModal";
 import { ShareEventModal } from "@domains/events/modals/ShareEventModal";
 import { EventsPagination } from "@domains/events/components/ui/EventsPagination";
@@ -37,8 +40,8 @@ export const DiscoverEventsSection = () => {
   const [shareModalEvent, setShareModalEvent] = useState<any>(null);
   const [toast, setToast] = useState<{ message: string; variant: "success" | "error" } | null>(null);
 
-  const events = useDiscoverEventsStore((state) => state.events);
-  const updateRsvpStatus = useDiscoverEventsStore((state) => state.updateRsvpStatus);
+  const events = useDiscoverEvents();
+  const updateRsvpStatus = useEventsStore((state) => state.updateRsvpStatus);
 
   // Scroll to top when page changes
   useEffect(() => {
@@ -114,6 +117,15 @@ export const DiscoverEventsSection = () => {
   // -- handlers --
   const handleRsvpChange = (eventId: string, status: EventStatus) => {
     updateRsvpStatus(eventId, status);
+
+    // Show success toast (simplified)
+    setToast({
+      message: "Your response updated!",
+      variant: "success",
+    });
+
+    // Auto-hide toast after 3 seconds
+    window.setTimeout(() => setToast(null), 3000);
   };
 
   const handlePageChange = (page: number) => {
@@ -168,13 +180,19 @@ export const DiscoverEventsSection = () => {
       {toast ? (
         <div
           className={cn(
-            "pointer-events-none fixed left-1/2 top-6 z-[240] -translate-x-1/2 rounded-lg border px-4 py-2 text-sm font-semibold shadow-[0_4px_12px_rgba(0,0,0,0.15)]",
+            "fixed left-1/2 top-6 z-[240] flex w-auto min-w-[300px] -translate-x-1/2 items-center justify-between gap-4 rounded-lg border bg-white px-4 py-3 shadow-[0_4px_12px_rgba(0,0,0,0.1)]",
             toast.variant === "success"
-              ? "border-green-200 bg-white text-green-700"
-              : "border-rose-200 bg-white text-rose-700",
+              ? "border-[#4ADE80]"
+              : "border-rose-200"
           )}
         >
-          {toast.message}
+          <span className="text-base font-medium text-slate-900">{toast.message}</span>
+          <button
+            onClick={() => setToast(null)}
+            className="text-slate-400 hover:text-slate-600 focus:outline-none"
+          >
+            <X className="size-4" />
+          </button>
         </div>
       ) : null}
 
