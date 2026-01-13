@@ -140,6 +140,14 @@ export const EventDetailPage = () => {
     setInvitedCount(event.id, invited);
   }, [event, invitations, setInvitedCount]);
 
+  useEffect(() => {
+    if (!event) return;
+    const current = guestStatsMap[event.id];
+    if (current && current.rsvpStatus !== sourceRsvp) {
+      setRsvpStatus(event.id, sourceRsvp);
+    }
+  }, [event, guestStatsMap, setRsvpStatus, sourceRsvp]);
+
   const handleRsvpChange = (status: EventStatus) => {
     if (!event) return;
     setRsvpStatus(event.id, status);
