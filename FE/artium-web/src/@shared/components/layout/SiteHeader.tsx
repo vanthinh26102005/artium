@@ -36,7 +36,10 @@ export const SiteHeader = () => {
     "/sales/transactions",
     "/profile",
   ];
+  const authRoutes = ["/login", "/sign-up", "/forgot-password", "/reset-password"];
   const marketingRoutes = ["/", "/discover", "/editorial", "/pricing"];
+  const isAuthRoute =
+    authRoutes.includes(router.pathname) || router.pathname.startsWith("/auth");
   const isMarketingRoute = marketingRoutes.includes(router.pathname);
   const borderedHeaderRoutes = ["/discover", "/editorial", "/pricing"];
   const shouldForceHeaderBorder = borderedHeaderRoutes.includes(router.pathname);
@@ -81,15 +84,21 @@ export const SiteHeader = () => {
   }, [isSearchOpen]);
 
   const headerClasses = [
-    "sticky top-0 z-50 transition-all duration-300 backdrop-blur-2xl backdrop-saturate-150",
-    isScrolled
-      ? "bg-white border-b border-slate-200 shadow-sm"
-      : isMarketingRoute
-        ? shouldForceHeaderBorder
-          ? "bg-white border-b border-slate-200 shadow-[0_4px_12px_rgba(15,23,42,0.08)]"
-          : "bg-transparent border-b border-transparent"
-        : "bg-white/70 border-b border-white/40 shadow-[0_6px_20px_rgba(15,23,42,0.06)]",
-  ].join(" ");
+    "sticky top-0 z-50 transition-all duration-300",
+    isAuthRoute
+      ? "bg-transparent border-b border-transparent shadow-none backdrop-blur-none"
+      : "backdrop-blur-2xl backdrop-saturate-150",
+    !isAuthRoute &&
+      (isScrolled
+        ? "bg-white border-b border-slate-200 shadow-sm"
+        : isMarketingRoute
+          ? shouldForceHeaderBorder
+            ? "bg-white border-b border-slate-200 shadow-[0_4px_12px_rgba(15,23,42,0.08)]"
+            : "bg-transparent border-b border-transparent"
+          : "bg-white/70 border-b border-white/40 shadow-[0_6px_20px_rgba(15,23,42,0.06)]"),
+  ]
+    .filter(Boolean)
+    .join(" ");
 
   const desktopSearchClasses = [
     "hidden md:flex items-center overflow-hidden transition-all duration-300",
@@ -228,8 +237,7 @@ export const SiteHeader = () => {
               <button
                 type="button"
                 onClick={() => {
-                  login();
-                  router.push("/");
+                  router.push("/login");
                 }}
                 className="rounded-full border border-slate-200 bg-white px-5 py-2.5 text-sm font-semibold text-slate-800 shadow-sm transition hover:border-slate-300"
               >
