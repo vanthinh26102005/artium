@@ -1,5 +1,5 @@
 // react
-import { useMemo, useState } from "react";
+import { useMemo, useState, useRef, useEffect } from "react";
 
 // third-party
 import { Plus } from "lucide-react";
@@ -19,6 +19,7 @@ import { HostingEventCard } from "@domains/events/components/cards/HostingEventC
 import { CreateEventModal } from "@domains/events/modals/CreateEventModal";
 import { InviteEventModal } from "@domains/events/modals/InviteEventModal";
 import { ShareEventModal } from "@domains/events/modals/ShareEventModal";
+import { EventsPagination } from "@domains/events/components/ui/EventsPagination";
 import {
   EVENTS_HOSTING_SORT_OPTIONS,
   type EventsHostingSortValue,
@@ -31,13 +32,19 @@ import {
 
 const DEFAULT_SORT_VALUE: EventsHostingSortValue =
   EVENTS_HOSTING_SORT_OPTIONS[0].value;
+const DEFAULT_ITEMS_PER_PAGE = 12;
 
 export const EventsHostingSection = () => {
+  // -- refs --
+  const sectionRef = useRef<HTMLElement>(null);
+
   // -- state --
   const [sortValue, setSortValue] = useState<EventsHostingSortValue>(
     DEFAULT_SORT_VALUE,
   );
   const [isCreateModalOpen, setIsCreateModalOpen] = useState(false);
+  const [currentPage, setCurrentPage] = useState(1);
+  const [itemsPerPage, setItemsPerPage] = useState(DEFAULT_ITEMS_PER_PAGE);
   const [isCreating, setIsCreating] = useState(false);
   const [toast, setToast] = useState<{ message: string; variant: "success" | "error" } | null>(null);
   const [inviteModalOpen, setInviteModalOpen] = useState(false);
@@ -50,6 +57,11 @@ export const EventsHostingSection = () => {
   const copyLink = useHostingEventsStore((state) => state.copyLink);
   const updateEventFromForm = useHostingEventsStore((state) => state.updateEventFromForm);
   const [editingEvent, setEditingEvent] = useState<HostingEvent | null>(null);
+
+  // Scroll to top when page changes
+  useEffect(() => {
+    sectionRef.current?.scrollIntoView({ behavior: 'smooth', block: 'start' });
+  }, [currentPage]);
 
   // -- derived --
   const sortedEvents = useMemo(() => {
@@ -84,6 +96,13 @@ export const EventsHostingSection = () => {
         return nextEvents;
     }
   }, [events, sortValue]);
+
+  const totalPages = Math.ceil(sortedEvents.length / itemsPerPage);
+  const paginatedEvents = useMemo(() => {
+    const startIndex = (currentPage - 1) * itemsPerPage;
+    const endIndex = startIndex + itemsPerPage;
+    return sortedEvents.slice(startIndex, endIndex);
+  }, [sortedEvents, currentPage, itemsPerPage]);
 
   const hasEvents = sortedEvents.length > 0;
 
@@ -130,7 +149,7 @@ export const EventsHostingSection = () => {
 
   // -- render --
   return (
-    <section className="rounded-3xl border border-slate-200 bg-white p-6 font-inter">
+    <section ref={sectionRef} className="rounded-3xl border border-slate-200 bg-white p-6 font-inter">
       <div className="flex flex-col gap-4">
         <div className="flex flex-wrap items-center justify-between gap-3">
           <h2 className="text-xl font-semibold text-slate-900">
@@ -192,28 +211,47 @@ export const EventsHostingSection = () => {
       ) : null}
 
       {hasEvents ? (
-        <div className="mt-6 grid auto-rows-fr grid-cols-1 gap-4 lg:grid-cols-2 2xl:grid-cols-3">
-          {sortedEvents.map((event) => (
-            <HostingEventCard
-              key={event.id}
-              event={event}
-              onInvite={(event) => {
-                setInviteModalEvent(event);
-                setInviteModalOpen(true);
-              }}
-              onShare={(event) => {
-                setShareModalEvent(event);
-                setShareModalOpen(true);
-              }}
-              onCopyLink={() => handleCopyLink(event)}
-              onDelete={() => deleteEvent(event.id)}
-              onEdit={() => {
-                setEditingEvent(event);
-                setIsCreateModalOpen(true);
-              }}
-            />
-          ))}
-        </div>
+        <>
+          <div className="mt-6 grid auto-rows-fr grid-cols-1 gap-4 lg:grid-cols-2 2xl:grid-cols-3">
+            {paginatedEvents.map((event) => (
+              <HostingEventCard
+                key={event.id}
+                event={event}
+                onInvite={(event) => {
+                  setInviteModalEvent(event);
+                  setInviteModalOpen(true);
+                }}
+                onShare={(event) => {
+                  setShareModalEvent(event);
+                  setShareModalOpen(true);
+                }}
+                onCopyLink={() => handleCopyLink(event)}
+                onDelete={() => deleteEvent(event.id)}
+                onEdit={() => {
+                  setEditingEvent(event);
+                  setIsCreateModalOpen(true);
+                }}
+              />
+            ))}
+          </div>
+
+          {/* Pagination */}
+          {totalPages > 1 && (
+            <div className="mt-6">
+              <EventsPagination
+                currentPage={currentPage}
+                totalPages={totalPages}
+                onPageChange={setCurrentPage}
+                itemsPerPage={itemsPerPage}
+                totalItems={sortedEvents.length}
+                onItemsPerPageChange={(value) => {
+                  setItemsPerPage(value);
+                  setCurrentPage(1);
+                }}
+              />
+            </div>
+          )}
+        </>
       ) : (
         <div className="mt-6 flex min-h-[240px] flex-col items-center justify-center gap-3 rounded-2xl border border-slate-200 bg-slate-50 px-6 py-10 text-center">
           <h3 className="text-lg font-semibold text-slate-900">

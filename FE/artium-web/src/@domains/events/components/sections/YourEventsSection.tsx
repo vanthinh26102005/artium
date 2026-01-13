@@ -1,5 +1,5 @@
 // react
-import { useMemo, useState } from "react";
+import { useMemo, useState, useRef, useEffect } from "react";
 
 // @shared
 import { cn } from "@shared/lib/utils";
@@ -20,6 +20,9 @@ const DEFAULT_DATE_SORT: EventsHostingSortValue = "eventDateNewest";
 const DEFAULT_ITEMS_PER_PAGE = 12;
 
 export const YourEventsSection = () => {
+  // -- refs --
+  const sectionRef = useRef<HTMLElement>(null);
+
   // -- state --
   const [statusFilter, setStatusFilter] = useState<EventStatusValue>(DEFAULT_STATUS_FILTER);
   const [eventTypeFilter, setEventTypeFilter] = useState<string[]>([]);
@@ -36,6 +39,11 @@ export const YourEventsSection = () => {
 
   const events = useYourEventsStore((state) => state.events);
   const updateRsvpStatus = useYourEventsStore((state) => state.updateRsvpStatus);
+
+  // Scroll to top when page changes
+  useEffect(() => {
+    sectionRef.current?.scrollIntoView({ behavior: 'smooth', block: 'start' });
+  }, [currentPage]);
 
   // -- derived --
   const filteredAndSortedEvents = useMemo(() => {
@@ -123,7 +131,7 @@ export const YourEventsSection = () => {
 
   // -- render --
   return (
-    <section className="rounded-3xl border border-slate-200 bg-white p-6 font-inter">
+    <section ref={sectionRef} className="rounded-3xl border border-slate-200 bg-white p-6 font-inter">
       <div className="flex flex-col gap-4">
         {/* Header */}
         <div className="flex flex-wrap items-center justify-between gap-3">

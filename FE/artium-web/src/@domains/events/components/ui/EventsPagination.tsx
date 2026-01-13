@@ -6,6 +6,13 @@ import { ChevronLeft, ChevronRight } from "lucide-react";
 
 // @shared
 import { cn } from "@shared/lib/utils";
+import {
+  Select,
+  SelectContent,
+  SelectItem,
+  SelectTrigger,
+  SelectValue,
+} from "@shared/components/ui/select";
 
 type EventsPaginationProps = {
   currentPage: number;
@@ -77,26 +84,37 @@ export const EventsPagination = ({
   return (
     <div
       className={cn(
-        "flex flex-wrap items-center justify-between gap-4 font-inter",
+        "flex flex-col items-center justify-center gap-4 font-inter sm:flex-row sm:justify-between",
         className
       )}
     >
       {/* Items per page selector */}
       <div className="flex items-center gap-3">
-        <span className="text-[14px] font-medium text-slate-600">
+        <span className="whitespace-nowrap text-[14px] font-medium text-slate-600">
           Items per page
         </span>
-        <select
-          value={itemsPerPage}
-          onChange={(e) => onItemsPerPageChange(Number(e.target.value))}
-          className="h-10 cursor-pointer rounded-lg border border-slate-200 bg-white px-3 text-[14px] font-semibold text-slate-700 transition-colors hover:bg-slate-50 focus:border-blue-500 focus:outline-none focus:ring-2 focus:ring-blue-500 focus:ring-opacity-20"
+        <Select
+          value={itemsPerPage.toString()}
+          onValueChange={(value) => onItemsPerPageChange(Number(value))}
         >
-          {itemsPerPageOptions.map((option) => (
-            <option key={option} value={option}>
-              {option}
-            </option>
-          ))}
-        </select>
+          <SelectTrigger
+            aria-label="Items per page"
+            className="h-10 w-[70px] cursor-pointer rounded-lg border border-slate-200 bg-white px-3 font-inter text-[14px] font-semibold text-slate-700 shadow-none transition-colors hover:bg-slate-50 focus:!border focus:!border-slate-300 focus:outline-none focus-visible:outline-none focus:ring-0 focus-visible:ring-0 data-[state=open]:border-slate-300 data-[state=open]:bg-slate-50"
+          >
+            <SelectValue />
+          </SelectTrigger>
+          <SelectContent className="min-w-[70px] rounded-xl border-slate-200 bg-white font-inter text-slate-900 shadow-lg">
+            {itemsPerPageOptions.map((option) => (
+              <SelectItem
+                key={option}
+                value={option.toString()}
+                className="text-[13px] font-medium text-slate-700 focus:bg-slate-50 focus:text-slate-900"
+              >
+                {option}
+              </SelectItem>
+            ))}
+          </SelectContent>
+        </Select>
       </div>
 
       {/* Pagination info and controls */}
