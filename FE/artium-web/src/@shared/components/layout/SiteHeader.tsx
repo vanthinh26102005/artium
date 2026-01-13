@@ -36,7 +36,10 @@ export const SiteHeader = () => {
     "/sales/transactions",
     "/profile",
   ];
+  const authRoutes = ["/login", "/sign-up", "/forgot-password", "/reset-password"];
   const marketingRoutes = ["/", "/discover", "/editorial", "/pricing"];
+  const isAuthRoute =
+    authRoutes.includes(router.pathname) || router.pathname.startsWith("/auth");
   const isMarketingRoute = marketingRoutes.includes(router.pathname);
   const borderedHeaderRoutes = ["/discover", "/editorial", "/pricing"];
   const shouldForceHeaderBorder = borderedHeaderRoutes.includes(router.pathname);
@@ -81,15 +84,21 @@ export const SiteHeader = () => {
   }, [isSearchOpen]);
 
   const headerClasses = [
-    "sticky top-0 z-50 transition-all duration-300 backdrop-blur-2xl backdrop-saturate-150",
-    isScrolled
-      ? "bg-white border-b border-slate-200 shadow-sm"
-      : isMarketingRoute
-        ? shouldForceHeaderBorder
-          ? "bg-white border-b border-slate-200 shadow-[0_4px_12px_rgba(15,23,42,0.08)]"
-          : "bg-transparent border-b border-transparent"
-        : "bg-white/70 border-b border-white/40 shadow-[0_6px_20px_rgba(15,23,42,0.06)]",
-  ].join(" ");
+    "sticky top-0 z-50 transition-all duration-300",
+    isAuthRoute
+      ? "bg-transparent border-b border-transparent shadow-none backdrop-blur-none"
+      : "backdrop-blur-2xl backdrop-saturate-150",
+    !isAuthRoute &&
+      (isScrolled
+        ? "bg-white border-b border-slate-200 shadow-sm"
+        : isMarketingRoute
+          ? shouldForceHeaderBorder
+            ? "bg-white border-b border-slate-200 shadow-[0_4px_12px_rgba(15,23,42,0.08)]"
+            : "bg-transparent border-b border-transparent"
+          : "bg-white/70 border-b border-white/40 shadow-[0_6px_20px_rgba(15,23,42,0.06)]"),
+  ]
+    .filter(Boolean)
+    .join(" ");
 
   const desktopSearchClasses = [
     "hidden md:flex items-center overflow-hidden transition-all duration-300",
@@ -114,7 +123,11 @@ export const SiteHeader = () => {
         <div className="flex min-w-0 flex-wrap items-center gap-6">
           <Link href="/" className="flex items-center">
             <Image
-              src="/images/logo/logo-and-text-light-mode.png"
+              src={
+                isAuthRoute
+                  ? "/images/logo/logo-and-text-dark-mode.png"
+                  : "/images/logo/logo-and-text-light-mode.png"
+              }
               alt="Artium"
               width={140}
               height={36}
@@ -122,7 +135,7 @@ export const SiteHeader = () => {
               priority
             />
           </Link>
-          <nav className="flex flex-wrap items-center gap-6 text-[0.7rem] font-semibold uppercase tracking-[0.2em] text-slate-600 sm:gap-8 sm:text-xs">
+          <nav className="flex flex-wrap items-center gap-6 text-[0.7rem] font-semibold uppercase tracking-[0.2em] sm:gap-8 sm:text-xs">
             {navLinks.map((link) => {
               const isActive = router.pathname === link.href;
               return (
@@ -130,9 +143,13 @@ export const SiteHeader = () => {
                   key={link.href}
                   href={link.href}
                   className={`rounded-full px-4 py-2 transition-colors ${
-                    isActive
-                      ? "bg-slate-100 text-slate-900"
-                      : "text-slate-600 hover:bg-slate-100/80 hover:text-slate-900"
+                    isAuthRoute
+                      ? isActive
+                        ? "text-white"
+                        : "text-white/70 hover:bg-white hover:text-black"
+                      : isActive
+                        ? "bg-slate-100 text-slate-900"
+                        : "text-slate-600 hover:bg-slate-100/80 hover:text-slate-900"
                   }`}
                 >
                   {link.label}
@@ -228,8 +245,7 @@ export const SiteHeader = () => {
               <button
                 type="button"
                 onClick={() => {
-                  login();
-                  router.push("/");
+                  router.push("/login");
                 }}
                 className="rounded-full border border-slate-200 bg-white px-5 py-2.5 text-sm font-semibold text-slate-800 shadow-sm transition hover:border-slate-300"
               >
