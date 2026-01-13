@@ -1,8 +1,9 @@
 // react
 import { useMemo, useState } from "react";
 
-
+// @shared
 import { cn } from "@shared/lib/utils";
+import { useDebounce } from "@shared/hooks/useDebounce";
 
 // @domains - events
 import { EventFiltersBar } from "@domains/events/components/filters/EventFiltersBar";
@@ -24,6 +25,7 @@ export const YourEventsSection = () => {
   const [eventTypeFilter, setEventTypeFilter] = useState<string[]>([]);
   const [dateSortFilter, setDateSortFilter] = useState<EventsHostingSortValue>(DEFAULT_DATE_SORT);
   const [searchQuery, setSearchQuery] = useState("");
+  const debouncedSearchQuery = useDebounce(searchQuery, 500);
   const [currentPage, setCurrentPage] = useState(1);
   const [itemsPerPage, setItemsPerPage] = useState(DEFAULT_ITEMS_PER_PAGE);
   const [inviteModalOpen, setInviteModalOpen] = useState(false);
@@ -65,8 +67,8 @@ export const YourEventsSection = () => {
     }
 
     // Filter by search query
-    if (searchQuery.trim()) {
-      const query = searchQuery.toLowerCase();
+    if (debouncedSearchQuery.trim()) {
+      const query = debouncedSearchQuery.toLowerCase();
       filtered = filtered.filter((event) =>
         event.title.toLowerCase().includes(query) ||
         event.location.toLowerCase().includes(query)
@@ -93,7 +95,7 @@ export const YourEventsSection = () => {
     });
 
     return filtered;
-  }, [events, statusFilter, eventTypeFilter, searchQuery, dateSortFilter]);
+  }, [events, statusFilter, eventTypeFilter, debouncedSearchQuery, dateSortFilter]);
 
   const totalPages = Math.ceil(filteredAndSortedEvents.length / itemsPerPage);
   const paginatedEvents = useMemo(() => {

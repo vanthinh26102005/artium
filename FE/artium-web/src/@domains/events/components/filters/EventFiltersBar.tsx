@@ -46,14 +46,14 @@ export const EventFiltersBar = ({
     onSearchChange,
 }: EventFiltersBarProps) => {
     return (
-        <div className="flex flex-col gap-3 sm:flex-row sm:items-center sm:gap-2">
-            {/* Filters Group */}
-            <div className="flex flex-wrap items-center gap-2">
+        <div className="flex flex-col gap-3 md:flex-row md:items-center md:gap-2">
+            {/* Filters Group - Below search on mobile, left side on desktop */}
+            <div className="order-2 grid grid-cols-3 gap-2 md:order-1 md:flex md:flex-wrap md:items-center">
                 {/* Status Filter */}
                 <Select value={statusFilter} onValueChange={onStatusChange}>
                     <SelectTrigger
                         aria-label="Filter by status"
-                        className="h-10 w-full cursor-pointer rounded-full border border-slate-200 bg-white px-3 text-[13px] font-semibold text-slate-900 shadow-none transition-colors hover:border-slate-300 hover:bg-slate-50 focus:!border focus:!border-slate-300 focus:outline-none focus-visible:outline-none focus:ring-0 focus-visible:ring-0 data-[state=open]:border-slate-300 data-[state=open]:bg-slate-50 sm:w-fit"
+                        className="h-10 w-full cursor-pointer rounded-full border border-slate-200 bg-white px-3 font-inter text-[13px] font-semibold text-slate-900 shadow-none transition-colors hover:border-slate-300 hover:bg-slate-50 focus:!border focus:!border-slate-300 focus:outline-none focus-visible:outline-none focus:ring-0 focus-visible:ring-0 data-[state=open]:border-slate-300 data-[state=open]:bg-slate-50 md:w-fit"
                     >
                         <SelectValue />
                     </SelectTrigger>
@@ -80,7 +80,7 @@ export const EventFiltersBar = ({
                 <Select value={dateSortFilter} onValueChange={onDateSortChange}>
                     <SelectTrigger
                         aria-label="Sort by date"
-                        className="h-10 w-full cursor-pointer rounded-full border border-slate-200 bg-white px-3 text-[13px] font-semibold text-slate-900 shadow-none transition-colors hover:border-slate-300 hover:bg-slate-50 focus:!border focus:!border-slate-300 focus:outline-none focus-visible:outline-none focus:ring-0 focus-visible:ring-0 data-[state=open]:border-slate-300 data-[state=open]:bg-slate-50 sm:w-fit"
+                        className="h-10 w-full cursor-pointer rounded-full border border-slate-200 bg-white px-3 font-inter text-[13px] font-semibold text-slate-900 shadow-none transition-colors hover:border-slate-300 hover:bg-slate-50 focus:!border focus:!border-slate-300 focus:outline-none focus-visible:outline-none focus:ring-0 focus-visible:ring-0 data-[state=open]:border-slate-300 data-[state=open]:bg-slate-50 md:w-fit"
                     >
                         <SelectValue />
                     </SelectTrigger>
@@ -98,15 +98,15 @@ export const EventFiltersBar = ({
                 </Select>
             </div>
 
-            {/* Search Input */}
-            <div className="relative w-full sm:ml-auto sm:min-w-[160px] sm:max-w-[400px] sm:flex-1">
+            {/* Search Input - On top on mobile, right side on desktop */}
+            <div className="relative order-1 w-full md:order-2 md:ml-auto md:min-w-[160px] md:max-w-[400px] md:flex-1">
                 <Search className="absolute left-4 top-1/2 h-4 w-4 -translate-y-1/2 text-slate-400" />
                 <input
                     type="text"
                     placeholder="Search by title, location, artist or gallery name"
                     value={searchQuery}
                     onChange={onSearchChange}
-                    className="h-11 w-full rounded-full border border-slate-200 bg-white pl-10 pr-4 text-[13px] text-slate-900 placeholder:text-slate-400 transition-colors hover:border-slate-300 focus:border-slate-300 focus:outline-none focus:ring-0"
+                    className="h-11 w-full rounded-full border border-slate-200 bg-white pl-10 pr-4 font-inter text-[13px] text-slate-900 placeholder:text-slate-400 transition-colors hover:border-slate-300 focus:border-slate-300 focus:outline-none focus:ring-0"
                 />
             </div>
         </div>

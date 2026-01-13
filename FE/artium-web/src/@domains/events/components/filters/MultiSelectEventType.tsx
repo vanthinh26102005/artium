@@ -68,7 +68,7 @@ export const MultiSelectEventType = ({
                 type="button"
                 onClick={() => setIsOpen(!isOpen)}
                 className={cn(
-                    "flex h-10 w-full items-center justify-between gap-2 rounded-full border bg-white px-3 text-[13px] font-semibold text-slate-900 shadow-none transition-colors focus:outline-none sm:w-fit",
+                    "flex h-10 w-full cursor-pointer items-center justify-between gap-2 rounded-full border bg-white px-3 font-inter text-[13px] font-semibold text-slate-900 shadow-none transition-colors focus:outline-none md:w-fit",
                     isOpen
                         ? "border-slate-300 bg-slate-50"
                         : "border-slate-200 hover:border-slate-300 hover:bg-slate-50"
@@ -85,9 +85,17 @@ export const MultiSelectEventType = ({
                 </div>
             </button>
 
+            {/* Backdrop - prevents clicking other filters */}
+            {isOpen && (
+                <div
+                    className="fixed inset-0 z-40"
+                    onClick={() => setIsOpen(false)}
+                />
+            )}
+
             {/* Dropdown Menu */}
             {isOpen && (
-                <div className="absolute left-0 top-full z-50 mt-2 w-[220px] rounded-xl border border-slate-200 bg-white p-2 shadow-lg">
+                <div className="absolute left-0 top-full z-[60] mt-2 w-[220px] rounded-xl border border-slate-200 bg-white p-2 font-inter shadow-lg">
                     {/* Options */}
                     <div>
                         {EVENT_TYPE_OPTIONS.map((option) => {
