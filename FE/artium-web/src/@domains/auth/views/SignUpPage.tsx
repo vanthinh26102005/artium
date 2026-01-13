@@ -162,7 +162,7 @@ export const SignUpPage = () => {
               aria-invalid={showFirstNameError}
               aria-describedby="signup-error"
               className={cn(
-                "h-[50px] rounded-2xl border border-black/10 px-4 text-xs text-[#191414] placeholder:text-black/20 focus-visible:ring-0 lg:px-6 lg:text-sm",
+                "h-[50px] rounded-2xl! border border-black/10 px-4 text-xs text-[#191414] placeholder:text-black/20 focus-visible:ring-0 lg:px-6 lg:text-sm",
                 showFirstNameError && "border-[#FF4337]",
               )}
             />
@@ -186,7 +186,7 @@ export const SignUpPage = () => {
               aria-invalid={showEmailError}
               aria-describedby="signup-error"
               className={cn(
-                "h-[50px] rounded-2xl border border-black/10 px-4 text-xs text-[#191414] placeholder:text-black/20 focus-visible:ring-0 lg:px-6 lg:text-sm",
+                "h-[50px] rounded-2xl! border border-black/10 px-4 text-xs text-[#191414] placeholder:text-black/20 focus-visible:ring-0 lg:px-6 lg:text-sm",
                 showEmailError && "border-[#FF4337]",
               )}
             />
