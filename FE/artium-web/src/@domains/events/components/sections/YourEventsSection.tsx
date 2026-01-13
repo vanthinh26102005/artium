@@ -1,34 +1,18 @@
 // react
 import { useMemo, useState } from "react";
 
-// third-party
-import { Search } from "lucide-react";
 
-// @shared - components
-import {
-  Select,
-  SelectContent,
-  SelectItem,
-  SelectTrigger,
-  SelectValue,
-} from "@shared/components/ui/select";
 import { cn } from "@shared/lib/utils";
 
 // @domains - events
+import { EventFiltersBar } from "@domains/events/components/filters/EventFiltersBar";
 import { EventCard, type EventStatus } from "@domains/events/components/cards/EventCard";
 import { useYourEventsStore } from "@domains/events/state/useYourEventsStore";
 import { InviteEventModal } from "@domains/events/modals/InviteEventModal";
 import { ShareEventModal } from "@domains/events/modals/ShareEventModal";
 import { EventsPagination } from "@domains/events/components/ui/EventsPagination";
-import {
-  EVENT_STATUS_OPTIONS,
-  type EventStatusValue,
-} from "@domains/events/constants/eventFilterOptions";
-import { EVENT_TYPE_OPTIONS } from "@domains/events/constants/eventFormOptions";
-import {
-  EVENTS_HOSTING_SORT_OPTIONS,
-  type EventsHostingSortValue,
-} from "@domains/events/constants/hostingSortOptions";
+import { type EventStatusValue } from "@domains/events/constants/eventFilterOptions";
+import { type EventsHostingSortValue } from "@domains/events/constants/hostingSortOptions";
 
 const DEFAULT_STATUS_FILTER: EventStatusValue = "upcoming";
 const DEFAULT_DATE_SORT: EventsHostingSortValue = "eventDateNewest";
@@ -37,7 +21,7 @@ const DEFAULT_ITEMS_PER_PAGE = 12;
 export const YourEventsSection = () => {
   // -- state --
   const [statusFilter, setStatusFilter] = useState<EventStatusValue>(DEFAULT_STATUS_FILTER);
-  const [eventTypeFilter, setEventTypeFilter] = useState<string>("all");
+  const [eventTypeFilter, setEventTypeFilter] = useState<string[]>([]);
   const [dateSortFilter, setDateSortFilter] = useState<EventsHostingSortValue>(DEFAULT_DATE_SORT);
   const [searchQuery, setSearchQuery] = useState("");
   const [currentPage, setCurrentPage] = useState(1);
@@ -74,9 +58,9 @@ export const YourEventsSection = () => {
     }
 
     // Filter by event type
-    if (eventTypeFilter !== "all") {
+    if (eventTypeFilter.length > 0) {
       filtered = filtered.filter((event) =>
-        event.types.includes(eventTypeFilter)
+        event.types.some((type) => eventTypeFilter.includes(type))
       );
     }
 
@@ -147,109 +131,28 @@ export const YourEventsSection = () => {
         </div>
 
         {/* Filters Row */}
-        <div className="flex flex-wrap items-center gap-3">
-          {/* Status Filter */}
-          <Select
-            value={statusFilter}
-            onValueChange={(value) => {
-              setStatusFilter(value as EventStatusValue);
-              handleFilterChange();
-            }}
-          >
-            <SelectTrigger
-              aria-label="Filter by status"
-              className="h-10 w-fit cursor-pointer rounded-full border border-slate-200 bg-white px-4 text-[14px] font-semibold text-slate-900 shadow-none transition hover:border-slate-300 hover:bg-slate-50 focus:border focus:border-slate-200 focus-visible:border focus-visible:border-slate-200 focus:outline-none focus-visible:outline-none focus:ring-0 focus-visible:ring-0"
-            >
-              <SelectValue />
-            </SelectTrigger>
-            <SelectContent className="rounded-xl border-slate-200 bg-white font-inter text-slate-900 shadow-lg">
-              {EVENT_STATUS_OPTIONS.map((option) => (
-                <SelectItem
-                  key={option.value}
-                  value={option.value}
-                  className="text-[13px] font-medium text-slate-700 focus:bg-slate-50 focus:text-slate-900"
-                >
-                  {option.label}
-                </SelectItem>
-              ))}
-            </SelectContent>
-          </Select>
-
-          {/* Event Type Filter */}
-          <Select
-            value={eventTypeFilter}
-            onValueChange={(value) => {
-              setEventTypeFilter(value);
-              handleFilterChange();
-            }}
-          >
-            <SelectTrigger
-              aria-label="Filter by event type"
-              className="h-10 w-fit cursor-pointer rounded-full border border-slate-200 bg-white px-4 text-[14px] font-semibold text-slate-900 shadow-none transition hover:border-slate-300 hover:bg-slate-50 focus:border focus:border-slate-200 focus-visible:border focus-visible:border-slate-200 focus:outline-none focus-visible:outline-none focus:ring-0 focus-visible:ring-0"
-            >
-              <SelectValue />
-            </SelectTrigger>
-            <SelectContent className="rounded-xl border-slate-200 bg-white font-inter text-slate-900 shadow-lg">
-              <SelectItem
-                value="all"
-                className="text-[13px] font-medium text-slate-700 focus:bg-slate-50 focus:text-slate-900"
-              >
-                Event Type
-              </SelectItem>
-              {EVENT_TYPE_OPTIONS.map((option) => (
-                <SelectItem
-                  key={option.value}
-                  value={option.value}
-                  className="text-[13px] font-medium text-slate-700 focus:bg-slate-50 focus:text-slate-900"
-                >
-                  {option.label}
-                </SelectItem>
-              ))}
-            </SelectContent>
-          </Select>
-
-          {/* Sort Filter */}
-          <Select
-            value={dateSortFilter}
-            onValueChange={(value) => {
-              setDateSortFilter(value as EventsHostingSortValue);
-              handleFilterChange();
-            }}
-          >
-            <SelectTrigger
-              aria-label="Sort events"
-              className="h-10 w-fit cursor-pointer rounded-full border border-slate-200 bg-white px-4 text-[14px] font-semibold text-slate-900 shadow-none transition hover:border-slate-300 hover:bg-slate-50 focus:border focus:border-slate-200 focus-visible:border focus-visible:border-slate-200 focus:outline-none focus-visible:outline-none focus:ring-0 focus-visible:ring-0"
-            >
-              <SelectValue />
-            </SelectTrigger>
-            <SelectContent className="rounded-xl border-slate-200 bg-white font-inter text-slate-900 shadow-lg">
-              {EVENTS_HOSTING_SORT_OPTIONS.map((option) => (
-                <SelectItem
-                  key={option.value}
-                  value={option.value}
-                  className="text-[13px] font-medium text-slate-700 focus:bg-slate-50 focus:text-slate-900"
-                >
-                  {option.label}
-                </SelectItem>
-              ))}
-            </SelectContent>
-          </Select>
-
-          {/* Search Input */}
-          <div className="relative ml-auto w-full sm:w-auto">
-            <Search className="absolute left-4 top-1/2 h-4 w-4 -translate-y-1/2 text-slate-400" />
-            <input
-              type="text"
-              placeholder="Search by title, location, artist or gallery name"
-              value={searchQuery}
-              onChange={(e) => {
-                setSearchQuery(e.target.value);
-                handleFilterChange();
-              }}
-              className="h-10 w-full rounded-full border border-slate-200 bg-white pl-10 pr-4 text-[14px] text-slate-900 placeholder:text-slate-400 focus:border-blue-500 focus:outline-none focus:ring-2 focus:ring-blue-500 focus:ring-opacity-20 sm:w-[350px]"
-            />
-          </div>
-        </div>
+        <EventFiltersBar
+          statusFilter={statusFilter}
+          onStatusChange={(value) => {
+            setStatusFilter(value);
+            handleFilterChange();
+          }}
+          eventTypeFilter={eventTypeFilter}
+          onEventTypeChange={(value) => {
+            setEventTypeFilter(value);
+            handleFilterChange();
+          }}
+          dateSortFilter={dateSortFilter}
+          onDateSortChange={(value) => {
+            setDateSortFilter(value);
+            handleFilterChange();
+          }}
+          searchQuery={searchQuery}
+          onSearchChange={(e) => {
+            setSearchQuery(e.target.value);
+            handleFilterChange();
+          }}
+        />
       </div>
 
       {toast ? (
