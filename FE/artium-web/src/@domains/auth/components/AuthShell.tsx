@@ -16,7 +16,7 @@ export const AuthShell = ({ children }: AuthShellProps) => {
       <p className="pointer-events-none fixed -right-[6%] top-[13%] z-20 hidden w-[60%] rotate-[15deg] text-right font-monument-grotes text-[48px] uppercase leading-[0.9] tracking-[0.1em] text-white/90 md:block lg:text-[140px] 2xl:text-[200px] 3xl:text-[250px]">
         Join the new art world
       </p>
-      <div className="relative z-30 flex min-h-full items-center justify-center">
+      <div className="relative z-30 flex min-h-full items-start justify-center pt-20 pb-12">
         {children}
       </div>
     </div>

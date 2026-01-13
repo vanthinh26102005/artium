@@ -109,7 +109,7 @@ export const SignUpPage = () => {
     <AuthShell>
       <Metadata title="Sign up | Artium" />
       <div className="mx-auto flex w-full max-w-[520px] flex-col space-y-4 rounded-[32px] bg-white px-8 py-8 text-black shadow-artium-xl sm:px-10 lg:space-y-6 lg:px-12 lg:py-12">
-        <h1 className="text-center font-monument-grotes text-3xl text-[#191414] lg:text-[48px]">
+        <h1 className="text-center font-monument-grotes text-3xl text-[#191414] lg:text-[48px] font-bold">
           Sign up
         </h1>
 
@@ -135,19 +135,19 @@ export const SignUpPage = () => {
           </button>
         </div>
 
-        <div className="flex items-center gap-3 text-[#191414]">
+        <div className="flex items-center gap-3 my-3">
           <div className="h-px flex-1 bg-[#191414]/50" />
-          <span className="text-[11px] font-semibold uppercase tracking-[0.2em]">
+          <span className="text-[11px] font-semibold uppercase tracking-[0.2em] text-[#868686]">
             Or sign up with
           </span>
           <div className="h-px flex-1 bg-[#191414]/50" />
         </div>
 
-        <form className="space-y-4" onSubmit={handleSubmit} noValidate>
+        <form className="space-y-4 mt-3" onSubmit={handleSubmit} noValidate>
           <div className="space-y-2">
             <label
               htmlFor="signup-first-name"
-              className="text-[11px] font-semibold uppercase tracking-[0.2em] text-[#6b6b6b]"
+              className="text-[11px] font-bold uppercase tracking-[0.2em] text-[#6b6b6b]"
             >
               First name <span className="text-[#FF4337]">*</span>
             </label>
@@ -171,7 +171,7 @@ export const SignUpPage = () => {
           <div className="space-y-2">
             <label
               htmlFor="signup-email"
-              className="text-[11px] font-semibold uppercase tracking-[0.2em] text-[#6b6b6b]"
+              className="text-[11px] font-bold uppercase tracking-[0.2em] text-[#6b6b6b]"
             >
               Email address <span className="text-[#FF4337]">*</span>
             </label>
@@ -195,7 +195,7 @@ export const SignUpPage = () => {
           <div className="space-y-2">
             <label
               htmlFor="signup-password"
-              className="text-[11px] font-semibold uppercase tracking-[0.2em] text-[#6b6b6b]"
+              className="text-[11px] font-bold uppercase tracking-[0.2em] text-[#6b6b6b]"
             >
               Password <span className="text-[#FF4337]">*</span>
             </label>
