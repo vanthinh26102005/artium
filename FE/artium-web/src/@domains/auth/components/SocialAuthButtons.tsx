@@ -27,8 +27,13 @@ export const SocialAuthButtons = () => {
         type="button"
         className="flex flex-1 items-center justify-center gap-2 rounded-[32px] border border-black/10 px-4 py-2.5 text-xs font-semibold text-[#191414] transition hover:bg-black/5"
       >
-        <Apple className="h-4 w-4" />
-        <span>Apple</span>
+        <Image
+          src="/images/auth/apple-svgrepo-com.svg"
+          alt="Apple"
+          width={18}
+          height={18}
+        />
+        <span className="pt-1">Apple</span>
       </button>
     </div>
   );
