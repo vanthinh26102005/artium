@@ -86,6 +86,7 @@ export const EventDetailHero = ({
   onEditHosting,
 }: EventDetailHeroProps) => {
   const [isRsvpOpen, setIsRsvpOpen] = useState(false);
+  const [isMenuOpen, setIsMenuOpen] = useState(false);
 
   const typeLabels = useMemo(() => {
     const map = new Map<string, string>();
@@ -197,7 +198,7 @@ export const EventDetailHero = ({
                   Share
                 </Button>
 
-                <DropdownMenu>
+                <DropdownMenu open={isMenuOpen} onOpenChange={setIsMenuOpen}>
                   <DropdownMenuTrigger asChild onClick={(e) => e.stopPropagation()}>
                     <Button
                       type="button"
@@ -217,6 +218,7 @@ export const EventDetailHero = ({
                       onSelect={(e) => {
                         e.preventDefault();
                         onEditHosting?.();
+                        setIsMenuOpen(false);
                       }}
                       className="flex cursor-pointer items-center gap-2 rounded-lg text-[13px] font-medium text-slate-800 transition-colors hover:bg-slate-50 focus:bg-slate-100"
                     >
@@ -226,6 +228,7 @@ export const EventDetailHero = ({
                       onSelect={(e) => {
                         e.preventDefault();
                         onCopyLink?.();
+                        setIsMenuOpen(false);
                       }}
                       className="flex cursor-pointer items-center gap-2 rounded-lg text-[13px] font-medium text-slate-800 transition-colors hover:bg-slate-50 focus:bg-slate-100"
                     >
@@ -235,6 +238,7 @@ export const EventDetailHero = ({
                       onSelect={(e) => {
                         e.preventDefault();
                         onDeleteHosting?.();
+                        setIsMenuOpen(false);
                       }}
                       className="flex cursor-pointer items-center gap-2 rounded-lg text-[13px] font-medium text-rose-600 transition-colors hover:bg-rose-50 focus:bg-rose-100"
                     >
