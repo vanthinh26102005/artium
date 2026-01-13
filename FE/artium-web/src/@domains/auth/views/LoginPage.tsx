@@ -2,11 +2,12 @@
 import { useEffect, useRef, useState, type ChangeEvent, type FormEvent } from "react";
 
 // next
+import Image from "next/image";
 import Link from "next/link";
 import { useRouter } from "next/router";
 
 // third-party
-import { AlertCircle, Apple, Chrome, Eye, EyeOff } from "lucide-react";
+import { AlertCircle, Apple, Eye, EyeOff } from "lucide-react";
 
 // internal - components
 import { Metadata } from "@/components/SEO/Metadata";
@@ -98,7 +99,7 @@ export const LoginPage = () => {
   return (
     <AuthShell>
       <Metadata title="Log in | Artium" />
-      <div className="flex w-[80vw] max-w-[450px] flex-col space-y-4 rounded-[32px] bg-white px-8 py-8 text-black shadow-artium-xl sm:px-10 lg:space-y-6 lg:px-12 lg:py-10">
+      <div className="mx-auto flex w-full max-w-[520px] flex-col space-y-4 rounded-[32px] bg-white px-8 py-8 text-black shadow-artium-xl sm:px-10 lg:space-y-6 lg:px-12 lg:py-12">
         <h1 className="text-center font-monument-grotes text-3xl text-[#191414] lg:text-[48px]">
           Welcome back
         </h1>
@@ -106,17 +107,22 @@ export const LoginPage = () => {
         <div className="inline-flex w-full flex-col gap-3 sm:flex-row sm:gap-4">
           <button
             type="button"
-            className="flex flex-1 items-center justify-center rounded-[32px] border border-black/10 px-3 py-2 text-xs font-semibold text-[#191414] transition hover:bg-black/5"
+            className="flex flex-1 items-center justify-center gap-2 rounded-[32px] border border-black/10 px-4 py-2.5 text-xs font-semibold text-[#191414] transition hover:bg-black/5"
           >
-            <Chrome className="h-4 w-4" />
-            <span className="ml-2">Google</span>
+            <Image
+              src="/images/auth/google-icon-logo-svgrepo-com.svg"
+              alt="Google"
+              width={18}
+              height={18}
+            />
+            <span>Google</span>
           </button>
           <button
             type="button"
-            className="flex flex-1 items-center justify-center rounded-[32px] border border-black/10 px-3 py-2 text-xs font-semibold text-[#191414] transition hover:bg-black/5"
+            className="flex flex-1 items-center justify-center gap-2 rounded-[32px] border border-black/10 px-4 py-2.5 text-xs font-semibold text-[#191414] transition hover:bg-black/5"
           >
             <Apple className="h-4 w-4" />
-            <span className="ml-2">Apple</span>
+            <span>Apple</span>
           </button>
         </div>
 
@@ -136,22 +142,22 @@ export const LoginPage = () => {
             >
               Email address <span className="text-[#FF4337]">*</span>
             </label>
-            <Input
-              id="login-email"
-              name="email"
-              type="email"
-              autoComplete="email"
-              placeholder="Enter email address"
-              value={email}
-              onChange={handleEmailChange}
-              aria-invalid={showEmailError}
-              aria-describedby="login-error"
-              className={cn(
-                "rounded-2xl border border-black/10 px-4 py-3 text-xs text-[#191414] placeholder:text-black/20 focus-visible:ring-0 lg:px-6 lg:text-sm",
-                showEmailError && "border-[#FF4337]",
-              )}
-            />
-          </div>
+              <Input
+                id="login-email"
+                name="email"
+                type="email"
+                autoComplete="email"
+                placeholder="Enter email address"
+                value={email}
+                onChange={handleEmailChange}
+                aria-invalid={showEmailError}
+                aria-describedby="login-error"
+                className={cn(
+                  "h-[50px] rounded-2xl border border-black/10 px-4 text-xs text-[#191414] placeholder:text-black/20 focus-visible:ring-0 lg:px-6 lg:text-sm",
+                  showEmailError && "border-[#FF4337]",
+                )}
+              />
+            </div>
 
           <div className="space-y-2">
             <label
@@ -160,40 +166,40 @@ export const LoginPage = () => {
             >
               Password <span className="text-[#FF4337]">*</span>
             </label>
-            <div
-              className={cn(
-                "flex items-center rounded-2xl border border-black/10 px-4 py-2 lg:px-6 lg:py-3",
-                showPasswordError && "border-[#FF4337]",
-              )}
-            >
-              <Input
-                id="login-password"
-                name="password"
-                type={isPasswordVisible ? "text" : "password"}
-                autoComplete="current-password"
-                placeholder="Enter password"
-                value={password}
-                onChange={handlePasswordChange}
-                aria-invalid={showPasswordError}
-                aria-describedby="login-error"
-                className="h-auto border-transparent px-0 py-0 text-xs text-[#191414] placeholder:text-black/20 focus-visible:ring-0 lg:text-sm"
-              />
-              <button
-                type="button"
-                onClick={handleTogglePassword}
-                className="ml-2 text-[#191414] transition hover:text-black"
-                aria-label={
-                  isPasswordVisible ? "Hide password" : "Show password"
-                }
-              >
-                {isPasswordVisible ? (
-                  <EyeOff className="h-5 w-5 lg:h-6 lg:w-6" />
-                ) : (
-                  <Eye className="h-5 w-5 lg:h-6 lg:w-6" />
+              <div
+                className={cn(
+                  "flex h-[50px] items-center rounded-2xl border border-black/10 px-4 lg:px-6",
+                  showPasswordError && "border-[#FF4337]",
                 )}
-              </button>
+              >
+                <input
+                  id="login-password"
+                  name="password"
+                  type={isPasswordVisible ? "text" : "password"}
+                  autoComplete="current-password"
+                  placeholder="Enter password"
+                  value={password}
+                  onChange={handlePasswordChange}
+                  aria-invalid={showPasswordError}
+                  aria-describedby="login-error"
+                  className="h-full flex-1 bg-transparent text-xs text-[#191414] placeholder:text-black/20 focus:outline-none lg:text-sm"
+                />
+                <button
+                  type="button"
+                  onClick={handleTogglePassword}
+                  className="ml-2 text-[#191414] transition hover:text-black"
+                  aria-label={
+                    isPasswordVisible ? "Hide password" : "Show password"
+                  }
+                >
+                  {isPasswordVisible ? (
+                    <EyeOff className="h-5 w-5 lg:h-6 lg:w-6" />
+                  ) : (
+                    <Eye className="h-5 w-5 lg:h-6 lg:w-6" />
+                  )}
+                </button>
+              </div>
             </div>
-          </div>
 
           <div
             id="login-error"
@@ -208,7 +214,7 @@ export const LoginPage = () => {
           </div>
 
           <Button
-            className="w-full rounded-[32px] border border-black/10 py-3 text-sm font-semibold uppercase tracking-[0.2em]"
+            className="h-[56px] w-full rounded-[40px] border border-black/10 text-base font-semibold uppercase tracking-[0.3em]"
             loading={isSubmitting}
             disabled={isSubmitDisabled}
             type="submit"

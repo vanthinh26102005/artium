@@ -123,7 +123,11 @@ export const SiteHeader = () => {
         <div className="flex min-w-0 flex-wrap items-center gap-6">
           <Link href="/" className="flex items-center">
             <Image
-              src="/images/logo/logo-and-text-light-mode.png"
+              src={
+                isAuthRoute
+                  ? "/images/logo/logo-and-text-dark-mode.png"
+                  : "/images/logo/logo-and-text-light-mode.png"
+              }
               alt="Artium"
               width={140}
               height={36}
@@ -131,7 +135,7 @@ export const SiteHeader = () => {
               priority
             />
           </Link>
-          <nav className="flex flex-wrap items-center gap-6 text-[0.7rem] font-semibold uppercase tracking-[0.2em] text-slate-600 sm:gap-8 sm:text-xs">
+          <nav className="flex flex-wrap items-center gap-6 text-[0.7rem] font-semibold uppercase tracking-[0.2em] sm:gap-8 sm:text-xs">
             {navLinks.map((link) => {
               const isActive = router.pathname === link.href;
               return (
@@ -139,9 +143,13 @@ export const SiteHeader = () => {
                   key={link.href}
                   href={link.href}
                   className={`rounded-full px-4 py-2 transition-colors ${
-                    isActive
-                      ? "bg-slate-100 text-slate-900"
-                      : "text-slate-600 hover:bg-slate-100/80 hover:text-slate-900"
+                    isAuthRoute
+                      ? isActive
+                        ? "text-white"
+                        : "text-white/70 hover:bg-white hover:text-black"
+                      : isActive
+                        ? "bg-slate-100 text-slate-900"
+                        : "text-slate-600 hover:bg-slate-100/80 hover:text-slate-900"
                   }`}
                 >
                   {link.label}
