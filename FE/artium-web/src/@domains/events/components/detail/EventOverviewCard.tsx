@@ -1,8 +1,9 @@
 // third-party
-import { CalendarRange, Clock4, MapPin, Shield } from "lucide-react";
+import { CalendarRange, Clock4, MapPin, Globe2 } from "lucide-react";
 
 // @shared - utils
 import { cn } from "@shared/lib/utils";
+import { useMockAuth } from "@shared/mocks/mockAuth";
 
 // @domains - events
 import { type HostingEvent } from "@domains/events/state/useHostingEventsStore";
@@ -44,6 +45,7 @@ const formatTimeRange = (start: string, end: string, timeZone?: string) => {
 };
 
 export const EventOverviewCard = ({ event, className }: EventOverviewCardProps) => {
+  const { user } = useMockAuth();
   const visibilityLabel = event.visibility === "private" ? "Private event" : "Public event";
   const primaryAddress =
     event.locationType === "online"
@@ -55,9 +57,9 @@ export const EventOverviewCard = ({ event, className }: EventOverviewCardProps) 
     venueLine !== (event.address ?? "").trim();
 
   const organizer = {
-    name: "Renata Rolfes Art",
-    username: "@renatarolfesart",
-    avatar: "https://i.pravatar.cc/80?img=32",
+    name: user?.username ? user.username : "Organizer",
+    username: user?.username ? `@${user.username}` : "@organizer",
+    avatar: user?.avatarUrl || "/images/logo-dark-mode.png",
   };
 
   return (
@@ -66,12 +68,12 @@ export const EventOverviewCard = ({ event, className }: EventOverviewCardProps) 
         <h2 className="text-lg font-semibold text-slate-900">Overview</h2>
 
         <div className="space-y-4 text-sm text-slate-700">
-          <div className="flex items-start gap-3">
-            <MapPin className="h-5 w-5 text-slate-500" />
+          <div className="flex items-start gap-3 text-slate-600">
+            <MapPin className="mt-0.5 h-5 w-5 text-slate-600" />
             <div className="space-y-1">
-              <p className="font-semibold text-slate-900">{primaryAddress}</p>
+              <p className="font-medium text-slate-800">{primaryAddress}</p>
               {event.locationType === "in-person" && showVenueLine ? (
-                <p className="text-slate-700">{venueLine}</p>
+                <p className="text-slate-600">{venueLine}</p>
               ) : null}
               {event.locationType === "online" && event.onlineUrl ? (
                 <a
@@ -86,29 +88,29 @@ export const EventOverviewCard = ({ event, className }: EventOverviewCardProps) 
             </div>
           </div>
 
-          <div className="flex items-start gap-3">
-            <CalendarRange className="h-5 w-5 text-slate-500" />
+          <div className="flex items-start gap-3 text-slate-600">
+            <CalendarRange className="mt-0.5 h-5 w-5 text-slate-600" />
             <div className="space-y-1">
-              <p className="font-semibold text-slate-900">
+              <p className="font-medium text-slate-800">
                 {formatDateRange(event.startDateTime, event.endDateTime, event.timeZone)}
               </p>
             </div>
           </div>
 
-          <div className="flex items-start gap-3">
-            <Clock4 className="h-5 w-5 text-slate-500" />
+          <div className="flex items-start gap-3 text-slate-600">
+            <Clock4 className="mt-0.5 h-5 w-5 text-slate-600" />
             <div className="space-y-1">
-              <p className="font-semibold text-slate-900">
+              <p className="font-medium text-slate-800">
                 {formatTimeRange(event.startDateTime, event.endDateTime, event.timeZone)}
               </p>
             </div>
           </div>
 
-          <div className="flex items-start gap-3">
-            <Shield className="h-5 w-5 text-slate-500" />
+          <div className="flex items-start gap-3 text-slate-600">
+            <Globe2 className="mt-0.5 h-5 w-5 text-slate-600" />
             <div className="space-y-1">
-              <p className="font-semibold text-slate-900">{visibilityLabel}</p>
-              <p className="text-slate-700">
+              <p className="font-medium text-slate-800">{visibilityLabel}</p>
+              <p className="text-slate-600">
                 {event.visibility === "private"
                   ? "Only invited guests can see this event."
                   : "Anyone can view this event."}

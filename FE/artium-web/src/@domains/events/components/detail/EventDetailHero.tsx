@@ -119,7 +119,7 @@ export const EventDetailHero = ({
           {typeLabels.map((label) => (
             <span
               key={label}
-              className="rounded-full bg-slate-100 px-3 py-1 text-[11px] font-semibold uppercase tracking-wide text-slate-700"
+              className="rounded-full bg-blue-100 px-3 py-1 text-[11px] font-semibold uppercase tracking-wide text-slate-900"
             >
               {label}
             </span>
