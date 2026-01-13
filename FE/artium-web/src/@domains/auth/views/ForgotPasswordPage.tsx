@@ -1,5 +1,5 @@
 // react
-import { useEffect, useRef, useState, type ChangeEvent, type FormEvent } from "react";
+import { useEffect, useRef, useState, ChangeEvent, FormEvent } from "react";
 
 // next
 import Link from "next/link";
@@ -18,7 +18,7 @@ import { Input } from "@shared/components/ui/input";
 import { cn } from "@shared/lib/utils";
 
 // @domains - auth
-import { AuthShell } from "@domains/auth/components/AuthShell";
+import { AuthShell } from "@domains/auth/components";
 
 type RecoveryMethod = "email" | "phone";
 
@@ -85,8 +85,12 @@ export const ForgotPasswordPage = () => {
   return (
     <AuthShell>
       <Metadata title="Forgot password | Artium" />
+
+      {/* card */}
       <div className="flex w-[80vw] max-w-[510px] flex-col gap-6 rounded-[32px] bg-white px-8 py-8 text-black shadow-artium-xl sm:px-10 lg:px-12 lg:py-10">
+        {/* main content */}
         <div className="rounded-[16px] border border-black/10 px-6 py-8">
+          {/* header */}
           <div className="space-y-2">
             <h1 className="text-2xl font-semibold text-[#191414]">
               Forgot password
@@ -96,6 +100,7 @@ export const ForgotPasswordPage = () => {
             </p>
           </div>
 
+          {/* method selection */}
           <div className="mt-6 space-y-3">
             <button
               type="button"
@@ -108,6 +113,7 @@ export const ForgotPasswordPage = () => {
               <Phone className="h-4 w-4" />
               <span>Phone</span>
             </button>
+
             <button
               type="button"
               onClick={() => handleMethodChange("email")}
@@ -121,6 +127,7 @@ export const ForgotPasswordPage = () => {
             </button>
           </div>
 
+          {/* form */}
           <form className="mt-6 space-y-6" onSubmit={handleSubmit} noValidate>
             <div>
               {method === "email" ? (
@@ -148,13 +155,14 @@ export const ForgotPasswordPage = () => {
                   className="h-auto rounded-none border-transparent border-b-2 border-black px-0 py-2 text-sm text-[#191414] placeholder:text-[#898788] focus-visible:ring-0"
                 />
               )}
-              {showError ? (
+
+              {showError && (
                 <p className="mt-2 text-xs font-semibold text-[#FF4337]">
                   {method === "email"
                     ? "Enter a valid email address."
                     : "Enter a valid phone number."}
                 </p>
-              ) : null}
+              )}
             </div>
 
             <Button
@@ -168,6 +176,7 @@ export const ForgotPasswordPage = () => {
           </form>
         </div>
 
+        {/* sign up link */}
         <div className="rounded-[16px] border border-black/10 px-8 py-5 text-center">
           <p className="text-sm text-[#191414]">
             Not yet on Cohart?{" "}
@@ -177,6 +186,7 @@ export const ForgotPasswordPage = () => {
           </p>
         </div>
 
+        {/* support */}
         <button type="button" className="text-xs text-[#898788]">
           Need help? <span className="font-semibold">Contact Support</span>
         </button>

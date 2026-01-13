@@ -1,26 +1,27 @@
 // react
-import { useEffect, useRef, useState, type ChangeEvent, type FormEvent } from "react";
+import { useEffect, useRef, useState, ChangeEvent, FormEvent } from "react";
 
 // next
-import Image from "next/image";
 import Link from "next/link";
 import { useRouter } from "next/router";
-
-// third-party
-import { AlertCircle, Apple, Eye, EyeOff } from "lucide-react";
 
 // internal - components
 import { Metadata } from "@/components/SEO/Metadata";
 
 // @shared - components
 import { Button } from "@shared/components/ui/button";
-import { Input } from "@shared/components/ui/input";
-
-// @shared - utils
-import { cn } from "@shared/lib/utils";
 
 // @domains - auth
-import { AuthShell } from "@domains/auth/components/AuthShell";
+import {
+  AuthDivider,
+  AuthFooter,
+  AuthFormCard,
+  AuthInput,
+  AuthShell,
+  FormErrorMessage,
+  PasswordInput,
+  SocialAuthButtons,
+} from "@domains/auth/components";
 
 export const LoginPage = () => {
   // -- routing --
@@ -29,7 +30,6 @@ export const LoginPage = () => {
   // -- state --
   const [email, setEmail] = useState("");
   const [password, setPassword] = useState("");
-  const [isPasswordVisible, setIsPasswordVisible] = useState(false);
   const [isSubmitting, setIsSubmitting] = useState(false);
   const [hasSubmitted, setHasSubmitted] = useState(false);
   const timeoutRef = useRef<ReturnType<typeof setTimeout> | null>(null);
@@ -48,8 +48,7 @@ export const LoginPage = () => {
       : "";
   const inlineErrorMessage = shouldShowValidation ? validationMessage : "";
   const showEmailError = (hasSubmitted || email.length > 0) && !isEmailValid;
-  const showPasswordError =
-    (hasSubmitted || password.length > 0) && !isPasswordValid;
+  const showPasswordError = (hasSubmitted || password.length > 0) && !isPasswordValid;
   const isSubmitDisabled = isSubmitting || !isFormValid;
   const shouldShowError = inlineErrorMessage.length > 0;
 
@@ -60,10 +59,6 @@ export const LoginPage = () => {
 
   const handlePasswordChange = (event: ChangeEvent<HTMLInputElement>) => {
     setPassword(event.target.value);
-  };
-
-  const handleTogglePassword = () => {
-    setIsPasswordVisible((prev) => !prev);
   };
 
   const handleSubmit = (event: FormEvent<HTMLFormElement>) => {
@@ -99,119 +94,53 @@ export const LoginPage = () => {
   return (
     <AuthShell>
       <Metadata title="Log in | Artium" />
-      <div className="mx-auto flex w-full max-w-[520px] flex-col space-y-4 rounded-[32px] bg-white px-8 py-8 text-black shadow-artium-xl sm:px-10 lg:space-y-6 lg:px-12 lg:py-12">
+      <AuthFormCard>
+        {/* header */}
         <h1 className="text-center font-monument-grotes text-3xl font-bold text-[#191414] lg:text-[48px]">
           Welcome back
         </h1>
 
-        <div className="inline-flex w-full flex-col gap-3 sm:flex-row sm:gap-4">
-          <button
-            type="button"
-            className="flex flex-1 items-center justify-center gap-2 rounded-[32px] border border-black/10 px-4 py-2.5 text-xs font-semibold text-[#191414] transition hover:bg-black/5"
-          >
-            <Image
-              src="/images/auth/google-icon-logo-svgrepo-com.svg"
-              alt="Google"
-              width={18}
-              height={18}
-            />
-            <span>Google</span>
-          </button>
-          <button
-            type="button"
-            className="flex flex-1 items-center justify-center gap-2 rounded-[32px] border border-black/10 px-4 py-2.5 text-xs font-semibold text-[#191414] transition hover:bg-black/5"
-          >
-            <Apple className="h-4 w-4" />
-            <span>Apple</span>
-          </button>
-        </div>
+        {/* social auth */}
+        <SocialAuthButtons />
 
-        <div className="flex items-center gap-3 my-3">
-          <div className="h-px flex-1 bg-[#191414]/50" />
-          <span className="text-[11px] font-semibold uppercase tracking-[0.2em] text-[#868686]">
-            Or sign in with
-          </span>
-          <div className="h-px flex-1 bg-[#191414]/50" />
-        </div>
+        <AuthDivider text="Or sign in with" />
 
-        <form className="space-y-4 mt-3" onSubmit={handleSubmit} noValidate>
-          <div className="space-y-2">
-              <label
-                htmlFor="login-email"
-                className="text-[11px] font-bold uppercase tracking-[0.2em] text-[#6b6b6b]"
-              >
-                Email address <span className="text-[#FF4337]">*</span>
-              </label>
-              <Input
-                id="login-email"
-                name="email"
-                type="email"
-                autoComplete="email"
-                placeholder="Enter email address"
-                value={email}
-                onChange={handleEmailChange}
-                aria-invalid={showEmailError}
-                aria-describedby="login-error"
-                className={cn(
-                  "h-[50px] rounded-2xl! border border-black/10 px-4 text-xs text-[#191414] placeholder:text-black/20 focus-visible:ring-0 lg:px-6 lg:text-sm",
-                  showEmailError && "border-[#FF4337]",
-                )}
-              />
-            </div>
+        {/* form */}
+        <form className="mt-3 space-y-4" onSubmit={handleSubmit} noValidate>
+          <AuthInput
+            id="login-email"
+            name="email"
+            type="email"
+            autoComplete="email"
+            placeholder="Enter email address"
+            label="Email address"
+            required
+            value={email}
+            onChange={handleEmailChange}
+            aria-invalid={showEmailError}
+            aria-describedby="login-error"
+            hasError={showEmailError}
+          />
 
-          <div className="space-y-2">
-              <label
-                htmlFor="login-password"
-                className="text-[11px] font-bold uppercase tracking-[0.2em] text-[#6b6b6b]"
-              >
-                Password <span className="text-[#FF4337]">*</span>
-              </label>
-              <div
-                className={cn(
-                  "flex h-[50px] items-center rounded-2xl border border-black/10 px-4 lg:px-6",
-                  showPasswordError && "border-[#FF4337]",
-                )}
-              >
-                <input
-                  id="login-password"
-                  name="password"
-                  type={isPasswordVisible ? "text" : "password"}
-                  autoComplete="current-password"
-                  placeholder="Enter password"
-                  value={password}
-                  onChange={handlePasswordChange}
-                  aria-invalid={showPasswordError}
-                  aria-describedby="login-error"
-                  className="h-full flex-1 bg-transparent text-xs text-[#191414] placeholder:text-black/20 focus:outline-none lg:text-sm"
-                />
-                <button
-                  type="button"
-                  onClick={handleTogglePassword}
-                  className="ml-2 text-[#191414] transition hover:text-black"
-                  aria-label={
-                    isPasswordVisible ? "Hide password" : "Show password"
-                  }
-                >
-                  {isPasswordVisible ? (
-                    <EyeOff className="h-5 w-5 lg:h-6 lg:w-6" />
-                  ) : (
-                    <Eye className="h-5 w-5 lg:h-6 lg:w-6" />
-                  )}
-                </button>
-              </div>
-            </div>
+          <PasswordInput
+            id="login-password"
+            name="password"
+            autoComplete="current-password"
+            placeholder="Enter password"
+            label="Password"
+            required
+            value={password}
+            onChange={handlePasswordChange}
+            aria-invalid={showPasswordError}
+            aria-describedby="login-error"
+            hasError={showPasswordError}
+          />
 
-          <div
+          <FormErrorMessage
             id="login-error"
-            className={cn(
-              "flex min-h-[20px] items-center gap-2 text-xs font-semibold text-[#FF4337]",
-              !shouldShowError && "opacity-0",
-            )}
-            aria-live="polite"
-          >
-            <AlertCircle className="h-4 w-4" />
-            <span>{shouldShowError ? inlineErrorMessage : ""}</span>
-          </div>
+            message={inlineErrorMessage}
+            visible={shouldShowError}
+          />
 
           <Button
             className="h-[56px] w-full rounded-[40px] border border-black/10 text-base font-semibold uppercase tracking-[0.3em]"
@@ -223,6 +152,7 @@ export const LoginPage = () => {
           </Button>
         </form>
 
+        {/* footer links */}
         <div className="space-y-3 text-center">
           <Link href="/forgot-password" className="text-sm font-semibold text-primary">
             Forgot Password?
@@ -238,15 +168,8 @@ export const LoginPage = () => {
           </button>
         </div>
 
-        <div className="pt-2 text-center">
-          <p className="text-[8px] uppercase tracking-[0.3em] text-black/30">
-            Powered by
-          </p>
-          <p className="font-beni text-[42px] tracking-[0.08em] text-[#191414]">
-            ARTIUM
-          </p>
-        </div>
-      </div>
+        <AuthFooter />
+      </AuthFormCard>
     </AuthShell>
   );
 };
