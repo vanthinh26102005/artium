@@ -3,7 +3,7 @@ import { Inject, Logger } from '@nestjs/common';
 import { CommandHandler, ICommandHandler } from '@nestjs/cqrs';
 import { IUserRepository, OtpContext, OtpService, RequestPasswordResetResponse } from 'apps/identity-service/src/domain';
 import { ITransactionService } from '@app/common';
-import { ExchangeName, RoutingKey } from 'libs/rabbitmq';
+import { ExchangeName, RoutingKey } from '@app/rabbitmq';
 import { RequestPasswordResetCommand } from '../RequestPasswordReset.command';
 
 @CommandHandler(RequestPasswordResetCommand)

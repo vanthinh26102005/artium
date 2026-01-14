@@ -9,7 +9,7 @@ import { OtpContext, OtpService } from 'apps/identity-service/src/domain';
 import { RegistrationService } from 'apps/identity-service/src/domain/services/registration.service';
 import * as bcrypt from 'bcryptjs';
 import { ITransactionService } from '@app/common/index';
-import { ExchangeName, RoutingKey } from 'libs/rabbitmq';
+import { ExchangeName, RoutingKey } from '@app/rabbitmq';
 import { InitiateUserRegistrationCommand } from '../InitiateUserRegistration.command.ts';
 
 @CommandHandler(InitiateUserRegistrationCommand)
@@ -38,7 +38,7 @@ export class InitiateUserRegistrationHandler
       const otp = await this.otpService.generateAndStoreOtp(
         OtpContext.USER_REGISTRATION,
         email,
-        { email, firstName, hashedPassword },
+        { email, firstName, password: hashedPassword },
       );
       this.logger.debug(`Generated OTP ${otp} for email: ${email}`);
 

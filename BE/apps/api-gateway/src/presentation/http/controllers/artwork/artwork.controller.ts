@@ -1,0 +1,203 @@
+import {
+  Body,
+  Controller,
+  Delete,
+  Get,
+  HttpCode,
+  HttpStatus,
+  Inject,
+  Param,
+  Post,
+  Put,
+  Query,
+  UseGuards,
+} from '@nestjs/common';
+import { ClientProxy } from '@nestjs/microservices';
+import { ApiBearerAuth, ApiBody, ApiOperation, ApiParam, ApiQuery, ApiResponse, ApiTags, ApiNotFoundResponse } from '@nestjs/swagger';
+import { firstValueFrom } from 'rxjs';
+import { MICROSERVICES } from '../../../../config';
+import { JwtAuthGuard } from '@app/auth';
+import {
+  CreateArtworkInput,
+  UpdateArtworkInput,
+  GetArtworksQueryDto,
+  ArtworkStatus,
+  ArtworkObject,
+} from '@app/common';
+
+@ApiTags('Artwork')
+@Controller('artwork')
+export class ArtworkController {
+  constructor(
+    @Inject(MICROSERVICES.ARTWORK_SERVICE)
+    private readonly artworkClient: ClientProxy,
+  ) {}
+
+  @Get()
+  @HttpCode(HttpStatus.OK)
+  @ApiOperation({ 
+    summary: 'List artworks',
+    description: 'Retrieves a list of artworks with optional filtering and pagination'
+  })
+  @ApiQuery({ 
+    name: 'sellerId', 
+    required: false, 
+    description: 'Filter by seller ID',
+    type: 'string'
+  })
+  @ApiQuery({ 
+    name: 'status', 
+    required: false, 
+    description: 'Filter by artwork status (available, sold, reserved)',
+    type: 'string'
+  })
+  @ApiQuery({ 
+    name: 'skip', 
+    required: false, 
+    description: 'Number of records to skip for pagination',
+    type: 'number'
+  })
+  @ApiQuery({ 
+    name: 'take', 
+    required: false, 
+    description: 'Maximum number of records to return',
+    type: 'number'
+  })
+  @ApiQuery({ 
+    name: 'minPrice', 
+    required: false, 
+    description: 'Filter by minimum price',
+    type: 'number'
+  })
+  @ApiQuery({ 
+    name: 'maxPrice', 
+    required: false, 
+    description: 'Filter by maximum price',
+    type: 'number'
+  })
+  @ApiResponse({ 
+    status: 200, 
+    description: 'Artworks listed successfully',
+    type: [ArtworkObject]
+  })
+  async getArtworks(@Query() query: GetArtworksQueryDto) {
+    return firstValueFrom(
+      this.artworkClient.send({ cmd: 'get_artworks' }, query)
+    );
+  }
+
+  @Get(':id')
+  @HttpCode(HttpStatus.OK)
+  @ApiOperation({ 
+    summary: 'Get artwork by ID',
+    description: 'Retrieves detailed information about a specific artwork'
+  })
+  @ApiParam({ 
+    name: 'id', 
+    description: 'The unique identifier of the artwork',
+    type: 'string'
+  })
+  @ApiResponse({ 
+    status: 200, 
+    description: 'Artwork retrieved successfully',
+    type: ArtworkObject
+  })
+  @ApiNotFoundResponse({ 
+    description: 'Artwork not found' 
+  })
+  async getArtworkById(@Param('id') id: string) {
+    return firstValueFrom(
+      this.artworkClient.send({ cmd: 'get_artwork_by_id' }, { id })
+    );
+  }
+
+  @Post()
+  @HttpCode(HttpStatus.OK)
+  @UseGuards(JwtAuthGuard)
+  @ApiBearerAuth()
+  @ApiOperation({ 
+    summary: 'Create artwork',
+    description: 'Creates a new artwork record with the provided details'
+  })
+  @ApiBody({ 
+    type: CreateArtworkInput,
+    description: 'Artwork creation data'
+  })
+  @ApiResponse({ 
+    status: 201, 
+    description: 'Artwork created successfully',
+    type: ArtworkObject
+  })
+  @ApiResponse({ 
+    status: 400, 
+    description: 'Invalid input data' 
+  })
+  async createArtwork(@Body() data: CreateArtworkInput) {
+    return firstValueFrom(
+      this.artworkClient.send({ cmd: 'create_artwork' }, data)
+    );
+  }
+
+  @Put(':id')
+  @HttpCode(HttpStatus.OK)
+  @UseGuards(JwtAuthGuard)
+  @ApiBearerAuth()
+  @ApiOperation({ 
+    summary: 'Update artwork',
+    description: 'Updates an existing artwork with new information'
+  })
+  @ApiParam({ 
+    name: 'id', 
+    description: 'The unique identifier of the artwork to update',
+    type: 'string'
+  })
+  @ApiBody({ 
+    type: UpdateArtworkInput,
+    description: 'Artwork update data'
+  })
+  @ApiResponse({ 
+    status: 200, 
+    description: 'Artwork updated successfully',
+    type: ArtworkObject
+  })
+  @ApiNotFoundResponse({ 
+    description: 'Artwork not found' 
+  })
+  async updateArtwork(@Param('id') id: string, @Body() data: UpdateArtworkInput) {
+    return firstValueFrom(
+      this.artworkClient.send({ cmd: 'update_artwork' }, { id, ...data })
+    );
+  }
+
+  @Delete(':id')
+  @HttpCode(HttpStatus.OK)
+  @UseGuards(JwtAuthGuard)
+  @ApiBearerAuth()
+  @ApiOperation({ 
+    summary: 'Delete artwork',
+    description: 'Permanently removes an artwork from the system'
+  })
+  @ApiParam({ 
+    name: 'id', 
+    description: 'The unique identifier of the artwork to delete',
+    type: 'string'
+  })
+  @ApiResponse({ 
+    status: 200, 
+    description: 'Artwork deleted successfully',
+    schema: {
+      type: 'object',
+      properties: {
+        success: { type: 'boolean', example: true }
+      }
+    }
+  })
+  @ApiNotFoundResponse({ 
+    description: 'Artwork not found' 
+  })
+  async deleteArtwork(@Param('id') id: string) {
+    return firstValueFrom(
+      this.artworkClient.send({ cmd: 'delete_artwork' }, { id })
+    );
+  }
+}

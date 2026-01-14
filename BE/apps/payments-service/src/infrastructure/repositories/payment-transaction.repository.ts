@@ -230,6 +230,18 @@ export class PaymentTransactionRepository
     );
   }
 
+  async findByStripeChargeId(
+    stripeChargeId: string,
+    transactionManager?: EntityManager,
+  ): Promise<PaymentTransaction | null> {
+    return this.findOne(
+      {
+        where: { stripeChargeId },
+      },
+      transactionManager,
+    );
+  }
+
   async findByPaypalOrderId(
     paypalOrderId: string,
     transactionManager?: EntityManager,

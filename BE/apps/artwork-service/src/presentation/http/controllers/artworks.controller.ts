@@ -73,7 +73,7 @@ export class ArtworksController {
   @ApiNotFoundResponse({ 
     description: 'Artwork not found' 
   })
-  async getArtwork(@Param('id') id: string): Promise<ArtworkObject | null> {
+  async getArtworkById(@Param('id') id: string): Promise<ArtworkObject | null> {
     const requestId = uuidv4();
     this.logger.log(`[ArtworksController] [ReqID: ${requestId}] - Getting artwork by ID: ${id}`);
 
@@ -155,7 +155,7 @@ export class ArtworksController {
     description: 'Artworks listed successfully',
     type: [ArtworkObject]
   })
-  async listArtworks(@Query() options?: FindManyArtworkInput): Promise<ArtworkObject[]> {
+  async getArtworks(@Query() options?: FindManyArtworkInput): Promise<ArtworkObject[]> {
     const requestId = uuidv4();
     this.logger.log(`[ArtworksController] [ReqID: ${requestId}] - Listing artworks`, { options });
 

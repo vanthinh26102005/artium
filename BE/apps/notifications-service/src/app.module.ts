@@ -1,20 +1,18 @@
+import { ITransactionService, TransactionService } from '@app/common';
+import { MailerModule } from '@nestjs-modules/mailer';
 import { HandlebarsAdapter } from '@nestjs-modules/mailer/dist/adapters/handlebars.adapter';
-import { ApolloDriver, ApolloDriverConfig } from '@nestjs/apollo';
 import { Module, OnApplicationBootstrap } from '@nestjs/common';
 import { ConfigModule, ConfigService } from '@nestjs/config';
 import { CqrsModule } from '@nestjs/cqrs';
-import { GraphQLModule } from '@nestjs/graphql';
 import { TypeOrmModule } from '@nestjs/typeorm';
-import { GraphQLJSONObject, ITransactionService, TransactionService } from '@app/common';
 import { OutboxEntity, OutboxModule } from 'libs/outbox';
 import { join } from 'path';
 import { CreateNotificationHistoryHandler, GetNotificationHistoryHandler, ListNotificationHistoriesHandler, SendEmailEventHandler, UpdateNotificationHistoryHandler } from './application';
-import { INotificationHistoryRepository, NotificationHistory } from './domain';
-import { NotificationHistoryRepository } from './infrastructure';
-import { HealthController, NotificationHistoryController, NotificationHistoryResolver } from './presentation';
-import { MailerModule } from '@nestjs-modules/mailer';
 import { SeederModule } from './db/seeder.module';
 import { SeederService } from './db/seeder.service';
+import { INotificationHistoryRepository, NotificationHistory } from './domain';
+import { NotificationHistoryRepository } from './infrastructure';
+import { HealthController, NotificationHistoryController } from './presentation';
 
 export const CommandHandlers = [
   CreateNotificationHistoryHandler,
@@ -34,9 +32,6 @@ export const Repositories = [
 export const InfrastructureServices = [
 
 ];
-export const Resolvers = [
-  NotificationHistoryResolver
-];
 export const Controllers = [
   HealthController,
   NotificationHistoryController
@@ -53,15 +48,6 @@ export const Services = [
     ConfigModule.forRoot({
       isGlobal: true,
       envFilePath: './apps/notifications-service/.env.local',
-    }),
-
-    GraphQLModule.forRoot<ApolloDriverConfig>({
-      driver: ApolloDriver,
-      autoSchemaFile: join(process.cwd(), 'apps/notifications-service/schema.gql'),
-      sortSchema: true,
-      path: '/graphql',
-      playground: true,
-      resolvers: { JSONObject: GraphQLJSONObject },
     }),
 
     TypeOrmModule.forRootAsync({
@@ -125,7 +111,6 @@ export const Services = [
     ...QueryHandlers,
     ...Repositories,
     ...InfrastructureServices,
-    ...Resolvers,
     ...Strategies,
     ...Services,
   ],

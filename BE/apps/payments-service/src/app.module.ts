@@ -8,7 +8,6 @@ import { ITransactionService, TransactionService } from '@app/common';
 import { OutboxEntity, OutboxModule } from 'libs/outbox';
 import { join } from 'path';
 
-// -- Domain Entities --
 import {
   Invoice,
   InvoiceItem,
@@ -17,7 +16,6 @@ import {
   Payout,
 } from './domain/entities';
 
-// -- Repository Interfaces --
 import {
   IInvoiceRepository,
   IInvoiceItemRepository,
@@ -26,7 +24,6 @@ import {
   IPayoutRepository,
 } from './domain/interfaces';
 
-// -- Infrastructure Repositories --
 import {
   InvoiceRepository,
   InvoiceItemRepository,
@@ -35,34 +32,41 @@ import {
   PayoutRepository,
 } from './infrastructure/repositories';
 
-// -- Application Handlers --
 import {
-  // Invoice Command Handlers
   CreateInvoiceHandler,
   UpdateInvoiceHandler,
   CancelInvoiceHandler,
   MarkInvoiceAsPaidHandler,
-  // Payment Command Handlers
+
   CreatePaymentHandler,
   ProcessRefundHandler,
   SavePaymentMethodHandler,
-  // Payout Command Handlers
+
   CreatePayoutHandler,
   ProcessPayoutHandler,
-  // Invoice Query Handlers
+
   GetInvoiceHandler,
   GetInvoicesBySellerHandler,
   GetInvoicesByCollectorHandler,
-  // Payment Query Handlers
+
   GetPaymentTransactionHandler,
   GetPaymentMethodsHandler,
   GetTransactionsByUserHandler,
-  // Payout Query Handlers
+
   GetPayoutHandler,
   GetPayoutsBySellerHandler,
 } from './application';
 
-// -- Presentation --
+import {
+  CreateStripePaymentIntentHandler,
+  ConfirmStripePaymentIntentHandler,
+  CreateStripeCustomerHandler,
+  CreateStripeRefundHandler,
+  AttachStripePaymentMethodHandler,
+} from './application/commands/stripe';
+
+import { StripeService } from './infrastructure/services/stripe.service';
+
 import {
   InvoicesResolver,
   PaymentsResolver,
@@ -70,44 +74,46 @@ import {
   HealthController,
 } from './presentation';
 
-// ------------------------------------------------------------
-// Command Handlers
-// ------------------------------------------------------------
+import {
+  StripeController,
+  StripeWebhookController,
+} from './presentation/http/controllers';
+
+import { PaymentsMicroserviceController } from './presentation/microservice';
+
 export const CommandHandlers = [
-  // Invoice commands
   CreateInvoiceHandler,
   UpdateInvoiceHandler,
   CancelInvoiceHandler,
   MarkInvoiceAsPaidHandler,
-  // Payment commands
+
   CreatePaymentHandler,
   ProcessRefundHandler,
   SavePaymentMethodHandler,
-  // Payout commands
+
   CreatePayoutHandler,
   ProcessPayoutHandler,
+
+  CreateStripePaymentIntentHandler,
+  ConfirmStripePaymentIntentHandler,
+  CreateStripeCustomerHandler,
+  CreateStripeRefundHandler,
+  AttachStripePaymentMethodHandler,
 ];
 
-// ------------------------------------------------------------
-// Query Handlers
-// ------------------------------------------------------------
 export const QueryHandlers = [
-  // Invoice queries
   GetInvoiceHandler,
   GetInvoicesBySellerHandler,
   GetInvoicesByCollectorHandler,
-  // Payment queries
+
   GetPaymentTransactionHandler,
   GetPaymentMethodsHandler,
   GetTransactionsByUserHandler,
-  // Payout queries
+
   GetPayoutHandler,
   GetPayoutsBySellerHandler,
 ];
 
-// ------------------------------------------------------------
-// Repositories
-// ------------------------------------------------------------
 export const Repositories = [
   { provide: IInvoiceRepository, useClass: InvoiceRepository },
   { provide: IInvoiceItemRepository, useClass: InvoiceItemRepository },
@@ -119,36 +125,30 @@ export const Repositories = [
   { provide: IPayoutRepository, useClass: PayoutRepository },
 ];
 
-// ------------------------------------------------------------
-// Services
-// ------------------------------------------------------------
 export const Services = [
   { provide: ITransactionService, useClass: TransactionService },
+  StripeService,
+  {
+    provide: 'STRIPE_API_KEY',
+    useFactory: async (configService: ConfigService) => configService.get('STRIPE_API_KEY'),
+    inject: [ConfigService],
+  },
 ];
 
-// ------------------------------------------------------------
-// Resolvers
-// ------------------------------------------------------------
-export const Resolvers = [
-  InvoicesResolver,
-  PaymentsResolver,
-  PayoutsResolver,
+export const Controllers = [
+  HealthController,
+  StripeController,
+  StripeWebhookController,
+  PaymentsMicroserviceController,
 ];
-
-// ------------------------------------------------------------
-// Controllers
-// ------------------------------------------------------------
-export const Controllers = [HealthController];
 
 @Module({
   imports: [
-    // -- Config --
     ConfigModule.forRoot({
       isGlobal: true,
       envFilePath: './apps/payments-service/.env.local',
     }),
 
-    // -- GraphQL setup --
     GraphQLModule.forRoot<ApolloDriverConfig>({
       driver: ApolloDriver,
       autoSchemaFile: join(process.cwd(), 'apps/payments-service/schema.gql'),
@@ -157,7 +157,6 @@ export const Controllers = [HealthController];
       playground: true,
     }),
 
-    // -- TypeORM setup --
     TypeOrmModule.forRootAsync({
       imports: [ConfigModule],
       inject: [ConfigService],
@@ -179,8 +178,6 @@ export const Controllers = [HealthController];
         synchronize: true,
       }),
     }),
-
-    // -- Register repositories/entities --
     TypeOrmModule.forFeature([
       Invoice,
       InvoiceItem,
@@ -190,6 +187,8 @@ export const Controllers = [HealthController];
       OutboxEntity,
     ]),
 
+
+
     OutboxModule,
     CqrsModule,
   ],
@@ -198,9 +197,8 @@ export const Controllers = [HealthController];
     ...CommandHandlers,
     ...QueryHandlers,
     ...Repositories,
-    ...Resolvers,
     ...Services,
   ],
   exports: [ConfigModule],
 })
-export class PaymentsServiceModule {}
+export class PaymentsServiceModule { }

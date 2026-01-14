@@ -36,3 +36,4 @@ export * from './queries/handlers/GetSellerProfileBySlug.query.handler';
 export * from './queries/handlers/GetSellerProfileByUserId.query.handler';
 export * from './queries/handlers/GetUserById.query.handler';
 export * from './queries/handlers/ListSellerProfiles.query.handler';
+export * from './event-handlers/stripe-customer-created.event-handler';

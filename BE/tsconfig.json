@@ -18,43 +18,47 @@
     "strictBindCallApply": false,
     "noFallthroughCasesInSwitch": false,
     "esModuleInterop": true,
-    "types": ["node", "express", "multer"],
+    "types": [
+      "node",
+      "express",
+      "multer"
+    ],
     "paths": {
       "@app/api-clients": [
-        "libs/api-clients/src"
+        "libs/api-clients/src/index.ts"
       ],
       "@app/api-clients/*": [
         "libs/api-clients/src/*"
       ],
       "@app/auth": [
-        "libs/auth/src"
+        "libs/auth/src/index.ts"
       ],
       "@app/auth/*": [
         "libs/auth/src/*"
       ],
       "@app/common": [
-        "libs/common/src"
+        "libs/common/src/index.ts"
       ],
       "@app/common/*": [
         "libs/common/src/*"
       ],
       "@app/metrics": [
-        "libs/metrics/src"
+        "libs/metrics/src/index.ts"
       ],
       "@app/metrics/*": [
         "libs/metrics/src/*"
       ],
       "@app/outbox": [
-        "libs/outbox/src"
+        "libs/outbox/src/index.ts"
       ],
       "@app/outbox/*": [
         "libs/outbox/src/*"
       ],
       "@app/rabbitmq": [
-        "libs/rabbitmq/src"
+        "libs/rabbitmq/src/index.ts"
       ],
       "@app/rabbitmq/*": [
-        "libs/rabbitmq/*"
+        "libs/rabbitmq/src/*"
       ],
       "apps/*": [
         "apps/*"

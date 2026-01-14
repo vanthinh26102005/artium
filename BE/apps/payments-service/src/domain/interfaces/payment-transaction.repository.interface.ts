@@ -47,6 +47,11 @@ export interface IPaymentTransactionRepository
     transactionManager?: EntityManager,
   ): Promise<PaymentTransaction | null>;
 
+  findByStripeChargeId(
+    stripeChargeId: string,
+    transactionManager?: EntityManager,
+  ): Promise<PaymentTransaction | null>;
+
   findByPaypalOrderId(
     paypalOrderId: string,
     transactionManager?: EntityManager,

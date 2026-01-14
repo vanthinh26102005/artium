@@ -1,0 +1,99 @@
+import { CommandHandler, ICommandHandler } from '@nestjs/cqrs';
+import { Inject, Logger, NotFoundException, BadRequestException } from '@nestjs/common';
+import { CreateStripeRefundCommand } from '../CreateStripeRefund.command';
+import { StripeService } from '../../../../infrastructure/services/stripe.service';
+import { IPaymentTransactionRepository } from '../../../../domain/interfaces/payment-transaction.repository.interface';
+import { PaymentTransaction } from '../../../../domain/entities/payment-transaction.entity';
+import { TransactionStatus } from '@app/common';
+import { RefundReason } from '../../../../domain/dtos/stripe';
+import { OutboxService } from '@app/outbox';
+import { ExchangeName, RoutingKey } from '@app/rabbitmq';
+import { PaymentRefundedEvent } from '../../../../domain/events';
+
+@CommandHandler(CreateStripeRefundCommand)
+export class CreateStripeRefundHandler implements ICommandHandler<CreateStripeRefundCommand> {
+  private readonly logger = new Logger(CreateStripeRefundHandler.name);
+
+  constructor(
+    private readonly stripeService: StripeService,
+    @Inject(IPaymentTransactionRepository)
+    private readonly transactionRepo: IPaymentTransactionRepository,
+    private readonly outboxService: OutboxService,
+  ) {}
+
+  async execute(command: CreateStripeRefundCommand): Promise<PaymentTransaction> {
+    const { data } = command;
+
+    this.logger.log(`Creating Stripe refund for payment intent: ${data.paymentIntentId}`);
+
+    try {
+      const transaction = await this.transactionRepo.findById(data.transactionId);
+
+      if (!transaction) {
+        throw new NotFoundException(`Transaction not found: ${data.transactionId}`);
+      }
+
+      if (transaction.stripePaymentIntentId !== data.paymentIntentId) {
+        throw new BadRequestException('Payment intent ID does not match transaction');
+      }
+
+      if (transaction.status !== TransactionStatus.SUCCEEDED) {
+        throw new BadRequestException('Can only refund succeeded transactions');
+      }
+
+      const refundAmount = data.amount || transaction.amount;
+
+      if (refundAmount > transaction.amount) {
+        throw new BadRequestException('Refund amount cannot exceed original transaction amount');
+      }
+
+      const metadata: Record<string, string> = {
+        transactionId: data.transactionId,
+        ...data.metadata,
+      };
+
+      const refund = await this.stripeService.createRefund(
+        data.paymentIntentId,
+        refundAmount,
+        data.reason as any,
+        metadata,
+      );
+
+      const isPartialRefund = refundAmount < transaction.amount;
+      const newStatus = isPartialRefund ? TransactionStatus.PARTIALLY_REFUNDED : TransactionStatus.REFUNDED;
+
+      const updatedTransaction = await this.transactionRepo.update(transaction.id, {
+        status: newStatus,
+        refundAmount: refundAmount,
+        refundReason: data.reason || null,
+        refundedAt: new Date(),
+      });
+
+      const event = new PaymentRefundedEvent(
+        transaction.id,
+        transaction.userId,
+        data.paymentIntentId,
+        refundAmount,
+        transaction.currency,
+        isPartialRefund,
+        data.reason,
+      );
+
+      await this.outboxService.createOutboxMessage({
+        aggregateType: 'PaymentTransaction',
+        aggregateId: transaction.id,
+        eventType: PaymentRefundedEvent.getEventType(),
+        payload: event.toPayload(),
+        exchange: ExchangeName.PAYMENT_EVENTS,
+        routingKey: RoutingKey.PAYMENT_REFUNDED,
+      });
+
+      this.logger.log(`Stripe refund created successfully: ${refund.id}, amount: ${refundAmount}`);
+      this.logger.log(`PaymentRefundedEvent published for transaction: ${transaction.id}`);
+      return updatedTransaction!;
+    } catch (error) {
+      this.logger.error('Failed to create Stripe refund', error.stack);
+      throw error;
+    }
+  }
+}

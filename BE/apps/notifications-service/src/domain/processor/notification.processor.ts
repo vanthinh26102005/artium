@@ -4,6 +4,7 @@ import { ITransactionService } from '@app/common';
 import { INotificationHistoryRepository, NotificationHistory, NotificationStatus } from '..';
 import { OutboxService } from 'libs/outbox';
 import { SendEmailEventPayload } from '../dtos/payload';
+import { ExchangeName, RoutingKey } from '@app/rabbitmq';
 
 @Injectable()
 export class NotificationProcessor {
@@ -83,10 +84,10 @@ export class NotificationProcessor {
     await this.outboxService.createOutboxMessage({
       aggregateType: 'notification',
       aggregateId: history.id,
-      eventType: 'email.transactional',
+      eventType: RoutingKey.SEND_TRANSACTIONAL_EMAIL,
       payload,
-      exchange: 'notifications',
-      routingKey: 'email.transactional',
+      exchange: ExchangeName.NOTIFICATION_EVENTS,
+      routingKey: RoutingKey.SEND_TRANSACTIONAL_EMAIL,
     }, transactionManager);
 
     const meta = { ...(history.metadata ?? {}) };

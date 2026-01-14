@@ -22,6 +22,7 @@ import {
 } from './infrastructure';
 
 import { ArtworkFoldersController, ArtworksController, HealthController, TagsController, UploadController } from './presentation';
+import { ArtworkMicroserviceController } from './presentation/microservice';
 
 import {
   AddImagesToArtworkHandler,
@@ -124,6 +125,7 @@ export const Controllers = [
   ArtworkFoldersController,
   TagsController,
   UploadController,
+  ArtworkMicroserviceController,
 ];
 
 @Module({

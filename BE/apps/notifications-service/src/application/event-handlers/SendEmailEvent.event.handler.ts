@@ -3,7 +3,7 @@ import { INotificationHistoryRepository, NotificationStatus, NotificationTrigger
 import { MailerService } from '@nestjs-modules/mailer';
 import { ITransactionService } from '@app/common';
 import { RabbitSubscribe } from '@golevelup/nestjs-rabbitmq';
-import { DeadLetterExchangeName, DeadLetterRoutingKey, ExchangeName, QueueName, RoutingKey } from 'libs/rabbitmq';
+import { DeadLetterExchangeName, DeadLetterRoutingKey, ExchangeName, QueueName, RoutingKey } from '@app/rabbitmq';
 import { SendEmailEventPayload } from '../../domain/dtos/payload';
 
 @Injectable()

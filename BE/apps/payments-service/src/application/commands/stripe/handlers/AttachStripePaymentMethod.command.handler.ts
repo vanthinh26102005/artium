@@ -1,0 +1,76 @@
+import { CommandHandler, ICommandHandler } from '@nestjs/cqrs';
+import { Inject, Logger } from '@nestjs/common';
+import { AttachStripePaymentMethodCommand } from '../AttachStripePaymentMethod.command';
+import { StripeService } from '../../../../infrastructure/services/stripe.service';
+import { IPaymentMethodRepository } from '../../../../domain/interfaces/payment-method.repository.interface';
+import { PaymentMethod } from '../../../../domain/entities/payment-method.entity';
+import { PaymentProvider, PaymentMethodType } from '@app/common';
+import { OutboxService } from '@app/outbox';
+import { ExchangeName, RoutingKey } from '@app/rabbitmq';
+import { PaymentMethodAttachedEvent } from '../../../../domain/events';
+
+@CommandHandler(AttachStripePaymentMethodCommand)
+export class AttachStripePaymentMethodHandler implements ICommandHandler<AttachStripePaymentMethodCommand> {
+  private readonly logger = new Logger(AttachStripePaymentMethodHandler.name);
+
+  constructor(
+    private readonly stripeService: StripeService,
+    @Inject(IPaymentMethodRepository)
+    private readonly paymentMethodRepo: IPaymentMethodRepository,
+    private readonly outboxService: OutboxService,
+  ) {}
+
+  async execute(command: AttachStripePaymentMethodCommand): Promise<PaymentMethod> {
+    const { data } = command;
+
+    this.logger.log(`Attaching payment method ${data.paymentMethodId} to customer ${data.stripeCustomerId}`);
+
+    try {
+      const paymentMethod = await this.stripeService.attachPaymentMethod(
+        data.paymentMethodId,
+        data.stripeCustomerId,
+      );
+
+      const card = paymentMethod.card;
+      const type = paymentMethod.type === 'card' ? PaymentMethodType.CARD : PaymentMethodType.BANK_ACCOUNT;
+
+      const savedPaymentMethod = await this.paymentMethodRepo.create({
+        userId: data.userId,
+        provider: PaymentProvider.STRIPE,
+        type,
+        stripePaymentMethodId: paymentMethod.id,
+        lastFour: card?.last4 || null,
+        brand: card?.brand || null,
+        expiryMonth: card?.exp_month || null,
+        expiryYear: card?.exp_year || null,
+        isDefault: false,
+        isActive: true,
+      });
+
+      const event = new PaymentMethodAttachedEvent(
+        data.userId,
+        savedPaymentMethod.id,
+        paymentMethod.id,
+        type,
+        card?.last4,
+        card?.brand,
+      );
+
+      await this.outboxService.createOutboxMessage({
+        aggregateType: 'PaymentMethod',
+        aggregateId: savedPaymentMethod.id,
+        eventType: PaymentMethodAttachedEvent.getEventType(),
+        payload: event.toPayload(),
+        exchange: ExchangeName.PAYMENT_EVENTS,
+        routingKey: RoutingKey.PAYMENT_METHOD_ATTACHED,
+      });
+
+      this.logger.log(`Payment method attached and saved: ${savedPaymentMethod.id}`);
+      this.logger.log(`PaymentMethodAttachedEvent published for user: ${data.userId}`);
+      return savedPaymentMethod;
+    } catch (error) {
+      this.logger.error('Failed to attach payment method', error.stack);
+      throw error;
+    }
+  }
+}

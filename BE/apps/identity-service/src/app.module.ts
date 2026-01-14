@@ -1,4 +1,5 @@
 import { ITransactionService, TransactionService } from '@app/common';
+import { AppRabbitMQModule } from '@app/rabbitmq';
 import { CacheModule } from '@nestjs/cache-manager';
 import { Logger, Module, OnApplicationBootstrap } from '@nestjs/common';
 import { ConfigModule, ConfigService } from '@nestjs/config';
@@ -23,6 +24,7 @@ import {
   LoginByEmailHandler,
   LoginByGoogleHandler,
   RequestPasswordResetHandler,
+  StripeCustomerCreatedEventHandler,
   UpdatePaymentOnboardingHandler,
   UpdateProfileVisibilityHandler,
   UpdateSellerProfileHandler,
@@ -34,6 +36,7 @@ import { SeederService } from './db/seeder.service';
 import { IRefreshTokenRepository, ISellerProfileRepository, IUserRepository, OtpService, RefreshToken, RegistrationService, SellerProfile, SellerWebsite, TokenService, User } from './domain';
 import { RefreshTokenRepository, SellerProfileRepository, UserRepository } from './infrastructure';
 import { HealthController, SellerProfilesController, UsersController } from './presentation';
+import { UsersMicroserviceController } from './presentation/microservice';
 
 export const CommandHandlers = [
   InitiateUserRegistrationHandler,
@@ -64,6 +67,10 @@ export const QueryHandlers = [
   GetFeaturedSellerProfilesHandler,
 ];
 
+export const EventHandlers = [
+  StripeCustomerCreatedEventHandler,
+];
+
 export const Repositories = [
   { provide: IUserRepository, useClass: UserRepository },
   { provide: IRefreshTokenRepository, useClass: RefreshTokenRepository },
@@ -77,7 +84,8 @@ export const InfrastructureServices = [
 export const Controllers = [
   UsersController,
   SellerProfilesController,
-  HealthController
+  HealthController,
+  UsersMicroserviceController
 ];
 export const Strategies = [
 
@@ -145,6 +153,7 @@ export const Services = [
     }),
 
     OutboxModule,
+    AppRabbitMQModule,
 
     CqrsModule,
     SeederModule,
@@ -155,6 +164,7 @@ export const Services = [
   providers: [
     ...CommandHandlers,
     ...QueryHandlers,
+    ...EventHandlers,
     ...Repositories,
     ...InfrastructureServices,
     ...Strategies,
