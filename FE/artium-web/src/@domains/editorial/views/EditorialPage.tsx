@@ -1,16 +1,28 @@
 import { useMemo, useState } from "react";
-import { ArrowUpRight, Flame, MapPin } from "lucide-react";
 import { Metadata } from "@/components/SEO/Metadata";
 import { EditorialCard } from "@domains/editorial/components/EditorialCard";
 import { EditorialFilterBar } from "@domains/editorial/components/EditorialFilterBar";
 import { EditorialHero } from "@domains/editorial/components/EditorialHero";
-import { EDITORIAL_ITEMS, EditorialItem } from "@domains/editorial/data/editorials";
+import {
+  EDITORIAL_ITEMS,
+  EditorialItem,
+} from "@domains/editorial/data/editorials";
 
+/**
+ * Build the category list used by the filter bar.
+ * - Extracts unique category names from the editorial items.
+ * - Prepends an "All" option to represent no category filtering.
+ */
 const getCategories = (items: EditorialItem[]) => {
   const unique = Array.from(new Set(items.map((item) => item.category)));
   return ["All", ...unique];
 };
 
+/**
+ * Returns true if an item matches the user's free-text query.
+ * Matches against title, excerpt, and tags (case-insensitive).
+ * Empty/whitespace queries are treated as "match all".
+ */
 const matchesQuery = (item: EditorialItem, query: string) => {
   if (!query.trim()) {
     return true;
@@ -24,11 +36,19 @@ const matchesQuery = (item: EditorialItem, query: string) => {
   );
 };
 
+/**
+ * Formats an ISO date string into a short, readable label for the UI.
+ * Example output: "Jan 14" (en-US locale).
+ */
 const formatShortDate = (value: string) =>
   new Intl.DateTimeFormat("en-US", { month: "short", day: "numeric" }).format(
-    new Date(value),
+    new Date(value)
   );
 
+/**
+ * Compact card used in the right sidebar "Latest dispatches" list.
+ * Shows category badge, publish date, title, and a 2-line excerpt preview.
+ */
 const SidebarCard = ({ item }: { item: EditorialItem }) => {
   return (
     <li className="group rounded-xl border border-slate-200 bg-white/70 p-4 shadow-[0_6px_18px_rgba(15,23,42,0.06)] transition hover:-translate-y-0.5 hover:shadow-[0_10px_26px_rgba(15,23,42,0.1)]">
@@ -58,6 +78,14 @@ const SidebarCard = ({ item }: { item: EditorialItem }) => {
   );
 };
 
+/**
+ * Editorial landing page.
+ * Responsibilities:
+ * - Choose a featured editorial (hero).
+ * - Build category options for filtering.
+ * - Filter editorials by category + search query.
+ * - Populate sidebar items from filtered results (fallback to recent items).
+ */
 export const EditorialPage = () => {
   const [activeCategory, setActiveCategory] = useState<string>("All");
   const [searchQuery, setSearchQuery] = useState<string>("");
@@ -65,22 +93,31 @@ export const EditorialPage = () => {
   const categories = useMemo(() => getCategories(EDITORIAL_ITEMS), []);
   const featured = useMemo(
     () => EDITORIAL_ITEMS.find((item) => item.featured) ?? EDITORIAL_ITEMS[0],
-    [],
+    []
   );
+  const heroItems = useMemo(() => {
+    const rest = EDITORIAL_ITEMS.filter((item) => item.id !== featured.id);
+    return [featured, ...rest].slice(0, 5);
+  }, [featured]);
 
   const filteredEditorials = useMemo(() => {
-    return EDITORIAL_ITEMS.filter((item) => item.id !== featured.id).filter((item) => {
-      const matchesCategory =
-        activeCategory === "All" ? true : item.category === activeCategory;
-      return matchesCategory && matchesQuery(item, searchQuery);
-    });
+    return EDITORIAL_ITEMS.filter((item) => item.id !== featured.id).filter(
+      (item) => {
+        const matchesCategory =
+          activeCategory === "All" ? true : item.category === activeCategory;
+        return matchesCategory && matchesQuery(item, searchQuery);
+      }
+    );
   }, [activeCategory, searchQuery, featured.id]);
 
   const sidebarItems = useMemo(() => {
     if (filteredEditorials.length > 0) {
       return filteredEditorials.slice(0, 4);
     }
-    return EDITORIAL_ITEMS.filter((item) => item.id !== featured.id).slice(0, 4);
+    return EDITORIAL_ITEMS.filter((item) => item.id !== featured.id).slice(
+      0,
+      4
+    );
   }, [filteredEditorials, featured.id]);
 
   return (
@@ -90,37 +127,9 @@ export const EditorialPage = () => {
         description="Artium editorials on market moves, galleries, and studio visits."
       />
 
-      <div className="py-10 lg:py-14">
-        <div className="flex flex-col gap-4 sm:flex-row sm:items-end sm:justify-between">
-          <div className="space-y-3">
-            <p className="inline-flex items-center gap-2 rounded-full bg-slate-100 px-3 py-1 text-xs font-semibold uppercase tracking-[0.2em] text-slate-700">
-              <Flame className="h-4 w-4 text-orange-500" />
-              Artium Editorial
-            </p>
-            <div className="space-y-3">
-              <h1 className="text-3xl font-bold leading-tight text-slate-900 sm:text-4xl">
-                Stories, guides, and signals from the art world
-              </h1>
-              <p className="max-w-3xl text-base text-slate-600 sm:text-lg">
-                A curated stream of artist interviews, studio visits, market dispatches, and
-                collector playbooks. Modeled after Cohart editorials but tuned for the Artium
-                community.
-              </p>
-            </div>
-          </div>
-
-          <button
-            type="button"
-            className="inline-flex items-center gap-2 rounded-full border border-slate-200 bg-white px-4 py-2 text-sm font-semibold text-slate-800 shadow-sm transition hover:-translate-y-0.5 hover:border-slate-300 hover:shadow-md"
-          >
-            <MapPin className="h-4 w-4 text-blue-600" />
-            Pitch us a story
-            <ArrowUpRight className="h-4 w-4" />
-          </button>
-        </div>
-
-        <div className="mt-8">
-          <EditorialHero item={featured} />
+      <div className="pb-12 lg:pb-16">
+        <div className="relative left-1/2 right-1/2 w-screen -translate-x-1/2">
+          <EditorialHero items={heroItems} />
         </div>
 
         <div className="mt-10 space-y-8">
@@ -136,11 +145,13 @@ export const EditorialPage = () => {
             <div className="grid grid-cols-1 gap-6 sm:grid-cols-2 2xl:grid-cols-3">
               {filteredEditorials.length === 0 ? (
                 <div className="col-span-full rounded-2xl border border-dashed border-slate-200 bg-slate-50 p-8 text-center text-slate-700">
-                  Nothing matches that filter yet. Try a different category or clear your
-                  search.
+                  Nothing matches that filter yet. Try a different category or
+                  clear your search.
                 </div>
               ) : (
-                filteredEditorials.map((item) => <EditorialCard key={item.id} item={item} />)
+                filteredEditorials.map((item) => (
+                  <EditorialCard key={item.id} item={item} />
+                ))
               )}
             </div>
 
