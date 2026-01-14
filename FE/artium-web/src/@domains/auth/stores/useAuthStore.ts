@@ -23,7 +23,7 @@ type AuthState = {
   clearAuth: () => void;
   hydrateAuth: () => void;
   refreshMe: () => Promise<void>;
-  logout: () => void;
+  logout: () => Promise<void>;
 };
 
 const isBrowser = () => typeof window !== "undefined";
@@ -116,7 +116,7 @@ export const useAuthStore = create<AuthState>((set, get) => ({
     });
   },
   refreshMe: async () => {
-    const { accessToken, refreshToken } = get();
+    const { accessToken, refreshToken, user: currentUser } = get();
 
     if (!accessToken || !refreshToken) {
       return;
@@ -126,6 +126,10 @@ export const useAuthStore = create<AuthState>((set, get) => ({
       const { default: usersApi } = await import("@shared/apis/usersApi");
       const user = await usersApi.getMe();
       if (!user || (!user.id && !user.email)) {
+        if (currentUser) {
+          return;
+        }
+
         get().clearAuth();
         return;
       }
@@ -147,11 +151,11 @@ export const useAuthStore = create<AuthState>((set, get) => ({
       }
     }
   },
-  logout: () => {
+  logout: async () => {
     get().clearAuth();
 
     if (isBrowser()) {
-      void signOut({ redirect: false });
+      await signOut({ redirect: false });
       window.location.assign("/login");
     }
   },
