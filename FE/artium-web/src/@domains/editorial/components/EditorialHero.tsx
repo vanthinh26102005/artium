@@ -91,7 +91,7 @@ export const EditorialHero = ({ items }: EditorialHeroProps) => {
             ))}
           </div>
 
-          <div className="absolute left-4 top-1/2 flex -translate-y-1/2 flex-col gap-3 text-white sm:left-6 lg:left-8">
+          <div className="absolute inset-y-0 left-4 flex items-center text-white sm:left-6 lg:left-8">
             <button
               type="button"
               aria-label="Previous slide"
@@ -105,7 +105,7 @@ export const EditorialHero = ({ items }: EditorialHeroProps) => {
               ‹
             </button>
           </div>
-          <div className="absolute right-4 top-1/2 flex -translate-y-1/2 flex-col gap-3 text-white sm:right-6 lg:right-8">
+          <div className="absolute inset-y-0 right-4 flex items-center text-white sm:right-6 lg:right-8">
             <button
               type="button"
               aria-label="Next slide"
