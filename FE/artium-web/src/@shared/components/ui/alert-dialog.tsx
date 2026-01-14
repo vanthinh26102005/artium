@@ -66,7 +66,7 @@ const AlertDialogContent = React.forwardRef<
   const [isAnimating, setIsAnimating] = React.useState(false)
 
   // click outside of dialog will close it
-  const dialogContentRef = React.useRef(null)
+  const dialogContentRef = React.useRef<HTMLDivElement>(null!)
   useOnClickOutside(dialogContentRef, () => {
     // animate to indicate that clicking outside will not close the modal
     if (disableCloseOnOutsideClick) {

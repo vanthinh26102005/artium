@@ -7,6 +7,9 @@ import { SidebarLayout } from "@shared/components/layout/SidebarLayout";
 // @shared - types
 import type { NextPageWithLayout } from "@shared/types/next";
 
+// @domains - auth
+import { useRequireAuth } from "@domains/auth/hooks/useRequireAuth";
+
 // @domains - inventory
 const InventoryFolderPage = dynamic(
   () =>
@@ -18,6 +21,7 @@ const InventoryFolderPage = dynamic(
 
 const InventoryFolderRoute: NextPageWithLayout = () => {
   // -- state --
+  useRequireAuth();
 
   // -- derived --
 

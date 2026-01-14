@@ -73,7 +73,7 @@ const MyFeaturePage = () => {
 
   return (
     <AccessDeniedView
-      metadata={<Metadata title="My Feature | Cohart" />}
+      metadata={<Metadata title="My Feature | Artium" />}
       header={<Header />}
       canView={isUserCreator}
     >

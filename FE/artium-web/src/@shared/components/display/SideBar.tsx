@@ -22,7 +22,7 @@ import {
   Users,
 } from "lucide-react";
 import { PageItemGroup } from "@shared/components/display/PageItemGroup";
-import { useMockAuth } from "@shared/mocks/mockAuth";
+import { useAuthStore } from "@domains/auth/stores/useAuthStore";
 
 type BadgeType = "Pro" | "Premier";
 
@@ -112,7 +112,7 @@ const SidebarItem = ({ label, href, icon: Icon, badge }: SidebarItemConfig) => {
 export const SideBar = () => {
   const [isMoreOpen, setIsMoreOpen] = useState(false);
   const moreRef = useRef<HTMLDivElement>(null);
-  const { logout } = useMockAuth();
+  const logout = useAuthStore((state) => state.logout);
 
   useEffect(() => {
     if (!isMoreOpen) {
@@ -179,7 +179,7 @@ export const SideBar = () => {
             <button
               type="button"
               onClick={() => {
-                logout();
+                void logout();
                 setIsMoreOpen(false);
               }}
               className="flex w-full items-center gap-3 rounded-xl px-3 py-2.5 text-sm font-semibold text-slate-900 transition hover:bg-slate-100"
