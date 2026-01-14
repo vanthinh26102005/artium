@@ -1,8 +1,6 @@
 // third-party
 import { create } from "zustand";
-
-// @shared - apis
-import usersApi from "@shared/apis/usersApi";
+import { signOut } from "next-auth/react";
 
 // @shared - types
 import type { UserPayload } from "@shared/types/auth";
@@ -25,7 +23,7 @@ type AuthState = {
   clearAuth: () => void;
   hydrateAuth: () => void;
   refreshMe: () => Promise<void>;
-  logout: () => void;
+  logout: () => Promise<void>;
 };
 
 const isBrowser = () => typeof window !== "undefined";
@@ -125,6 +123,7 @@ export const useAuthStore = create<AuthState>((set, get) => ({
     }
 
     try {
+      const { default: usersApi } = await import("@shared/apis/usersApi");
       const user = await usersApi.getMe();
       if (!user || (!user.id && !user.email)) {
         if (currentUser) {
@@ -152,10 +151,11 @@ export const useAuthStore = create<AuthState>((set, get) => ({
       }
     }
   },
-  logout: () => {
+  logout: async () => {
     get().clearAuth();
 
     if (isBrowser()) {
+      await signOut({ redirect: false });
       window.location.assign("/login");
     }
   },

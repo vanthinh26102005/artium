@@ -5,6 +5,9 @@ import { useState, ChangeEvent, FormEvent } from "react";
 import Link from "next/link";
 import { useRouter } from "next/router";
 
+// third-party
+import { signIn } from "next-auth/react";
+
 // internal - components
 import { Metadata } from "@/components/SEO/Metadata";
 
@@ -15,6 +18,7 @@ import usersApi from "@shared/apis/usersApi";
 import { Button } from "@shared/components/ui/button";
 
 // @domains - auth
+import { useGoogleLoginBridge } from "@domains/auth/hooks/useGoogleLoginBridge";
 import { useAuthStore } from "@domains/auth/stores/useAuthStore";
 import {
   AuthDivider,
@@ -33,6 +37,9 @@ export const LoginPage = () => {
 
   // -- state --
   const setAuth = useAuthStore((state) => state.setAuth);
+  const { error: googleError, isLoading: isGoogleBridgeLoading } =
+    useGoogleLoginBridge();
+  const [isGoogleSubmitting, setIsGoogleSubmitting] = useState(false);
   const [email, setEmail] = useState("");
   const [password, setPassword] = useState("");
   const [isSubmitting, setIsSubmitting] = useState(false);
@@ -90,13 +97,29 @@ export const LoginPage = () => {
         email: trimmedEmail,
         password,
       });
+      const nextPath =
+        typeof router.query.next === "string"
+          ? router.query.next
+          : "/discover?tab=top-picks";
       setAuth(response);
-      await router.push("/discover?tab=top-picks");
+      await router.push(nextPath);
     } catch (error) {
       const message = error instanceof Error ? error.message : "Login failed.";
       setServerError(message);
     } finally {
       setIsSubmitting(false);
+    }
+  };
+
+  const handleGoogleSignIn = async () => {
+    setIsGoogleSubmitting(true);
+    const nextPath = typeof router.query.next === "string" ? router.query.next : "/";
+    const callbackUrl = `/login?next=${encodeURIComponent(nextPath)}`;
+
+    try {
+      await signIn("google", { callbackUrl });
+    } finally {
+      setIsGoogleSubmitting(false);
     }
   };
 
@@ -127,7 +150,16 @@ export const LoginPage = () => {
         </h1>
 
         {/* social auth */}
-        <SocialAuthButtons />
+        <SocialAuthButtons
+          onGoogleClick={handleGoogleSignIn}
+          isGoogleLoading={isGoogleSubmitting || isGoogleBridgeLoading}
+        />
+
+        <FormErrorMessage
+          id="google-error"
+          message={googleError ?? ""}
+          visible={Boolean(googleError)}
+        />
 
         <AuthDivider text="Or sign in with" />
 
