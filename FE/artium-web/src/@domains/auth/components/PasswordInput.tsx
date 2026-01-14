@@ -35,7 +35,7 @@ export const PasswordInput = ({
       {/* label */}
       <label
         htmlFor={id}
-        className="text-[11px] font-bold uppercase tracking-[0.2em] text-[#6b6b6b]"
+        className="text-xs font-bold uppercase tracking-[0.2em] text-[#6b6b6b]"
       >
         {label} {required && <span className="text-[#FF4337]">*</span>}
       </label>
@@ -43,7 +43,7 @@ export const PasswordInput = ({
       {/* input wrapper */}
       <div
         className={cn(
-          "flex h-[50px] items-center rounded-2xl border border-black/10 px-4 lg:px-6",
+          "flex h-[56px] items-center rounded-2xl border border-black/10 px-5 lg:px-7",
           hasError && "border-[#FF4337]",
         )}
       >
@@ -51,7 +51,7 @@ export const PasswordInput = ({
           id={id}
           type={isVisible ? "text" : "password"}
           className={cn(
-            "h-full flex-1 bg-transparent text-xs text-[#191414] placeholder:text-black/20 focus:outline-none lg:text-sm",
+            "h-full flex-1 bg-transparent text-sm text-[#191414] placeholder:text-black/20 focus:outline-none lg:text-base",
             className,
           )}
           {...props}
@@ -65,9 +65,9 @@ export const PasswordInput = ({
           aria-label={isVisible ? "Hide password" : "Show password"}
         >
           {isVisible ? (
-            <EyeOff className="h-5 w-5 lg:h-6 lg:w-6" />
+            <EyeOff className="h-6 w-6 lg:h-7 lg:w-7" />
           ) : (
-            <Eye className="h-5 w-5 lg:h-6 lg:w-6" />
+            <Eye className="h-6 w-6 lg:h-7 lg:w-7" />
           )}
         </button>
       </div>

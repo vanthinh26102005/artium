@@ -141,15 +141,15 @@ export const ForgotPasswordPage = () => {
       <Metadata title="Forgot password | Artium" />
 
       {/* card */}
-      <div className="flex w-[80vw] max-w-[510px] flex-col gap-6 rounded-[32px] bg-white px-8 py-8 text-black shadow-artium-xl sm:px-10 lg:px-12 lg:py-10">
+      <div className="flex w-[88vw] max-w-[640px] flex-col gap-6 rounded-[32px] bg-white px-10 py-10 text-black shadow-artium-xl sm:px-12 lg:px-14 lg:py-12">
         {/* main content */}
-        <div className="rounded-[16px] border border-black/10 px-6 py-8">
+        <div className="rounded-[16px] border border-black/10 px-7 py-9">
           {/* header */}
           <div className="space-y-2">
-            <h1 className="text-2xl font-semibold text-[#191414]">
+            <h1 className="text-3xl font-semibold text-[#191414]">
               Forgot password
             </h1>
-            <p className="text-sm text-[#6b6b6b]">
+            <p className="text-base text-[#6b6b6b]">
               Confirm your account email/phone and for us to send instructions to.
             </p>
           </div>
@@ -160,11 +160,11 @@ export const ForgotPasswordPage = () => {
               type="button"
               onClick={() => handleMethodChange("phone")}
               className={cn(
-                "flex w-full items-center justify-center gap-3 rounded-full border border-black/10 px-4 py-3 text-xs font-semibold text-[#191414] transition",
+                "flex w-full items-center justify-center gap-3 rounded-full border border-black/10 px-5 py-3 text-sm font-semibold text-[#191414] transition",
                 method === "phone" ? "bg-[#E5E5E5]" : "bg-white",
               )}
             >
-              <Phone className="h-4 w-4" />
+              <Phone className="h-5 w-5" />
               <span>Phone</span>
             </button>
 
@@ -172,11 +172,11 @@ export const ForgotPasswordPage = () => {
               type="button"
               onClick={() => handleMethodChange("email")}
               className={cn(
-                "flex w-full items-center justify-center gap-3 rounded-full border border-black/10 px-4 py-3 text-xs font-semibold text-[#191414] transition",
+                "flex w-full items-center justify-center gap-3 rounded-full border border-black/10 px-5 py-3 text-sm font-semibold text-[#191414] transition",
                 method === "email" ? "bg-[#E5E5E5]" : "bg-white",
               )}
             >
-              <Mail className="h-4 w-4" />
+              <Mail className="h-5 w-5" />
               <span>Email</span>
             </button>
           </div>
@@ -184,7 +184,7 @@ export const ForgotPasswordPage = () => {
           {/* form */}
           <form className="mt-6 space-y-6" onSubmit={handleSubmit} noValidate>
             {notice ? (
-              <p className="text-xs font-semibold text-emerald-600">{notice}</p>
+              <p className="text-sm font-semibold text-emerald-600">{notice}</p>
             ) : null}
             <div>
               {method === "email" ? (
@@ -199,7 +199,7 @@ export const ForgotPasswordPage = () => {
                   aria-invalid={shouldShowError}
                   aria-describedby="forgot-error"
                   disabled={step === "verify"}
-                  className="h-auto rounded-none border-transparent border-b-2 border-black px-0 py-2 text-sm text-[#191414] placeholder:text-[#898788] focus-visible:ring-0"
+                  className="h-auto rounded-none border-transparent border-b-2 border-black px-0 py-2 text-base text-[#191414] placeholder:text-[#898788] focus-visible:ring-0"
                 />
               ) : (
                 <Input
@@ -212,7 +212,7 @@ export const ForgotPasswordPage = () => {
                   onChange={handlePhoneChange}
                   aria-invalid={shouldShowError}
                   aria-describedby="forgot-error"
-                  className="h-auto rounded-none border-transparent border-b-2 border-black px-0 py-2 text-sm text-[#191414] placeholder:text-[#898788] focus-visible:ring-0"
+                  className="h-auto rounded-none border-transparent border-b-2 border-black px-0 py-2 text-base text-[#191414] placeholder:text-[#898788] focus-visible:ring-0"
                 />
               )}
             </div>
@@ -229,7 +229,7 @@ export const ForgotPasswordPage = () => {
                   onChange={handleOtpChange}
                   aria-invalid={shouldShowError}
                   aria-describedby="forgot-error"
-                  className="h-auto rounded-none border-transparent border-b-2 border-black px-0 py-2 text-sm text-[#191414] placeholder:text-[#898788] focus-visible:ring-0"
+                  className="h-auto rounded-none border-transparent border-b-2 border-black px-0 py-2 text-base text-[#191414] placeholder:text-[#898788] focus-visible:ring-0"
                 />
               </div>
             ) : null}
@@ -241,7 +241,7 @@ export const ForgotPasswordPage = () => {
             />
 
             <Button
-              className="w-full rounded-full border border-black/10 bg-mint-green py-3 text-sm font-semibold uppercase tracking-[0.2em] text-black hover:bg-mint-green/80"
+              className="w-full rounded-full border border-black/10 bg-mint-green py-3 text-base font-semibold uppercase tracking-[0.2em] text-black hover:bg-mint-green/80"
               loading={isLoading}
               disabled={isSubmitDisabled}
               type="submit"
@@ -258,9 +258,9 @@ export const ForgotPasswordPage = () => {
         </div>
 
         {/* sign up link */}
-        <div className="rounded-[16px] border border-black/10 px-8 py-5 text-center">
-          <p className="text-sm text-[#191414]">
-            Not yet on Cohart?{" "}
+        <div className="rounded-[16px] border border-black/10 px-8 py-6 text-center">
+          <p className="text-base text-[#191414]">
+            Not yet on Artium?{" "}
             <Link href="/sign-up" className="font-semibold text-primary">
               Sign Up
             </Link>
@@ -268,7 +268,7 @@ export const ForgotPasswordPage = () => {
         </div>
 
         {/* support */}
-        <button type="button" className="text-xs text-[#898788]">
+        <button type="button" className="text-sm text-[#898788]">
           Need help? <span className="font-semibold">Contact Support</span>
         </button>
       </div>

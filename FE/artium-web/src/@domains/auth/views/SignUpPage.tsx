@@ -236,13 +236,13 @@ export const SignUpPage = () => {
 
         {/* footer links */}
         <div className="space-y-3 text-center">
-          <p className="text-sm text-[#191414]">
+          <p className="text-base text-[#191414]">
             Already have an account?{" "}
             <Link href="/login" className="font-semibold text-primary">
               Sign in
             </Link>
           </p>
-          <p className="text-xs text-[#898788]">
+          <p className="text-sm text-[#898788]">
             By signing up, you agree to our{" "}
             <span className="font-semibold text-primary">Terms &amp; Conditions</span>
           </p>

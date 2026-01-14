@@ -192,16 +192,16 @@ export const LoginPage = () => {
 
         {/* footer links */}
         <div className="space-y-3 text-center">
-          <Link href="/forgot-password" className="text-sm font-semibold text-primary">
+          <Link href="/forgot-password" className="text-base font-semibold text-primary">
             Forgot Password?
           </Link>
-          <p className="text-sm text-[#191414]">
-            Not yet on Cohart?{" "}
+          <p className="text-base text-[#191414]">
+            Not yet on Artium?{" "}
             <Link href="/sign-up" className="font-semibold text-primary">
               Sign up
             </Link>
           </p>
-          <button type="button" className="text-xs text-[#898788]">
+          <button type="button" className="text-sm text-[#898788]">
             Need help? <span className="font-semibold">Contact Support</span>
           </button>
         </div>

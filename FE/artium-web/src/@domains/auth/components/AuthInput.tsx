@@ -27,7 +27,7 @@ export const AuthInput = ({
       {/* label */}
       <label
         htmlFor={id}
-        className="text-[11px] font-bold uppercase tracking-[0.2em] text-[#6b6b6b]"
+        className="text-xs font-bold uppercase tracking-[0.2em] text-[#6b6b6b]"
       >
         {label} {required && <span className="text-[#FF4337]">*</span>}
       </label>
@@ -36,7 +36,7 @@ export const AuthInput = ({
       <Input
         id={id}
         className={cn(
-          "h-[50px] rounded-2xl! border border-black/10 px-4 text-xs text-[#191414] placeholder:text-black/20 focus-visible:ring-0 lg:px-6 lg:text-sm",
+          "h-[56px] rounded-2xl! border border-black/10 px-5 text-sm text-[#191414] placeholder:text-black/20 focus-visible:ring-0 lg:px-7 lg:text-base",
           hasError && "border-[#FF4337]",
           className,
         )}

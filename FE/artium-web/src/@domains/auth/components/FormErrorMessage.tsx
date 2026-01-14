@@ -20,12 +20,12 @@ export const FormErrorMessage = ({
     <div
       id={id}
       className={cn(
-        "flex min-h-[20px] items-center gap-2 text-xs font-semibold text-[#FF4337]",
+        "flex min-h-[22px] items-center gap-2 text-sm font-semibold text-[#FF4337]",
         !visible && "opacity-0",
       )}
       aria-live="polite"
     >
-      <AlertCircle className="h-4 w-4" />
+      <AlertCircle className="h-5 w-5" />
       <span>{visible ? message : ""}</span>
     </div>
   );

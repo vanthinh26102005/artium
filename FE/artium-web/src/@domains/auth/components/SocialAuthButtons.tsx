@@ -18,27 +18,27 @@ export const SocialAuthButtons = ({
         type="button"
         onClick={onGoogleClick}
         disabled={isGoogleLoading}
-        className="flex flex-1 items-center justify-center gap-2 rounded-[32px] border border-black/10 px-4 py-2.5 text-xs font-semibold text-[#191414] transition hover:bg-black/5 disabled:cursor-not-allowed disabled:opacity-60"
+        className="flex flex-1 items-center justify-center gap-3 rounded-[32px] border border-black/10 px-5 py-3 text-sm font-semibold text-[#191414] transition hover:bg-black/5 disabled:cursor-not-allowed disabled:opacity-60"
       >
         <Image
           src="/images/auth/google-icon-logo-svgrepo-com.svg"
           alt="Google"
-          width={18}
-          height={18}
+          width={24}
+          height={24}
         />
-        <span>{isGoogleLoading ? "Connecting..." : "Continue with Google"}</span>
+        <span>{isGoogleLoading ? "Connecting..." : "Google"}</span>
       </button>
 
       {/* apple */}
       <button
         type="button"
-        className="flex flex-1 items-center justify-center gap-2 rounded-[32px] border border-black/10 px-4 py-2.5 text-xs font-semibold text-[#191414] transition hover:bg-black/5"
+        className="flex flex-1 items-center justify-center gap-3 rounded-[32px] border border-black/10 px-5 py-3 text-sm font-semibold text-[#191414] transition hover:bg-black/5"
       >
         <Image
           src="/images/auth/apple-svgrepo-com.svg"
           alt="Apple"
-          width={18}
-          height={18}
+          width={24}
+          height={24}
         />
         <span className="pt-1">Apple</span>
       </button>

@@ -18,6 +18,10 @@ type GoogleBridgeState = {
   error: string | null;
 };
 
+type SessionWithIdToken = {
+  idToken?: string;
+};
+
 const getNextPath = (next?: string | string[]) => {
   if (typeof next === "string" && next.trim().length > 0) {
     return next;
@@ -36,7 +40,7 @@ export const useGoogleLoginBridge = (): GoogleBridgeState => {
   const hasHandledRef = useRef(false);
 
   // -- derived --
-  const idToken = session?.idToken;
+  const idToken = (session as SessionWithIdToken | null)?.idToken;
 
   // -- effects --
   useEffect(() => {
