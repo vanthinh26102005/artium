@@ -64,8 +64,6 @@ export const LoginPage = () => {
   const showPasswordError = (hasSubmitted || password.length > 0) && !isPasswordValid;
   const isSubmitDisabled = isSubmitting || !isFormValid;
   const shouldShowError = formErrorMessage.length > 0;
-  const isDevMode = process.env.NODE_ENV !== "production";
-
   // -- handlers --
   const handleEmailChange = (event: ChangeEvent<HTMLInputElement>) => {
     setEmail(event.target.value);
@@ -123,22 +121,6 @@ export const LoginPage = () => {
     }
   };
 
-  const handleUseFakeSession = () => {
-    setAuth({
-      accessToken: "dev-access-token",
-      refreshToken: "dev-refresh-token",
-      user: {
-        id: "dev-user",
-        email: "dev@artium.test",
-        username: "artiumdev",
-        displayName: "Artium Dev",
-        roles: ["USER"],
-        avatarUrl: "/images/logo-dark-mode.png",
-      },
-    });
-    void router.push("/discover?tab=top-picks");
-  };
-
   // -- render --
   return (
     <AuthShell>
@@ -155,11 +137,9 @@ export const LoginPage = () => {
           isGoogleLoading={isGoogleSubmitting || isGoogleBridgeLoading}
         />
 
-        <FormErrorMessage
-          id="google-error"
-          message={googleError ?? ""}
-          visible={Boolean(googleError)}
-        />
+        {googleError ? (
+          <FormErrorMessage id="google-error" message={googleError} />
+        ) : null}
 
         <AuthDivider text="Or sign in with" />
 
@@ -209,18 +189,6 @@ export const LoginPage = () => {
             {isSubmitting ? "Logging in..." : "Sign in"}
           </Button>
         </form>
-
-        {isDevMode ? (
-          <div className="mt-3 text-center">
-            <button
-              type="button"
-              onClick={handleUseFakeSession}
-              className="text-xs font-semibold text-slate-500 underline-offset-2 transition hover:text-slate-700 hover:underline"
-            >
-              Use fake session
-            </button>
-          </div>
-        ) : null}
 
         {/* footer links */}
         <div className="space-y-3 text-center">
