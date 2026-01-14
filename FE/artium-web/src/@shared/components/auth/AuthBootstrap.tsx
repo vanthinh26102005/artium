@@ -8,7 +8,6 @@ import { useAuthStore } from "@domains/auth/stores/useAuthStore";
 export const AuthBootstrap = () => {
   // -- state --
   const isHydrated = useAuthStore((state) => state.isHydrated);
-  const user = useAuthStore((state) => state.user);
   const accessToken = useAuthStore((state) => state.accessToken);
   const refreshToken = useAuthStore((state) => state.refreshToken);
   const didRefreshRef = useRef(false);
@@ -19,7 +18,7 @@ export const AuthBootstrap = () => {
   }, [hydrateAuth]);
 
   useEffect(() => {
-    if (!isHydrated || didRefreshRef.current || user) {
+    if (!isHydrated || didRefreshRef.current) {
       return;
     }
 
@@ -30,7 +29,7 @@ export const AuthBootstrap = () => {
     }
 
     void refreshMe();
-  }, [isHydrated, user, accessToken, refreshToken, refreshMe]);
+  }, [isHydrated, accessToken, refreshToken, refreshMe]);
 
   // -- render --
   return null;

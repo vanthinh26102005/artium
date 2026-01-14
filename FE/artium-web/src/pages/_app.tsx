@@ -1,6 +1,7 @@
 import "@/styles/globals.css";
 import type { ReactElement } from "react";
 import type { AppProps } from "next/app";
+import { SessionProvider } from "next-auth/react";
 import { AuthBootstrap } from "@shared/components/auth/AuthBootstrap";
 import { AppLayout } from "@shared/components/layout/AppLayout";
 import type { NextPageWithLayout } from "@shared/types/next";
@@ -16,9 +17,9 @@ export default function App({ Component, pageProps }: AppPropsWithLayout) {
   const page = getLayout(<Component {...pageProps} />);
 
   return (
-    <>
+    <SessionProvider session={pageProps.session}>
       <AuthBootstrap />
       {page}
-    </>
+    </SessionProvider>
   );
 }
