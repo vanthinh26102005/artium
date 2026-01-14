@@ -1,8 +1,9 @@
 // react
-import { useEffect, useRef, useState, ChangeEvent, FormEvent } from "react";
+import { useState, ChangeEvent, FormEvent } from "react";
 
 // next
 import Link from "next/link";
+import { useRouter } from "next/router";
 
 // third-party
 import { Mail, Phone } from "lucide-react";
@@ -18,68 +19,121 @@ import { Input } from "@shared/components/ui/input";
 import { cn } from "@shared/lib/utils";
 
 // @domains - auth
-import { AuthShell } from "@domains/auth/components";
+import { AuthShell, FormErrorMessage } from "@domains/auth/components";
+import { useForgotPassword } from "@domains/auth/hooks/useForgotPassword";
 
 type RecoveryMethod = "email" | "phone";
 
 export const ForgotPasswordPage = () => {
+  // -- routing --
+  const router = useRouter();
+
   // -- state --
+  const { requestReset, verifyReset, isLoading, error: apiError } = useForgotPassword();
   const [method, setMethod] = useState<RecoveryMethod>("email");
+  const [step, setStep] = useState<"request" | "verify">("request");
   const [email, setEmail] = useState("");
   const [phone, setPhone] = useState("");
-  const [isSubmitting, setIsSubmitting] = useState(false);
+  const [otp, setOtp] = useState("");
+  const [notice, setNotice] = useState("");
   const [hasSubmitted, setHasSubmitted] = useState(false);
-  const timeoutRef = useRef<ReturnType<typeof setTimeout> | null>(null);
+  const [serverError, setServerError] = useState("");
 
   // -- derived --
   const trimmedEmail = email.trim();
   const trimmedPhone = phone.trim();
   const isEmailValid = trimmedEmail.length > 0 && trimmedEmail.includes("@");
   const isPhoneValid = trimmedPhone.length > 0;
-  const isFormValid = method === "email" ? isEmailValid : isPhoneValid;
-  const showError = hasSubmitted && !isFormValid;
+  const isOtpValid = /^\d{6}$/.test(otp.trim());
+  const isFormValid =
+    method === "email"
+      ? step === "verify"
+        ? isEmailValid && isOtpValid
+        : isEmailValid
+      : isPhoneValid;
+  const shouldShowValidation = hasSubmitted && !isFormValid;
+  const validationMessage =
+    method === "phone"
+      ? "Enter a valid phone number."
+      : step === "verify" && !isOtpValid
+        ? "OTP must be 6 digits."
+        : !isEmailValid
+          ? "Enter a valid email address."
+          : "";
+  const formErrorMessage =
+    serverError || apiError || (shouldShowValidation ? validationMessage : "");
+  const shouldShowError = formErrorMessage.length > 0;
+  const isSubmitDisabled = isLoading || !isFormValid;
 
   // -- handlers --
   const handleMethodChange = (nextMethod: RecoveryMethod) => {
     setMethod(nextMethod);
+    setStep("request");
+    setOtp("");
     setHasSubmitted(false);
+    setNotice("");
+    setServerError("");
   };
 
   const handleEmailChange = (event: ChangeEvent<HTMLInputElement>) => {
     setEmail(event.target.value);
+    if (serverError) {
+      setServerError("");
+    }
   };
 
   const handlePhoneChange = (event: ChangeEvent<HTMLInputElement>) => {
     setPhone(event.target.value);
+    if (serverError) {
+      setServerError("");
+    }
   };
 
-  const handleSubmit = (event: FormEvent<HTMLFormElement>) => {
+  const handleOtpChange = (event: ChangeEvent<HTMLInputElement>) => {
+    setOtp(event.target.value);
+    if (serverError) {
+      setServerError("");
+    }
+  };
+
+  const handleSubmit = async (event: FormEvent<HTMLFormElement>) => {
     event.preventDefault();
     setHasSubmitted(true);
+    setServerError("");
+    setNotice("");
 
     if (!isFormValid) {
       return;
     }
 
-    setIsSubmitting(true);
-
-    if (timeoutRef.current) {
-      clearTimeout(timeoutRef.current);
+    if (method === "phone") {
+      setServerError("Phone recovery is not available yet. Please use email.");
+      return;
     }
 
-    timeoutRef.current = setTimeout(() => {
-      setIsSubmitting(false);
-    }, 400);
-  };
-
-  // -- effects --
-  useEffect(() => {
-    return () => {
-      if (timeoutRef.current) {
-        clearTimeout(timeoutRef.current);
+    try {
+      if (step === "request") {
+        await requestReset({ email: trimmedEmail });
+        setStep("verify");
+        setOtp("");
+        setNotice("We sent a verification code to your email.");
+        setHasSubmitted(false);
+        return;
       }
-    };
-  }, []);
+
+      const response = await verifyReset({ email: trimmedEmail, otp: otp.trim() });
+      if (response?.resetToken) {
+        const nextUrl = `/reset-password?email=${encodeURIComponent(
+          trimmedEmail,
+        )}&resetToken=${encodeURIComponent(response.resetToken)}`;
+        await router.push(nextUrl);
+      } else {
+        setServerError("Reset verification failed.");
+      }
+    } catch (error) {
+      // errors are handled by hook state
+    }
+  };
 
   // -- render --
   return (
@@ -129,6 +183,9 @@ export const ForgotPasswordPage = () => {
 
           {/* form */}
           <form className="mt-6 space-y-6" onSubmit={handleSubmit} noValidate>
+            {notice ? (
+              <p className="text-xs font-semibold text-emerald-600">{notice}</p>
+            ) : null}
             <div>
               {method === "email" ? (
                 <Input
@@ -139,7 +196,9 @@ export const ForgotPasswordPage = () => {
                   placeholder="Enter email"
                   value={email}
                   onChange={handleEmailChange}
-                  aria-invalid={showError}
+                  aria-invalid={shouldShowError}
+                  aria-describedby="forgot-error"
+                  disabled={step === "verify"}
                   className="h-auto rounded-none border-transparent border-b-2 border-black px-0 py-2 text-sm text-[#191414] placeholder:text-[#898788] focus-visible:ring-0"
                 />
               ) : (
@@ -151,27 +210,49 @@ export const ForgotPasswordPage = () => {
                   placeholder="Enter phone"
                   value={phone}
                   onChange={handlePhoneChange}
-                  aria-invalid={showError}
+                  aria-invalid={shouldShowError}
+                  aria-describedby="forgot-error"
                   className="h-auto rounded-none border-transparent border-b-2 border-black px-0 py-2 text-sm text-[#191414] placeholder:text-[#898788] focus-visible:ring-0"
                 />
               )}
-
-              {showError && (
-                <p className="mt-2 text-xs font-semibold text-[#FF4337]">
-                  {method === "email"
-                    ? "Enter a valid email address."
-                    : "Enter a valid phone number."}
-                </p>
-              )}
             </div>
+
+            {method === "email" && step === "verify" ? (
+              <div>
+                <Input
+                  id="forgot-otp"
+                  name="otp"
+                  type="text"
+                  inputMode="numeric"
+                  placeholder="Enter 6-digit OTP"
+                  value={otp}
+                  onChange={handleOtpChange}
+                  aria-invalid={shouldShowError}
+                  aria-describedby="forgot-error"
+                  className="h-auto rounded-none border-transparent border-b-2 border-black px-0 py-2 text-sm text-[#191414] placeholder:text-[#898788] focus-visible:ring-0"
+                />
+              </div>
+            ) : null}
+
+            <FormErrorMessage
+              id="forgot-error"
+              message={formErrorMessage}
+              visible={shouldShowError}
+            />
 
             <Button
               className="w-full rounded-full border border-black/10 bg-mint-green py-3 text-sm font-semibold uppercase tracking-[0.2em] text-black hover:bg-mint-green/80"
-              loading={isSubmitting}
-              disabled={isSubmitting || !isFormValid}
+              loading={isLoading}
+              disabled={isSubmitDisabled}
               type="submit"
             >
-              {isSubmitting ? "Sending..." : "Send"}
+              {step === "verify"
+                ? isLoading
+                  ? "Verifying..."
+                  : "Verify"
+                : isLoading
+                  ? "Sending..."
+                  : "Send"}
             </Button>
           </form>
         </div>

@@ -1,5 +1,5 @@
 // react
-import { useEffect, useRef, useState, ChangeEvent, FormEvent } from "react";
+import { useState, ChangeEvent, FormEvent } from "react";
 
 // next
 import Link from "next/link";
@@ -12,6 +12,8 @@ import { Metadata } from "@/components/SEO/Metadata";
 import { Button } from "@shared/components/ui/button";
 
 // @domains - auth
+import { useRegister } from "@domains/auth/hooks/useRegister";
+import { useAuthStore } from "@domains/auth/stores/useAuthStore";
 import {
   AuthDivider,
   AuthFooter,
@@ -28,19 +30,26 @@ export const SignUpPage = () => {
   const router = useRouter();
 
   // -- state --
+  const setAuth = useAuthStore((state) => state.setAuth);
+  const { initiate, complete, isLoading, error: registerError } = useRegister();
+  const [step, setStep] = useState<"details" | "otp">("details");
   const [firstName, setFirstName] = useState("");
   const [email, setEmail] = useState("");
   const [password, setPassword] = useState("");
+  const [otp, setOtp] = useState("");
   const [isSubmitting, setIsSubmitting] = useState(false);
   const [hasSubmitted, setHasSubmitted] = useState(false);
-  const timeoutRef = useRef<ReturnType<typeof setTimeout> | null>(null);
 
   // -- derived --
   const trimmedEmail = email.trim();
   const isFirstNameValid = firstName.trim().length > 0;
   const isEmailValid = trimmedEmail.length > 0 && trimmedEmail.includes("@");
-  const isPasswordValid = password.length >= 6;
-  const isFormValid = isFirstNameValid && isEmailValid && isPasswordValid;
+  const isPasswordValid = password.length >= 8;
+  const isOtpValid = /^\d{6}$/.test(otp.trim());
+  const isFormValid =
+    step === "details"
+      ? isFirstNameValid && isEmailValid && isPasswordValid
+      : isOtpValid;
   const hasInput = firstName.length > 0 || email.length > 0 || password.length > 0;
   const shouldShowValidation = (hasSubmitted || hasInput) && !isFormValid;
   const validationMessage = !isFirstNameValid
@@ -48,14 +57,18 @@ export const SignUpPage = () => {
     : !isEmailValid
       ? "Email is required and must include @."
       : !isPasswordValid
-        ? "Password must be at least 6 characters."
+        ? "Password must be at least 8 characters."
         : "";
   const inlineErrorMessage = shouldShowValidation ? validationMessage : "";
+  const otpErrorMessage = hasSubmitted && !isOtpValid ? "OTP must be 6 digits." : "";
+  const formErrorMessage =
+    registerError ??
+    (step === "details" ? inlineErrorMessage : otpErrorMessage);
   const showFirstNameError = (hasSubmitted || firstName.length > 0) && !isFirstNameValid;
   const showEmailError = (hasSubmitted || email.length > 0) && !isEmailValid;
   const showPasswordError = (hasSubmitted || password.length > 0) && !isPasswordValid;
-  const isSubmitDisabled = isSubmitting || !isFormValid;
-  const shouldShowError = inlineErrorMessage.length > 0;
+  const isSubmitDisabled = isSubmitting || isLoading || !isFormValid;
+  const shouldShowError = formErrorMessage.length > 0;
 
   // -- handlers --
   const handleFirstNameChange = (event: ChangeEvent<HTMLInputElement>) => {
@@ -70,7 +83,11 @@ export const SignUpPage = () => {
     setPassword(event.target.value);
   };
 
-  const handleSubmit = (event: FormEvent<HTMLFormElement>) => {
+  const handleOtpChange = (event: ChangeEvent<HTMLInputElement>) => {
+    setOtp(event.target.value);
+  };
+
+  const handleSubmit = async (event: FormEvent<HTMLFormElement>) => {
     event.preventDefault();
     setHasSubmitted(true);
 
@@ -80,24 +97,27 @@ export const SignUpPage = () => {
 
     setIsSubmitting(true);
 
-    if (timeoutRef.current) {
-      clearTimeout(timeoutRef.current);
-    }
-
-    timeoutRef.current = setTimeout(() => {
-      setIsSubmitting(false);
-      void router.push("/discover");
-    }, 400);
-  };
-
-  // -- effects --
-  useEffect(() => {
-    return () => {
-      if (timeoutRef.current) {
-        clearTimeout(timeoutRef.current);
+    try {
+      if (step === "details") {
+        await initiate({ firstName, email: trimmedEmail, password });
+        setStep("otp");
+        setHasSubmitted(false);
+        return;
       }
-    };
-  }, []);
+
+      const response = await complete({ email: trimmedEmail, otp: otp.trim() });
+      if (response?.accessToken && response?.refreshToken && response?.user) {
+        setAuth(response);
+        await router.push("/");
+      } else {
+        await router.push("/login?signup=success");
+      }
+    } catch (error) {
+      // errors are handled by hook state
+    } finally {
+      setIsSubmitting(false);
+    }
+  };
 
   // -- render --
   return (
@@ -116,53 +136,85 @@ export const SignUpPage = () => {
 
         {/* form */}
         <form className="mt-3 space-y-4" onSubmit={handleSubmit} noValidate>
-          <AuthInput
-            id="signup-first-name"
-            name="firstName"
-            type="text"
-            autoComplete="given-name"
-            placeholder="First name"
-            label="First name"
-            required
-            value={firstName}
-            onChange={handleFirstNameChange}
-            aria-invalid={showFirstNameError}
-            aria-describedby="signup-error"
-            hasError={showFirstNameError}
-          />
+          {step === "details" ? (
+            <>
+              <AuthInput
+                id="signup-first-name"
+                name="firstName"
+                type="text"
+                autoComplete="given-name"
+                placeholder="First name"
+                label="First name"
+                required
+                value={firstName}
+                onChange={handleFirstNameChange}
+                aria-invalid={showFirstNameError}
+                aria-describedby="signup-error"
+                hasError={showFirstNameError}
+              />
 
-          <AuthInput
-            id="signup-email"
-            name="email"
-            type="email"
-            autoComplete="email"
-            placeholder="Email address"
-            label="Email address"
-            required
-            value={email}
-            onChange={handleEmailChange}
-            aria-invalid={showEmailError}
-            aria-describedby="signup-error"
-            hasError={showEmailError}
-          />
+              <AuthInput
+                id="signup-email"
+                name="email"
+                type="email"
+                autoComplete="email"
+                placeholder="Email address"
+                label="Email address"
+                required
+                value={email}
+                onChange={handleEmailChange}
+                aria-invalid={showEmailError}
+                aria-describedby="signup-error"
+                hasError={showEmailError}
+              />
 
-          <PasswordInput
-            id="signup-password"
-            name="password"
-            autoComplete="new-password"
-            placeholder="Password"
-            label="Password"
-            required
-            value={password}
-            onChange={handlePasswordChange}
-            aria-invalid={showPasswordError}
-            aria-describedby="signup-error"
-            hasError={showPasswordError}
-          />
+              <PasswordInput
+                id="signup-password"
+                name="password"
+                autoComplete="new-password"
+                placeholder="Password"
+                label="Password"
+                required
+                value={password}
+                onChange={handlePasswordChange}
+                aria-invalid={showPasswordError}
+                aria-describedby="signup-error"
+                hasError={showPasswordError}
+              />
+            </>
+          ) : (
+            <>
+              <AuthInput
+                id="signup-email-readonly"
+                name="email"
+                type="email"
+                autoComplete="email"
+                placeholder="Email address"
+                label="Email address"
+                required
+                value={trimmedEmail}
+                disabled
+              />
+              <AuthInput
+                id="signup-otp"
+                name="otp"
+                type="text"
+                inputMode="numeric"
+                placeholder="Enter 6-digit OTP"
+                label="Verification code"
+                required
+                value={otp}
+                onChange={handleOtpChange}
+                aria-invalid={Boolean(otpErrorMessage)}
+                aria-describedby="signup-error"
+                hasError={Boolean(otpErrorMessage)}
+              />
+            </>
+          )}
 
           <FormErrorMessage
             id="signup-error"
-            message={inlineErrorMessage}
+            message={formErrorMessage}
             visible={shouldShowError}
           />
 
@@ -172,7 +224,13 @@ export const SignUpPage = () => {
             disabled={isSubmitDisabled}
             type="submit"
           >
-            {isSubmitting ? "Signing up..." : "Sign up"}
+            {step === "details"
+              ? isSubmitting
+                ? "Signing up..."
+                : "Sign up"
+              : isSubmitting
+                ? "Verifying..."
+                : "Verify OTP"}
           </Button>
         </form>
 
