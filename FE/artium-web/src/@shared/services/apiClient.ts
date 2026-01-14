@@ -1,5 +1,5 @@
-// @shared - stores
-import { useAuthStore } from "@shared/stores/useAuthStore";
+// @domains - auth
+import { useAuthStore } from "@domains/auth/stores/useAuthStore";
 
 type ApiFetchOptions = RequestInit & {
   auth?: boolean;

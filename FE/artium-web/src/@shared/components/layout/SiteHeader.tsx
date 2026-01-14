@@ -3,7 +3,7 @@ import Image from "next/image";
 import Link from "next/link";
 import { useRouter } from "next/router";
 import { Bell, Camera, DollarSign, Plus, Search } from "lucide-react";
-import { useAuthStore } from "@shared/stores/useAuthStore";
+import { useAuthStore } from "@domains/auth/stores/useAuthStore";
 
 const navLinks = [
   { href: "/discover", label: "Discover" },
@@ -14,6 +14,7 @@ const navLinks = [
 export const SiteHeader = () => {
   const router = useRouter();
   const user = useAuthStore((state) => state.user);
+  const logout = useAuthStore((state) => state.logout);
   const [isScrolled, setIsScrolled] = useState(false);
   const [isSearchOpen, setIsSearchOpen] = useState(false);
   const desktopInputRef = useRef<HTMLInputElement>(null);
@@ -242,6 +243,13 @@ export const SiteHeader = () => {
                   className="h-10 w-10 rounded-full border border-slate-200 object-cover"
                 />
               </Link>
+              <button
+                type="button"
+                onClick={() => logout()}
+                className="hidden rounded-full border border-slate-200 bg-white px-4 py-2 text-xs font-semibold uppercase tracking-[0.2em] text-slate-700 transition hover:border-slate-300 hover:text-slate-900 sm:inline-flex"
+              >
+                Logout
+              </button>
             </>
           ) : (
             <>

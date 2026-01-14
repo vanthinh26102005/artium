@@ -14,10 +14,8 @@ import usersApi from "@shared/apis/usersApi";
 // @shared - components
 import { Button } from "@shared/components/ui/button";
 
-// @shared - stores
-import { useAuthStore } from "@shared/stores/useAuthStore";
-
 // @domains - auth
+import { useAuthStore } from "@domains/auth/stores/useAuthStore";
 import {
   AuthDivider,
   AuthFooter,
@@ -34,7 +32,7 @@ export const LoginPage = () => {
   const router = useRouter();
 
   // -- state --
-  const setSession = useAuthStore((state) => state.setSession);
+  const setAuth = useAuthStore((state) => state.setAuth);
   const [email, setEmail] = useState("");
   const [password, setPassword] = useState("");
   const [isSubmitting, setIsSubmitting] = useState(false);
@@ -92,7 +90,7 @@ export const LoginPage = () => {
         email: trimmedEmail,
         password,
       });
-      setSession(response);
+      setAuth(response);
       await router.push("/discover?tab=top-picks");
     } catch (error) {
       const message = error instanceof Error ? error.message : "Login failed.";
@@ -103,7 +101,7 @@ export const LoginPage = () => {
   };
 
   const handleUseFakeSession = () => {
-    setSession({
+    setAuth({
       accessToken: "dev-access-token",
       refreshToken: "dev-refresh-token",
       user: {
