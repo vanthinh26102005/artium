@@ -1,40 +1,11 @@
-import { useMemo, useState } from "react";
+import { useMemo } from "react";
 import { Metadata } from "@/components/SEO/Metadata";
 import { EditorialCard } from "@domains/editorial/components/EditorialCard";
-import { EditorialFilterBar } from "@domains/editorial/components/EditorialFilterBar";
 import { EditorialHero } from "@domains/editorial/components/EditorialHero";
 import {
   EDITORIAL_ITEMS,
   EditorialItem,
 } from "@domains/editorial/data/editorials";
-
-/**
- * Build the category list used by the filter bar.
- * - Extracts unique category names from the editorial items.
- * - Prepends an "All" option to represent no category filtering.
- */
-const getCategories = (items: EditorialItem[]) => {
-  const unique = Array.from(new Set(items.map((item) => item.category)));
-  return ["All", ...unique];
-};
-
-/**
- * Returns true if an item matches the user's free-text query.
- * Matches against title, excerpt, and tags (case-insensitive).
- * Empty/whitespace queries are treated as "match all".
- */
-const matchesQuery = (item: EditorialItem, query: string) => {
-  if (!query.trim()) {
-    return true;
-  }
-
-  const normalized = query.toLowerCase();
-  return (
-    item.title.toLowerCase().includes(normalized) ||
-    item.excerpt.toLowerCase().includes(normalized) ||
-    item.tags.some((tag) => tag.toLowerCase().includes(normalized))
-  );
-};
 
 /**
  * Formats an ISO date string into a short, readable label for the UI.
@@ -82,15 +53,9 @@ const SidebarCard = ({ item }: { item: EditorialItem }) => {
  * Editorial landing page.
  * Responsibilities:
  * - Choose a featured editorial (hero).
- * - Build category options for filtering.
- * - Filter editorials by category + search query.
  * - Populate sidebar items from filtered results (fallback to recent items).
  */
 export const EditorialPage = () => {
-  const [activeCategory, setActiveCategory] = useState<string>("All");
-  const [searchQuery, setSearchQuery] = useState<string>("");
-
-  const categories = useMemo(() => getCategories(EDITORIAL_ITEMS), []);
   const featured = useMemo(
     () => EDITORIAL_ITEMS.find((item) => item.featured) ?? EDITORIAL_ITEMS[0],
     []
@@ -101,14 +66,8 @@ export const EditorialPage = () => {
   }, [featured]);
 
   const filteredEditorials = useMemo(() => {
-    return EDITORIAL_ITEMS.filter((item) => item.id !== featured.id).filter(
-      (item) => {
-        const matchesCategory =
-          activeCategory === "All" ? true : item.category === activeCategory;
-        return matchesCategory && matchesQuery(item, searchQuery);
-      }
-    );
-  }, [activeCategory, searchQuery, featured.id]);
+    return EDITORIAL_ITEMS.filter((item) => item.id !== featured.id);
+  }, [featured.id]);
 
   const sidebarItems = useMemo(() => {
     if (filteredEditorials.length > 0) {
@@ -133,14 +92,6 @@ export const EditorialPage = () => {
         </div>
 
         <div className="mt-10 space-y-8">
-          <EditorialFilterBar
-            categories={categories}
-            activeCategory={activeCategory}
-            onCategoryChange={setActiveCategory}
-            searchQuery={searchQuery}
-            onSearchChange={setSearchQuery}
-          />
-
           <div className="grid gap-8 xl:grid-cols-[2fr_1fr]">
             <div className="grid grid-cols-1 gap-6 sm:grid-cols-2 2xl:grid-cols-3">
               {filteredEditorials.length === 0 ? (
