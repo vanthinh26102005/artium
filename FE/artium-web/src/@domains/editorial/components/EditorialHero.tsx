@@ -1,5 +1,5 @@
 import { useEffect, useMemo, useState } from "react";
-import { Clock } from "lucide-react";
+import { ChevronLeft, ChevronRight, Clock } from "lucide-react";
 import { EditorialItem } from "@domains/editorial/data/editorials";
 
 type EditorialHeroProps = {
@@ -41,31 +41,33 @@ export const EditorialHero = ({ items }: EditorialHeroProps) => {
   }
 
   return (
-    <section className="relative isolate min-h-screen w-full overflow-hidden rounded-none bg-black shadow-[0_16px_48px_rgba(15,23,42,0.25)] lg:rounded-3xl">
+    <section className="relative isolate h-[970px] w-full overflow-hidden rounded-none bg-black shadow-[0_16px_48px_rgba(15,23,42,0.25)]">
       <img
         src={activeItem.imageUrl}
         alt={activeItem.title}
-        className="h-full w-full object-cover"
+        className="absolute inset-0 h-full w-full object-cover"
         loading="lazy"
       />
       <div className="absolute inset-0 bg-gradient-to-t from-black/80 via-black/35 to-black/10" />
 
       <div className="absolute inset-0 flex flex-col justify-end px-6 pb-10 sm:px-10 lg:px-14">
-        <div className="inline-flex items-center gap-2 rounded-full bg-white/15 px-3 py-1 text-xs font-semibold uppercase tracking-[0.2em] text-white backdrop-blur">
+        <div className="inline-flex w-fit items-center rounded-full bg-white/15 px-3 py-1 text-[12px] font-semibold leading-tight uppercase tracking-[0.14em] text-white backdrop-blur">
           {activeItem.category}
         </div>
 
         <div className="mt-4 space-y-3">
-          <h1 className="max-w-4xl text-3xl font-bold leading-tight text-white sm:text-4xl lg:text-5xl">
+          <h1 className="max-w-4xl text-[30px] font-semibold leading-none text-white sm:text-[34px] lg:text-[38px]">
             {activeItem.title}
           </h1>
 
-          <div className="flex flex-wrap items-center gap-3 text-sm font-medium text-white/90">
-            <span>by {activeItem.author}</span>
+          <div className="flex flex-wrap items-center gap-3 text-white/90">
+            <span className="line-clamp-1 text-[20px] font-normal leading-tight text-white">
+              by {activeItem.author}
+            </span>
             <span className="h-1 w-1 rounded-full bg-white/60" />
-            <span>{formattedDate}</span>
+            <span className="text-[15px] font-medium">{formattedDate}</span>
             <span className="h-1 w-1 rounded-full bg-white/60" />
-            <span className="inline-flex items-center gap-2">
+            <span className="inline-flex items-center gap-2 text-[15px] font-medium">
               <Clock className="h-4 w-4" />
               {activeItem.readTime}
             </span>
@@ -100,19 +102,27 @@ export const EditorialHero = ({ items }: EditorialHeroProps) => {
                   prev === 0 ? slides.length - 1 : prev - 1
                 )
               }
-              className="inline-flex h-10 w-10 items-center justify-center rounded-full bg-black/50 backdrop-blur transition hover:bg-black/70"
+              className="inline-flex h-20 w-20 items-center justify-center text-white transition hover:scale-105"
             >
-              ‹
+              <ChevronLeft
+                className="h-16 w-16 drop-shadow-[0_2px_6px_rgba(0,0,0,0.6)]"
+                strokeWidth={1.4}
+              />
             </button>
           </div>
           <div className="absolute inset-y-0 right-4 flex items-center text-white sm:right-6 lg:right-8">
             <button
               type="button"
               aria-label="Next slide"
-              onClick={() => setActiveIndex((prev) => (prev + 1) % slides.length)}
-              className="inline-flex h-10 w-10 items-center justify-center rounded-full bg-black/50 backdrop-blur transition hover:bg-black/70"
+              onClick={() =>
+                setActiveIndex((prev) => (prev + 1) % slides.length)
+              }
+              className="inline-flex h-20 w-20 items-center justify-center text-white transition hover:scale-105"
             >
-              ›
+              <ChevronRight
+                className="h-16 w-16 drop-shadow-[0_2px_6px_rgba(0,0,0,0.6)]"
+                strokeWidth={1.4}
+              />
             </button>
           </div>
         </>

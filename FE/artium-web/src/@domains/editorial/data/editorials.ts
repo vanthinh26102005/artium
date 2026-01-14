@@ -15,7 +15,7 @@ export const EDITORIAL_ITEMS: EditorialItem[] = [
   {
     id: "editorial-san-francisco-galleries",
     title: "A bridged guide to San Francisco art galleries in one afternoon",
-    category: "Gallery Guides",
+    category: "Blog",
     excerpt:
       "A mapped loop through Tenderloin studios, nonprofit spaces, and the blue-chip dens tucked around Union Square.",
     imageUrl:
@@ -29,7 +29,7 @@ export const EDITORIAL_ITEMS: EditorialItem[] = [
   {
     id: "editorial-young-collectors",
     title: "What young collectors are asking for at winter fairs",
-    category: "Market Notes",
+    category: "Blog",
     excerpt:
       "From ceramics with provenance to large-format photography, here are the buying signals we picked up on the ground.",
     imageUrl:
@@ -42,7 +42,7 @@ export const EDITORIAL_ITEMS: EditorialItem[] = [
   {
     id: "editorial-studio-visit-oakland",
     title: "Studio visit: translating sound into pigment in Oakland",
-    category: "Studio Visits",
+    category: "Blog",
     excerpt:
       "A day with musician-turned-painter Lia Tran as she scores canvases with modular synths and analog tape loops.",
     imageUrl:
@@ -55,7 +55,7 @@ export const EDITORIAL_ITEMS: EditorialItem[] = [
   {
     id: "editorial-collector-playbook",
     title: "The modern collector playbook: building a focused first 10",
-    category: "Collector Guides",
+    category: "Blog",
     excerpt:
       "How to set a thesis, work with advisors, and document acquisitions without losing the thrill of discovery.",
     imageUrl:
@@ -68,7 +68,7 @@ export const EDITORIAL_ITEMS: EditorialItem[] = [
   {
     id: "editorial-seoul-night-guide",
     title: "Seoul after dark: project spaces and late-night openings",
-    category: "Gallery Guides",
+    category: "Blog",
     excerpt:
       "Independent spaces in Euljiro and Seongsu that keep their doors open for collectors hopping between fairs.",
     imageUrl:
@@ -81,7 +81,7 @@ export const EDITORIAL_ITEMS: EditorialItem[] = [
   {
     id: "editorial-digital-hospitality",
     title: "Designing digital hospitality for galleries",
-    category: "Digital Strategies",
+    category: "Blog",
     excerpt:
       "Simple microcopy, warm follow-ups, and frictionless viewing rooms that make online collectors feel expected.",
     imageUrl:
@@ -94,7 +94,7 @@ export const EDITORIAL_ITEMS: EditorialItem[] = [
   {
     id: "editorial-material-memory",
     title: "Material memory: clay, fiber, and the stories they keep",
-    category: "Artist Spotlight",
+    category: "Blog",
     excerpt:
       "Four makers on working with tactile materials to archive family narratives and collective histories.",
     imageUrl:
@@ -107,7 +107,7 @@ export const EDITORIAL_ITEMS: EditorialItem[] = [
   {
     id: "editorial-fair-calendar",
     title: "Your spring fair calendar with three efficient routes",
-    category: "Events",
+    category: "Blog",
     excerpt:
       "Link out to art weeks in New York, Mexico City, and Berlin with routes that pair satellite shows and studios.",
     imageUrl:
@@ -120,7 +120,7 @@ export const EDITORIAL_ITEMS: EditorialItem[] = [
   {
     id: "editorial-book-shelf",
     title: "On the shelf: writing about art without jargon",
-    category: "Books & Media",
+    category: "Blog",
     excerpt:
       "An annotated reading list for press releases, wall text, and emails that feel human and precise.",
     imageUrl:
@@ -133,7 +133,7 @@ export const EDITORIAL_ITEMS: EditorialItem[] = [
   {
     id: "editorial-artist-toolkit",
     title: "Artist toolkit: pricing, pacing drops, and staying visible",
-    category: "Artist Spotlight",
+    category: "Blog",
     excerpt:
       "A tactical checklist for independent artists: edition logic, waitlists, and collaborating with pop-ups.",
     imageUrl:
@@ -146,7 +146,7 @@ export const EDITORIAL_ITEMS: EditorialItem[] = [
   {
     id: "editorial-archipelago",
     title: "Archipelago thinking: building a distributed program",
-    category: "Market Notes",
+    category: "Blog",
     excerpt:
       "Why the strongest emerging galleries are acting like networks--running salons, roving residencies, and digital drops.",
     imageUrl:
