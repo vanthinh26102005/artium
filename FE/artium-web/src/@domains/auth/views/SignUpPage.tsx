@@ -13,7 +13,6 @@ import { Button } from "@shared/components/ui/button";
 
 // @domains - auth
 import { useRegister } from "@domains/auth/hooks/useRegister";
-import { useAuthStore } from "@domains/auth/stores/useAuthStore";
 import {
   AuthDivider,
   AuthFooter,
@@ -30,7 +29,6 @@ export const SignUpPage = () => {
   const router = useRouter();
 
   // -- state --
-  const setAuth = useAuthStore((state) => state.setAuth);
   const { initiate, complete, isLoading, error: registerError } = useRegister();
   const [step, setStep] = useState<"details" | "otp">("details");
   const [firstName, setFirstName] = useState("");
@@ -105,13 +103,8 @@ export const SignUpPage = () => {
         return;
       }
 
-      const response = await complete({ email: trimmedEmail, otp: otp.trim() });
-      if (response?.accessToken && response?.refreshToken && response?.user) {
-        setAuth(response);
-        await router.push("/");
-      } else {
-        await router.push("/login?signup=success");
-      }
+      await complete({ email: trimmedEmail, otp: otp.trim() });
+      await router.push("/login?signup=success");
     } catch (error) {
       // errors are handled by hook state
     } finally {
