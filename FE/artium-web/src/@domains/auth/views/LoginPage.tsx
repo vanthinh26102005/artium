@@ -1,5 +1,5 @@
 // react
-import { useEffect, useRef, useState, ChangeEvent, FormEvent } from "react";
+import { useState, ChangeEvent, FormEvent } from "react";
 
 // next
 import Link from "next/link";
@@ -8,8 +8,14 @@ import { useRouter } from "next/router";
 // internal - components
 import { Metadata } from "@/components/SEO/Metadata";
 
+// @shared - apis
+import usersApi from "@shared/apis/usersApi";
+
 // @shared - components
 import { Button } from "@shared/components/ui/button";
+
+// @shared - stores
+import { useAuthStore } from "@shared/stores/useAuthStore";
 
 // @domains - auth
 import {
@@ -28,11 +34,12 @@ export const LoginPage = () => {
   const router = useRouter();
 
   // -- state --
+  const setSession = useAuthStore((state) => state.setSession);
   const [email, setEmail] = useState("");
   const [password, setPassword] = useState("");
   const [isSubmitting, setIsSubmitting] = useState(false);
   const [hasSubmitted, setHasSubmitted] = useState(false);
-  const timeoutRef = useRef<ReturnType<typeof setTimeout> | null>(null);
+  const [serverError, setServerError] = useState("");
 
   // -- derived --
   const trimmedEmail = email.trim();
@@ -47,23 +54,32 @@ export const LoginPage = () => {
       ? "Password must be at least 6 characters."
       : "";
   const inlineErrorMessage = shouldShowValidation ? validationMessage : "";
+  const formErrorMessage = serverError || inlineErrorMessage;
   const showEmailError = (hasSubmitted || email.length > 0) && !isEmailValid;
   const showPasswordError = (hasSubmitted || password.length > 0) && !isPasswordValid;
   const isSubmitDisabled = isSubmitting || !isFormValid;
-  const shouldShowError = inlineErrorMessage.length > 0;
+  const shouldShowError = formErrorMessage.length > 0;
+  const isDevMode = process.env.NODE_ENV !== "production";
 
   // -- handlers --
   const handleEmailChange = (event: ChangeEvent<HTMLInputElement>) => {
     setEmail(event.target.value);
+    if (serverError) {
+      setServerError("");
+    }
   };
 
   const handlePasswordChange = (event: ChangeEvent<HTMLInputElement>) => {
     setPassword(event.target.value);
+    if (serverError) {
+      setServerError("");
+    }
   };
 
-  const handleSubmit = (event: FormEvent<HTMLFormElement>) => {
+  const handleSubmit = async (event: FormEvent<HTMLFormElement>) => {
     event.preventDefault();
     setHasSubmitted(true);
+    setServerError("");
 
     if (!isFormValid) {
       return;
@@ -71,24 +87,36 @@ export const LoginPage = () => {
 
     setIsSubmitting(true);
 
-    if (timeoutRef.current) {
-      clearTimeout(timeoutRef.current);
-    }
-
-    timeoutRef.current = setTimeout(() => {
+    try {
+      const response = await usersApi.loginByEmail({
+        email: trimmedEmail,
+        password,
+      });
+      setSession(response);
+      await router.push("/discover?tab=top-picks");
+    } catch (error) {
+      const message = error instanceof Error ? error.message : "Login failed.";
+      setServerError(message);
+    } finally {
       setIsSubmitting(false);
-      void router.push("/discover");
-    }, 400);
+    }
   };
 
-  // -- effects --
-  useEffect(() => {
-    return () => {
-      if (timeoutRef.current) {
-        clearTimeout(timeoutRef.current);
-      }
-    };
-  }, []);
+  const handleUseFakeSession = () => {
+    setSession({
+      accessToken: "dev-access-token",
+      refreshToken: "dev-refresh-token",
+      user: {
+        id: "dev-user",
+        email: "dev@artium.test",
+        username: "artiumdev",
+        displayName: "Artium Dev",
+        roles: ["USER"],
+        avatarUrl: "/images/logo-dark-mode.png",
+      },
+    });
+    void router.push("/discover?tab=top-picks");
+  };
 
   // -- render --
   return (
@@ -138,7 +166,7 @@ export const LoginPage = () => {
 
           <FormErrorMessage
             id="login-error"
-            message={inlineErrorMessage}
+            message={formErrorMessage}
             visible={shouldShowError}
           />
 
@@ -151,6 +179,18 @@ export const LoginPage = () => {
             {isSubmitting ? "Logging in..." : "Sign in"}
           </Button>
         </form>
+
+        {isDevMode ? (
+          <div className="mt-3 text-center">
+            <button
+              type="button"
+              onClick={handleUseFakeSession}
+              className="text-xs font-semibold text-slate-500 underline-offset-2 transition hover:text-slate-700 hover:underline"
+            >
+              Use fake session
+            </button>
+          </div>
+        ) : null}
 
         {/* footer links */}
         <div className="space-y-3 text-center">

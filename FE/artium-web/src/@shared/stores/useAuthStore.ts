@@ -13,9 +13,9 @@ type AuthState = {
   accessToken: string | null;
   refreshToken: string | null;
   isAuthenticated: boolean;
-  setLogin: (payload: LoginResponse) => void;
+  setSession: (payload: LoginResponse) => void;
   setAccessToken: (token: string | null) => void;
-  logout: () => void;
+  clearSession: () => void;
   hydrate: () => void;
 };
 
@@ -76,7 +76,7 @@ export const useAuthStore = create<AuthState>((set, get) => ({
   accessToken: null,
   refreshToken: null,
   isAuthenticated: false,
-  setLogin: (payload) => {
+  setSession: (payload) => {
     const { accessToken, refreshToken, user } = payload;
     const isAuthenticated = getAuthState(user, accessToken);
 
@@ -93,7 +93,7 @@ export const useAuthStore = create<AuthState>((set, get) => ({
     setStorageItem(ACCESS_TOKEN_KEY, token);
     set({ accessToken: token, isAuthenticated });
   },
-  logout: () => {
+  clearSession: () => {
     setStorageItem(ACCESS_TOKEN_KEY, null);
     setStorageItem(REFRESH_TOKEN_KEY, null);
     setUserInStorage(null);
