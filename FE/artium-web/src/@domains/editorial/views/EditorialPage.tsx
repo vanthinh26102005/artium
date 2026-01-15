@@ -1,11 +1,9 @@
-import { useMemo } from "react";
+import { useEffect, useMemo, useRef, useState } from "react";
 import { Metadata } from "@/components/SEO/Metadata";
 import { EditorialHero } from "@domains/editorial/components/EditorialHero";
 import { EditorialAllList } from "@domains/editorial/components/EditorialAllList";
 import { EditorialLatestRail } from "@domains/editorial/components/EditorialLatestRail";
-import {
-  EDITORIAL_ITEMS,
-} from "@domains/editorial/data/editorials";
+import { EDITORIAL_ITEMS } from "@domains/editorial/data/editorials";
 
 /**
  * Editorial landing page.
@@ -23,18 +21,68 @@ export const EditorialPage = () => {
   }, [featured]);
 
   const latestItems = useMemo(() => {
-    return [...EDITORIAL_ITEMS].sort(
-      (a, b) => new Date(b.publishedAt).getTime() - new Date(a.publishedAt).getTime()
-    );
+    return [...EDITORIAL_ITEMS]
+      .sort(
+        (a, b) =>
+          new Date(b.publishedAt).getTime() - new Date(a.publishedAt).getTime()
+      )
+      .slice(0, 10);
   }, []);
 
   const popularItems = useMemo(() => {
-    return EDITORIAL_ITEMS.filter((item) => item.id !== featured.id).slice(0, 8);
+    return EDITORIAL_ITEMS.filter((item) => item.id !== featured.id).slice(
+      0,
+      8
+    );
   }, [featured.id]);
 
   const allItems = useMemo(() => {
     return EDITORIAL_ITEMS.filter((item) => item.id !== featured.id);
   }, [featured.id]);
+
+  const [visibleCount, setVisibleCount] = useState(20);
+  const [isLoadingMore, setIsLoadingMore] = useState(false);
+  const loadMoreRef = useRef<HTMLDivElement | null>(null);
+
+  const visibleAllItems = useMemo(
+    () => allItems.slice(0, visibleCount),
+    [allItems, visibleCount]
+  );
+
+  const canLoadMore = visibleCount < allItems.length;
+
+  const handleLoadMore = () => {
+    if (!canLoadMore) return;
+    setIsLoadingMore(true);
+    window.setTimeout(() => {
+      setVisibleCount((prev) => Math.min(prev + 20, allItems.length));
+      setIsLoadingMore(false);
+    }, 300);
+  };
+
+  useEffect(() => {
+    if (!loadMoreRef.current || !canLoadMore) {
+      return;
+    }
+
+    const observer = new IntersectionObserver(
+      (entries) => {
+        entries.forEach((entry) => {
+          if (entry.isIntersecting) {
+            handleLoadMore();
+          }
+        });
+      },
+      {
+        root: null,
+        rootMargin: "0px",
+        threshold: 1.0,
+      }
+    );
+
+    observer.observe(loadMoreRef.current);
+    return () => observer.disconnect();
+  }, [canLoadMore, loadMoreRef.current]);
 
   return (
     <>
@@ -51,7 +99,44 @@ export const EditorialPage = () => {
         <div className="mt-10 space-y-10">
           <EditorialLatestRail items={latestItems} title="Latest" />
           <EditorialLatestRail items={popularItems} title="Popular" />
-          <EditorialAllList items={allItems} title="All Articles" />
+          <EditorialAllList items={visibleAllItems} title="All Articles" />
+          <div
+            ref={loadMoreRef}
+            className="px-6 pb-6 text-sm font-semibold text-slate-600 sm:px-10 lg:px-14"
+          >
+            {isLoadingMore && canLoadMore ? (
+              "Loading more..."
+            ) : !canLoadMore ? (
+              <div className="py-8 text-center text-slate-500">
+                You've reached the end
+              </div>
+            ) : null}
+          </div>
+          <div className="mx-auto flex h-[285px] max-w-[1506px] flex-col overflow-hidden rounded-2xl bg-slate-50 sm:flex-row">
+            <div className="flex flex-1 flex-col items-center justify-center gap-4 px-8 text-center sm:px-10 lg:px-12 lg:items-start lg:text-left">
+              <h3 className="text-2xl font-semibold text-slate-900">
+                Discover art tailored to your taste
+              </h3>
+              <p className="max-w-md text-sm text-slate-600">
+                Browse curated works from emerging and established creators. Save what you love
+                and build a collection that feels personal.
+              </p>
+              <a
+                href="/discover"
+                className="rounded-full bg-blue-600 px-6 py-2.5 text-sm font-semibold text-white shadow-sm transition hover:bg-blue-700"
+              >
+                Browse
+              </a>
+            </div>
+            <div className="flex-1 overflow-hidden">
+              <img
+                src="https://images.unsplash.com/photo-1501004318641-b39e6451bec6?auto=format&fit=crop&w=1600&q=80"
+                alt="Colorful artwork"
+                className="h-full w-full max-w-[850px] object-cover"
+                loading="lazy"
+              />
+            </div>
+          </div>
         </div>
       </div>
     </>

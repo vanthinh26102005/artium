@@ -40,9 +40,9 @@ export const EditorialLatestRail = ({
               </div>
 
               <div className="space-y-2">
-                <span className="text-[12px] font-semibold uppercase tracking-[0.16em] text-slate-600">
+                <p className="line-clamp-1 text-[12px] font-semibold leading-tight text-[#191414]">
                   {item.category}
-                </span>
+                </p>
                 <h3
                   className="text-[18px] font-normal leading-tight text-slate-900 group-hover:underline"
                   style={{
