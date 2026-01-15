@@ -1,3 +1,4 @@
+import Link from "next/link";
 import { useEffect, useMemo, useState } from "react";
 import { ChevronLeft, ChevronRight, Clock } from "lucide-react";
 import { EditorialItem } from "@domains/editorial/data/editorials";
@@ -72,6 +73,13 @@ export const EditorialHero = ({ items }: EditorialHeroProps) => {
               {activeItem.readTime}
             </span>
           </div>
+
+          <Link
+            href={`/editorial/${activeItem.id}`}
+            className="inline-flex w-fit rounded-full bg-white px-5 py-2 text-sm font-semibold text-slate-900 shadow-sm transition hover:-translate-y-0.5 hover:shadow-lg"
+          >
+            Read story
+          </Link>
         </div>
       </div>
 

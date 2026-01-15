@@ -130,7 +130,7 @@ export const EditorialPage = () => {
             </div>
             <div className="flex-1 overflow-hidden">
               <img
-                src="https://images.unsplash.com/photo-1501004318641-b39e6451bec6?auto=format&fit=crop&w=1600&q=80"
+                src="https://images.unsplash.com/photo-1465311440653-ba9b1d9b0f66?auto=format&fit=crop&w=1600&q=80"
                 alt="Colorful artwork"
                 className="h-full w-full max-w-[850px] object-cover"
                 loading="lazy"

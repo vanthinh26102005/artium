@@ -1,3 +1,4 @@
+import Link from "next/link";
 import { Clock } from "lucide-react";
 import { EditorialItem } from "@domains/editorial/data/editorials";
 
@@ -27,43 +28,45 @@ export const EditorialAllList = ({
             key={item.id}
             className="group flex h-[178px] w-[677px] max-w-full items-stretch overflow-hidden rounded-md bg-white transition"
           >
-            <div className="h-full w-[289px] shrink-0 overflow-hidden rounded-none bg-slate-100">
-              <img
-                src={item.imageUrl}
-                alt={item.title}
-                className="h-full w-full object-cover transition-transform duration-300 group-hover:scale-120"
-                loading="lazy"
-              />
-            </div>
-
-            <div className="flex h-full min-w-0 flex-col justify-between gap-2 p-3">
-              <div className="space-y-2">
-                <p className="line-clamp-1 text-[12px] font-semibold leading-tight text-[#191414]">
-                  {item.category}
-                </p>
-                <h3 className="line-clamp-2 text-[18px] font-semibold leading-tight text-slate-900 group-hover:underline">
-                  {item.title}
-                </h3>
-
-                <div className="flex flex-wrap items-center gap-2 text-[12px] font-semibold leading-tight text-[#191414]">
-                  <span className="inline-flex h-7 w-7 items-center justify-center rounded-full bg-slate-800 text-[11px] font-semibold uppercase text-white">
-                    {item.author.charAt(0)}
-                  </span>
-                  <span>{item.author}</span>
-                  <span className="h-1 w-1 rounded-full bg-slate-400" />
-                  <span>{formatDate(item.publishedAt)}</span>
-                  <span className="h-1 w-1 rounded-full bg-slate-400" />
-                  <span className="inline-flex items-center gap-1">
-                    <Clock className="h-4 w-4" />
-                    {item.readTime}
-                  </span>
-                </div>
-
-                <p className="line-clamp-2 text-[16px] font-normal leading-normal text-slate-700">
-                  {item.excerpt}
-                </p>
+            <Link href={`/editorial/${item.id}`} className="flex h-full w-full items-stretch">
+              <div className="h-full w-[289px] shrink-0 overflow-hidden rounded-none bg-slate-100">
+                <img
+                  src={item.imageUrl}
+                  alt={item.title}
+                  className="h-full w-full object-cover transition-transform duration-300 group-hover:scale-120"
+                  loading="lazy"
+                />
               </div>
-            </div>
+
+              <div className="flex h-full min-w-0 flex-col justify-between gap-2 p-3">
+                <div className="space-y-2">
+                  <p className="line-clamp-1 text-[12px] font-semibold leading-tight text-[#191414]">
+                    {item.category}
+                  </p>
+                  <h3 className="line-clamp-2 text-[18px] font-semibold leading-tight text-slate-900 group-hover:underline">
+                    {item.title}
+                  </h3>
+
+                  <div className="flex flex-wrap items-center gap-2 text-[12px] font-semibold leading-tight text-[#191414]">
+                    <span className="inline-flex h-7 w-7 items-center justify-center rounded-full bg-slate-800 text-[11px] font-semibold uppercase text-white">
+                      {item.author.charAt(0)}
+                    </span>
+                    <span>{item.author}</span>
+                    <span className="h-1 w-1 rounded-full bg-slate-400" />
+                    <span>{formatDate(item.publishedAt)}</span>
+                    <span className="h-1 w-1 rounded-full bg-slate-400" />
+                    <span className="inline-flex items-center gap-1">
+                      <Clock className="h-4 w-4" />
+                      {item.readTime}
+                    </span>
+                  </div>
+
+                  <p className="line-clamp-2 text-[16px] font-normal leading-normal text-slate-700">
+                    {item.excerpt}
+                  </p>
+                </div>
+              </div>
+            </Link>
           </article>
         ))}
       </div>
