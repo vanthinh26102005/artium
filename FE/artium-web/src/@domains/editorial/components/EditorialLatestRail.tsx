@@ -33,7 +33,7 @@ export const EditorialLatestRail = ({
                   <img
                     src={item.imageUrl}
                     alt={item.title}
-                    className="h-full w-full object-cover"
+                    className="h-full w-full object-cover transition-transform duration-300 group-hover:scale-120"
                     loading="lazy"
                   />
                 </div>
@@ -57,12 +57,12 @@ export const EditorialLatestRail = ({
                 </h3>
               </div>
 
-              <div className="flex flex-wrap items-center gap-2 text-[14px] font-medium text-slate-600">
+              <div className="flex flex-wrap items-center gap-2 text-[12px] font-normal leading-tight text-slate-500">
                 <span className="flex items-center gap-2">
                   <span className="inline-flex h-6 w-6 items-center justify-center rounded-full bg-slate-800 text-[11px] font-semibold uppercase text-white">
                     {item.author.charAt(0)}
                   </span>
-                  <span className="text-slate-700">{item.author}</span>
+                  <span className="text-slate-600">{item.author}</span>
                 </span>
                 <span className="h-1 w-1 rounded-full bg-slate-400" />
                 <span>{formatDate(item.publishedAt)}</span>

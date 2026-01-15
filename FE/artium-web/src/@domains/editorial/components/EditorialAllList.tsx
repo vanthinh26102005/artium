@@ -25,39 +25,40 @@ export const EditorialAllList = ({
         {items.map((item) => (
           <article
             key={item.id}
-            className="group flex h-[178px] w-[677px] max-w-full items-stretch overflow-hidden rounded-lg border border-slate-200 bg-white shadow-[0_6px_18px_rgba(15,23,42,0.06)] transition hover:-translate-y-0.5 hover:shadow-[0_10px_26px_rgba(15,23,42,0.1)]"
+            className="group flex h-[178px] w-[677px] max-w-full items-stretch overflow-hidden rounded-md border border-slate-200 bg-white shadow-[0_6px_18px_rgba(15,23,42,0.06)] transition hover:shadow-[0_10px_26px_rgba(15,23,42,0.1)]"
           >
-            <div className="h-full w-[289px] shrink-0 overflow-hidden bg-slate-100">
+            <div className="h-full w-[289px] shrink-0 overflow-hidden rounded-none bg-slate-100">
               <img
                 src={item.imageUrl}
                 alt={item.title}
-                className="h-full w-full object-cover"
+                className="h-full w-full object-cover transition-transform duration-300 group-hover:scale-120"
                 loading="lazy"
               />
             </div>
 
             <div className="flex h-full min-w-0 flex-col justify-between gap-2 p-3">
-              <div className="space-y-1.5">
-                <h3 className="line-clamp-2 text-lg font-semibold leading-tight text-slate-900">
+              <div className="space-y-2">
+                <h3 className="line-clamp-2 text-[18px] font-semibold leading-tight text-slate-900 group-hover:underline">
                   {item.title}
                 </h3>
-                <p className="line-clamp-2 text-sm leading-relaxed text-slate-600">
+
+                <div className="flex flex-wrap items-center gap-2 text-[12px] font-normal leading-tight text-slate-500">
+                  <span className="inline-flex h-7 w-7 items-center justify-center rounded-full bg-slate-800 text-[11px] font-semibold uppercase text-white">
+                    {item.author.charAt(0)}
+                  </span>
+                  <span className="text-slate-600">{item.author}</span>
+                  <span className="h-1 w-1 rounded-full bg-slate-400" />
+                  <span>{formatDate(item.publishedAt)}</span>
+                  <span className="h-1 w-1 rounded-full bg-slate-400" />
+                  <span className="inline-flex items-center gap-1">
+                    <Clock className="h-4 w-4" />
+                    {item.readTime}
+                  </span>
+                </div>
+
+                <p className="line-clamp-2 text-[16px] font-normal leading-normal text-slate-700">
                   {item.excerpt}
                 </p>
-              </div>
-
-              <div className="flex flex-wrap items-center gap-2 text-[14px] font-medium text-slate-600">
-                <span className="inline-flex h-7 w-7 items-center justify-center rounded-full bg-slate-800 text-[11px] font-semibold uppercase text-white">
-                  {item.author.charAt(0)}
-                </span>
-                <span className="text-slate-800">{item.author}</span>
-                <span className="h-1 w-1 rounded-full bg-slate-400" />
-                <span>{formatDate(item.publishedAt)}</span>
-                <span className="h-1 w-1 rounded-full bg-slate-400" />
-                <span className="inline-flex items-center gap-1">
-                  <Clock className="h-4 w-4" />
-                  {item.readTime}
-                </span>
               </div>
             </div>
           </article>
