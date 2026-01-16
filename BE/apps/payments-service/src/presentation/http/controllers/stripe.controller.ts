@@ -10,7 +10,13 @@ import {
   BadRequestException,
 } from '@nestjs/common';
 import { CommandBus } from '@nestjs/cqrs';
-import { ApiTags, ApiOperation, ApiResponse, ApiBody, ApiParam } from '@nestjs/swagger';
+import {
+  ApiTags,
+  ApiOperation,
+  ApiResponse,
+  ApiBody,
+  ApiParam,
+} from '@nestjs/swagger';
 import { v4 as uuidv4 } from 'uuid';
 import {
   CreatePaymentIntentDTO,
@@ -67,7 +73,9 @@ export class StripeController {
       }
 
       if (!input.currency || input.currency.length !== 3) {
-        throw new BadRequestException('Currency must be a valid 3-letter ISO code');
+        throw new BadRequestException(
+          'Currency must be a valid 3-letter ISO code',
+        );
       }
 
       const result = await this.commandBus.execute(
@@ -146,14 +154,17 @@ export class StripeController {
           stack: error.stack,
         },
       );
-      throw new InternalServerErrorException('Failed to confirm payment intent');
+      throw new InternalServerErrorException(
+        'Failed to confirm payment intent',
+      );
     }
   }
 
   @Post('customers')
   @ApiOperation({
     summary: 'Create Stripe customer',
-    description: 'Creates a new Stripe customer for recurring billing or saved payment methods',
+    description:
+      'Creates a new Stripe customer for recurring billing or saved payment methods',
   })
   @ApiBody({
     type: CreateCustomerDTO,
@@ -275,7 +286,8 @@ export class StripeController {
   @Post('payment-methods/attach')
   @ApiOperation({
     summary: 'Attach payment method to customer',
-    description: 'Attaches a Stripe payment method to a customer for future use',
+    description:
+      'Attaches a Stripe payment method to a customer for future use',
   })
   @ApiBody({
     type: AttachPaymentMethodDTO,

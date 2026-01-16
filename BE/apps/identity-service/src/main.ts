@@ -17,22 +17,30 @@ async function bootstrap() {
       transformOptions: {
         enableImplicitConversion: true,
       },
-    })
+    }),
   );
 
   const config = new DocumentBuilder()
     .setTitle('Identity Service API')
-    .setDescription('API documentation for Identity Service with standardized error handling')
+    .setDescription(
+      'API documentation for Identity Service with standardized error handling',
+    )
     .setVersion('1.0')
     .addBearerAuth()
-    .addServer(`http://localhost:${process.env.PORT ?? 3001}`, 'Local Development')
+    .addServer(
+      `http://localhost:${process.env.PORT ?? 3001}`,
+      'Local Development',
+    )
     .build();
 
   const document = SwaggerModule.createDocument(app, config);
   SwaggerModule.setup('api', app, document);
 
   // Connect microservice (TCP transport for communication with API Gateway)
-  const microservicePort = parseInt(process.env.MICROSERVICE_PORT || '3101', 10);
+  const microservicePort = parseInt(
+    process.env.MICROSERVICE_PORT || '3101',
+    10,
+  );
   app.connectMicroservice<MicroserviceOptions>({
     transport: Transport.TCP,
     options: {
@@ -48,7 +56,9 @@ async function bootstrap() {
 
   logger.log(`Identity Service (HTTP) running on: http://localhost:${port}`);
   logger.log(`Swagger UI: http://localhost:${port}/api`);
-  logger.log(`Identity Service (Microservice) running on: TCP localhost:${microservicePort}`);
+  logger.log(
+    `Identity Service (Microservice) running on: TCP localhost:${microservicePort}`,
+  );
   logger.log(`Global exception filter and validation enabled`);
 }
 

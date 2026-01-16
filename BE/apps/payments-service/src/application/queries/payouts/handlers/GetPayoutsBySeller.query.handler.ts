@@ -5,9 +5,7 @@ import { Payout } from '../../../../domain/entities';
 import { IPayoutRepository } from '../../../../domain/interfaces';
 
 @QueryHandler(GetPayoutsBySellerQuery)
-export class GetPayoutsBySellerHandler
-  implements IQueryHandler<GetPayoutsBySellerQuery>
-{
+export class GetPayoutsBySellerHandler implements IQueryHandler<GetPayoutsBySellerQuery> {
   private readonly logger = new Logger(GetPayoutsBySellerHandler.name);
 
   constructor(

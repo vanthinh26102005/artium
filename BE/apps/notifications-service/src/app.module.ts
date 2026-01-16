@@ -7,40 +7,45 @@ import { CqrsModule } from '@nestjs/cqrs';
 import { TypeOrmModule } from '@nestjs/typeorm';
 import { OutboxEntity, OutboxModule } from 'libs/outbox';
 import { join } from 'path';
-import { CreateNotificationHistoryHandler, GetNotificationHistoryHandler, ListNotificationHistoriesHandler, SendEmailEventHandler, UpdateNotificationHistoryHandler } from './application';
+import {
+  CreateNotificationHistoryHandler,
+  GetNotificationHistoryHandler,
+  ListNotificationHistoriesHandler,
+  SendEmailEventHandler,
+  UpdateNotificationHistoryHandler,
+} from './application';
 import { SeederModule } from './db/seeder.module';
 import { SeederService } from './db/seeder.service';
 import { INotificationHistoryRepository, NotificationHistory } from './domain';
 import { NotificationHistoryRepository } from './infrastructure';
-import { HealthController, NotificationHistoryController } from './presentation';
+import {
+  HealthController,
+  NotificationHistoryController,
+} from './presentation';
 
 export const CommandHandlers = [
   CreateNotificationHistoryHandler,
-  UpdateNotificationHistoryHandler, 
+  UpdateNotificationHistoryHandler,
 
   SendEmailEventHandler,
 ];
 
 export const QueryHandlers = [
   GetNotificationHistoryHandler,
-  ListNotificationHistoriesHandler
+  ListNotificationHistoriesHandler,
 ];
 
 export const Repositories = [
-  { provide: INotificationHistoryRepository, useClass: NotificationHistoryRepository }
+  {
+    provide: INotificationHistoryRepository,
+    useClass: NotificationHistoryRepository,
+  },
 ];
-export const InfrastructureServices = [
-
-];
-export const Controllers = [
-  HealthController,
-  NotificationHistoryController
-];
-export const Strategies = [
-
-];
+export const InfrastructureServices = [];
+export const Controllers = [HealthController, NotificationHistoryController];
+export const Strategies = [];
 export const Services = [
-    { provide: ITransactionService, useClass: TransactionService },
+  { provide: ITransactionService, useClass: TransactionService },
 ];
 
 @Module({
@@ -60,18 +65,22 @@ export const Services = [
         username: configService.get<string>('DB_USER'),
         password: configService.get<string>('DB_PASS'),
         database: configService.get<string>('DB_NAME'),
-        entities: [ NotificationHistory, OutboxEntity],
+        entities: [NotificationHistory, OutboxEntity],
         synchronize: true,
       }),
     }),
-    TypeOrmModule.forFeature([ NotificationHistory, OutboxEntity]),
+    TypeOrmModule.forFeature([NotificationHistory, OutboxEntity]),
 
     MailerModule.forRootAsync({
       inject: [ConfigService],
       useFactory: (configService: ConfigService) => {
         const smtpUser = configService.get<string>('SMTP_USER');
         const smtpPass = configService.get<string>('SMTP_PASS');
-        const requiresAuth = smtpUser && smtpPass && smtpUser.trim() !== '' && smtpPass.trim() !== '';
+        const requiresAuth =
+          smtpUser &&
+          smtpPass &&
+          smtpUser.trim() !== '' &&
+          smtpPass.trim() !== '';
 
         return {
           transport: {
@@ -89,7 +98,10 @@ export const Services = [
             from: `"Artium" <${configService.get<string>('SMTP_FROM')}>`,
           },
           template: {
-            dir: join(process.cwd(), 'apps/notifications-service/src/templates'),
+            dir: join(
+              process.cwd(),
+              'apps/notifications-service/src/templates',
+            ),
             adapter: new HandlebarsAdapter(),
             options: {
               strict: false,
@@ -103,9 +115,7 @@ export const Services = [
     CqrsModule,
     SeederModule,
   ],
-  controllers: [
-    ...Controllers,
-  ],
+  controllers: [...Controllers],
   providers: [
     ...CommandHandlers,
     ...QueryHandlers,

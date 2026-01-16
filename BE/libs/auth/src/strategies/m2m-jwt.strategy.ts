@@ -20,12 +20,19 @@ export class M2MJwtStrategy extends PassportStrategy(Strategy, 'm2m-jwt') {
     this.logger.debug(`[M2MJwtStrategy] Validating M2M payload:`, payload);
 
     if (!payload.sub) {
-        this.logger.error('[M2MJwtStrategy] Token has an "sub" claim, this is a user token, not an M2M token.');
-        throw new UnauthorizedException('Invalid token type for M2M authentication.');
+      this.logger.error(
+        '[M2MJwtStrategy] Token has an "sub" claim, this is a user token, not an M2M token.',
+      );
+      throw new UnauthorizedException(
+        'Invalid token type for M2M authentication.',
+      );
     }
 
     const clientInfo = { clientId: payload.sub, scopes: payload.scopes };
-    this.logger.debug('[M2MJwtStrategy] M2M Token validated successfully.', clientInfo);
+    this.logger.debug(
+      '[M2MJwtStrategy] M2M Token validated successfully.',
+      clientInfo,
+    );
     return clientInfo;
   }
 }

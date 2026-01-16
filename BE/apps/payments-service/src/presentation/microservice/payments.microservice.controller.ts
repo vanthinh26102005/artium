@@ -29,11 +29,14 @@ export class PaymentsMicroserviceController {
   @MessagePattern({ cmd: 'create_payment_intent' })
   async createPaymentIntent(@Payload() data: CreatePaymentIntentDTO) {
     const requestId = uuidv4();
-    this.logger.log(`[PaymentsMicroserviceController] [ReqID: ${requestId}] - Creating payment intent`, {
-      amount: data?.amount || '[no amount]',
-      currency: data?.currency || '[no currency]',
-      userId: data?.userId || '[no user]',
-    });
+    this.logger.log(
+      `[PaymentsMicroserviceController] [ReqID: ${requestId}] - Creating payment intent`,
+      {
+        amount: data?.amount || '[no amount]',
+        currency: data?.currency || '[no currency]',
+        userId: data?.userId || '[no user]',
+      },
+    );
 
     try {
       if (!data) {
@@ -41,7 +44,9 @@ export class PaymentsMicroserviceController {
       }
 
       if (!data.amount || typeof data.amount !== 'number') {
-        throw new BadRequestException('Amount is required and must be a number');
+        throw new BadRequestException(
+          'Amount is required and must be a number',
+        );
       }
 
       if (data.amount <= 0) {
@@ -57,7 +62,9 @@ export class PaymentsMicroserviceController {
       }
 
       if (data.currency.length !== 3) {
-        throw new BadRequestException('Currency must be a 3-letter ISO code (e.g., USD, EUR)');
+        throw new BadRequestException(
+          'Currency must be a 3-letter ISO code (e.g., USD, EUR)',
+        );
       }
 
       if (!data.userId || data.userId.trim() === '') {
@@ -68,40 +75,57 @@ export class PaymentsMicroserviceController {
         throw new BadRequestException('Invalid user ID format');
       }
 
-      const result = await this.commandBus.execute(new CreateStripePaymentIntentCommand(data));
+      const result = await this.commandBus.execute(
+        new CreateStripePaymentIntentCommand(data),
+      );
 
-      this.logger.log(`[PaymentsMicroserviceController] [ReqID: ${requestId}] - Payment intent created successfully`, {
-        paymentIntentId: result?.id || '[no ID]',
-        amount: data.amount,
-        currency: data.currency,
-      });
+      this.logger.log(
+        `[PaymentsMicroserviceController] [ReqID: ${requestId}] - Payment intent created successfully`,
+        {
+          paymentIntentId: result?.id || '[no ID]',
+          amount: data.amount,
+          currency: data.currency,
+        },
+      );
       return result;
     } catch (error) {
       if (error instanceof HttpException) {
         throw error;
       }
 
-      this.logger.error(`[PaymentsMicroserviceController] [ReqID: ${requestId}] - Unexpected error creating payment intent`, {
-        amount: data?.amount,
-        currency: data?.currency,
-        error: error.message,
-        stack: error.stack,
-      });
-      throw new InternalServerErrorException('Failed to create payment intent. Please try again later.');
+      this.logger.error(
+        `[PaymentsMicroserviceController] [ReqID: ${requestId}] - Unexpected error creating payment intent`,
+        {
+          amount: data?.amount,
+          currency: data?.currency,
+          error: error.message,
+          stack: error.stack,
+        },
+      );
+      throw new InternalServerErrorException(
+        'Failed to create payment intent. Please try again later.',
+      );
     }
   }
 
   @MessagePattern({ cmd: 'stripe_webhook' })
-  async handleStripeWebhook(@Payload() data: StripeWebhookDto): Promise<{ received: boolean }> {
+  async handleStripeWebhook(
+    @Payload() data: StripeWebhookDto,
+  ): Promise<{ received: boolean }> {
     const requestId = uuidv4();
-    this.logger.log(`[PaymentsMicroserviceController] [ReqID: ${requestId}] - Handling Stripe webhook`);
+    this.logger.log(
+      `[PaymentsMicroserviceController] [ReqID: ${requestId}] - Handling Stripe webhook`,
+    );
 
     try {
       if (!data) {
         throw new BadRequestException('Webhook data is required');
       }
 
-      if (!data.signature || (typeof data.signature === 'string' && data.signature.trim() === '')) {
+      if (
+        !data.signature ||
+        (typeof data.signature === 'string' && data.signature.trim() === '')
+      ) {
         throw new BadRequestException('Webhook signature is required');
       }
 
@@ -112,27 +136,37 @@ export class PaymentsMicroserviceController {
       // Webhook handling logic - this would need to be implemented
       // based on your existing webhook controller logic
 
-      this.logger.log(`[PaymentsMicroserviceController] [ReqID: ${requestId}] - Stripe webhook handled successfully`);
+      this.logger.log(
+        `[PaymentsMicroserviceController] [ReqID: ${requestId}] - Stripe webhook handled successfully`,
+      );
       return { received: true };
     } catch (error) {
       if (error instanceof HttpException) {
         throw error;
       }
 
-      this.logger.error(`[PaymentsMicroserviceController] [ReqID: ${requestId}] - Unexpected error handling Stripe webhook`, {
-        error: error.message,
-        stack: error.stack,
-      });
-      throw new InternalServerErrorException('Failed to handle webhook. Please try again later.');
+      this.logger.error(
+        `[PaymentsMicroserviceController] [ReqID: ${requestId}] - Unexpected error handling Stripe webhook`,
+        {
+          error: error.message,
+          stack: error.stack,
+        },
+      );
+      throw new InternalServerErrorException(
+        'Failed to handle webhook. Please try again later.',
+      );
     }
   }
 
   @MessagePattern({ cmd: 'get_transactions' })
   async getTransactions(@Payload() data: GetTransactionsDto) {
     const requestId = uuidv4();
-    this.logger.log(`[PaymentsMicroserviceController] [ReqID: ${requestId}] - Getting transactions`, {
-      userId: data?.userId || '[no user ID]',
-    });
+    this.logger.log(
+      `[PaymentsMicroserviceController] [ReqID: ${requestId}] - Getting transactions`,
+      {
+        userId: data?.userId || '[no user ID]',
+      },
+    );
 
     try {
       if (!data || !data.userId || data.userId.trim() === '') {
@@ -143,33 +177,46 @@ export class PaymentsMicroserviceController {
         throw new BadRequestException('Invalid user ID format');
       }
 
-      const result = await this.queryBus.execute(new GetTransactionsByUserQuery(data.userId));
+      const result = await this.queryBus.execute(
+        new GetTransactionsByUserQuery(data.userId),
+      );
 
-      this.logger.log(`[PaymentsMicroserviceController] [ReqID: ${requestId}] - Transactions retrieved successfully`, {
-        userId: data.userId,
-        count: result?.length || 0,
-      });
+      this.logger.log(
+        `[PaymentsMicroserviceController] [ReqID: ${requestId}] - Transactions retrieved successfully`,
+        {
+          userId: data.userId,
+          count: result?.length || 0,
+        },
+      );
       return result;
     } catch (error) {
       if (error instanceof HttpException) {
         throw error;
       }
 
-      this.logger.error(`[PaymentsMicroserviceController] [ReqID: ${requestId}] - Unexpected error getting transactions`, {
-        userId: data?.userId,
-        error: error.message,
-        stack: error.stack,
-      });
-      throw new InternalServerErrorException('Failed to retrieve transactions. Please try again later.');
+      this.logger.error(
+        `[PaymentsMicroserviceController] [ReqID: ${requestId}] - Unexpected error getting transactions`,
+        {
+          userId: data?.userId,
+          error: error.message,
+          stack: error.stack,
+        },
+      );
+      throw new InternalServerErrorException(
+        'Failed to retrieve transactions. Please try again later.',
+      );
     }
   }
 
   @MessagePattern({ cmd: 'get_transaction_by_id' })
   async getTransactionById(@Payload() data: { id: string }) {
     const requestId = uuidv4();
-    this.logger.log(`[PaymentsMicroserviceController] [ReqID: ${requestId}] - Getting transaction by ID`, {
-      transactionId: data?.id || '[no ID]',
-    });
+    this.logger.log(
+      `[PaymentsMicroserviceController] [ReqID: ${requestId}] - Getting transaction by ID`,
+      {
+        transactionId: data?.id || '[no ID]',
+      },
+    );
 
     try {
       if (!data || !data.id || data.id.trim() === '') {
@@ -180,30 +227,43 @@ export class PaymentsMicroserviceController {
         throw new BadRequestException('Invalid transaction ID format');
       }
 
-      const result = await this.queryBus.execute(new GetPaymentTransactionQuery(data.id));
+      const result = await this.queryBus.execute(
+        new GetPaymentTransactionQuery(data.id),
+      );
 
       if (!result) {
-        this.logger.warn(`[PaymentsMicroserviceController] [ReqID: ${requestId}] - Transaction not found`, {
-          transactionId: data.id,
-        });
+        this.logger.warn(
+          `[PaymentsMicroserviceController] [ReqID: ${requestId}] - Transaction not found`,
+          {
+            transactionId: data.id,
+          },
+        );
         throw new NotFoundException(`Transaction with ID ${data.id} not found`);
       }
 
-      this.logger.log(`[PaymentsMicroserviceController] [ReqID: ${requestId}] - Transaction retrieved successfully`, {
-        transactionId: data.id,
-      });
+      this.logger.log(
+        `[PaymentsMicroserviceController] [ReqID: ${requestId}] - Transaction retrieved successfully`,
+        {
+          transactionId: data.id,
+        },
+      );
       return result;
     } catch (error) {
       if (error instanceof HttpException) {
         throw error;
       }
 
-      this.logger.error(`[PaymentsMicroserviceController] [ReqID: ${requestId}] - Unexpected error getting transaction by ID`, {
-        transactionId: data?.id,
-        error: error.message,
-        stack: error.stack,
-      });
-      throw new InternalServerErrorException('Failed to retrieve transaction. Please try again later.');
+      this.logger.error(
+        `[PaymentsMicroserviceController] [ReqID: ${requestId}] - Unexpected error getting transaction by ID`,
+        {
+          transactionId: data?.id,
+          error: error.message,
+          stack: error.stack,
+        },
+      );
+      throw new InternalServerErrorException(
+        'Failed to retrieve transaction. Please try again later.',
+      );
     }
   }
 }

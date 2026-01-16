@@ -33,7 +33,7 @@ export enum NotificationTriggerEvent {
   MARKETING_CAMPAIGN_EMAIL = 'MARKETING_CAMPAIGN_EMAIL',
 
   // Another general cases
-  GENERIC_ALERT = 'GENERIC_ALERT', 
+  GENERIC_ALERT = 'GENERIC_ALERT',
 }
 
 export enum NotificationStatus {
@@ -41,5 +41,5 @@ export enum NotificationStatus {
   SENT = 'SENT',
   DELIVERED = 'DELIVERED',
   READ = 'READ',
-  FAILED = 'FAILED', 
+  FAILED = 'FAILED',
 }

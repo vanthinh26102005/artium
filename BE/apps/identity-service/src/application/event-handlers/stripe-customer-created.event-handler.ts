@@ -30,7 +30,9 @@ export class StripeCustomerCreatedEventHandler {
     },
   })
   async handle(message: StripeCustomerCreatedPayload) {
-    this.logger.log(`Received StripeCustomerCreatedEvent for user: ${message.userId}`);
+    this.logger.log(
+      `Received StripeCustomerCreatedEvent for user: ${message.userId}`,
+    );
 
     try {
       const user = await this.userRepository.findById(message.userId);
@@ -40,7 +42,10 @@ export class StripeCustomerCreatedEventHandler {
         return;
       }
 
-      if (user.stripeCustomerId && user.stripeCustomerId !== message.stripeCustomerId) {
+      if (
+        user.stripeCustomerId &&
+        user.stripeCustomerId !== message.stripeCustomerId
+      ) {
         this.logger.warn(
           `User ${message.userId} already has a different Stripe customer ID: ${user.stripeCustomerId}`,
         );

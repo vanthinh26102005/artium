@@ -15,7 +15,7 @@ export abstract class ApiClientException extends Error {
     statusCode: HttpStatus = HttpStatus.INTERNAL_SERVER_ERROR,
     serviceName: string = 'unknown',
     requestId?: string,
-    retries: number = 0
+    retries: number = 0,
   ) {
     super(message);
     this.statusCode = statusCode;
@@ -52,7 +52,7 @@ export abstract class ApiClientException extends Error {
   }
 
   /**
-   * Check if this is a server error (5xx status)  
+   * Check if this is a server error (5xx status)
    */
   public isServerError(): boolean {
     return this.statusCode >= 500;
@@ -85,13 +85,18 @@ export abstract class ApiClientException extends Error {
  * Exception for API request timeout
  */
 export class ApiTimeoutException extends ApiClientException {
-  constructor(serviceName: string, timeout: number, requestId?: string, retries: number = 0) {
+  constructor(
+    serviceName: string,
+    timeout: number,
+    requestId?: string,
+    retries: number = 0,
+  ) {
     super(
       `Request to ${serviceName} timed out after ${timeout}ms (retries: ${retries})`,
       HttpStatus.REQUEST_TIMEOUT,
       serviceName,
       requestId,
-      retries
+      retries,
     );
   }
 }
@@ -106,7 +111,7 @@ export class ServiceUnavailableException extends ApiClientException {
       HttpStatus.SERVICE_UNAVAILABLE,
       serviceName,
       requestId,
-      retries
+      retries,
     );
   }
 }
@@ -115,7 +120,11 @@ export class ServiceUnavailableException extends ApiClientException {
  * Exception for authentication failures
  */
 export class AuthenticationException extends ApiClientException {
-  constructor(serviceName: string, message: string = 'Authentication failed', requestId?: string) {
+  constructor(
+    serviceName: string,
+    message: string = 'Authentication failed',
+    requestId?: string,
+  ) {
     super(message, HttpStatus.UNAUTHORIZED, serviceName, requestId);
   }
 }
@@ -124,7 +133,11 @@ export class AuthenticationException extends ApiClientException {
  * Exception for authorization failures
  */
 export class AuthorizationException extends ApiClientException {
-  constructor(serviceName: string, message: string = 'Access denied', requestId?: string) {
+  constructor(
+    serviceName: string,
+    message: string = 'Access denied',
+    requestId?: string,
+  ) {
     super(message, HttpStatus.FORBIDDEN, serviceName, requestId);
   }
 }
@@ -133,11 +146,16 @@ export class AuthorizationException extends ApiClientException {
  * Exception for resource not found
  */
 export class ResourceNotFoundException extends ApiClientException {
-  constructor(serviceName: string, resource: string, resourceId?: string, requestId?: string) {
-    const message = resourceId 
+  constructor(
+    serviceName: string,
+    resource: string,
+    resourceId?: string,
+    requestId?: string,
+  ) {
+    const message = resourceId
       ? `${resource} with ID ${resourceId} not found in service ${serviceName}`
       : `${resource} not found in service ${serviceName}`;
-    
+
     super(message, HttpStatus.NOT_FOUND, serviceName, requestId);
   }
 }
@@ -148,7 +166,11 @@ export class ResourceNotFoundException extends ApiClientException {
 export class BadRequestException extends ApiClientException {
   public readonly validationErrors: string[];
 
-  constructor(serviceName: string, validationErrors: string[], requestId?: string) {
+  constructor(
+    serviceName: string,
+    validationErrors: string[],
+    requestId?: string,
+  ) {
     const message = `Validation errors: ${validationErrors.join(', ')}`;
     super(message, HttpStatus.BAD_REQUEST, serviceName, requestId);
     this.validationErrors = validationErrors;
@@ -166,15 +188,20 @@ export class BadRequestException extends ApiClientException {
  * Exception for network/transport errors
  */
 export class NetworkException extends ApiClientException {
-  constructor(serviceName: string, networkError: Error, requestId?: string, retries: number = 0) {
+  constructor(
+    serviceName: string,
+    networkError: Error,
+    requestId?: string,
+    retries: number = 0,
+  ) {
     super(
       `Network error when calling ${serviceName}: ${networkError.message}`,
       HttpStatus.SERVICE_UNAVAILABLE,
       serviceName,
       requestId,
-      retries
+      retries,
     );
-    
+
     // Include the original network error details
     this.stack = `${this.stack}\n--- Original Network Error ---\n${networkError.stack}`;
   }
@@ -187,10 +214,10 @@ export class RateLimitException extends ApiClientException {
   public readonly retryAfter?: number; // seconds to wait before retrying
 
   constructor(serviceName: string, retryAfter?: number, requestId?: string) {
-    const message = retryAfter 
+    const message = retryAfter
       ? `Rate limit exceeded for service ${serviceName}. Retry after ${retryAfter} seconds.`
       : `Rate limit exceeded for service ${serviceName}.`;
-      
+
     super(message, HttpStatus.TOO_MANY_REQUESTS, serviceName, requestId);
     this.retryAfter = retryAfter;
   }
@@ -211,7 +238,7 @@ export class ConfigurationException extends ApiClientException {
     super(
       `Configuration error for service ${serviceName}: ${configError}`,
       HttpStatus.INTERNAL_SERVER_ERROR,
-      serviceName
+      serviceName,
     );
   }
 }
@@ -224,36 +251,41 @@ export function createApiException(
   serviceName: string,
   message: string,
   requestId?: string,
-  retries: number = 0
+  retries: number = 0,
 ): ApiClientException {
   switch (statusCode) {
     case HttpStatus.BAD_REQUEST:
       return new BadRequestException(serviceName, [message], requestId);
-    
+
     case HttpStatus.UNAUTHORIZED:
       return new AuthenticationException(serviceName, message, requestId);
-    
+
     case HttpStatus.FORBIDDEN:
       return new AuthorizationException(serviceName, message, requestId);
-    
+
     case HttpStatus.NOT_FOUND:
-      return new ResourceNotFoundException(serviceName, 'resource', undefined, requestId);
-    
+      return new ResourceNotFoundException(
+        serviceName,
+        'resource',
+        undefined,
+        requestId,
+      );
+
     case HttpStatus.REQUEST_TIMEOUT:
       return new ApiTimeoutException(serviceName, 30000, requestId, retries); // Default timeout
-    
+
     case HttpStatus.SERVICE_UNAVAILABLE:
       return new ServiceUnavailableException(serviceName, requestId, retries);
-    
+
     // HTTP 429 (Too Many Requests) - add to interface if needed
     case 429:
       return new RateLimitException(serviceName, undefined, requestId);
-    
+
     default:
-      return new class extends ApiClientException {
+      return new (class extends ApiClientException {
         constructor() {
           super(message, statusCode, serviceName, requestId, retries);
         }
-      }();
+      })();
   }
 }

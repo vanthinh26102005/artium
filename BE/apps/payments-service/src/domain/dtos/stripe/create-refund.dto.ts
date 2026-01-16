@@ -1,5 +1,13 @@
 import { ApiProperty, ApiPropertyOptional } from '@nestjs/swagger';
-import { IsNotEmpty, IsNumber, IsString, IsOptional, IsEnum, IsObject, Min } from 'class-validator';
+import {
+  IsNotEmpty,
+  IsNumber,
+  IsString,
+  IsOptional,
+  IsEnum,
+  IsObject,
+  Min,
+} from 'class-validator';
 
 export enum RefundReason {
   DUPLICATE = 'duplicate',
@@ -26,7 +34,7 @@ export class CreateRefundDTO {
 
   @ApiPropertyOptional({
     description: 'Refund amount in dollars (omit for full refund)',
-    example: 50.00,
+    example: 50.0,
     minimum: 0.01,
   })
   @IsOptional()

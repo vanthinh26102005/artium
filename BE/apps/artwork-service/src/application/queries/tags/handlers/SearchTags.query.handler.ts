@@ -15,14 +15,18 @@ export class SearchTagsHandler implements IQueryHandler<SearchTagsQuery> {
 
     try {
       const tags = await this.repo.searchForSeller(sellerId ?? '', q, limit);
-      this.logger.debug(`Found ${tags.length} tags for sellerId=${sellerId ?? 'N/A'}`);
+      this.logger.debug(
+        `Found ${tags.length} tags for sellerId=${sellerId ?? 'N/A'}`,
+      );
       return tags;
     } catch (error) {
       this.logger.error(
         `Failed to search tags for sellerId=${sellerId ?? 'N/A'} with query="${q}": ${error.message}`,
         error.stack,
       );
-      throw new InternalServerErrorException('Error occurred while searching for tags');
+      throw new InternalServerErrorException(
+        'Error occurred while searching for tags',
+      );
     }
   }
 }

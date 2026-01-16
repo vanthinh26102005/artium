@@ -15,10 +15,14 @@ export class CreateStripeCustomerHandler implements ICommandHandler<CreateStripe
     private readonly outboxService: OutboxService,
   ) {}
 
-  async execute(command: CreateStripeCustomerCommand): Promise<{ stripeCustomerId: string; email: string; name?: string }> {
+  async execute(
+    command: CreateStripeCustomerCommand,
+  ): Promise<{ stripeCustomerId: string; email: string; name?: string }> {
     const { data } = command;
 
-    this.logger.log(`Creating Stripe customer for user: ${data.userId}, email: ${data.email}`);
+    this.logger.log(
+      `Creating Stripe customer for user: ${data.userId}, email: ${data.email}`,
+    );
 
     try {
       const metadata: Record<string, string> = {
@@ -50,7 +54,9 @@ export class CreateStripeCustomerHandler implements ICommandHandler<CreateStripe
         routingKey: RoutingKey.STRIPE_CUSTOMER_CREATED,
       });
 
-      this.logger.log(`StripeCustomerCreatedEvent published for user: ${data.userId}`);
+      this.logger.log(
+        `StripeCustomerCreatedEvent published for user: ${data.userId}`,
+      );
 
       return {
         stripeCustomerId: customer.id,

@@ -29,16 +29,24 @@ async function bootstrap() {
 
     const config = new DocumentBuilder()
       .setTitle('Payments Service API')
-      .setDescription('API documentation for Payments Service with Stripe integration')
+      .setDescription(
+        'API documentation for Payments Service with Stripe integration',
+      )
       .setVersion('1.0')
       .addBearerAuth()
-      .addServer(`http://localhost:${configService.get<number>('PORT') || 3005}`, 'Local Development')
+      .addServer(
+        `http://localhost:${configService.get<number>('PORT') || 3005}`,
+        'Local Development',
+      )
       .build();
 
     const document = SwaggerModule.createDocument(app, config);
     SwaggerModule.setup('api', app, document);
 
-    const microservicePort = parseInt(process.env.MICROSERVICE_PORT || '3103', 10);
+    const microservicePort = parseInt(
+      process.env.MICROSERVICE_PORT || '3103',
+      10,
+    );
     app.connectMicroservice<MicroserviceOptions>({
       transport: Transport.TCP,
       options: {
@@ -53,9 +61,13 @@ async function bootstrap() {
 
     await app.listen(port);
 
-    logger.log(`Payments Service (HTTP) is running on: http://localhost:${port}`);
+    logger.log(
+      `Payments Service (HTTP) is running on: http://localhost:${port}`,
+    );
     logger.log(`Swagger UI: http://localhost:${port}/api`);
-    logger.log(`Payments Service (Microservice) running on: TCP localhost:${microservicePort}`);
+    logger.log(
+      `Payments Service (Microservice) running on: TCP localhost:${microservicePort}`,
+    );
   } catch (error) {
     logger.error('Failed to start Payments Service', error);
     process.exit(1);

@@ -9,7 +9,14 @@ import {
   UseGuards,
 } from '@nestjs/common';
 import { ClientProxy } from '@nestjs/microservices';
-import { ApiBearerAuth, ApiBody, ApiOperation, ApiParam, ApiResponse, ApiTags } from '@nestjs/swagger';
+import {
+  ApiBearerAuth,
+  ApiBody,
+  ApiOperation,
+  ApiParam,
+  ApiResponse,
+  ApiTags,
+} from '@nestjs/swagger';
 import { firstValueFrom } from 'rxjs';
 import { MICROSERVICES } from '../../../config';
 import { JwtAuthGuard } from '@app/auth';
@@ -32,7 +39,7 @@ export class OrdersController {
   @ApiResponse({ status: 400, description: 'Invalid input data' })
   async createOrder(@Body() data: CreateOrderDto) {
     return firstValueFrom(
-      this.ordersClient.send({ cmd: 'create_order' }, data)
+      this.ordersClient.send({ cmd: 'create_order' }, data),
     );
   }
 
@@ -42,9 +49,7 @@ export class OrdersController {
   @ApiOperation({ summary: 'Get all orders' })
   @ApiResponse({ status: 200, description: 'Orders retrieved successfully' })
   async getOrders() {
-    return firstValueFrom(
-      this.ordersClient.send({ cmd: 'get_orders' }, {})
-    );
+    return firstValueFrom(this.ordersClient.send({ cmd: 'get_orders' }, {}));
   }
 
   @Get(':id')
@@ -56,7 +61,7 @@ export class OrdersController {
   @ApiResponse({ status: 404, description: 'Order not found' })
   async getOrderById(@Param('id') id: string) {
     return firstValueFrom(
-      this.ordersClient.send({ cmd: 'get_order_by_id' }, { id })
+      this.ordersClient.send({ cmd: 'get_order_by_id' }, { id }),
     );
   }
 
@@ -70,7 +75,7 @@ export class OrdersController {
   @ApiResponse({ status: 404, description: 'Order not found' })
   async updateOrder(@Param('id') id: string, @Body() data: UpdateOrderDto) {
     return firstValueFrom(
-      this.ordersClient.send({ cmd: 'update_order' }, { id, ...data })
+      this.ordersClient.send({ cmd: 'update_order' }, { id, ...data }),
     );
   }
 }

@@ -30,7 +30,7 @@ export class LoggingInterceptor implements NestInterceptor {
         method,
         url,
         body: this.sanitizeBody(body),
-      })
+      }),
     );
 
     return next.handle().pipe(
@@ -46,7 +46,7 @@ export class LoggingInterceptor implements NestInterceptor {
             url,
             duration: `${duration}ms`,
             statusCode: response.statusCode,
-          })
+          }),
         );
       }),
       catchError((error) => {
@@ -60,11 +60,11 @@ export class LoggingInterceptor implements NestInterceptor {
             url,
             duration: `${duration}ms`,
             error: error.message,
-          })
+          }),
         );
 
         throw error;
-      })
+      }),
     );
   }
 

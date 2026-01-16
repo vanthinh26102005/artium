@@ -20,10 +20,14 @@ export class AttachStripePaymentMethodHandler implements ICommandHandler<AttachS
     private readonly outboxService: OutboxService,
   ) {}
 
-  async execute(command: AttachStripePaymentMethodCommand): Promise<PaymentMethod> {
+  async execute(
+    command: AttachStripePaymentMethodCommand,
+  ): Promise<PaymentMethod> {
     const { data } = command;
 
-    this.logger.log(`Attaching payment method ${data.paymentMethodId} to customer ${data.stripeCustomerId}`);
+    this.logger.log(
+      `Attaching payment method ${data.paymentMethodId} to customer ${data.stripeCustomerId}`,
+    );
 
     try {
       const paymentMethod = await this.stripeService.attachPaymentMethod(
@@ -32,7 +36,10 @@ export class AttachStripePaymentMethodHandler implements ICommandHandler<AttachS
       );
 
       const card = paymentMethod.card;
-      const type = paymentMethod.type === 'card' ? PaymentMethodType.CARD : PaymentMethodType.BANK_ACCOUNT;
+      const type =
+        paymentMethod.type === 'card'
+          ? PaymentMethodType.CARD
+          : PaymentMethodType.BANK_ACCOUNT;
 
       const savedPaymentMethod = await this.paymentMethodRepo.create({
         userId: data.userId,
@@ -65,8 +72,12 @@ export class AttachStripePaymentMethodHandler implements ICommandHandler<AttachS
         routingKey: RoutingKey.PAYMENT_METHOD_ATTACHED,
       });
 
-      this.logger.log(`Payment method attached and saved: ${savedPaymentMethod.id}`);
-      this.logger.log(`PaymentMethodAttachedEvent published for user: ${data.userId}`);
+      this.logger.log(
+        `Payment method attached and saved: ${savedPaymentMethod.id}`,
+      );
+      this.logger.log(
+        `PaymentMethodAttachedEvent published for user: ${data.userId}`,
+      );
       return savedPaymentMethod;
     } catch (error) {
       this.logger.error('Failed to attach payment method', error.stack);

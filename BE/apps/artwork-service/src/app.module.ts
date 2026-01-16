@@ -12,7 +12,7 @@ import {
   IArtworkFolderRepository,
   IArtworkRepository,
   ITagRepository,
-  Tag
+  Tag,
 } from './domain';
 
 import {
@@ -21,8 +21,19 @@ import {
   TagRepository,
 } from './infrastructure';
 
-import { ArtworkFoldersController, ArtworksController, HealthController, TagsController, UploadController } from './presentation';
-import { ArtworkMicroserviceController } from './presentation/microservice';
+import {
+  ArtworkFoldersController,
+  ArtworksController,
+  HealthController,
+  TagsController,
+  UploadController,
+} from './presentation';
+import {
+  ArtworkFoldersMicroserviceController,
+  ArtworkMicroserviceController,
+  TagsMicroserviceController,
+  UploadMicroserviceController,
+} from './presentation/microservice';
 
 import {
   AddImagesToArtworkHandler,
@@ -118,7 +129,6 @@ export const Services = [
   GcsStorageService,
 ];
 
-
 export const Controllers = [
   HealthController,
   ArtworksController,
@@ -126,6 +136,9 @@ export const Controllers = [
   TagsController,
   UploadController,
   ArtworkMicroserviceController,
+  TagsMicroserviceController,
+  ArtworkFoldersMicroserviceController,
+  UploadMicroserviceController,
 ];
 
 @Module({
@@ -155,9 +168,7 @@ export const Controllers = [
     CqrsModule,
     SeederModule,
   ],
-  controllers: [
-    ...Controllers,
-  ],
+  controllers: [...Controllers],
   providers: [
     ...CommandHandlers,
     ...QueryHandlers,

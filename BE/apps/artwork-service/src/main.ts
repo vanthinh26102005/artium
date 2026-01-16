@@ -23,22 +23,30 @@ async function bootstrap() {
       transformOptions: {
         enableImplicitConversion: true,
       },
-    })
+    }),
   );
 
   const config = new DocumentBuilder()
     .setTitle('Artwork Service API')
-    .setDescription('API documentation for Artwork Service with standardized error handling')
+    .setDescription(
+      'API documentation for Artwork Service with standardized error handling',
+    )
     .setVersion('1.0')
     .addBearerAuth()
-    .addServer(`http://localhost:${process.env.PORT ?? 3003}`, 'Local Development')
+    .addServer(
+      `http://localhost:${process.env.PORT ?? 3003}`,
+      'Local Development',
+    )
     .build();
 
   const document = SwaggerModule.createDocument(app, config);
   SwaggerModule.setup('api', app, document);
 
   // Connect microservice (TCP transport for communication with API Gateway)
-  const microservicePort = parseInt(process.env.MICROSERVICE_PORT || '3102', 10);
+  const microservicePort = parseInt(
+    process.env.MICROSERVICE_PORT || '3102',
+    10,
+  );
   app.connectMicroservice<MicroserviceOptions>({
     transport: Transport.TCP,
     options: {
@@ -54,7 +62,9 @@ async function bootstrap() {
 
   logger.log(`🚀 Artwork Service (HTTP) running on: http://localhost:${port}`);
   logger.log(`📝 Swagger UI: http://localhost:${port}/api`);
-  logger.log(`🔌 Artwork Service (Microservice) running on: TCP localhost:${microservicePort}`);
+  logger.log(
+    `🔌 Artwork Service (Microservice) running on: TCP localhost:${microservicePort}`,
+  );
   logger.log(`🛡️ Global exception filter and validation enabled`);
 }
 

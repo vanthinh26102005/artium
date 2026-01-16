@@ -6,9 +6,7 @@ import { IPaymentTransactionRepository } from '../../../../domain/interfaces';
 import { TransactionStatus } from '@app/common';
 
 @CommandHandler(CreatePaymentCommand)
-export class CreatePaymentHandler
-  implements ICommandHandler<CreatePaymentCommand>
-{
+export class CreatePaymentHandler implements ICommandHandler<CreatePaymentCommand> {
   private readonly logger = new Logger(CreatePaymentHandler.name);
 
   constructor(
@@ -49,9 +47,7 @@ export class CreatePaymentHandler
       description: data.description,
     });
 
-    this.logger.log(
-      `Payment transaction created: ${transaction.id}`,
-    );
+    this.logger.log(`Payment transaction created: ${transaction.id}`);
 
     return transaction;
   }

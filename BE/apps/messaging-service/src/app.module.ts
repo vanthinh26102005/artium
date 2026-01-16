@@ -1,4 +1,3 @@
-
 import { HttpModule } from '@nestjs/axios';
 import { Module } from '@nestjs/common';
 import { ConfigModule, ConfigService } from '@nestjs/config';
@@ -55,26 +54,29 @@ export const QueryHandlers = [
         username: configService.get<string>('DB_USER'),
         password: configService.get<string>('DB_PASS'),
         database: configService.get<string>('DB_NAME'),
-        entities: [Conversation, Message, ConversationParticipant, ReadReceipt, OutboxEntity],
+        entities: [
+          Conversation,
+          Message,
+          ConversationParticipant,
+          ReadReceipt,
+          OutboxEntity,
+        ],
         synchronize: true,
       }),
     }),
-    TypeOrmModule.forFeature([Conversation, Message, ConversationParticipant, ReadReceipt]),
+    TypeOrmModule.forFeature([
+      Conversation,
+      Message,
+      ConversationParticipant,
+      ReadReceipt,
+    ]),
     CqrsModule,
     HttpModule,
     MulterModule.register({
       dest: './uploads',
     }),
   ],
-  controllers: [
-    ConversationsController,
-    MessagesController,
-    UploadController,
-  ],
-  providers: [
-    MessagingGateway,
-    ...CommandHandlers,
-    ...QueryHandlers,
-  ],
+  controllers: [ConversationsController, MessagesController, UploadController],
+  providers: [MessagingGateway, ...CommandHandlers, ...QueryHandlers],
 })
-export class MessagingModule { }
+export class MessagingModule {}

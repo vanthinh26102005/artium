@@ -12,7 +12,7 @@ import { ArtworkLike } from '../../domain/entities/artwork-like.entity';
 export async function runArtworkSeeds(
   dataSource: DataSource,
   userIds: string[],
-  sellerIds: string[]
+  sellerIds: string[],
 ): Promise<void> {
   const seeder = new ArtworkSeeder();
   await seeder.run(dataSource, userIds, sellerIds);
@@ -20,7 +20,9 @@ export async function runArtworkSeeds(
 
 // Main execution when run directly
 async function main() {
-  console.log('⚠️  WARNING: Running artwork seeder requires existing users from identity service!\n');
+  console.log(
+    '⚠️  WARNING: Running artwork seeder requires existing users from identity service!\n',
+  );
   console.log('🔧 Initializing Artwork Service Database Connection...\n');
 
   const dataSource = new DataSource({
@@ -30,7 +32,15 @@ async function main() {
     username: process.env.DB_USER || 'artwork_user',
     password: process.env.DB_PASS || '1',
     database: process.env.DB_NAME || 'artwork_db',
-    entities: [Artwork, ArtworkFolder, Tag, ArtworkTag, ArtworkComment, ArtworkCommentLike, ArtworkLike],
+    entities: [
+      Artwork,
+      ArtworkFolder,
+      Tag,
+      ArtworkTag,
+      ArtworkComment,
+      ArtworkCommentLike,
+      ArtworkLike,
+    ],
     synchronize: true, // Auto-create tables for seeding
     logging: false,
   });
@@ -47,7 +57,9 @@ async function main() {
     const mockUserIds = Array.from({ length: 60 }, () => uuidv4());
     const mockSellerIds = Array.from({ length: 31 }, () => uuidv4());
 
-    console.log('⚠️  Using mock IDs (valid UUIDs). For real data integration, use "npm run seed" instead!\n');
+    console.log(
+      '⚠️  Using mock IDs (valid UUIDs). For real data integration, use "npm run seed" instead!\n',
+    );
 
     await runArtworkSeeds(dataSource, mockUserIds, mockSellerIds);
 

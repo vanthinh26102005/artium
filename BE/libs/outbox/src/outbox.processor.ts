@@ -13,7 +13,7 @@ export class OutboxProcessor {
     @InjectRepository(OutboxEntity)
     private readonly outboxRepository: Repository<OutboxEntity>,
     private readonly amqpConnection: AmqpConnection,
-  ) { }
+  ) {}
 
   @Cron(CronExpression.EVERY_5_SECONDS)
   async handleCron() {
@@ -33,12 +33,14 @@ export class OutboxProcessor {
     for (const message of messages) {
       try {
         if (!message.exchange || !message.routingKey) {
-          throw new Error('Exchange or routingKey is missing in Outbox message');
+          throw new Error(
+            'Exchange or routingKey is missing in Outbox message',
+          );
         }
 
         this.logger.debug(
           `Publishing event=${message.eventType} aggregate=${message.aggregateType} id=${message.aggregateId} ` +
-          `(exchange=${message.exchange}, routingKey=${message.routingKey})`,
+            `(exchange=${message.exchange}, routingKey=${message.routingKey})`,
         );
 
         await this.amqpConnection.publish(
@@ -52,7 +54,9 @@ export class OutboxProcessor {
         message.lastError = null;
         await this.outboxRepository.save(message);
 
-        this.logger.log(`Published event=${message.eventType} id=${message.id}`);
+        this.logger.log(
+          `Published event=${message.eventType} id=${message.id}`,
+        );
       } catch (error: any) {
         message.attempts += 1;
         message.lastError = error?.message ?? 'Unknown error';

@@ -1,18 +1,24 @@
 import { ArtworkImageInput } from '@app/common';
 import {
-  BadRequestException,
   Body,
   Controller,
-  Logger,
+  Inject,
   Post,
   UploadedFile,
   UploadedFiles,
   UseInterceptors,
 } from '@nestjs/common';
+import { ClientProxy } from '@nestjs/microservices';
 import { FileInterceptor, FilesInterceptor } from '@nestjs/platform-express';
-import { ApiBody, ApiConsumes, ApiOperation, ApiResponse, ApiTags } from '@nestjs/swagger';
-import { GcsStorageService } from 'apps/artwork-service/src/domain';
-import { v4 as uuidv4 } from 'uuid';
+import {
+  ApiBody,
+  ApiConsumes,
+  ApiOperation,
+  ApiResponse,
+  ApiTags,
+} from '@nestjs/swagger';
+import { MICROSERVICES } from 'apps/api-gateway/src/config';
+import { firstValueFrom } from 'rxjs';
 
 class UploadArtworkImageDto {
   sellerId: string;
@@ -26,13 +32,12 @@ class UploadAvatarDto {
   userId: string;
 }
 
-@ApiTags('upload')
-@Controller('upload')
+@ApiTags('Artwork')
+@Controller('artwork/uploads')
 export class UploadController {
-  private readonly logger = new Logger(UploadController.name);
-
   constructor(
-    private readonly gcsStorage: GcsStorageService,
+    @Inject(MICROSERVICES.ARTWORK_SERVICE)
+    private readonly artworkClient: ClientProxy,
   ) {}
 
   @Post('artwork-image')
@@ -40,7 +45,8 @@ export class UploadController {
   @ApiConsumes('multipart/form-data')
   @ApiOperation({
     summary: 'Upload artwork image',
-    description: 'Uploads an artwork image to Google Cloud Storage with optimization',
+    description:
+      'Uploads an artwork image to Google Cloud Storage with optimization',
   })
   @ApiBody({
     schema: {
@@ -96,51 +102,9 @@ export class UploadController {
     @UploadedFile() file: Express.Multer.File,
     @Body() dto: UploadArtworkImageDto,
   ): Promise<ArtworkImageInput> {
-    const requestId = uuidv4();
-    this.logger.log(`[${requestId}] Uploading artwork image`, {
-      sellerId: dto.sellerId,
-      artworkId: dto.artworkId,
-    });
-
-    if (!file) {
-      throw new BadRequestException('No file provided');
-    }
-
-    if (!dto.sellerId || !dto.artworkId) {
-      throw new BadRequestException('sellerId and artworkId are required');
-    }
-
-    try {
-      const uploadResult = await this.gcsStorage.uploadFile(file, {
-        folder: `artworks/${dto.sellerId}/${dto.artworkId}`,
-        fileName: `${uuidv4()}.webp`,
-        makePublic: true,
-        metadata: {
-          sellerId: dto.sellerId,
-          artworkId: dto.artworkId,
-          uploadedBy: 'artwork-service',
-        },
-      });
-
-      const result: ArtworkImageInput = {
-        publicId: uploadResult.publicId,
-        url: uploadResult.url,
-        secureUrl: uploadResult.secureUrl,
-        bucket: uploadResult.bucket,
-        altText: dto.altText,
-        order: dto.order,
-        isPrimary: dto.isPrimary,
-      };
-
-      this.logger.log(`[${requestId}] Artwork image uploaded successfully`, {
-        path: uploadResult.path,
-      });
-
-      return result;
-    } catch (error) {
-      this.logger.error(`[${requestId}] Failed to upload artwork image`, error);
-      throw error;
-    }
+    return firstValueFrom(
+      this.artworkClient.send({ cmd: 'upload_artwork_image' }, { file, dto }),
+    );
   }
 
   @Post('artwork-images')
@@ -148,7 +112,8 @@ export class UploadController {
   @ApiConsumes('multipart/form-data')
   @ApiOperation({
     summary: 'Upload multiple artwork images',
-    description: 'Uploads multiple artwork images to Google Cloud Storage with optimization',
+    description:
+      'Uploads multiple artwork images to Google Cloud Storage with optimization',
   })
   @ApiBody({
     schema: {
@@ -198,51 +163,9 @@ export class UploadController {
     @UploadedFiles() files: Express.Multer.File[],
     @Body() dto: UploadArtworkImageDto,
   ): Promise<ArtworkImageInput[]> {
-    const requestId = uuidv4();
-    this.logger.log(`[${requestId}] Uploading ${files?.length || 0} artwork images`, {
-      sellerId: dto.sellerId,
-      artworkId: dto.artworkId,
-    });
-
-    if (!files || files.length === 0) {
-      throw new BadRequestException('No files provided');
-    }
-
-    if (!dto.sellerId || !dto.artworkId) {
-      throw new BadRequestException('sellerId and artworkId are required');
-    }
-
-    try {
-      const results = await Promise.all(
-        files.map(async (file, index) => {
-          const uploadResult = await this.gcsStorage.uploadFile(file, {
-            folder: `artworks/${dto.sellerId}/${dto.artworkId}`,
-            fileName: `${uuidv4()}.webp`,
-            makePublic: true,
-            metadata: {
-              sellerId: dto.sellerId,
-              artworkId: dto.artworkId,
-              uploadedBy: 'artwork-service',
-            },
-          });
-
-          return {
-            publicId: uploadResult.publicId,
-            url: uploadResult.url,
-            secureUrl: uploadResult.secureUrl,
-            bucket: uploadResult.bucket,
-            order: index,
-            isPrimary: index === 0,
-          };
-        })
-      );
-
-      this.logger.log(`[${requestId}] ${results.length} artwork images uploaded successfully`);
-      return results;
-    } catch (error) {
-      this.logger.error(`[${requestId}] Failed to upload artwork images`, error);
-      throw error;
-    }
+    return firstValueFrom(
+      this.artworkClient.send({ cmd: 'upload_artwork_images' }, { files, dto }),
+    );
   }
 
   @Post('avatar')
@@ -250,7 +173,8 @@ export class UploadController {
   @ApiConsumes('multipart/form-data')
   @ApiOperation({
     summary: 'Upload user avatar',
-    description: 'Uploads a user avatar image to Google Cloud Storage with optimization',
+    description:
+      'Uploads a user avatar image to Google Cloud Storage with optimization',
   })
   @ApiBody({
     schema: {
@@ -284,40 +208,8 @@ export class UploadController {
     @UploadedFile() file: Express.Multer.File,
     @Body() dto: UploadAvatarDto,
   ): Promise<{ url: string; secureUrl: string }> {
-    const requestId = uuidv4();
-    this.logger.log(`[${requestId}] Uploading avatar for user: ${dto.userId}`);
-
-    if (!file) {
-      throw new BadRequestException('No file provided');
-    }
-
-    if (!dto.userId) {
-      throw new BadRequestException('userId is required');
-    }
-
-    try {
-      const uploadResult = await this.gcsStorage.uploadFile(file, {
-        folder: `avatars`,
-        fileName: `${dto.userId}.webp`,
-        makePublic: true,
-        metadata: {
-          userId: dto.userId,
-          type: 'avatar',
-          uploadedBy: 'artwork-service',
-        },
-      });
-
-      this.logger.log(`[${requestId}] Avatar uploaded successfully`, {
-        path: uploadResult.path,
-      });
-
-      return {
-        url: uploadResult.url,
-        secureUrl: uploadResult.secureUrl,
-      };
-    } catch (error) {
-      this.logger.error(`[${requestId}] Failed to upload avatar`, error);
-      throw error;
-    }
+    return firstValueFrom(
+      this.artworkClient.send({ cmd: 'upload_avatar' }, { file, dto }),
+    );
   }
 }

@@ -3,13 +3,15 @@ import { CommandHandler, ICommandHandler } from '@nestjs/cqrs';
 import { ITransactionService } from '@app/common';
 import {
   INotificationHistoryRepository,
-  NotificationHistory
+  NotificationHistory,
 } from '../../../domain';
 import { CreateNotificationHistoryCommand } from '../CreateNotificationHistory.command';
 
 @CommandHandler(CreateNotificationHistoryCommand)
-export class CreateNotificationHistoryHandler
-  implements ICommandHandler<CreateNotificationHistoryCommand, NotificationHistory> {
+export class CreateNotificationHistoryHandler implements ICommandHandler<
+  CreateNotificationHistoryCommand,
+  NotificationHistory
+> {
   private readonly logger = new Logger(CreateNotificationHistoryHandler.name);
 
   constructor(
@@ -17,9 +19,11 @@ export class CreateNotificationHistoryHandler
     private readonly notificationHistoryRepository: INotificationHistoryRepository,
     @Inject(ITransactionService)
     private readonly transactionService: ITransactionService,
-  ) { }
+  ) {}
 
-  async execute(command: CreateNotificationHistoryCommand): Promise<NotificationHistory> {
+  async execute(
+    command: CreateNotificationHistoryCommand,
+  ): Promise<NotificationHistory> {
     this.logger.log(
       `Bắt đầu thực thi CreateNotificationHistoryCommand cho trigger event: ${command.payload.triggerEvent}`,
     );

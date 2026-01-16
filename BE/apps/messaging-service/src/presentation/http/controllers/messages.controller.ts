@@ -1,6 +1,22 @@
-import { Controller, Get, Post, Put, Delete, Body, Param, Query } from '@nestjs/common';
+import {
+  Controller,
+  Get,
+  Post,
+  Put,
+  Delete,
+  Body,
+  Param,
+  Query,
+} from '@nestjs/common';
 import { CommandBus, QueryBus } from '@nestjs/cqrs';
-import { ApiOperation, ApiParam, ApiQuery, ApiResponse, ApiTags, ApiBody } from '@nestjs/swagger';
+import {
+  ApiOperation,
+  ApiParam,
+  ApiQuery,
+  ApiResponse,
+  ApiTags,
+  ApiBody,
+} from '@nestjs/swagger';
 import { PostMessageCommand } from '../../../application/commands/PostMessage.command';
 import { UpdateMessageCommand } from '../../../application/commands/UpdateMessage.command';
 import { DeleteMessageCommand } from '../../../application/commands/DeleteMessage.command';
@@ -27,7 +43,11 @@ export class MessagesController {
   @ApiOperation({ summary: 'Get message by ID' })
   @ApiParam({ name: 'messageId', type: 'string', description: 'Message ID' })
   @ApiQuery({ name: 'userId', type: 'string', description: 'User ID' })
-  @ApiResponse({ status: 200, description: 'Message retrieved successfully', type: Message })
+  @ApiResponse({
+    status: 200,
+    description: 'Message retrieved successfully',
+    type: Message,
+  })
   @ApiResponse({ status: 404, description: 'Message not found' })
   async getMessageById(
     @Param('messageId') messageId: string,
@@ -39,7 +59,11 @@ export class MessagesController {
   @Post()
   @ApiOperation({ summary: 'Post a new message' })
   @ApiBody({ type: SendMessageDto })
-  @ApiResponse({ status: 201, description: 'Message posted successfully', type: Message })
+  @ApiResponse({
+    status: 201,
+    description: 'Message posted successfully',
+    type: Message,
+  })
   @ApiResponse({ status: 400, description: 'Invalid input data' })
   async postMessage(@Body() body: SendMessageDto): Promise<Message> {
     return this.commandBus.execute(
@@ -56,7 +80,11 @@ export class MessagesController {
   @ApiOperation({ summary: 'Update message content' })
   @ApiParam({ name: 'messageId', type: 'string', description: 'Message ID' })
   @ApiBody({ type: UpdateMessageDto })
-  @ApiResponse({ status: 200, description: 'Message updated successfully', type: Message })
+  @ApiResponse({
+    status: 200,
+    description: 'Message updated successfully',
+    type: Message,
+  })
   @ApiResponse({ status: 404, description: 'Message not found' })
   async updateMessage(
     @Param('messageId') messageId: string,
@@ -85,9 +113,15 @@ export class MessagesController {
   @Post('read')
   @ApiOperation({ summary: 'Mark message as read' })
   @ApiBody({ type: MarkMessageReadDto })
-  @ApiResponse({ status: 200, description: 'Message marked as read successfully', type: ReadReceipt })
+  @ApiResponse({
+    status: 200,
+    description: 'Message marked as read successfully',
+    type: ReadReceipt,
+  })
   @ApiResponse({ status: 404, description: 'Message not found' })
-  async markMessageAsRead(@Body() body: MarkMessageReadDto): Promise<ReadReceipt> {
+  async markMessageAsRead(
+    @Body() body: MarkMessageReadDto,
+  ): Promise<ReadReceipt> {
     return this.commandBus.execute(
       new MarkMessageAsReadCommand(body.messageId, body.userId),
     );

@@ -1,14 +1,17 @@
 import { CommandHandler, ICommandHandler } from '@nestjs/cqrs';
-import { Inject, Logger, NotFoundException, BadRequestException } from '@nestjs/common';
+import {
+  Inject,
+  Logger,
+  NotFoundException,
+  BadRequestException,
+} from '@nestjs/common';
 import { CancelInvoiceCommand } from '../CancelInvoice.command';
 import { Invoice } from '../../../../domain/entities';
 import { IInvoiceRepository } from '../../../../domain/interfaces';
 import { InvoiceStatus } from '@app/common';
 
 @CommandHandler(CancelInvoiceCommand)
-export class CancelInvoiceHandler
-  implements ICommandHandler<CancelInvoiceCommand>
-{
+export class CancelInvoiceHandler implements ICommandHandler<CancelInvoiceCommand> {
   private readonly logger = new Logger(CancelInvoiceHandler.name);
 
   constructor(

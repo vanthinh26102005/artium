@@ -9,16 +9,21 @@ export class ReorderFoldersHandler implements ICommandHandler<ReorderFoldersComm
   private readonly logger = new Logger(ReorderFoldersHandler.name);
 
   constructor(
-    @Inject(IArtworkFolderRepository) private readonly folderRepo: IArtworkFolderRepository,
+    @Inject(IArtworkFolderRepository)
+    private readonly folderRepo: IArtworkFolderRepository,
   ) {}
 
   async execute(command: ReorderFoldersCommand) {
     const reqId = `reorderFolders:${Date.now()}`;
-    this.logger.log(`[${reqId}] reordering ${command.folderIds.length} folders for seller ${command.sellerId}`);
+    this.logger.log(
+      `[${reqId}] reordering ${command.folderIds.length} folders for seller ${command.sellerId}`,
+    );
 
     try {
       if (!command.folderIds || command.folderIds.length === 0) {
-        throw new BadRequestException('At least one folder ID must be provided');
+        throw new BadRequestException(
+          'At least one folder ID must be provided',
+        );
       }
 
       const folders = await this.folderRepo.find({
@@ -29,15 +34,17 @@ export class ReorderFoldersHandler implements ICommandHandler<ReorderFoldersComm
       });
 
       if (folders.length !== command.folderIds.length) {
-        const foundIds = folders.map(f => f.id);
-        const missingIds = command.folderIds.filter(id => !foundIds.includes(id));
+        const foundIds = folders.map((f) => f.id);
+        const missingIds = command.folderIds.filter(
+          (id) => !foundIds.includes(id),
+        );
         throw new BadRequestException(
-          `Some folders not found or do not belong to seller: ${missingIds.join(', ')}`
+          `Some folders not found or do not belong to seller: ${missingIds.join(', ')}`,
         );
       }
 
       const updatePromises = command.folderIds.map((folderId, index) =>
-        this.folderRepo.update(folderId, { position: index })
+        this.folderRepo.update(folderId, { position: index }),
       );
 
       await Promise.all(updatePromises);
@@ -49,7 +56,9 @@ export class ReorderFoldersHandler implements ICommandHandler<ReorderFoldersComm
         orderBy: { position: SortDirection.ASC },
       });
 
-      this.logger.log(`[${reqId}] successfully reordered ${updatedFolders.length} folders`);
+      this.logger.log(
+        `[${reqId}] successfully reordered ${updatedFolders.length} folders`,
+      );
 
       return {
         success: true,

@@ -1,6 +1,7 @@
 import { Module } from '@nestjs/common';
 import { ConfigModule } from '@nestjs/config';
 import { ClientsModule } from '@nestjs/microservices';
+import { AuthLibModule } from '@app/auth';
 import {
   MICROSERVICES,
   getMicroserviceConfig,
@@ -10,9 +11,9 @@ import { ArtworkController } from './presentation/http/controllers/artwork/artwo
 import { SellerProfilesController } from './presentation/http/controllers/identity/seller-profiles.controller';
 import { UserController } from './presentation/http/controllers/identity/users.controller';
 import { MessagingController } from './presentation/http/controllers/messaging.controller';
-import { NotificationsController } from './presentation/http/controllers/notifications.controller';
+import { NotificationsController } from './presentation/http/controllers/notification/notifications.controller';
 import { OrdersController } from './presentation/http/controllers/orders.controller';
-import { PaymentsController } from './presentation/http/controllers/payments.controller';
+import { PaymentsController } from './presentation/http/controllers/payment/payments.controller';
 
 @Module({
   imports: [
@@ -20,6 +21,7 @@ import { PaymentsController } from './presentation/http/controllers/payments.con
       isGlobal: true,
       envFilePath: '.env',
     }),
+    AuthLibModule,
     ClientsModule.register([
       {
         name: MICROSERVICES.IDENTITY_SERVICE,
@@ -53,7 +55,7 @@ import { PaymentsController } from './presentation/http/controllers/payments.con
 
     ArtworkController,
     ArtworkFoldersController,
-    
+
     PaymentsController,
     OrdersController,
     MessagingController,

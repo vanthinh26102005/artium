@@ -1,16 +1,28 @@
-import { BadRequestException, Inject, Logger, UnauthorizedException } from '@nestjs/common';
+import {
+  BadRequestException,
+  Inject,
+  Logger,
+  UnauthorizedException,
+} from '@nestjs/common';
 import { ConfigService } from '@nestjs/config';
 import { CommandHandler, ICommandHandler } from '@nestjs/cqrs';
 import { OAuth2Client } from 'google-auth-library';
 import * as crypto from 'node:crypto';
 import { LoginByGoogleCommand } from '../LoginByGoogle.command';
-import { IUserRepository, LoginResponse, TokenService } from 'apps/identity-service/src/domain';
+import {
+  IUserRepository,
+  LoginResponse,
+  TokenService,
+} from 'apps/identity-service/src/domain';
 import { UserRole } from '@app/common';
 
 export const GOOGLE_OAUTH2_CLIENT = 'GOOGLE_OAUTH2_CLIENT';
 
 @CommandHandler(LoginByGoogleCommand)
-export class LoginByGoogleHandler implements ICommandHandler<LoginByGoogleCommand, LoginResponse> {
+export class LoginByGoogleHandler implements ICommandHandler<
+  LoginByGoogleCommand,
+  LoginResponse
+> {
   private readonly logger = new Logger(LoginByGoogleHandler.name);
 
   constructor(
@@ -18,7 +30,7 @@ export class LoginByGoogleHandler implements ICommandHandler<LoginByGoogleComman
     @Inject(IUserRepository) private readonly userRepository: IUserRepository,
     private readonly configService: ConfigService,
     private readonly tokenService: TokenService,
-  ) { }
+  ) {}
 
   async execute(command: LoginByGoogleCommand): Promise<LoginResponse> {
     const { idToken } = command.input;
@@ -30,12 +42,20 @@ export class LoginByGoogleHandler implements ICommandHandler<LoginByGoogleComman
 
     const payload = ticket.getPayload();
     if (!payload || !payload.email) {
-      throw new UnauthorizedException('Invalid Google token or email not provided.');
+      throw new UnauthorizedException(
+        'Invalid Google token or email not provided.',
+      );
     }
 
-    const { email, name: fullName, picture: avatarUrl, sub: googleId } = payload;
+    const {
+      email,
+      name: fullName,
+      picture: avatarUrl,
+      sub: googleId,
+    } = payload;
 
-    if (!email) throw new BadRequestException('Email là bắt buộc cho Google login.');
+    if (!email)
+      throw new BadRequestException('Email là bắt buộc cho Google login.');
 
     let user = await this.userRepository.findByEmail(email);
 
@@ -47,14 +67,22 @@ export class LoginByGoogleHandler implements ICommandHandler<LoginByGoogleComman
       };
 
       try {
-        const updatedUser = await this.userRepository.update(user.id, updateInput);
+        const updatedUser = await this.userRepository.update(
+          user.id,
+          updateInput,
+        );
         if (!updatedUser) {
-          this.logger.warn(`Failed to update user with ID ${user.id}: user not found.`);
+          this.logger.warn(
+            `Failed to update user with ID ${user.id}: user not found.`,
+          );
           throw new BadRequestException(`Cannot update user ${user.id}`);
         }
         this.logger.log(`Updated user ${user.id} with Google info.`);
       } catch (error) {
-        this.logger.error(`Error updating user ${user.id} with Google info`, error.stack);
+        this.logger.error(
+          `Error updating user ${user.id} with Google info`,
+          error.stack,
+        );
         throw new BadRequestException(`Failed to update user ${user.id}`);
       }
     } else {
@@ -80,9 +108,7 @@ export class LoginByGoogleHandler implements ICommandHandler<LoginByGoogleComman
           `Failed to create user with email ${email} via Google login`,
           error.stack,
         );
-        throw new BadRequestException(
-          `Cannot create user with email ${email}`,
-        );
+        throw new BadRequestException(`Cannot create user with email ${email}`);
       }
     }
 

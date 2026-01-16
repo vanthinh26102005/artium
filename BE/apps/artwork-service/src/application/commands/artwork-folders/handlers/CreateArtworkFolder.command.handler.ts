@@ -1,7 +1,15 @@
 import { CommandHandler, ICommandHandler } from '@nestjs/cqrs';
-import { Inject, Logger, BadRequestException, InternalServerErrorException } from '@nestjs/common';
+import {
+  Inject,
+  Logger,
+  BadRequestException,
+  InternalServerErrorException,
+} from '@nestjs/common';
 import { CreateArtworkFolderCommand } from '../CreateArtworkFolder.command';
-import { ArtworkFolder, IArtworkFolderRepository } from 'apps/artwork-service/src/domain';
+import {
+  ArtworkFolder,
+  IArtworkFolderRepository,
+} from 'apps/artwork-service/src/domain';
 
 @CommandHandler(CreateArtworkFolderCommand)
 export class CreateArtworkFolderHandler implements ICommandHandler<CreateArtworkFolderCommand> {
@@ -35,7 +43,9 @@ export class CreateArtworkFolderHandler implements ICommandHandler<CreateArtwork
       };
 
       const created = await this.repo.create(newFolder);
-      this.logger.log(`[${reqId}] successfully created folder`, { folderId: created.id });
+      this.logger.log(`[${reqId}] successfully created folder`, {
+        folderId: created.id,
+      });
       return created;
     } catch (err) {
       this.logger.error(`[${reqId}] failed to create folder`, err.stack || err);

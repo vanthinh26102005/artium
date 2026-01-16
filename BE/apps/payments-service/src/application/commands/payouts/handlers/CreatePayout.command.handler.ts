@@ -6,9 +6,7 @@ import { IPayoutRepository } from '../../../../domain/interfaces';
 import { PayoutStatus } from '@app/common';
 
 @CommandHandler(CreatePayoutCommand)
-export class CreatePayoutHandler
-  implements ICommandHandler<CreatePayoutCommand>
-{
+export class CreatePayoutHandler implements ICommandHandler<CreatePayoutCommand> {
   private readonly logger = new Logger(CreatePayoutHandler.name);
 
   constructor(
@@ -32,9 +30,7 @@ export class CreatePayoutHandler
     const netAmount = data.amount - transactionFee;
 
     if (netAmount <= 0) {
-      throw new BadRequestException(
-        'Net payout amount must be greater than 0',
-      );
+      throw new BadRequestException('Net payout amount must be greater than 0');
     }
 
     // Create payout

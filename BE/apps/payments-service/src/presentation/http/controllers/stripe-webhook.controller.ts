@@ -14,7 +14,11 @@ import {
 import { ConfigService } from '@nestjs/config';
 import { ApiExcludeEndpoint, ApiTags } from '@nestjs/swagger';
 import { Request } from 'express';
-import { PaymentFailedEvent, PaymentRefundedEvent, PaymentSucceededEvent } from '../../../domain/events';
+import {
+  PaymentFailedEvent,
+  PaymentRefundedEvent,
+  PaymentSucceededEvent,
+} from '../../../domain/events';
 import { IPaymentTransactionRepository } from '../../../domain/interfaces/payment-transaction.repository.interface';
 import { StripeService } from '../../../infrastructure/services/stripe.service';
 
@@ -31,9 +35,12 @@ export class StripeWebhookController {
     private readonly transactionRepo: IPaymentTransactionRepository,
     private readonly outboxService: OutboxService,
   ) {
-    this.webhookSecret = this.configService.get<string>('STRIPE_WEBHOOK_SECRET') || '';
+    this.webhookSecret =
+      this.configService.get<string>('STRIPE_WEBHOOK_SECRET') || '';
     if (!this.webhookSecret) {
-      this.logger.warn('STRIPE_WEBHOOK_SECRET is not configured. Webhook verification will fail.');
+      this.logger.warn(
+        'STRIPE_WEBHOOK_SECRET is not configured. Webhook verification will fail.',
+      );
     }
   }
 
@@ -65,7 +72,9 @@ export class StripeWebhookController {
         this.webhookSecret,
       );
 
-      this.logger.log(`Processing webhook event: ${event.type}, ID: ${event.id}`);
+      this.logger.log(
+        `Processing webhook event: ${event.type}, ID: ${event.id}`,
+      );
 
       switch (event.type) {
         case 'payment_intent.succeeded':
@@ -89,7 +98,9 @@ export class StripeWebhookController {
           break;
 
         case 'payment_method.attached':
-          this.logger.log(`Payment method attached: ${event.data.object['id']}`);
+          this.logger.log(
+            `Payment method attached: ${event.data.object['id']}`,
+          );
           break;
 
         default:
@@ -99,7 +110,9 @@ export class StripeWebhookController {
       return { received: true };
     } catch (error) {
       this.logger.error('Failed to process webhook', error.stack);
-      throw new BadRequestException(`Webhook processing failed: ${error.message}`);
+      throw new BadRequestException(
+        `Webhook processing failed: ${error.message}`,
+      );
     }
   }
 
@@ -107,9 +120,10 @@ export class StripeWebhookController {
     this.logger.log(`Payment intent succeeded: ${paymentIntent.id}`);
 
     try {
-      const transaction = await this.transactionRepo.findByStripePaymentIntentId(
-        paymentIntent.id,
-      );
+      const transaction =
+        await this.transactionRepo.findByStripePaymentIntentId(
+          paymentIntent.id,
+        );
 
       if (!transaction) {
         this.logger.warn(
@@ -147,7 +161,10 @@ export class StripeWebhookController {
 
       this.logger.log(`Transaction updated to SUCCEEDED: ${transaction.id}`);
     } catch (error) {
-      this.logger.error('Failed to handle payment_intent.succeeded', error.stack);
+      this.logger.error(
+        'Failed to handle payment_intent.succeeded',
+        error.stack,
+      );
     }
   }
 
@@ -155,9 +172,10 @@ export class StripeWebhookController {
     this.logger.log(`Payment intent failed: ${paymentIntent.id}`);
 
     try {
-      const transaction = await this.transactionRepo.findByStripePaymentIntentId(
-        paymentIntent.id,
-      );
+      const transaction =
+        await this.transactionRepo.findByStripePaymentIntentId(
+          paymentIntent.id,
+        );
 
       if (!transaction) {
         this.logger.warn(
@@ -168,7 +186,8 @@ export class StripeWebhookController {
 
       await this.transactionRepo.update(transaction.id, {
         status: TransactionStatus.FAILED,
-        failureReason: paymentIntent.last_payment_error?.message || 'Payment failed',
+        failureReason:
+          paymentIntent.last_payment_error?.message || 'Payment failed',
         failureCode: paymentIntent.last_payment_error?.code || null,
       });
 
@@ -193,7 +212,10 @@ export class StripeWebhookController {
 
       this.logger.log(`Transaction updated to FAILED: ${transaction.id}`);
     } catch (error) {
-      this.logger.error('Failed to handle payment_intent.payment_failed', error.stack);
+      this.logger.error(
+        'Failed to handle payment_intent.payment_failed',
+        error.stack,
+      );
     }
   }
 
@@ -201,9 +223,10 @@ export class StripeWebhookController {
     this.logger.log(`Payment intent canceled: ${paymentIntent.id}`);
 
     try {
-      const transaction = await this.transactionRepo.findByStripePaymentIntentId(
-        paymentIntent.id,
-      );
+      const transaction =
+        await this.transactionRepo.findByStripePaymentIntentId(
+          paymentIntent.id,
+        );
 
       if (!transaction) {
         this.logger.warn(
@@ -218,7 +241,10 @@ export class StripeWebhookController {
 
       this.logger.log(`Transaction updated to CANCELLED: ${transaction.id}`);
     } catch (error) {
-      this.logger.error('Failed to handle payment_intent.canceled', error.stack);
+      this.logger.error(
+        'Failed to handle payment_intent.canceled',
+        error.stack,
+      );
     }
   }
 
@@ -226,7 +252,9 @@ export class StripeWebhookController {
     this.logger.log(`Charge refunded: ${charge.id}`);
 
     try {
-      const transaction = await this.transactionRepo.findByStripeChargeId(charge.id);
+      const transaction = await this.transactionRepo.findByStripeChargeId(
+        charge.id,
+      );
 
       if (!transaction) {
         this.logger.warn(`Transaction not found for charge: ${charge.id}`);

@@ -7,11 +7,15 @@ import { IArtworkRepository } from 'apps/artwork-service/src/domain';
 export class MarkArtworkAsSoldHandler implements ICommandHandler<MarkArtworkAsSoldCommand> {
   private readonly logger = new Logger(MarkArtworkAsSoldHandler.name);
 
-  constructor(@Inject(IArtworkRepository) private readonly repo: IArtworkRepository) {}
+  constructor(
+    @Inject(IArtworkRepository) private readonly repo: IArtworkRepository,
+  ) {}
 
   async execute(command: MarkArtworkAsSoldCommand) {
     const reqId = `sold:${Date.now()}`;
-    this.logger.log(`[${reqId}] mark as sold id=${command.id} qty=${command.quantity}`);
+    this.logger.log(
+      `[${reqId}] mark as sold id=${command.id} qty=${command.quantity}`,
+    );
 
     try {
       const updated = await this.repo.markAsSold(command.id, command.quantity);

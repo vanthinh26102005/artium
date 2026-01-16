@@ -1,4 +1,9 @@
-import { Injectable, Logger, NotFoundException, ForbiddenException } from '@nestjs/common';
+import {
+  Injectable,
+  Logger,
+  NotFoundException,
+  ForbiddenException,
+} from '@nestjs/common';
 import { IQueryHandler, QueryHandler } from '@nestjs/cqrs';
 import { InjectRepository } from '@nestjs/typeorm';
 import { Repository } from 'typeorm';
@@ -11,13 +16,17 @@ export class GetConversationByIdQueryHandler implements IQueryHandler<GetConvers
   private readonly logger = new Logger(GetConversationByIdQueryHandler.name);
 
   constructor(
-    @InjectRepository(ConversationParticipant) private readonly participantRepository: Repository<ConversationParticipant>,
-    @InjectRepository(Conversation) private readonly conversationRepository: Repository<Conversation>,
+    @InjectRepository(ConversationParticipant)
+    private readonly participantRepository: Repository<ConversationParticipant>,
+    @InjectRepository(Conversation)
+    private readonly conversationRepository: Repository<Conversation>,
   ) {}
 
   async execute(query: GetConversationByIdQuery): Promise<Conversation> {
     const { conversationId, userId } = query;
-    this.logger.log(`Attempting to retrieve conversation ${conversationId} for user ${userId}`);
+    this.logger.log(
+      `Attempting to retrieve conversation ${conversationId} for user ${userId}`,
+    );
 
     try {
       // First check if user is a participant in the conversation
@@ -26,8 +35,12 @@ export class GetConversationByIdQueryHandler implements IQueryHandler<GetConvers
       });
 
       if (!participant) {
-        this.logger.warn(`User ${userId} is not a participant in conversation ${conversationId}`);
-        throw new ForbiddenException('User is not a participant in this conversation');
+        this.logger.warn(
+          `User ${userId} is not a participant in conversation ${conversationId}`,
+        );
+        throw new ForbiddenException(
+          'User is not a participant in this conversation',
+        );
       }
 
       // Get conversation with full details
@@ -41,11 +54,15 @@ export class GetConversationByIdQueryHandler implements IQueryHandler<GetConvers
         throw new NotFoundException('Conversation not found');
       }
 
-      this.logger.log(`Successfully retrieved conversation ${conversationId} for user ${userId}`);
+      this.logger.log(
+        `Successfully retrieved conversation ${conversationId} for user ${userId}`,
+      );
       return conversation;
-
     } catch (error) {
-      this.logger.error(`Failed to retrieve conversation ${conversationId} for user ${userId}`, error.stack);
+      this.logger.error(
+        `Failed to retrieve conversation ${conversationId} for user ${userId}`,
+        error.stack,
+      );
       throw error;
     }
   }

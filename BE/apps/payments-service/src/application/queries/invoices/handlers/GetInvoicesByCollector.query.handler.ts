@@ -5,9 +5,7 @@ import { Invoice } from '../../../../domain/entities';
 import { IInvoiceRepository } from '../../../../domain/interfaces';
 
 @QueryHandler(GetInvoicesByCollectorQuery)
-export class GetInvoicesByCollectorHandler
-  implements IQueryHandler<GetInvoicesByCollectorQuery>
-{
+export class GetInvoicesByCollectorHandler implements IQueryHandler<GetInvoicesByCollectorQuery> {
   private readonly logger = new Logger(GetInvoicesByCollectorHandler.name);
 
   constructor(

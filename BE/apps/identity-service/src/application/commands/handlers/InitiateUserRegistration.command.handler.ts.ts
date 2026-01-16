@@ -1,9 +1,5 @@
 import { OutboxService } from '@app/outbox/outbox.service';
-import {
-  Inject,
-  InternalServerErrorException,
-  Logger
-} from '@nestjs/common';
+import { Inject, InternalServerErrorException, Logger } from '@nestjs/common';
 import { CommandHandler, ICommandHandler } from '@nestjs/cqrs';
 import { OtpContext, OtpService } from 'apps/identity-service/src/domain';
 import { RegistrationService } from 'apps/identity-service/src/domain/services/registration.service';
@@ -13,8 +9,7 @@ import { ExchangeName, RoutingKey } from '@app/rabbitmq';
 import { InitiateUserRegistrationCommand } from '../InitiateUserRegistration.command.ts';
 
 @CommandHandler(InitiateUserRegistrationCommand)
-export class InitiateUserRegistrationHandler
-  implements ICommandHandler<InitiateUserRegistrationCommand> {
+export class InitiateUserRegistrationHandler implements ICommandHandler<InitiateUserRegistrationCommand> {
   private readonly logger = new Logger(InitiateUserRegistrationHandler.name);
 
   constructor(
@@ -23,7 +18,7 @@ export class InitiateUserRegistrationHandler
     @Inject(ITransactionService)
     private readonly transactionService: ITransactionService,
     private readonly outboxService: OutboxService,
-  ) { }
+  ) {}
 
   async execute(command: InitiateUserRegistrationCommand): Promise<void> {
     const { email, firstName, password } = command.input;
@@ -66,7 +61,9 @@ export class InitiateUserRegistrationHandler
         );
       });
 
-      this.logger.log(`Successfully initiated registration and queued OTP email for: ${email}`);
+      this.logger.log(
+        `Successfully initiated registration and queued OTP email for: ${email}`,
+      );
     } catch (error) {
       if (error.status !== 500) {
         this.logger.warn(

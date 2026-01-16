@@ -1,3 +1,11 @@
+import { JwtAuthGuard } from '@app/auth';
+import {
+  ArtworkObject,
+  CreateArtworkInput,
+  GetArtworksQueryDto,
+  UpdateArtworkInput,
+  UserPayload
+} from '@app/common';
 import {
   Body,
   Controller,
@@ -11,19 +19,12 @@ import {
   Put,
   Query,
   UseGuards,
+  Request
 } from '@nestjs/common';
 import { ClientProxy } from '@nestjs/microservices';
-import { ApiBearerAuth, ApiBody, ApiOperation, ApiParam, ApiQuery, ApiResponse, ApiTags, ApiNotFoundResponse } from '@nestjs/swagger';
+import { ApiBearerAuth, ApiBody, ApiNotFoundResponse, ApiOperation, ApiParam, ApiQuery, ApiResponse, ApiTags } from '@nestjs/swagger';
 import { firstValueFrom } from 'rxjs';
 import { MICROSERVICES } from '../../../../config';
-import { JwtAuthGuard } from '@app/auth';
-import {
-  CreateArtworkInput,
-  UpdateArtworkInput,
-  GetArtworksQueryDto,
-  ArtworkStatus,
-  ArtworkObject,
-} from '@app/common';
 
 @ApiTags('Artwork')
 @Controller('artwork')
@@ -132,9 +133,9 @@ export class ArtworkController {
     status: 400, 
     description: 'Invalid input data' 
   })
-  async createArtwork(@Body() data: CreateArtworkInput) {
+  async createArtwork(@Request() req: { user: UserPayload }, @Body() data: CreateArtworkInput) {
     return firstValueFrom(
-      this.artworkClient.send({ cmd: 'create_artwork' }, data)
+      this.artworkClient.send({ cmd: 'create_artwork' }, { ...data, user: req.user })
     );
   }
 
@@ -163,9 +164,9 @@ export class ArtworkController {
   @ApiNotFoundResponse({ 
     description: 'Artwork not found' 
   })
-  async updateArtwork(@Param('id') id: string, @Body() data: UpdateArtworkInput) {
+  async updateArtwork(@Param('id') id: string, @Request() req: { user: UserPayload }, @Body() data: UpdateArtworkInput) {
     return firstValueFrom(
-      this.artworkClient.send({ cmd: 'update_artwork' }, { id, ...data })
+      this.artworkClient.send({ cmd: 'update_artwork' }, { id, ...data, user: req.user })
     );
   }
 
@@ -195,9 +196,9 @@ export class ArtworkController {
   @ApiNotFoundResponse({ 
     description: 'Artwork not found' 
   })
-  async deleteArtwork(@Param('id') id: string) {
+  async deleteArtwork(@Param('id') id: string, @Request() req: { user: UserPayload }) {
     return firstValueFrom(
-      this.artworkClient.send({ cmd: 'delete_artwork' }, { id })
+      this.artworkClient.send({ cmd: 'delete_artwork' }, { id, user: req.user })
     );
   }
 }

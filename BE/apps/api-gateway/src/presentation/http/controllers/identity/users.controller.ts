@@ -32,10 +32,17 @@ import {
   Post,
   Put,
   Request,
-  UseGuards
+  UseGuards,
 } from '@nestjs/common';
 import { ClientProxy } from '@nestjs/microservices';
-import { ApiBearerAuth, ApiBody, ApiOperation, ApiParam, ApiResponse, ApiTags } from '@nestjs/swagger';
+import {
+  ApiBearerAuth,
+  ApiBody,
+  ApiOperation,
+  ApiParam,
+  ApiResponse,
+  ApiTags,
+} from '@nestjs/swagger';
 import { MICROSERVICES } from 'apps/api-gateway/src/config';
 import { firstValueFrom } from 'rxjs';
 
@@ -49,246 +56,256 @@ export class UserController {
 
   @Get('users/me')
   @ApiBearerAuth()
-  @ApiOperation({ 
+  @ApiOperation({
     summary: 'Get current user profile',
-    description: 'Retrieves the profile information of the currently authenticated user'
+    description:
+      'Retrieves the profile information of the currently authenticated user',
   })
-  @ApiResponse({ 
-    status: 200, 
+  @ApiResponse({
+    status: 200,
     description: 'User profile retrieved successfully',
-    type: UserPayload
+    type: UserPayload,
   })
   @UseGuards(JwtAuthGuard)
-  async getUserProfile(@Request() req: Express.Request & { user: GetUserProfileDto['user'] }) {
+  async getUserProfile(
+    @Request() req: Express.Request & { user: GetUserProfileDto['user'] },
+  ) {
     return firstValueFrom(
-      this.identityClient.send({ cmd: 'get_user_profile' }, { user: req.user })
+      this.identityClient.send({ cmd: 'get_user_profile' }, { user: req.user }),
     );
   }
 
   @Get('users/:userId')
-  @ApiOperation({ 
+  @ApiOperation({
     summary: 'Get user by ID',
-    description: 'Retrieves public profile information for a specific user'
+    description: 'Retrieves public profile information for a specific user',
   })
-  @ApiParam({ 
-    name: 'userId', 
+  @ApiParam({
+    name: 'userId',
     description: 'The unique identifier of the user',
-    type: 'string'
+    type: 'string',
   })
-  @ApiResponse({ 
-    status: 200, 
+  @ApiResponse({
+    status: 200,
     description: 'User retrieved successfully',
-    type: UserPayload 
+    type: UserPayload,
   })
-  @ApiResponse({ 
-    status: 404, 
-    description: 'User not found' 
+  @ApiResponse({
+    status: 404,
+    description: 'User not found',
   })
-  @ApiResponse({ 
-    status: 400, 
-    description: 'Invalid user ID format' 
+  @ApiResponse({
+    status: 400,
+    description: 'Invalid user ID format',
   })
   async getUserById(@Param('userId') userId: string) {
     return firstValueFrom(
-      this.identityClient.send({ cmd: 'get_user_by_id' }, { userId })
+      this.identityClient.send({ cmd: 'get_user_by_id' }, { userId }),
     );
   }
 
   @Post('auth/login')
   @HttpCode(HttpStatus.OK)
-  @ApiOperation({ 
+  @ApiOperation({
     summary: 'User login with email and password',
-    description: 'Authenticates a user using email and password credentials'
+    description: 'Authenticates a user using email and password credentials',
   })
-  @ApiBody({ 
+  @ApiBody({
     type: EmailLoginInput,
-    description: 'User login credentials'
+    description: 'User login credentials',
   })
   @ApiResponse({
     status: 200,
     description: 'Login successful - Returns user data and access tokens',
-    type: LoginResponse
+    type: LoginResponse,
   })
   @ApiResponse({
     status: 400,
-    description: 'Bad Request - Missing or invalid email/password format'
+    description: 'Bad Request - Missing or invalid email/password format',
   })
   @ApiResponse({
     status: 401,
-    description: 'Unauthorized - Invalid credentials provided'
+    description: 'Unauthorized - Invalid credentials provided',
   })
   @ApiResponse({
     status: 500,
-    description: 'Internal Server Error - Unexpected system error'
+    description: 'Internal Server Error - Unexpected system error',
   })
   async login(@Body() loginInput: LoginEmailDto) {
     return firstValueFrom(
-      this.identityClient.send({ cmd: 'login_email' }, loginInput)
+      this.identityClient.send({ cmd: 'login_email' }, loginInput),
     );
   }
 
   @Post('auth/google')
   @HttpCode(HttpStatus.OK)
-  @ApiOperation({ 
+  @ApiOperation({
     summary: 'User login with Google',
-    description: 'Authenticates a user using Google ID token from OAuth'
+    description: 'Authenticates a user using Google ID token from OAuth',
   })
-  @ApiBody({ 
+  @ApiBody({
     type: GoogleLoginInput,
-    description: 'Google authentication credentials'
+    description: 'Google authentication credentials',
   })
   @ApiResponse({
     status: 200,
     description: 'Login successful - Returns user data and access tokens',
-    type: LoginResponse
+    type: LoginResponse,
   })
   @ApiResponse({
     status: 400,
-    description: 'Bad Request - Missing or invalid Google ID token'
+    description: 'Bad Request - Missing or invalid Google ID token',
   })
   @ApiResponse({
     status: 401,
-    description: 'Unauthorized - Invalid or expired Google token'
+    description: 'Unauthorized - Invalid or expired Google token',
   })
   @ApiResponse({
     status: 500,
-    description: 'Internal Server Error - Unexpected system error'
+    description: 'Internal Server Error - Unexpected system error',
   })
   async loginWithGoogle(@Body() loginInput: LoginGoogleDto) {
     return firstValueFrom(
-      this.identityClient.send({ cmd: 'login_google' }, loginInput)
+      this.identityClient.send({ cmd: 'login_google' }, loginInput),
     );
   }
 
   @Post('auth/register/initiate')
-  @ApiOperation({ 
+  @ApiOperation({
     summary: 'Initiate user registration',
-    description: 'Starts user registration process by sending OTP verification code to email'
+    description:
+      'Starts user registration process by sending OTP verification code to email',
   })
-  @ApiBody({ 
+  @ApiBody({
     type: UserRegisterInput,
-    description: 'User registration information'
+    description: 'User registration information',
   })
   @ApiResponse({
     status: 201,
     description: 'Registration initiated successfully - OTP sent to email',
-    type: RequestOtpResponse
+    type: RequestOtpResponse,
   })
   @ApiResponse({
     status: 400,
-    description: 'Bad Request - Invalid email format or password requirements not met'
+    description:
+      'Bad Request - Invalid email format or password requirements not met',
   })
   @ApiResponse({
     status: 409,
-    description: 'Conflict - Email already registered'
+    description: 'Conflict - Email already registered',
   })
   @ApiResponse({
     status: 500,
-    description: 'Internal Server Error - Unexpected system error'
+    description: 'Internal Server Error - Unexpected system error',
   })
   async initiateRegistration(@Body() input: RegisterInitiateDto) {
     return firstValueFrom(
-      this.identityClient.send({ cmd: 'register_initiate' }, input)
+      this.identityClient.send({ cmd: 'initiate_registeration' }, input),
     );
   }
 
   @Post('auth/register/complete')
-  @ApiOperation({ 
+  @ApiOperation({
     summary: 'Complete user registration',
-    description: 'Completes user registration by verifying OTP and creating user account'
+    description:
+      'Completes user registration by verifying OTP and creating user account',
   })
-  @ApiBody({ 
+  @ApiBody({
     type: CompleteUserRegisterInput,
-    description: 'Registration completion data with OTP'
+    description: 'Registration completion data with OTP',
   })
   @ApiResponse({
     status: 201,
-    description: 'Registration completed successfully - Returns user data and access tokens',
-    type: LoginResponse
+    description:
+      'Registration completed successfully - Returns user data and access tokens',
+    type: LoginResponse,
   })
   @ApiResponse({
     status: 400,
-    description: 'Bad Request - Invalid, expired, or incorrect OTP'
+    description: 'Bad Request - Invalid, expired, or incorrect OTP',
   })
   @ApiResponse({
     status: 500,
-    description: 'Internal Server Error - Unexpected system error'
+    description: 'Internal Server Error - Unexpected system error',
   })
   async completeRegistration(@Body() input: RegisterCompleteDto) {
     return firstValueFrom(
-      this.identityClient.send({ cmd: 'register_complete' }, input)
+      this.identityClient.send({ cmd: 'complete_registeration' }, input),
     );
   }
 
   @Post('auth/password/reset/request')
-  @ApiOperation({ 
+  @ApiOperation({
     summary: 'Request password reset',
-    description: 'Initiates password reset process by sending reset instructions to user email'
+    description:
+      'Initiates password reset process by sending reset instructions to user email',
   })
-  @ApiBody({ 
+  @ApiBody({
     type: RequestPasswordResetInput,
-    description: 'Password reset request information'
+    description: 'Password reset request information',
   })
-  @ApiResponse({ 
-    status: 200, 
+  @ApiResponse({
+    status: 200,
     description: 'Password reset request processed successfully',
-    type: RequestPasswordResetResponse 
+    type: RequestPasswordResetResponse,
   })
-  @ApiResponse({ 
-    status: 400, 
-    description: 'Invalid email format' 
+  @ApiResponse({
+    status: 400,
+    description: 'Invalid email format',
   })
   async requestPasswordReset(@Body() input: PasswordResetRequestDto) {
     return firstValueFrom(
-      this.identityClient.send({ cmd: 'password_reset_request' }, input)
+      this.identityClient.send({ cmd: 'request_password_reset' }, input),
     );
   }
 
   @Post('auth/password/reset/verify')
-  @ApiOperation({ 
+  @ApiOperation({
     summary: 'Verify password reset token',
-    description: 'Verifies the validity of a password reset token before setting new password'
+    description:
+      'Verifies the validity of a password reset token before setting new password',
   })
-  @ApiBody({ 
+  @ApiBody({
     type: VerifyPasswordResetInput,
-    description: 'Password reset verification information'
+    description: 'Password reset verification information',
   })
-  @ApiResponse({ 
-    status: 200, 
+  @ApiResponse({
+    status: 200,
     description: 'Password reset token verified successfully',
-    type: VerifyPasswordResetResponse 
+    type: VerifyPasswordResetResponse,
   })
-  @ApiResponse({ 
-    status: 400, 
-    description: 'Invalid or expired reset token' 
+  @ApiResponse({
+    status: 400,
+    description: 'Invalid or expired reset token',
   })
   async verifyPasswordReset(@Body() input: PasswordResetVerifyDto) {
     return firstValueFrom(
-      this.identityClient.send({ cmd: 'password_reset_verify' }, input)
+      this.identityClient.send({ cmd: 'verify_password_reset' }, input),
     );
   }
 
   @Put('auth/password/reset/confirm')
-  @ApiOperation({ 
+  @ApiOperation({
     summary: 'Confirm new password after reset',
-    description: 'Sets a new password after successful verification of the reset token'
+    description:
+      'Sets a new password after successful verification of the reset token',
   })
-  @ApiBody({ 
+  @ApiBody({
     type: ConfirmPasswordResetInput,
-    description: 'New password confirmation data'
+    description: 'New password confirmation data',
   })
-  @ApiResponse({ 
-    status: 200, 
+  @ApiResponse({
+    status: 200,
     description: 'Password reset completed successfully',
-    type: LoginResponse 
+    type: LoginResponse,
   })
-  @ApiResponse({ 
-    status: 400, 
-    description: 'Invalid token or password confirmation' 
+  @ApiResponse({
+    status: 400,
+    description: 'Invalid token or password confirmation',
   })
   async confirmPasswordReset(@Body() input: PasswordResetConfirmDto) {
     return firstValueFrom(
-      this.identityClient.send({ cmd: 'password_reset_confirm' }, input)
+      this.identityClient.send({ cmd: 'confirm_password_reset' }, input),
     );
   }
 }

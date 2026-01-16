@@ -29,14 +29,34 @@ import {
   UpdateProfileVisibilityHandler,
   UpdateSellerProfileHandler,
   UpdateVerificationStatusHandler,
-  VerifyPasswordResetHandler
+  VerifyPasswordResetHandler,
 } from './application';
 import { SeederModule } from './db/seeder.module';
 import { SeederService } from './db/seeder.service';
-import { IRefreshTokenRepository, ISellerProfileRepository, IUserRepository, OtpService, RefreshToken, RegistrationService, SellerProfile, SellerWebsite, TokenService, User } from './domain';
-import { RefreshTokenRepository, SellerProfileRepository, UserRepository } from './infrastructure';
-import { HealthController, SellerProfilesController, UsersController } from './presentation';
+import {
+  IRefreshTokenRepository,
+  ISellerProfileRepository,
+  IUserRepository,
+  OtpService,
+  RefreshToken,
+  RegistrationService,
+  SellerProfile,
+  SellerWebsite,
+  TokenService,
+  User,
+} from './domain';
+import {
+  RefreshTokenRepository,
+  SellerProfileRepository,
+  UserRepository,
+} from './infrastructure';
+import {
+  HealthController,
+  SellerProfilesController,
+  UsersController,
+} from './presentation';
 import { UsersMicroserviceController } from './presentation/microservice';
+import { SellerProfilesMicroserviceController } from './presentation/microservice/seller-profiles.microservice.controller';
 
 export const CommandHandlers = [
   InitiateUserRegistrationHandler,
@@ -67,9 +87,7 @@ export const QueryHandlers = [
   GetFeaturedSellerProfilesHandler,
 ];
 
-export const EventHandlers = [
-  StripeCustomerCreatedEventHandler,
-];
+export const EventHandlers = [StripeCustomerCreatedEventHandler];
 
 export const Repositories = [
   { provide: IUserRepository, useClass: UserRepository },
@@ -79,19 +97,18 @@ export const Repositories = [
 export const InfrastructureServices = [
   OtpService,
   TokenService,
-  RegistrationService
+  RegistrationService,
 ];
 export const Controllers = [
   UsersController,
   SellerProfilesController,
   HealthController,
-  UsersMicroserviceController
+  UsersMicroserviceController,
+  SellerProfilesMicroserviceController,
 ];
-export const Strategies = [
-
-];
+export const Strategies = [];
 export const Services = [
-    { provide: ITransactionService, useClass: TransactionService },
+  { provide: ITransactionService, useClass: TransactionService },
 ];
 
 @Module({
@@ -111,11 +128,23 @@ export const Services = [
         username: configService.get<string>('DB_USER'),
         password: configService.get<string>('DB_PASS'),
         database: configService.get<string>('DB_NAME'),
-        entities: [User, RefreshToken, SellerProfile, SellerWebsite, OutboxEntity],
+        entities: [
+          User,
+          RefreshToken,
+          SellerProfile,
+          SellerWebsite,
+          OutboxEntity,
+        ],
         synchronize: true,
       }),
     }),
-    TypeOrmModule.forFeature([User, RefreshToken, SellerProfile, SellerWebsite, OutboxEntity]),
+    TypeOrmModule.forFeature([
+      User,
+      RefreshToken,
+      SellerProfile,
+      SellerWebsite,
+      OutboxEntity,
+    ]),
 
     CacheModule.registerAsync({
       isGlobal: true,
@@ -126,7 +155,9 @@ export const Services = [
 
         const logger = new Logger('RedisCache');
 
-        logger.log(`[Redis] Configuring Redis cache with host: ${host}, port: ${port}`);
+        logger.log(
+          `[Redis] Configuring Redis cache with host: ${host}, port: ${port}`,
+        );
 
         try {
           const cacheConfig = {
@@ -137,7 +168,10 @@ export const Services = [
           logger.log(`[Redis] Redis cache configuration successfully prepared`);
           return cacheConfig;
         } catch (error) {
-          logger.error(`[Redis] Failed to configure Redis cache: ${error.message}`, error.stack);
+          logger.error(
+            `[Redis] Failed to configure Redis cache: ${error.message}`,
+            error.stack,
+          );
           throw error;
         }
       },
@@ -148,7 +182,9 @@ export const Services = [
       inject: [ConfigService],
       useFactory: (configService: ConfigService) => ({
         secret: configService.get<string>('JWT_SECRET'),
-        signOptions: { expiresIn: configService.get<string>('JWT_EXPIRES_IN', '1d') as any },
+        signOptions: {
+          expiresIn: configService.get<string>('JWT_EXPIRES_IN', '1d') as any,
+        },
       }),
     }),
 
@@ -158,9 +194,7 @@ export const Services = [
     CqrsModule,
     SeederModule,
   ],
-  controllers: [
-    ...Controllers,
-  ],
+  controllers: [...Controllers],
   providers: [
     ...CommandHandlers,
     ...QueryHandlers,

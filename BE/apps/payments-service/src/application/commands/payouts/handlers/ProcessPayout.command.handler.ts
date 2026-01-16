@@ -1,14 +1,17 @@
 import { CommandHandler, ICommandHandler } from '@nestjs/cqrs';
-import { Inject, Logger, NotFoundException, BadRequestException } from '@nestjs/common';
+import {
+  Inject,
+  Logger,
+  NotFoundException,
+  BadRequestException,
+} from '@nestjs/common';
 import { ProcessPayoutCommand } from '../ProcessPayout.command';
 import { Payout } from '../../../../domain/entities';
 import { IPayoutRepository } from '../../../../domain/interfaces';
 import { PayoutStatus } from '@app/common';
 
 @CommandHandler(ProcessPayoutCommand)
-export class ProcessPayoutHandler
-  implements ICommandHandler<ProcessPayoutCommand>
-{
+export class ProcessPayoutHandler implements ICommandHandler<ProcessPayoutCommand> {
   private readonly logger = new Logger(ProcessPayoutHandler.name);
 
   constructor(

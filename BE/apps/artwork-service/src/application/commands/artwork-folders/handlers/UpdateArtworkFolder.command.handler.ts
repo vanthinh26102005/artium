@@ -7,7 +7,10 @@ import {
   InternalServerErrorException,
 } from '@nestjs/common';
 import { UpdateArtworkFolderCommand } from '../UpdateArtworkFolder.command';
-import { ArtworkFolder, IArtworkFolderRepository } from 'apps/artwork-service/src/domain';
+import {
+  ArtworkFolder,
+  IArtworkFolderRepository,
+} from 'apps/artwork-service/src/domain';
 
 @CommandHandler(UpdateArtworkFolderCommand)
 export class UpdateArtworkFolderHandler implements ICommandHandler<UpdateArtworkFolderCommand> {
@@ -48,16 +51,27 @@ export class UpdateArtworkFolderHandler implements ICommandHandler<UpdateArtwork
 
       if (!updated) {
         this.logger.error(`[${reqId}] Update returned null for id=${id}`);
-        throw new InternalServerErrorException('Failed to update artwork folder.');
+        throw new InternalServerErrorException(
+          'Failed to update artwork folder.',
+        );
       }
 
       this.logger.log(`[${reqId}] Successfully updated folder id=${id}`);
       return updated;
     } catch (err) {
-      this.logger.error(`[${reqId}] Failed to update folder id=${id}`, err.stack || err);
+      this.logger.error(
+        `[${reqId}] Failed to update folder id=${id}`,
+        err.stack || err,
+      );
 
-      if (err instanceof NotFoundException || err instanceof BadRequestException) throw err;
-      throw new InternalServerErrorException('Unexpected error while updating artwork folder.');
+      if (
+        err instanceof NotFoundException ||
+        err instanceof BadRequestException
+      )
+        throw err;
+      throw new InternalServerErrorException(
+        'Unexpected error while updating artwork folder.',
+      );
     }
   }
 }

@@ -5,9 +5,7 @@ import { PaymentMethod } from '../../../../domain/entities';
 import { IPaymentMethodRepository } from '../../../../domain/interfaces';
 
 @CommandHandler(SavePaymentMethodCommand)
-export class SavePaymentMethodHandler
-  implements ICommandHandler<SavePaymentMethodCommand>
-{
+export class SavePaymentMethodHandler implements ICommandHandler<SavePaymentMethodCommand> {
   private readonly logger = new Logger(SavePaymentMethodHandler.name);
 
   constructor(
@@ -27,10 +25,9 @@ export class SavePaymentMethodHandler
         data.userId,
       );
       if (existingDefault) {
-        await this.paymentMethodRepo.update(
-          existingDefault.id,
-          { isDefault: false },
-        );
+        await this.paymentMethodRepo.update(existingDefault.id, {
+          isDefault: false,
+        });
       }
     }
 
@@ -52,9 +49,7 @@ export class SavePaymentMethodHandler
       isActive: true,
     });
 
-    this.logger.log(
-      `Payment method saved successfully: ${paymentMethod.id}`,
-    );
+    this.logger.log(`Payment method saved successfully: ${paymentMethod.id}`);
 
     return paymentMethod;
   }

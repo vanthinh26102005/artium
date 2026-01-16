@@ -8,5 +8,5 @@ export interface CompleteUserRegistrationResult {
 }
 
 export class CompleteUserRegistrationCommand implements ICommand {
-  constructor(public readonly input: CompleteUserRegisterInput) { }
+  constructor(public readonly input: CompleteUserRegisterInput) {}
 }

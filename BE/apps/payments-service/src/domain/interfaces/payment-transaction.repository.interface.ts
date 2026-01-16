@@ -1,8 +1,4 @@
-import {
-  IRepository,
-  TransactionType,
-  TransactionStatus,
-} from '@app/common';
+import { IRepository, TransactionType, TransactionStatus } from '@app/common';
 import { EntityManager } from 'typeorm';
 import { PaymentTransaction } from '../entities';
 
@@ -10,8 +6,10 @@ export const IPaymentTransactionRepository = Symbol(
   'IPaymentTransactionRepository',
 );
 
-export interface IPaymentTransactionRepository
-  extends IRepository<PaymentTransaction, string> {
+export interface IPaymentTransactionRepository extends IRepository<
+  PaymentTransaction,
+  string
+> {
   findByUserId(
     userId: string,
     transactionManager?: EntityManager,

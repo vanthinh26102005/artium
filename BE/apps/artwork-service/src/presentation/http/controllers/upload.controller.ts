@@ -10,7 +10,13 @@ import {
   UseInterceptors,
 } from '@nestjs/common';
 import { FileInterceptor, FilesInterceptor } from '@nestjs/platform-express';
-import { ApiBody, ApiConsumes, ApiOperation, ApiResponse, ApiTags } from '@nestjs/swagger';
+import {
+  ApiBody,
+  ApiConsumes,
+  ApiOperation,
+  ApiResponse,
+  ApiTags,
+} from '@nestjs/swagger';
 import { GcsStorageService } from 'apps/artwork-service/src/domain';
 import { v4 as uuidv4 } from 'uuid';
 
@@ -31,16 +37,15 @@ class UploadAvatarDto {
 export class UploadController {
   private readonly logger = new Logger(UploadController.name);
 
-  constructor(
-    private readonly gcsStorage: GcsStorageService,
-  ) {}
+  constructor(private readonly gcsStorage: GcsStorageService) {}
 
   @Post('artwork-image')
   @UseInterceptors(FileInterceptor('file'))
   @ApiConsumes('multipart/form-data')
   @ApiOperation({
     summary: 'Upload artwork image',
-    description: 'Uploads an artwork image to Google Cloud Storage with optimization',
+    description:
+      'Uploads an artwork image to Google Cloud Storage with optimization',
   })
   @ApiBody({
     schema: {
@@ -148,7 +153,8 @@ export class UploadController {
   @ApiConsumes('multipart/form-data')
   @ApiOperation({
     summary: 'Upload multiple artwork images',
-    description: 'Uploads multiple artwork images to Google Cloud Storage with optimization',
+    description:
+      'Uploads multiple artwork images to Google Cloud Storage with optimization',
   })
   @ApiBody({
     schema: {
@@ -199,10 +205,13 @@ export class UploadController {
     @Body() dto: UploadArtworkImageDto,
   ): Promise<ArtworkImageInput[]> {
     const requestId = uuidv4();
-    this.logger.log(`[${requestId}] Uploading ${files?.length || 0} artwork images`, {
-      sellerId: dto.sellerId,
-      artworkId: dto.artworkId,
-    });
+    this.logger.log(
+      `[${requestId}] Uploading ${files?.length || 0} artwork images`,
+      {
+        sellerId: dto.sellerId,
+        artworkId: dto.artworkId,
+      },
+    );
 
     if (!files || files.length === 0) {
       throw new BadRequestException('No files provided');
@@ -234,13 +243,18 @@ export class UploadController {
             order: index,
             isPrimary: index === 0,
           };
-        })
+        }),
       );
 
-      this.logger.log(`[${requestId}] ${results.length} artwork images uploaded successfully`);
+      this.logger.log(
+        `[${requestId}] ${results.length} artwork images uploaded successfully`,
+      );
       return results;
     } catch (error) {
-      this.logger.error(`[${requestId}] Failed to upload artwork images`, error);
+      this.logger.error(
+        `[${requestId}] Failed to upload artwork images`,
+        error,
+      );
       throw error;
     }
   }
@@ -250,7 +264,8 @@ export class UploadController {
   @ApiConsumes('multipart/form-data')
   @ApiOperation({
     summary: 'Upload user avatar',
-    description: 'Uploads a user avatar image to Google Cloud Storage with optimization',
+    description:
+      'Uploads a user avatar image to Google Cloud Storage with optimization',
   })
   @ApiBody({
     schema: {

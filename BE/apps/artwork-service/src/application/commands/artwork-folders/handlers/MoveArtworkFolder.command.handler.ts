@@ -7,7 +7,10 @@ import {
   InternalServerErrorException,
 } from '@nestjs/common';
 import { MoveArtworkFolderCommand } from '../MoveArtworkFolder.command';
-import { ArtworkFolder, IArtworkFolderRepository } from 'apps/artwork-service/src/domain';
+import {
+  ArtworkFolder,
+  IArtworkFolderRepository,
+} from 'apps/artwork-service/src/domain';
 
 @CommandHandler(MoveArtworkFolderCommand)
 export class MoveArtworkFolderHandler implements ICommandHandler<MoveArtworkFolderCommand> {
@@ -21,7 +24,10 @@ export class MoveArtworkFolderHandler implements ICommandHandler<MoveArtworkFold
   /**
    * Helper: kiểm tra xem newParent có phải là descendant của folder không
    */
-  private async isDescendant(folderId: string, newParentId: string): Promise<boolean> {
+  private async isDescendant(
+    folderId: string,
+    newParentId: string,
+  ): Promise<boolean> {
     const sellerId = (await this.repo.findById(folderId))?.sellerId;
     if (!sellerId) return false;
 
@@ -50,7 +56,9 @@ export class MoveArtworkFolderHandler implements ICommandHandler<MoveArtworkFold
     const reqId = `moveFolder:${Date.now()}`;
     const { folderId, newParentId } = command;
 
-    this.logger.log(`[${reqId}] Moving folder ${folderId} → parent ${newParentId}`);
+    this.logger.log(
+      `[${reqId}] Moving folder ${folderId} → parent ${newParentId}`,
+    );
 
     if (!folderId) throw new BadRequestException('Folder ID is required.');
 
@@ -70,34 +78,55 @@ export class MoveArtworkFolderHandler implements ICommandHandler<MoveArtworkFold
       if (newParentId) {
         const newParent = await this.repo.findById(newParentId);
         if (!newParent) {
-          throw new NotFoundException(`Target parent folder id=${newParentId} not found.`);
+          throw new NotFoundException(
+            `Target parent folder id=${newParentId} not found.`,
+          );
         }
         if (String(newParent.sellerId) !== String(folder.sellerId)) {
-          throw new BadRequestException('Cannot move folder to another seller’s folder.');
+          throw new BadRequestException(
+            'Cannot move folder to another seller’s folder.',
+          );
         }
 
         // Cycle detection (prevent moving into descendant)
         const isCycle = await this.isDescendant(folderId, newParentId);
         if (isCycle) {
-          throw new BadRequestException('Cannot move a folder into its own descendant.');
+          throw new BadRequestException(
+            'Cannot move a folder into its own descendant.',
+          );
         }
       }
 
       const moved = await this.repo.moveFolder(folderId, newParentId ?? null);
       if (!moved) {
-        this.logger.error(`[${reqId}] Move operation failed for folder=${folderId}`);
-        throw new InternalServerErrorException('Failed to move artwork folder.');
+        this.logger.error(
+          `[${reqId}] Move operation failed for folder=${folderId}`,
+        );
+        throw new InternalServerErrorException(
+          'Failed to move artwork folder.',
+        );
       }
 
       const updated = await this.repo.findById(folderId);
-      this.logger.log(`[${reqId}] Successfully moved folder=${folderId} → parent=${newParentId}`);
+      this.logger.log(
+        `[${reqId}] Successfully moved folder=${folderId} → parent=${newParentId}`,
+      );
       return updated!;
     } catch (err) {
-      this.logger.error(`[${reqId}] Move failed folder=${folderId}`, err.stack || err);
+      this.logger.error(
+        `[${reqId}] Move failed folder=${folderId}`,
+        err.stack || err,
+      );
 
       // Re-throw known exceptions, wrap unknown ones
-      if (err instanceof BadRequestException || err instanceof NotFoundException) throw err;
-      throw new InternalServerErrorException('Unexpected error while moving artwork folder.');
+      if (
+        err instanceof BadRequestException ||
+        err instanceof NotFoundException
+      )
+        throw err;
+      throw new InternalServerErrorException(
+        'Unexpected error while moving artwork folder.',
+      );
     }
   }
 }

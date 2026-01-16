@@ -1,5 +1,10 @@
 import { CommandHandler, ICommandHandler } from '@nestjs/cqrs';
-import { Inject, Logger, NotFoundException, BadRequestException } from '@nestjs/common';
+import {
+  Inject,
+  Logger,
+  NotFoundException,
+  BadRequestException,
+} from '@nestjs/common';
 import { UpdateInvoiceCommand } from '../UpdateInvoice.command';
 import { Invoice } from '../../../../domain/entities';
 import {
@@ -9,8 +14,7 @@ import {
 import { InvoiceStatus } from '@app/common';
 
 @CommandHandler(UpdateInvoiceCommand)
-export class UpdateInvoiceHandler
-  implements ICommandHandler<UpdateInvoiceCommand> {
+export class UpdateInvoiceHandler implements ICommandHandler<UpdateInvoiceCommand> {
   private readonly logger = new Logger(UpdateInvoiceHandler.name);
 
   constructor(
@@ -18,7 +22,7 @@ export class UpdateInvoiceHandler
     private readonly invoiceRepo: IInvoiceRepository,
     @Inject(IInvoiceItemRepository)
     private readonly invoiceItemRepo: IInvoiceItemRepository,
-  ) { }
+  ) {}
 
   async execute(command: UpdateInvoiceCommand): Promise<Invoice | null> {
     const { invoiceId, data } = command;
@@ -31,7 +35,10 @@ export class UpdateInvoiceHandler
     }
 
     // Can only update draft or sent invoices
-    if (invoice.status === InvoiceStatus.PAID || invoice.status === InvoiceStatus.CANCELLED) {
+    if (
+      invoice.status === InvoiceStatus.PAID ||
+      invoice.status === InvoiceStatus.CANCELLED
+    ) {
       throw new BadRequestException(
         `Cannot update invoice with status: ${invoice.status}`,
       );
@@ -109,6 +116,6 @@ export class UpdateInvoiceHandler
 
     this.logger.log(`Invoice updated successfully: ${invoiceId}`);
 
-    return this.invoiceRepo.findById(invoiceId)!;
+    return this.invoiceRepo.findById(invoiceId);
   }
 }

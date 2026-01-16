@@ -1,15 +1,14 @@
-import {
-  Controller,
-  Get,
-  Inject,
-  Param,
-  Put,
-  UseGuards,
-} from '@nestjs/common';
+import { Controller, Get, Inject, Param, Put, UseGuards } from '@nestjs/common';
 import { ClientProxy } from '@nestjs/microservices';
-import { ApiBearerAuth, ApiOperation, ApiParam, ApiResponse, ApiTags } from '@nestjs/swagger';
+import {
+  ApiBearerAuth,
+  ApiOperation,
+  ApiParam,
+  ApiResponse,
+  ApiTags,
+} from '@nestjs/swagger';
 import { firstValueFrom } from 'rxjs';
-import { MICROSERVICES } from '../../../config';
+import { MICROSERVICES } from '../../../../config';
 import { JwtAuthGuard } from '@app/auth';
 
 @ApiTags('Notifications')
@@ -24,10 +23,13 @@ export class NotificationsController {
   @UseGuards(JwtAuthGuard)
   @ApiBearerAuth()
   @ApiOperation({ summary: 'Get all notifications' })
-  @ApiResponse({ status: 200, description: 'Notifications retrieved successfully' })
+  @ApiResponse({
+    status: 200,
+    description: 'Notifications retrieved successfully',
+  })
   async getNotifications() {
     return firstValueFrom(
-      this.notificationsClient.send({ cmd: 'get_notifications' }, {})
+      this.notificationsClient.send({ cmd: 'get_notifications' }, {}),
     );
   }
 
@@ -36,11 +38,14 @@ export class NotificationsController {
   @ApiBearerAuth()
   @ApiOperation({ summary: 'Get notification by ID' })
   @ApiParam({ name: 'id', type: 'string', description: 'Notification ID' })
-  @ApiResponse({ status: 200, description: 'Notification retrieved successfully' })
+  @ApiResponse({
+    status: 200,
+    description: 'Notification retrieved successfully',
+  })
   @ApiResponse({ status: 404, description: 'Notification not found' })
   async getNotificationById(@Param('id') id: string) {
     return firstValueFrom(
-      this.notificationsClient.send({ cmd: 'get_notification_by_id' }, { id })
+      this.notificationsClient.send({ cmd: 'get_notification_by_id' }, { id }),
     );
   }
 
@@ -49,11 +54,14 @@ export class NotificationsController {
   @ApiBearerAuth()
   @ApiOperation({ summary: 'Mark notification as read' })
   @ApiParam({ name: 'id', type: 'string', description: 'Notification ID' })
-  @ApiResponse({ status: 200, description: 'Notification marked as read successfully' })
+  @ApiResponse({
+    status: 200,
+    description: 'Notification marked as read successfully',
+  })
   @ApiResponse({ status: 404, description: 'Notification not found' })
   async markAsRead(@Param('id') id: string) {
     return firstValueFrom(
-      this.notificationsClient.send({ cmd: 'mark_notification_read' }, { id })
+      this.notificationsClient.send({ cmd: 'mark_notification_read' }, { id }),
     );
   }
 }

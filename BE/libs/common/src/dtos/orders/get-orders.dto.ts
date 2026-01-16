@@ -1,6 +1,6 @@
+import { OrderStatus } from '@app/common/enums';
 import { ApiProperty } from '@nestjs/swagger';
 import { IsEnum, IsNumber, IsOptional, IsString, Min } from 'class-validator';
-import { OrderStatus } from './update-order.dto';
 
 export class GetOrdersDto {
   @ApiProperty({

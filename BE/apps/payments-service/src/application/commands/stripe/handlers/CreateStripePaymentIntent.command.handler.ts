@@ -4,7 +4,11 @@ import { CreateStripePaymentIntentCommand } from '../CreateStripePaymentIntent.c
 import { StripeService } from '../../../../infrastructure/services/stripe.service';
 import { IPaymentTransactionRepository } from '../../../../domain/interfaces/payment-transaction.repository.interface';
 import { PaymentTransaction } from '../../../../domain/entities/payment-transaction.entity';
-import { PaymentProvider, TransactionStatus, TransactionType } from '@app/common';
+import {
+  PaymentProvider,
+  TransactionStatus,
+  TransactionType,
+} from '@app/common';
 import { ITransactionService } from '@app/common';
 import { OutboxService } from '@app/outbox';
 import { ExchangeName, RoutingKey } from '@app/rabbitmq';
@@ -23,10 +27,14 @@ export class CreateStripePaymentIntentHandler implements ICommandHandler<CreateS
     private readonly outboxService: OutboxService,
   ) {}
 
-  async execute(command: CreateStripePaymentIntentCommand): Promise<PaymentTransaction> {
+  async execute(
+    command: CreateStripePaymentIntentCommand,
+  ): Promise<PaymentTransaction> {
     const { data } = command;
 
-    this.logger.log(`Creating Stripe payment intent for user: ${data.userId}, amount: ${data.amount} ${data.currency}`);
+    this.logger.log(
+      `Creating Stripe payment intent for user: ${data.userId}, amount: ${data.amount} ${data.currency}`,
+    );
 
     if (data.amount <= 0) {
       throw new BadRequestException('Payment amount must be greater than 0');
@@ -57,50 +65,57 @@ export class CreateStripePaymentIntentHandler implements ICommandHandler<CreateS
       const platformFee = data.amount * 0.05;
       const netAmount = data.amount - platformFee;
 
-      const transaction = await this.transactionService.execute(async (manager) => {
-        const newTransaction = await this.transactionRepo.create(
-          {
-            type: TransactionType.PAYMENT,
-            status: TransactionStatus.PENDING,
-            provider: PaymentProvider.STRIPE,
-            userId: data.userId,
-            sellerId: data.sellerId || null,
-            orderId: data.orderId || null,
-            invoiceId: data.invoiceId || null,
-            amount: data.amount,
-            currency: data.currency.toUpperCase(),
-            platformFee,
-            netAmount,
-            stripePaymentIntentId: paymentIntent.id,
-            description: data.description || null,
-            metadata: data.metadata || null,
-          },
-          manager,
-        );
+      const transaction = await this.transactionService.execute(
+        async (manager) => {
+          const newTransaction = await this.transactionRepo.create(
+            {
+              type: TransactionType.PAYMENT,
+              status: TransactionStatus.PENDING,
+              provider: PaymentProvider.STRIPE,
+              userId: data.userId,
+              sellerId: data.sellerId || null,
+              orderId: data.orderId || null,
+              invoiceId: data.invoiceId || null,
+              amount: data.amount,
+              currency: data.currency.toUpperCase(),
+              platformFee,
+              netAmount,
+              stripePaymentIntentId: paymentIntent.id,
+              description: data.description || null,
+              metadata: data.metadata || null,
+            },
+            manager,
+          );
 
-        const event = new PaymentIntentCreatedEvent(
-          newTransaction.id,
-          data.userId,
-          paymentIntent.id,
-          data.amount,
-          data.currency,
-          data.orderId,
-          data.invoiceId,
-        );
+          const event = new PaymentIntentCreatedEvent(
+            newTransaction.id,
+            data.userId,
+            paymentIntent.id,
+            data.amount,
+            data.currency,
+            data.orderId,
+            data.invoiceId,
+          );
 
-        await this.outboxService.createOutboxMessage({
-          aggregateType: 'PaymentTransaction',
-          aggregateId: newTransaction.id,
-          eventType: PaymentIntentCreatedEvent.getEventType(),
-          payload: event.toPayload(),
-          exchange: ExchangeName.PAYMENT_EVENTS,
-          routingKey: RoutingKey.PAYMENT_INTENT_CREATED,
-        }, manager);
+          await this.outboxService.createOutboxMessage(
+            {
+              aggregateType: 'PaymentTransaction',
+              aggregateId: newTransaction.id,
+              eventType: PaymentIntentCreatedEvent.getEventType(),
+              payload: event.toPayload(),
+              exchange: ExchangeName.PAYMENT_EVENTS,
+              routingKey: RoutingKey.PAYMENT_INTENT_CREATED,
+            },
+            manager,
+          );
 
-        return newTransaction;
-      });
+          return newTransaction;
+        },
+      );
 
-      this.logger.log(`Stripe payment intent created successfully: ${paymentIntent.id}, transaction: ${transaction.id}`);
+      this.logger.log(
+        `Stripe payment intent created successfully: ${paymentIntent.id}, transaction: ${transaction.id}`,
+      );
       return transaction;
     } catch (error) {
       this.logger.error('Failed to create Stripe payment intent', error.stack);

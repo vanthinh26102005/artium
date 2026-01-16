@@ -14,9 +14,7 @@ import {
 } from '@app/common';
 
 @Injectable()
-export class PaymentTransactionRepository
-  implements IPaymentTransactionRepository
-{
+export class PaymentTransactionRepository implements IPaymentTransactionRepository {
   constructor(
     @InjectRepository(PaymentTransaction)
     private readonly ormRepository: Repository<PaymentTransaction>,

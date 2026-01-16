@@ -1,4 +1,9 @@
-import { Injectable, ExecutionContext, Logger, UnauthorizedException } from '@nestjs/common';
+import {
+  Injectable,
+  ExecutionContext,
+  Logger,
+  UnauthorizedException,
+} from '@nestjs/common';
 import { AuthGuard } from '@nestjs/passport';
 import { GqlExecutionContext } from '@nestjs/graphql';
 
@@ -19,7 +24,9 @@ export class M2MJwtGuard extends AuthGuard('m2m-jwt') {
     const authHeader = request?.headers?.authorization;
 
     if (err || !user) {
-      this.logger.warn(`[M2M Guard] Authentication failed. Error: ${err?.message || 'No service account found'}, Info: ${info?.message || 'N/A'}`);
+      this.logger.warn(
+        `[M2M Guard] Authentication failed. Error: ${err?.message || 'No service account found'}, Info: ${info?.message || 'N/A'}`,
+      );
 
       if (info?.name === 'TokenExpiredError') {
         throw new UnauthorizedException('M2M JWT token has expired');
@@ -32,7 +39,9 @@ export class M2MJwtGuard extends AuthGuard('m2m-jwt') {
       }
     }
 
-    this.logger.debug(`[M2M Guard] Authentication successful for service: ${user?.identifier}`);
+    this.logger.debug(
+      `[M2M Guard] Authentication successful for service: ${user?.identifier}`,
+    );
     return user;
   }
 }

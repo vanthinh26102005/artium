@@ -9,9 +9,7 @@ import {
 import { InvoiceStatus } from '@app/common';
 
 @CommandHandler(CreateInvoiceCommand)
-export class CreateInvoiceHandler
-  implements ICommandHandler<CreateInvoiceCommand>
-{
+export class CreateInvoiceHandler implements ICommandHandler<CreateInvoiceCommand> {
   private readonly logger = new Logger(CreateInvoiceHandler.name);
 
   constructor(
@@ -84,9 +82,7 @@ export class CreateInvoiceHandler
     // Create invoice items
     const itemsToCreate = data.items.map((item) => {
       const lineTotal = item.quantity * item.unitPrice;
-      const itemTaxAmount = item.taxRate
-        ? lineTotal * (item.taxRate / 100)
-        : 0;
+      const itemTaxAmount = item.taxRate ? lineTotal * (item.taxRate / 100) : 0;
 
       return {
         invoiceId: invoice.id,
@@ -110,6 +106,6 @@ export class CreateInvoiceHandler
     this.logger.log(`Invoice created successfully: ${invoice.id}`);
 
     // Return invoice with items
-    return this.invoiceRepo.findById(invoice.id)!;
+    return this.invoiceRepo.findById(invoice.id);
   }
 }

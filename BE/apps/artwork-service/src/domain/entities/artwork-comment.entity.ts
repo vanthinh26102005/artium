@@ -1,5 +1,12 @@
-import { AbstractEntity } from "@app/common";
-import { Column, CreateDateColumn, Entity, Index, PrimaryGeneratedColumn, UpdateDateColumn } from "typeorm";
+import { AbstractEntity } from '@app/common';
+import {
+  Column,
+  CreateDateColumn,
+  Entity,
+  Index,
+  PrimaryGeneratedColumn,
+  UpdateDateColumn,
+} from 'typeorm';
 
 @Entity({ name: 'artwork_comments' })
 @Index(['artworkId', 'createdAt'])

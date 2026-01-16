@@ -1,5 +1,5 @@
+import { AbstractEntity } from '@app/common/entities/abstract.entity';
 import { ApiProperty } from '@nestjs/swagger';
-import { AbstractEntity } from '@app/common';
 
 export class ArtworkFolderObject extends AbstractEntity {
   @ApiProperty({

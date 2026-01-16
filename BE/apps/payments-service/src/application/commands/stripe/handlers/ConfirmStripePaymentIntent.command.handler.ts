@@ -20,10 +20,14 @@ export class ConfirmStripePaymentIntentHandler implements ICommandHandler<Confir
     private readonly outboxService: OutboxService,
   ) {}
 
-  async execute(command: ConfirmStripePaymentIntentCommand): Promise<PaymentTransaction> {
+  async execute(
+    command: ConfirmStripePaymentIntentCommand,
+  ): Promise<PaymentTransaction> {
     const { data } = command;
 
-    this.logger.log(`Confirming Stripe payment intent: ${data.paymentIntentId}`);
+    this.logger.log(
+      `Confirming Stripe payment intent: ${data.paymentIntentId}`,
+    );
 
     try {
       const paymentIntent = await this.stripeService.confirmPaymentIntent(
@@ -31,24 +35,34 @@ export class ConfirmStripePaymentIntentHandler implements ICommandHandler<Confir
         data.stripePaymentMethodId,
       );
 
-      const transaction = await this.transactionRepo.findByStripePaymentIntentId(data.paymentIntentId);
+      const transaction =
+        await this.transactionRepo.findByStripePaymentIntentId(
+          data.paymentIntentId,
+        );
 
       if (!transaction) {
-        throw new NotFoundException(`Transaction not found for payment intent: ${data.paymentIntentId}`);
+        throw new NotFoundException(
+          `Transaction not found for payment intent: ${data.paymentIntentId}`,
+        );
       }
 
-      const status = paymentIntent.status === 'succeeded'
-        ? TransactionStatus.SUCCEEDED
-        : paymentIntent.status === 'processing'
-        ? TransactionStatus.PROCESSING
-        : TransactionStatus.PENDING;
+      const status =
+        paymentIntent.status === 'succeeded'
+          ? TransactionStatus.SUCCEEDED
+          : paymentIntent.status === 'processing'
+            ? TransactionStatus.PROCESSING
+            : TransactionStatus.PENDING;
 
-      const updatedTransaction = await this.transactionRepo.update(transaction.id, {
-        status,
-        stripeChargeId: paymentIntent.latest_charge as string || null,
-        processedAt: paymentIntent.status === 'processing' ? new Date() : null,
-        completedAt: paymentIntent.status === 'succeeded' ? new Date() : null,
-      });
+      const updatedTransaction = await this.transactionRepo.update(
+        transaction.id,
+        {
+          status,
+          stripeChargeId: (paymentIntent.latest_charge as string) || null,
+          processedAt:
+            paymentIntent.status === 'processing' ? new Date() : null,
+          completedAt: paymentIntent.status === 'succeeded' ? new Date() : null,
+        },
+      );
 
       if (paymentIntent.status === 'succeeded') {
         const event = new PaymentSucceededEvent(
@@ -71,10 +85,14 @@ export class ConfirmStripePaymentIntentHandler implements ICommandHandler<Confir
           routingKey: RoutingKey.PAYMENT_SUCCEEDED,
         });
 
-        this.logger.log(`PaymentSucceededEvent published for transaction: ${transaction.id}`);
+        this.logger.log(
+          `PaymentSucceededEvent published for transaction: ${transaction.id}`,
+        );
       }
 
-      this.logger.log(`Payment intent confirmed successfully: ${data.paymentIntentId}, status: ${status}`);
+      this.logger.log(
+        `Payment intent confirmed successfully: ${data.paymentIntentId}, status: ${status}`,
+      );
       return updatedTransaction!;
     } catch (error) {
       this.logger.error('Failed to confirm Stripe payment intent', error.stack);

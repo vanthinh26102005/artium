@@ -1,8 +1,8 @@
-import { IQueryHandler, QueryHandler } from "@nestjs/cqrs";
-import { Inject, BadRequestException, Logger } from "@nestjs/common";
-import { GetSellerProfileByIdQuery } from "../GetSellerProfileById.query";
-import { ISellerProfileRepository } from "../../../domain/interfaces/seller-profile.repository.interface";
-import { SellerProfile } from "../../../domain/entities/seller_profiles.entity";
+import { IQueryHandler, QueryHandler } from '@nestjs/cqrs';
+import { Inject, BadRequestException, Logger } from '@nestjs/common';
+import { GetSellerProfileByIdQuery } from '../GetSellerProfileById.query';
+import { ISellerProfileRepository } from '../../../domain/interfaces/seller-profile.repository.interface';
+import { SellerProfile } from '../../../domain/entities/seller_profiles.entity';
 
 /**
  * Query handler for retrieving a seller profile by ID
@@ -17,8 +17,10 @@ import { SellerProfile } from "../../../domain/entities/seller_profiles.entity";
  * - System operations requiring profile data
  */
 @QueryHandler(GetSellerProfileByIdQuery)
-export class GetSellerProfileByIdHandler
-  implements IQueryHandler<GetSellerProfileByIdQuery, SellerProfile | null> {
+export class GetSellerProfileByIdHandler implements IQueryHandler<
+  GetSellerProfileByIdQuery,
+  SellerProfile | null
+> {
   private readonly logger = new Logger(GetSellerProfileByIdHandler.name);
 
   constructor(
@@ -26,7 +28,9 @@ export class GetSellerProfileByIdHandler
     private readonly sellerProfileRepository: ISellerProfileRepository,
   ) {}
 
-  async execute(query: GetSellerProfileByIdQuery): Promise<SellerProfile | null> {
+  async execute(
+    query: GetSellerProfileByIdQuery,
+  ): Promise<SellerProfile | null> {
     const { profileId } = query;
 
     if (!profileId) {

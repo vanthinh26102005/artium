@@ -1,14 +1,17 @@
 import { CommandHandler, ICommandHandler } from '@nestjs/cqrs';
-import { Inject, Logger, NotFoundException, BadRequestException } from '@nestjs/common';
+import {
+  Inject,
+  Logger,
+  NotFoundException,
+  BadRequestException,
+} from '@nestjs/common';
 import { MarkInvoiceAsPaidCommand } from '../MarkInvoiceAsPaid.command';
 import { Invoice } from '../../../../domain/entities';
 import { IInvoiceRepository } from '../../../../domain/interfaces';
 import { InvoiceStatus } from '@app/common';
 
 @CommandHandler(MarkInvoiceAsPaidCommand)
-export class MarkInvoiceAsPaidHandler
-  implements ICommandHandler<MarkInvoiceAsPaidCommand>
-{
+export class MarkInvoiceAsPaidHandler implements ICommandHandler<MarkInvoiceAsPaidCommand> {
   private readonly logger = new Logger(MarkInvoiceAsPaidHandler.name);
 
   constructor(

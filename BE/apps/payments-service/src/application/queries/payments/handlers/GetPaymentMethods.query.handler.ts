@@ -5,9 +5,7 @@ import { PaymentMethod } from '../../../../domain/entities';
 import { IPaymentMethodRepository } from '../../../../domain/interfaces';
 
 @QueryHandler(GetPaymentMethodsQuery)
-export class GetPaymentMethodsHandler
-  implements IQueryHandler<GetPaymentMethodsQuery>
-{
+export class GetPaymentMethodsHandler implements IQueryHandler<GetPaymentMethodsQuery> {
   private readonly logger = new Logger(GetPaymentMethodsHandler.name);
 
   constructor(

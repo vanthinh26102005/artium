@@ -1,26 +1,33 @@
 import { ApiProperty, ApiPropertyOptional } from '@nestjs/swagger';
-import { IsBoolean, IsEnum, IsOptional, IsString, IsNumber, IsArray } from 'class-validator';
+import {
+  IsBoolean,
+  IsEnum,
+  IsOptional,
+  IsString,
+  IsNumber,
+  IsArray,
+} from 'class-validator';
 import { ArtworkStatus } from '../../../enums';
 import { Dimensions, Weight } from '../../../interfaces';
 
 export class CreateArtworkInput {
   @ApiProperty({
     description: 'The unique identifier of the seller',
-    example: '123e4567-e89b-12d3-a456-426614174000'
+    example: '123e4567-e89b-12d3-a456-426614174000',
   })
   @IsString()
   sellerId!: string;
 
   @ApiProperty({
     description: 'The title of the artwork',
-    example: 'Starry Night'
+    example: 'Starry Night',
   })
   @IsString()
   title!: string;
 
   @ApiPropertyOptional({
     description: 'Detailed description of the artwork',
-    example: 'A beautiful painting of the night sky'
+    example: 'A beautiful painting of the night sky',
   })
   @IsOptional()
   @IsString()
@@ -28,7 +35,7 @@ export class CreateArtworkInput {
 
   @ApiPropertyOptional({
     description: 'The year the artwork was created',
-    example: 2023
+    example: 2023,
   })
   @IsOptional()
   @IsNumber()
@@ -36,7 +43,7 @@ export class CreateArtworkInput {
 
   @ApiPropertyOptional({
     description: 'Edition run information',
-    example: '1/100'
+    example: '1/100',
   })
   @IsOptional()
   @IsString()
@@ -58,7 +65,7 @@ export class CreateArtworkInput {
 
   @ApiPropertyOptional({
     description: 'Materials used in the artwork',
-    example: 'Oil on canvas'
+    example: 'Oil on canvas',
   })
   @IsOptional()
   @IsString()
@@ -66,7 +73,7 @@ export class CreateArtworkInput {
 
   @ApiPropertyOptional({
     description: 'Physical location of the artwork',
-    example: 'New York, NY'
+    example: 'New York, NY',
   })
   @IsOptional()
   @IsString()
@@ -74,7 +81,7 @@ export class CreateArtworkInput {
 
   @ApiPropertyOptional({
     description: 'Price of the artwork',
-    example: '1500.00'
+    example: '1500.00',
   })
   @IsOptional()
   @IsString()
@@ -83,7 +90,7 @@ export class CreateArtworkInput {
   @ApiPropertyOptional({
     description: 'Currency code',
     example: 'USD',
-    default: 'USD'
+    default: 'USD',
   })
   @IsOptional()
   @IsString()
@@ -92,7 +99,7 @@ export class CreateArtworkInput {
   @ApiPropertyOptional({
     description: 'Available quantity',
     example: 1,
-    default: 1
+    default: 1,
   })
   @IsOptional()
   @IsNumber()
@@ -101,7 +108,7 @@ export class CreateArtworkInput {
   @ApiPropertyOptional({
     description: 'Current status of the artwork',
     enum: ArtworkStatus,
-    default: ArtworkStatus.DRAFT
+    default: ArtworkStatus.DRAFT,
   })
   @IsOptional()
   @IsEnum(ArtworkStatus)
@@ -110,7 +117,7 @@ export class CreateArtworkInput {
   @ApiPropertyOptional({
     description: 'Whether the artwork is published',
     example: false,
-    default: false
+    default: false,
   })
   @IsOptional()
   @IsBoolean()
@@ -118,7 +125,7 @@ export class CreateArtworkInput {
 
   @ApiPropertyOptional({
     description: 'The folder ID where this artwork belongs',
-    example: '123e4567-e89b-12d3-a456-426614174001'
+    example: '123e4567-e89b-12d3-a456-426614174001',
   })
   @IsOptional()
   @IsString()
@@ -126,7 +133,7 @@ export class CreateArtworkInput {
 
   @ApiPropertyOptional({
     description: 'Array of tag IDs associated with the artwork',
-    type: [String]
+    type: [String],
   })
   @IsOptional()
   @IsArray()

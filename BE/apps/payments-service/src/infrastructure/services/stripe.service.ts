@@ -1,4 +1,10 @@
-import { Inject, Injectable, Logger, BadRequestException, InternalServerErrorException } from '@nestjs/common';
+import {
+  Inject,
+  Injectable,
+  Logger,
+  BadRequestException,
+  InternalServerErrorException,
+} from '@nestjs/common';
 import Stripe from 'stripe';
 
 @Injectable()
@@ -43,11 +49,15 @@ export class StripeService {
 
       const paymentIntent = await this.stripe.paymentIntents.create(params);
 
-      this.logger.log(`PaymentIntent created: ${paymentIntent.id} for amount: ${amount} ${currency}`);
+      this.logger.log(
+        `PaymentIntent created: ${paymentIntent.id} for amount: ${amount} ${currency}`,
+      );
       return paymentIntent;
     } catch (error) {
       this.logger.error('Failed to create PaymentIntent', error.stack);
-      throw new InternalServerErrorException(`Stripe PaymentIntent creation failed: ${error.message}`);
+      throw new InternalServerErrorException(
+        `Stripe PaymentIntent creation failed: ${error.message}`,
+      );
     }
   }
 
@@ -59,35 +69,59 @@ export class StripeService {
       const params: Stripe.PaymentIntentConfirmParams = {};
       if (paymentMethodId) params.payment_method = paymentMethodId;
 
-      const paymentIntent = await this.stripe.paymentIntents.confirm(paymentIntentId, params);
+      const paymentIntent = await this.stripe.paymentIntents.confirm(
+        paymentIntentId,
+        params,
+      );
 
       this.logger.log(`PaymentIntent confirmed: ${paymentIntentId}`);
       return paymentIntent;
     } catch (error) {
-      this.logger.error(`Failed to confirm PaymentIntent: ${paymentIntentId}`, error.stack);
-      throw new InternalServerErrorException(`Stripe PaymentIntent confirmation failed: ${error.message}`);
+      this.logger.error(
+        `Failed to confirm PaymentIntent: ${paymentIntentId}`,
+        error.stack,
+      );
+      throw new InternalServerErrorException(
+        `Stripe PaymentIntent confirmation failed: ${error.message}`,
+      );
     }
   }
 
-  async cancelPaymentIntent(paymentIntentId: string): Promise<Stripe.PaymentIntent> {
+  async cancelPaymentIntent(
+    paymentIntentId: string,
+  ): Promise<Stripe.PaymentIntent> {
     try {
-      const paymentIntent = await this.stripe.paymentIntents.cancel(paymentIntentId);
+      const paymentIntent =
+        await this.stripe.paymentIntents.cancel(paymentIntentId);
 
       this.logger.log(`PaymentIntent cancelled: ${paymentIntentId}`);
       return paymentIntent;
     } catch (error) {
-      this.logger.error(`Failed to cancel PaymentIntent: ${paymentIntentId}`, error.stack);
-      throw new InternalServerErrorException(`Stripe PaymentIntent cancellation failed: ${error.message}`);
+      this.logger.error(
+        `Failed to cancel PaymentIntent: ${paymentIntentId}`,
+        error.stack,
+      );
+      throw new InternalServerErrorException(
+        `Stripe PaymentIntent cancellation failed: ${error.message}`,
+      );
     }
   }
 
-  async retrievePaymentIntent(paymentIntentId: string): Promise<Stripe.PaymentIntent> {
+  async retrievePaymentIntent(
+    paymentIntentId: string,
+  ): Promise<Stripe.PaymentIntent> {
     try {
-      const paymentIntent = await this.stripe.paymentIntents.retrieve(paymentIntentId);
+      const paymentIntent =
+        await this.stripe.paymentIntents.retrieve(paymentIntentId);
       return paymentIntent;
     } catch (error) {
-      this.logger.error(`Failed to retrieve PaymentIntent: ${paymentIntentId}`, error.stack);
-      throw new InternalServerErrorException(`Stripe PaymentIntent retrieval failed: ${error.message}`);
+      this.logger.error(
+        `Failed to retrieve PaymentIntent: ${paymentIntentId}`,
+        error.stack,
+      );
+      throw new InternalServerErrorException(
+        `Stripe PaymentIntent retrieval failed: ${error.message}`,
+      );
     }
   }
 
@@ -107,17 +141,26 @@ export class StripeService {
       return customer;
     } catch (error) {
       this.logger.error('Failed to create customer', error.stack);
-      throw new InternalServerErrorException(`Stripe customer creation failed: ${error.message}`);
+      throw new InternalServerErrorException(
+        `Stripe customer creation failed: ${error.message}`,
+      );
     }
   }
 
   async retrieveCustomer(customerId: string): Promise<Stripe.Customer> {
     try {
-      const customer = await this.stripe.customers.retrieve(customerId) as Stripe.Customer;
+      const customer = (await this.stripe.customers.retrieve(
+        customerId,
+      )) as Stripe.Customer;
       return customer;
     } catch (error) {
-      this.logger.error(`Failed to retrieve customer: ${customerId}`, error.stack);
-      throw new InternalServerErrorException(`Stripe customer retrieval failed: ${error.message}`);
+      this.logger.error(
+        `Failed to retrieve customer: ${customerId}`,
+        error.stack,
+      );
+      throw new InternalServerErrorException(
+        `Stripe customer retrieval failed: ${error.message}`,
+      );
     }
   }
 
@@ -138,8 +181,13 @@ export class StripeService {
       this.logger.log(`Customer updated: ${customerId}`);
       return customer;
     } catch (error) {
-      this.logger.error(`Failed to update customer: ${customerId}`, error.stack);
-      throw new InternalServerErrorException(`Stripe customer update failed: ${error.message}`);
+      this.logger.error(
+        `Failed to update customer: ${customerId}`,
+        error.stack,
+      );
+      throw new InternalServerErrorException(
+        `Stripe customer update failed: ${error.message}`,
+      );
     }
   }
 
@@ -150,8 +198,13 @@ export class StripeService {
       this.logger.log(`Customer deleted: ${customerId}`);
       return deleted;
     } catch (error) {
-      this.logger.error(`Failed to delete customer: ${customerId}`, error.stack);
-      throw new InternalServerErrorException(`Stripe customer deletion failed: ${error.message}`);
+      this.logger.error(
+        `Failed to delete customer: ${customerId}`,
+        error.stack,
+      );
+      throw new InternalServerErrorException(
+        `Stripe customer deletion failed: ${error.message}`,
+      );
     }
   }
 
@@ -160,31 +213,49 @@ export class StripeService {
     customerId: string,
   ): Promise<Stripe.PaymentMethod> {
     try {
-      const paymentMethod = await this.stripe.paymentMethods.attach(paymentMethodId, {
-        customer: customerId,
-      });
+      const paymentMethod = await this.stripe.paymentMethods.attach(
+        paymentMethodId,
+        {
+          customer: customerId,
+        },
+      );
 
-      this.logger.log(`PaymentMethod ${paymentMethodId} attached to customer ${customerId}`);
+      this.logger.log(
+        `PaymentMethod ${paymentMethodId} attached to customer ${customerId}`,
+      );
       return paymentMethod;
     } catch (error) {
       this.logger.error('Failed to attach payment method', error.stack);
-      throw new InternalServerErrorException(`Stripe payment method attachment failed: ${error.message}`);
+      throw new InternalServerErrorException(
+        `Stripe payment method attachment failed: ${error.message}`,
+      );
     }
   }
 
-  async detachPaymentMethod(paymentMethodId: string): Promise<Stripe.PaymentMethod> {
+  async detachPaymentMethod(
+    paymentMethodId: string,
+  ): Promise<Stripe.PaymentMethod> {
     try {
-      const paymentMethod = await this.stripe.paymentMethods.detach(paymentMethodId);
+      const paymentMethod =
+        await this.stripe.paymentMethods.detach(paymentMethodId);
 
       this.logger.log(`PaymentMethod detached: ${paymentMethodId}`);
       return paymentMethod;
     } catch (error) {
-      this.logger.error(`Failed to detach payment method: ${paymentMethodId}`, error.stack);
-      throw new InternalServerErrorException(`Stripe payment method detachment failed: ${error.message}`);
+      this.logger.error(
+        `Failed to detach payment method: ${paymentMethodId}`,
+        error.stack,
+      );
+      throw new InternalServerErrorException(
+        `Stripe payment method detachment failed: ${error.message}`,
+      );
     }
   }
 
-  async listPaymentMethods(customerId: string, type: string = 'card'): Promise<Stripe.PaymentMethod[]> {
+  async listPaymentMethods(
+    customerId: string,
+    type: string = 'card',
+  ): Promise<Stripe.PaymentMethod[]> {
     try {
       const paymentMethods = await this.stripe.paymentMethods.list({
         customer: customerId,
@@ -193,8 +264,13 @@ export class StripeService {
 
       return paymentMethods.data;
     } catch (error) {
-      this.logger.error(`Failed to list payment methods for customer: ${customerId}`, error.stack);
-      throw new InternalServerErrorException(`Stripe payment methods listing failed: ${error.message}`);
+      this.logger.error(
+        `Failed to list payment methods for customer: ${customerId}`,
+        error.stack,
+      );
+      throw new InternalServerErrorException(
+        `Stripe payment methods listing failed: ${error.message}`,
+      );
     }
   }
 
@@ -215,11 +291,18 @@ export class StripeService {
 
       const refund = await this.stripe.refunds.create(params);
 
-      this.logger.log(`Refund created: ${refund.id} for PaymentIntent: ${paymentIntentId}`);
+      this.logger.log(
+        `Refund created: ${refund.id} for PaymentIntent: ${paymentIntentId}`,
+      );
       return refund;
     } catch (error) {
-      this.logger.error(`Failed to create refund for PaymentIntent: ${paymentIntentId}`, error.stack);
-      throw new InternalServerErrorException(`Stripe refund creation failed: ${error.message}`);
+      this.logger.error(
+        `Failed to create refund for PaymentIntent: ${paymentIntentId}`,
+        error.stack,
+      );
+      throw new InternalServerErrorException(
+        `Stripe refund creation failed: ${error.message}`,
+      );
     }
   }
 
@@ -229,7 +312,9 @@ export class StripeService {
       return refund;
     } catch (error) {
       this.logger.error(`Failed to retrieve refund: ${refundId}`, error.stack);
-      throw new InternalServerErrorException(`Stripe refund retrieval failed: ${error.message}`);
+      throw new InternalServerErrorException(
+        `Stripe refund retrieval failed: ${error.message}`,
+      );
     }
   }
 
@@ -249,7 +334,9 @@ export class StripeService {
       return product;
     } catch (error) {
       this.logger.error('Failed to create product', error.stack);
-      throw new InternalServerErrorException(`Stripe product creation failed: ${error.message}`);
+      throw new InternalServerErrorException(
+        `Stripe product creation failed: ${error.message}`,
+      );
     }
   }
 
@@ -273,8 +360,13 @@ export class StripeService {
       this.logger.log(`Price created: ${price.id} for product: ${productId}`);
       return price;
     } catch (error) {
-      this.logger.error(`Failed to create price for product: ${productId}`, error.stack);
-      throw new InternalServerErrorException(`Stripe price creation failed: ${error.message}`);
+      this.logger.error(
+        `Failed to create price for product: ${productId}`,
+        error.stack,
+      );
+      throw new InternalServerErrorException(
+        `Stripe price creation failed: ${error.message}`,
+      );
     }
   }
 
@@ -293,23 +385,35 @@ export class StripeService {
 
       const subscription = await this.stripe.subscriptions.create(params);
 
-      this.logger.log(`Subscription created: ${subscription.id} for customer: ${customerId}`);
+      this.logger.log(
+        `Subscription created: ${subscription.id} for customer: ${customerId}`,
+      );
       return subscription;
     } catch (error) {
       this.logger.error('Failed to create subscription', error.stack);
-      throw new InternalServerErrorException(`Stripe subscription creation failed: ${error.message}`);
+      throw new InternalServerErrorException(
+        `Stripe subscription creation failed: ${error.message}`,
+      );
     }
   }
 
-  async cancelSubscription(subscriptionId: string): Promise<Stripe.Subscription> {
+  async cancelSubscription(
+    subscriptionId: string,
+  ): Promise<Stripe.Subscription> {
     try {
-      const subscription = await this.stripe.subscriptions.cancel(subscriptionId);
+      const subscription =
+        await this.stripe.subscriptions.cancel(subscriptionId);
 
       this.logger.log(`Subscription cancelled: ${subscriptionId}`);
       return subscription;
     } catch (error) {
-      this.logger.error(`Failed to cancel subscription: ${subscriptionId}`, error.stack);
-      throw new InternalServerErrorException(`Stripe subscription cancellation failed: ${error.message}`);
+      this.logger.error(
+        `Failed to cancel subscription: ${subscriptionId}`,
+        error.stack,
+      );
+      throw new InternalServerErrorException(
+        `Stripe subscription cancellation failed: ${error.message}`,
+      );
     }
   }
 
@@ -331,7 +435,9 @@ export class StripeService {
       return paymentLink;
     } catch (error) {
       this.logger.error('Failed to create payment link', error.stack);
-      throw new InternalServerErrorException(`Stripe payment link creation failed: ${error.message}`);
+      throw new InternalServerErrorException(
+        `Stripe payment link creation failed: ${error.message}`,
+      );
     }
   }
 
@@ -342,7 +448,9 @@ export class StripeService {
       return balance;
     } catch (error) {
       this.logger.error('Failed to retrieve balance', error.stack);
-      throw new InternalServerErrorException(`Stripe balance retrieval failed: ${error.message}`);
+      throw new InternalServerErrorException(
+        `Stripe balance retrieval failed: ${error.message}`,
+      );
     }
   }
 
@@ -352,11 +460,17 @@ export class StripeService {
     webhookSecret: string,
   ): Promise<Stripe.Event> {
     try {
-      const event = this.stripe.webhooks.constructEvent(payload, signature, webhookSecret);
+      const event = this.stripe.webhooks.constructEvent(
+        payload,
+        signature,
+        webhookSecret,
+      );
       return event;
     } catch (error) {
       this.logger.error('Webhook signature verification failed', error.stack);
-      throw new BadRequestException(`Webhook signature verification failed: ${error.message}`);
+      throw new BadRequestException(
+        `Webhook signature verification failed: ${error.message}`,
+      );
     }
   }
 }

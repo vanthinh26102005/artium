@@ -20,7 +20,7 @@ import { WhereOperator } from '../interfaces/repository.interface';
  * - Hỗ trợ so sánh `null` (IS NULL / IS NOT NULL)
  */
 export function mapToTypeOrmWhere<T>(
-  where?: WhereOperator<T>
+  where?: WhereOperator<T>,
 ): FindOptionsWhere<T> {
   if (!where) return {} as FindOptionsWhere<T>;
 
@@ -49,8 +49,7 @@ export function mapToTypeOrmWhere<T>(
         else if ('$like' in value) typeOrmWhere[field] = Like(value.$like);
       } else {
         // Cho phép so sánh null trực tiếp
-        typeOrmWhere[field] =
-          value === null ? IsNull() : Equal(value as any);
+        typeOrmWhere[field] = value === null ? IsNull() : Equal(value as any);
       }
     }
   }

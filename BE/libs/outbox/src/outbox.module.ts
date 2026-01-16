@@ -10,7 +10,7 @@ import { AppRabbitMQModule } from '@app/rabbitmq';
   imports: [
     TypeOrmModule.forFeature([OutboxEntity]),
     ScheduleModule.forRoot(),
-    AppRabbitMQModule
+    AppRabbitMQModule,
   ],
   providers: [OutboxService, OutboxProcessor],
   exports: [OutboxService],

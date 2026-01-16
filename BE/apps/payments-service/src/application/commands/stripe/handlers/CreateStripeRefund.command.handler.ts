@@ -1,5 +1,10 @@
 import { CommandHandler, ICommandHandler } from '@nestjs/cqrs';
-import { Inject, Logger, NotFoundException, BadRequestException } from '@nestjs/common';
+import {
+  Inject,
+  Logger,
+  NotFoundException,
+  BadRequestException,
+} from '@nestjs/common';
 import { CreateStripeRefundCommand } from '../CreateStripeRefund.command';
 import { StripeService } from '../../../../infrastructure/services/stripe.service';
 import { IPaymentTransactionRepository } from '../../../../domain/interfaces/payment-transaction.repository.interface';
@@ -21,20 +26,30 @@ export class CreateStripeRefundHandler implements ICommandHandler<CreateStripeRe
     private readonly outboxService: OutboxService,
   ) {}
 
-  async execute(command: CreateStripeRefundCommand): Promise<PaymentTransaction> {
+  async execute(
+    command: CreateStripeRefundCommand,
+  ): Promise<PaymentTransaction> {
     const { data } = command;
 
-    this.logger.log(`Creating Stripe refund for payment intent: ${data.paymentIntentId}`);
+    this.logger.log(
+      `Creating Stripe refund for payment intent: ${data.paymentIntentId}`,
+    );
 
     try {
-      const transaction = await this.transactionRepo.findById(data.transactionId);
+      const transaction = await this.transactionRepo.findById(
+        data.transactionId,
+      );
 
       if (!transaction) {
-        throw new NotFoundException(`Transaction not found: ${data.transactionId}`);
+        throw new NotFoundException(
+          `Transaction not found: ${data.transactionId}`,
+        );
       }
 
       if (transaction.stripePaymentIntentId !== data.paymentIntentId) {
-        throw new BadRequestException('Payment intent ID does not match transaction');
+        throw new BadRequestException(
+          'Payment intent ID does not match transaction',
+        );
       }
 
       if (transaction.status !== TransactionStatus.SUCCEEDED) {
@@ -44,7 +59,9 @@ export class CreateStripeRefundHandler implements ICommandHandler<CreateStripeRe
       const refundAmount = data.amount || transaction.amount;
 
       if (refundAmount > transaction.amount) {
-        throw new BadRequestException('Refund amount cannot exceed original transaction amount');
+        throw new BadRequestException(
+          'Refund amount cannot exceed original transaction amount',
+        );
       }
 
       const metadata: Record<string, string> = {
@@ -60,14 +77,19 @@ export class CreateStripeRefundHandler implements ICommandHandler<CreateStripeRe
       );
 
       const isPartialRefund = refundAmount < transaction.amount;
-      const newStatus = isPartialRefund ? TransactionStatus.PARTIALLY_REFUNDED : TransactionStatus.REFUNDED;
+      const newStatus = isPartialRefund
+        ? TransactionStatus.PARTIALLY_REFUNDED
+        : TransactionStatus.REFUNDED;
 
-      const updatedTransaction = await this.transactionRepo.update(transaction.id, {
-        status: newStatus,
-        refundAmount: refundAmount,
-        refundReason: data.reason || null,
-        refundedAt: new Date(),
-      });
+      const updatedTransaction = await this.transactionRepo.update(
+        transaction.id,
+        {
+          status: newStatus,
+          refundAmount: refundAmount,
+          refundReason: data.reason || null,
+          refundedAt: new Date(),
+        },
+      );
 
       const event = new PaymentRefundedEvent(
         transaction.id,
@@ -88,8 +110,12 @@ export class CreateStripeRefundHandler implements ICommandHandler<CreateStripeRe
         routingKey: RoutingKey.PAYMENT_REFUNDED,
       });
 
-      this.logger.log(`Stripe refund created successfully: ${refund.id}, amount: ${refundAmount}`);
-      this.logger.log(`PaymentRefundedEvent published for transaction: ${transaction.id}`);
+      this.logger.log(
+        `Stripe refund created successfully: ${refund.id}, amount: ${refundAmount}`,
+      );
+      this.logger.log(
+        `PaymentRefundedEvent published for transaction: ${transaction.id}`,
+      );
       return updatedTransaction!;
     } catch (error) {
       this.logger.error('Failed to create Stripe refund', error.stack);

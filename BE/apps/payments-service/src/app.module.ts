@@ -1,10 +1,10 @@
+import { ITransactionService, TransactionService } from '@app/common';
 import { ApolloDriver, ApolloDriverConfig } from '@nestjs/apollo';
 import { Module } from '@nestjs/common';
 import { ConfigModule, ConfigService } from '@nestjs/config';
 import { CqrsModule } from '@nestjs/cqrs';
 import { GraphQLModule } from '@nestjs/graphql';
 import { TypeOrmModule } from '@nestjs/typeorm';
-import { ITransactionService, TransactionService } from '@app/common';
 import { OutboxEntity, OutboxModule } from 'libs/outbox';
 import { join } from 'path';
 
@@ -17,62 +17,52 @@ import {
 } from './domain/entities';
 
 import {
-  IInvoiceRepository,
   IInvoiceItemRepository,
+  IInvoiceRepository,
   IPaymentMethodRepository,
   IPaymentTransactionRepository,
   IPayoutRepository,
 } from './domain/interfaces';
 
 import {
-  InvoiceRepository,
   InvoiceItemRepository,
+  InvoiceRepository,
   PaymentMethodRepository,
   PaymentTransactionRepository,
   PayoutRepository,
 } from './infrastructure/repositories';
 
 import {
-  CreateInvoiceHandler,
-  UpdateInvoiceHandler,
   CancelInvoiceHandler,
-  MarkInvoiceAsPaidHandler,
-
+  CreateInvoiceHandler,
   CreatePaymentHandler,
-  ProcessRefundHandler,
-  SavePaymentMethodHandler,
-
   CreatePayoutHandler,
-  ProcessPayoutHandler,
-
   GetInvoiceHandler,
-  GetInvoicesBySellerHandler,
   GetInvoicesByCollectorHandler,
-
-  GetPaymentTransactionHandler,
+  GetInvoicesBySellerHandler,
   GetPaymentMethodsHandler,
-  GetTransactionsByUserHandler,
-
+  GetPaymentTransactionHandler,
   GetPayoutHandler,
   GetPayoutsBySellerHandler,
+  GetTransactionsByUserHandler,
+  MarkInvoiceAsPaidHandler,
+  ProcessPayoutHandler,
+  ProcessRefundHandler,
+  SavePaymentMethodHandler,
+  UpdateInvoiceHandler,
 } from './application';
 
 import {
-  CreateStripePaymentIntentHandler,
+  AttachStripePaymentMethodHandler,
   ConfirmStripePaymentIntentHandler,
   CreateStripeCustomerHandler,
+  CreateStripePaymentIntentHandler,
   CreateStripeRefundHandler,
-  AttachStripePaymentMethodHandler,
 } from './application/commands/stripe';
 
 import { StripeService } from './infrastructure/services/stripe.service';
 
-import {
-  InvoicesResolver,
-  PaymentsResolver,
-  PayoutsResolver,
-  HealthController,
-} from './presentation';
+import { HealthController } from './presentation';
 
 import {
   StripeController,
@@ -130,7 +120,8 @@ export const Services = [
   StripeService,
   {
     provide: 'STRIPE_API_KEY',
-    useFactory: async (configService: ConfigService) => configService.get('STRIPE_API_KEY'),
+    useFactory: async (configService: ConfigService) =>
+      configService.get('STRIPE_API_KEY'),
     inject: [ConfigService],
   },
 ];
@@ -147,14 +138,6 @@ export const Controllers = [
     ConfigModule.forRoot({
       isGlobal: true,
       envFilePath: './apps/payments-service/.env.local',
-    }),
-
-    GraphQLModule.forRoot<ApolloDriverConfig>({
-      driver: ApolloDriver,
-      autoSchemaFile: join(process.cwd(), 'apps/payments-service/schema.gql'),
-      sortSchema: true,
-      path: '/graphql',
-      playground: true,
     }),
 
     TypeOrmModule.forRootAsync({
@@ -187,8 +170,6 @@ export const Controllers = [
       OutboxEntity,
     ]),
 
-
-
     OutboxModule,
     CqrsModule,
   ],
@@ -201,4 +182,4 @@ export const Controllers = [
   ],
   exports: [ConfigModule],
 })
-export class PaymentsServiceModule { }
+export class PaymentsServiceModule {}

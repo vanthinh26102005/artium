@@ -1,5 +1,11 @@
 import { ApiProperty } from '@nestjs/swagger';
-import { IsEmail, IsNotEmpty, IsString, MaxLength, MinLength } from 'class-validator';
+import {
+  IsEmail,
+  IsNotEmpty,
+  IsString,
+  MaxLength,
+  MinLength,
+} from 'class-validator';
 
 export class PasswordResetConfirmDto {
   @ApiProperty({
@@ -30,7 +36,9 @@ export class PasswordResetConfirmDto {
   @IsString()
   @IsNotEmpty({ message: 'New password is required' })
   @MinLength(8, { message: 'New password must be at least 8 characters long' })
-  @MaxLength(128, { message: 'New password must be less than 128 characters long' })
+  @MaxLength(128, {
+    message: 'New password must be less than 128 characters long',
+  })
   newPassword: string;
 
   @ApiProperty({
@@ -41,7 +49,11 @@ export class PasswordResetConfirmDto {
   })
   @IsString()
   @IsNotEmpty({ message: 'Password confirmation is required' })
-  @MinLength(8, { message: 'Confirmation password must be at least 8 characters long' })
-  @MaxLength(128, { message: 'Confirmation password must be less than 128 characters long' })
+  @MinLength(8, {
+    message: 'Confirmation password must be at least 8 characters long',
+  })
+  @MaxLength(128, {
+    message: 'Confirmation password must be less than 128 characters long',
+  })
   confirmPassword: string;
 }

@@ -4,7 +4,9 @@ import { User } from '../../domain/entities/user.entity';
 import { SellerProfile } from '../../domain/entities/seller_profiles.entity';
 import { SellerWebsite } from '../../domain/entities/seller_websites.entity';
 
-export async function runIdentitySeeds(dataSource: DataSource): Promise<{ userIds: string[], sellerIds: string[] }> {
+export async function runIdentitySeeds(
+  dataSource: DataSource,
+): Promise<{ userIds: string[]; sellerIds: string[] }> {
   const seeder = new IdentitySeeder();
   await seeder.run(dataSource);
 

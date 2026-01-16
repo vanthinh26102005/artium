@@ -1,5 +1,10 @@
 import { CommandHandler, ICommandHandler } from '@nestjs/cqrs';
-import { UnauthorizedException, Logger, BadRequestException, HttpException } from '@nestjs/common';
+import {
+  UnauthorizedException,
+  Logger,
+  BadRequestException,
+  HttpException,
+} from '@nestjs/common';
 import * as bcrypt from 'bcryptjs';
 import { Inject } from '@nestjs/common';
 import {
@@ -10,7 +15,10 @@ import {
 import { LoginByEmailCommand } from '../LoginByEmail.command';
 
 @CommandHandler(LoginByEmailCommand)
-export class LoginByEmailHandler implements ICommandHandler<LoginByEmailCommand, LoginResponse> {
+export class LoginByEmailHandler implements ICommandHandler<
+  LoginByEmailCommand,
+  LoginResponse
+> {
   private readonly logger = new Logger(LoginByEmailHandler.name);
 
   constructor(
@@ -30,7 +38,9 @@ export class LoginByEmailHandler implements ICommandHandler<LoginByEmailCommand,
 
       const user = await this.userRepository.findByEmail(email);
       if (!user || !user.password) {
-        this.logger.warn(`Login failed for email: ${email} - User not found or missing password`);
+        this.logger.warn(
+          `Login failed for email: ${email} - User not found or missing password`,
+        );
         throw new UnauthorizedException('Invalid credentials');
       }
 

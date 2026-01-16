@@ -1,7 +1,11 @@
 import { Inject, Injectable, Logger } from '@nestjs/common';
 import { Cron, CronExpression } from '@nestjs/schedule';
 import { ITransactionService } from '@app/common';
-import { INotificationHistoryRepository, NotificationHistory, NotificationStatus } from '..';
+import {
+  INotificationHistoryRepository,
+  NotificationHistory,
+  NotificationStatus,
+} from '..';
 import { OutboxService } from 'libs/outbox';
 import { SendEmailEventPayload } from '../dtos/payload';
 import { ExchangeName, RoutingKey } from '@app/rabbitmq';
@@ -15,51 +19,72 @@ export class NotificationProcessor {
     private readonly transactionService: ITransactionService,
     @Inject(INotificationHistoryRepository)
     private readonly historyRepo: INotificationHistoryRepository,
-    private readonly outboxService: OutboxService, 
-  ) { }
+    private readonly outboxService: OutboxService,
+  ) {}
 
   @Cron(CronExpression.EVERY_5_MINUTES)
   async handleStuckNotifications() {
     this.logger.debug('Bắt đầu chu kỳ kiểm tra các thông báo bị kẹt...');
 
-    await this.transactionService.execute(async (manager) => {
-      const stuckThreshold = new Date();
-      stuckThreshold.setMinutes(stuckThreshold.getMinutes() - 15);
+    await this.transactionService
+      .execute(async (manager) => {
+        const stuckThreshold = new Date();
+        stuckThreshold.setMinutes(stuckThreshold.getMinutes() - 15);
 
-      const stuckNotifications = await this.historyRepo.find({
-        where: {
-          status: NotificationStatus.PENDING,
-          createdAt: { $lte: stuckThreshold },
-        },
-        orderBy: { createdAt: 'asc' },
-        take: 50,
-      }, manager);
+        const stuckNotifications = await this.historyRepo.find(
+          {
+            where: {
+              status: NotificationStatus.PENDING,
+              createdAt: { $lte: stuckThreshold },
+            },
+            orderBy: { createdAt: 'asc' },
+            take: 50,
+          },
+          manager,
+        );
 
-      if (stuckNotifications.length === 0) {
-        this.logger.debug('Không tìm thấy thông báo nào bị kẹt.');
-        return;
-      }
+        if (stuckNotifications.length === 0) {
+          this.logger.debug('Không tìm thấy thông báo nào bị kẹt.');
+          return;
+        }
 
-      this.logger.log(`Phát hiện ${stuckNotifications.length} thông báo bị kẹt. Đang đưa lại vào hàng đợi...`);
+        this.logger.log(
+          `Phát hiện ${stuckNotifications.length} thông báo bị kẹt. Đang đưa lại vào hàng đợi...`,
+        );
 
-      for (const history of stuckNotifications) {
-        await this.requeueNotification(history, manager);
-      }
-    }).catch(error => {
-      this.logger.error('Đã xảy ra lỗi trong chu kỳ xử lý thông báo bị kẹt.', error?.stack ?? error);
-    });
+        for (const history of stuckNotifications) {
+          await this.requeueNotification(history, manager);
+        }
+      })
+      .catch((error) => {
+        this.logger.error(
+          'Đã xảy ra lỗi trong chu kỳ xử lý thông báo bị kẹt.',
+          error?.stack ?? error,
+        );
+      });
   }
 
-  private async requeueNotification(history: NotificationHistory, transactionManager: any) {
+  private async requeueNotification(
+    history: NotificationHistory,
+    transactionManager: any,
+  ) {
     this.logger.log(`Đang xử lý lại thông báo bị kẹt ID: ${history.id}`);
 
     const recipientEmail = history.metadata?.recipientEmail;
     const template = history.metadata?.template;
 
     if (!recipientEmail || !template) {
-      const failureReason = 'Thiếu recipientEmail hoặc template trong metadata.';
-      this.logger.error(`NotificationHistory ID ${history.id}: ${failureReason}`);
-      await this.historyRepo.markAsFailed(history.id, failureReason, { retryable: false }, transactionManager);
+      const failureReason =
+        'Thiếu recipientEmail hoặc template trong metadata.';
+      this.logger.error(
+        `NotificationHistory ID ${history.id}: ${failureReason}`,
+      );
+      await this.historyRepo.markAsFailed(
+        history.id,
+        failureReason,
+        { retryable: false },
+        transactionManager,
+      );
       return;
     }
 
@@ -73,7 +98,7 @@ export class NotificationProcessor {
       context: history.templateContext,
       title: history.title,
       body: history.body,
-      metadata: history.metadata, 
+      metadata: history.metadata,
       retryInfo: {
         isRequeued: true,
         requeueAttempt: requeueAttempt,
@@ -81,20 +106,27 @@ export class NotificationProcessor {
       },
     };
 
-    await this.outboxService.createOutboxMessage({
-      aggregateType: 'notification',
-      aggregateId: history.id,
-      eventType: RoutingKey.SEND_TRANSACTIONAL_EMAIL,
-      payload,
-      exchange: ExchangeName.NOTIFICATION_EVENTS,
-      routingKey: RoutingKey.SEND_TRANSACTIONAL_EMAIL,
-    }, transactionManager);
+    await this.outboxService.createOutboxMessage(
+      {
+        aggregateType: 'notification',
+        aggregateId: history.id,
+        eventType: RoutingKey.SEND_TRANSACTIONAL_EMAIL,
+        payload,
+        exchange: ExchangeName.NOTIFICATION_EVENTS,
+        routingKey: RoutingKey.SEND_TRANSACTIONAL_EMAIL,
+      },
+      transactionManager,
+    );
 
     const meta = { ...(history.metadata ?? {}) };
     meta.requeueAttempts = (meta.requeueAttempts ?? 0) + 1;
     meta.lastRequeueAt = new Date().toISOString();
 
-    await this.historyRepo.update(history.id, { metadata: meta }, transactionManager);
+    await this.historyRepo.update(
+      history.id,
+      { metadata: meta },
+      transactionManager,
+    );
 
     this.logger.log(`Đã đưa thông báo ID ${history.id} vào hàng đợi Outbox`);
   }

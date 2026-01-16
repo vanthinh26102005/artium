@@ -1,6 +1,6 @@
-import { AbstractEntity, UserRole } from "@app/common";
-import { registerEnumType } from "@nestjs/graphql";
-import { Column, Entity, Index, PrimaryGeneratedColumn } from "typeorm";
+import { AbstractEntity, UserRole } from '@app/common';
+import { registerEnumType } from '@nestjs/graphql';
+import { Column, Entity, Index, PrimaryGeneratedColumn } from 'typeorm';
 
 registerEnumType(UserRole, {
   name: 'UserRole',
@@ -11,7 +11,7 @@ registerEnumType(UserRole, {
 @Index(['googleId'], { unique: true, sparse: true })
 @Index(['isActive', 'createdAt'])
 export class User extends AbstractEntity {
-  @PrimaryGeneratedColumn('uuid', { name: "user_id" })
+  @PrimaryGeneratedColumn('uuid', { name: 'user_id' })
   id!: string;
 
   @Column({ type: 'varchar', length: 320, unique: true })
@@ -26,19 +26,39 @@ export class User extends AbstractEntity {
   @Column({ name: 'avatar_url', type: 'varchar', length: 1024, nullable: true })
   avatarUrl: string | null;
 
-  @Column({ name: 'google_id', type: 'varchar', length: 255, nullable: true, unique: true })
+  @Column({
+    name: 'google_id',
+    type: 'varchar',
+    length: 255,
+    nullable: true,
+    unique: true,
+  })
   googleId: string | null;
 
   @Column({ name: 'is_email_verified', type: 'boolean', default: false })
   isEmailVerified!: boolean;
 
-  @Column({ type: 'enum', enum: UserRole, array: true, default: [UserRole.COLLECTOR] })
+  @Column({
+    type: 'enum',
+    enum: UserRole,
+    array: true,
+    default: [UserRole.COLLECTOR],
+  })
   roles!: UserRole[];
 
-  @Column({ name: 'stripe_customer_id', type: 'varchar', length: 255, nullable: true })
+  @Column({
+    name: 'stripe_customer_id',
+    type: 'varchar',
+    length: 255,
+    nullable: true,
+  })
   stripeCustomerId: string | null;
 
-  @Column({ name: 'last_login', type: 'timestamp with time zone', nullable: true })
+  @Column({
+    name: 'last_login',
+    type: 'timestamp with time zone',
+    nullable: true,
+  })
   lastLogin: Date | null;
 
   @Column({ name: 'is_active', type: 'boolean', default: true })

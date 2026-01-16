@@ -5,9 +5,7 @@ import { PaymentTransaction } from '../../../../domain/entities';
 import { IPaymentTransactionRepository } from '../../../../domain/interfaces';
 
 @QueryHandler(GetPaymentTransactionQuery)
-export class GetPaymentTransactionHandler
-  implements IQueryHandler<GetPaymentTransactionQuery>
-{
+export class GetPaymentTransactionHandler implements IQueryHandler<GetPaymentTransactionQuery> {
   private readonly logger = new Logger(GetPaymentTransactionHandler.name);
 
   constructor(
@@ -15,7 +13,9 @@ export class GetPaymentTransactionHandler
     private readonly transactionRepo: IPaymentTransactionRepository,
   ) {}
 
-  async execute(query: GetPaymentTransactionQuery): Promise<PaymentTransaction> {
+  async execute(
+    query: GetPaymentTransactionQuery,
+  ): Promise<PaymentTransaction> {
     const { transactionId } = query;
     this.logger.log(`Getting payment transaction: ${transactionId}`);
 

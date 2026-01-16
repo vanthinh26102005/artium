@@ -1,5 +1,10 @@
 import { CommandHandler, ICommandHandler } from '@nestjs/cqrs';
-import { Inject, Logger, BadRequestException, NotFoundException } from '@nestjs/common';
+import {
+  Inject,
+  Logger,
+  BadRequestException,
+  NotFoundException,
+} from '@nestjs/common';
 import { BulkUpdateArtworkStatusCommand } from '../BulkUpdateArtworkStatus.command';
 import { IArtworkRepository } from 'apps/artwork-service/src/domain';
 
@@ -13,12 +18,16 @@ export class BulkUpdateArtworkStatusHandler implements ICommandHandler<BulkUpdat
 
   async execute(command: BulkUpdateArtworkStatusCommand) {
     const reqId = `bulkUpdateStatus:${Date.now()}`;
-    this.logger.log(`[${reqId}] executing bulk-update-status count=${command.artworkIds.length} status=${command.status}`);
+    this.logger.log(
+      `[${reqId}] executing bulk-update-status count=${command.artworkIds.length} status=${command.status}`,
+    );
 
     try {
       // Validate artworkIds array
       if (!command.artworkIds || command.artworkIds.length === 0) {
-        throw new BadRequestException('At least one artwork ID must be provided');
+        throw new BadRequestException(
+          'At least one artwork ID must be provided',
+        );
       }
 
       // Verify all artworks exist and belong to seller
@@ -30,15 +39,24 @@ export class BulkUpdateArtworkStatusHandler implements ICommandHandler<BulkUpdat
       });
 
       if (artworks.length !== command.artworkIds.length) {
-        const foundIds = artworks.map(a => a.id);
-        const missingIds = command.artworkIds.filter(id => !foundIds.includes(id));
-        throw new NotFoundException(`Some artworks not found or do not belong to seller: ${missingIds.join(', ')}`);
+        const foundIds = artworks.map((a) => a.id);
+        const missingIds = command.artworkIds.filter(
+          (id) => !foundIds.includes(id),
+        );
+        throw new NotFoundException(
+          `Some artworks not found or do not belong to seller: ${missingIds.join(', ')}`,
+        );
       }
 
       // Perform bulk status update using repository method
-      const updated = await this.repo.updateStatus(command.artworkIds, command.status);
+      const updated = await this.repo.updateStatus(
+        command.artworkIds,
+        command.status,
+      );
 
-      this.logger.log(`[${reqId}] bulk-updated ${updated} artworks to status=${command.status}`);
+      this.logger.log(
+        `[${reqId}] bulk-updated ${updated} artworks to status=${command.status}`,
+      );
 
       // Fetch and return updated artworks
       const updatedArtworks = await this.repo.find({
@@ -52,7 +70,10 @@ export class BulkUpdateArtworkStatusHandler implements ICommandHandler<BulkUpdat
         artworks: updatedArtworks,
       };
     } catch (err) {
-      this.logger.error(`[${reqId}] bulk-update-status failed`, err.stack || err);
+      this.logger.error(
+        `[${reqId}] bulk-update-status failed`,
+        err.stack || err,
+      );
       throw err;
     }
   }

@@ -17,7 +17,14 @@ import {
   Query,
 } from '@nestjs/common';
 import { CommandBus, QueryBus } from '@nestjs/cqrs';
-import { ApiBody, ApiOperation, ApiParam, ApiQuery, ApiResponse, ApiTags } from '@nestjs/swagger';
+import {
+  ApiBody,
+  ApiOperation,
+  ApiParam,
+  ApiQuery,
+  ApiResponse,
+  ApiTags,
+} from '@nestjs/swagger';
 import { v4 as uuidv4 } from 'uuid';
 
 import {
@@ -57,29 +64,33 @@ export class ArtworkFoldersController {
   @Get(':id')
   @ApiOperation({
     summary: 'Get artwork folder by ID',
-    description: 'Retrieves a specific artwork folder by its unique identifier'
+    description: 'Retrieves a specific artwork folder by its unique identifier',
   })
   @ApiParam({
     name: 'id',
     description: 'The unique identifier of the artwork folder',
-    type: 'string'
+    type: 'string',
   })
   @ApiResponse({
     status: 200,
     description: 'Artwork folder retrieved successfully',
-    type: ArtworkFolderObject
+    type: ArtworkFolderObject,
   })
   @ApiResponse({
     status: 404,
-    description: 'Artwork folder not found'
+    description: 'Artwork folder not found',
   })
   @ApiResponse({
     status: 400,
-    description: 'Invalid folder ID format'
+    description: 'Invalid folder ID format',
   })
-  async getArtworkFolder(@Param('id') id: string): Promise<ArtworkFolderObject | null> {
+  async getArtworkFolder(
+    @Param('id') id: string,
+  ): Promise<ArtworkFolderObject | null> {
     const requestId = uuidv4();
-    this.logger.log(`[ArtworkFoldersController] [ReqID: ${requestId}] - Getting artwork folder by ID: ${id}`);
+    this.logger.log(
+      `[ArtworkFoldersController] [ReqID: ${requestId}] - Getting artwork folder by ID: ${id}`,
+    );
 
     try {
       if (!id || id.trim() === '') {
@@ -93,67 +104,81 @@ export class ArtworkFoldersController {
       const folder = await this.queryBus.execute(new GetArtworkFolderQuery(id));
 
       if (!folder) {
-        this.logger.warn(`[ArtworkFoldersController] [ReqID: ${requestId}] - Artwork folder not found: ${id}`);
+        this.logger.warn(
+          `[ArtworkFoldersController] [ReqID: ${requestId}] - Artwork folder not found: ${id}`,
+        );
         return null;
       }
 
-      this.logger.log(`[ArtworkFoldersController] [ReqID: ${requestId}] - Artwork folder retrieved successfully: ${id}`);
+      this.logger.log(
+        `[ArtworkFoldersController] [ReqID: ${requestId}] - Artwork folder retrieved successfully: ${id}`,
+      );
       return folder;
     } catch (error) {
       if (error instanceof HttpException) {
         throw error;
       }
 
-      this.logger.error(`[ArtworkFoldersController] [ReqID: ${requestId}] - Unexpected error: get artwork folder`, {
-        id,
-        error: error.message,
-        stack: error.stack
-      });
-      throw new InternalServerErrorException('Failed to retrieve artwork folder');
+      this.logger.error(
+        `[ArtworkFoldersController] [ReqID: ${requestId}] - Unexpected error: get artwork folder`,
+        {
+          id,
+          error: error.message,
+          stack: error.stack,
+        },
+      );
+      throw new InternalServerErrorException(
+        'Failed to retrieve artwork folder',
+      );
     }
   }
 
   @Get()
   @ApiOperation({
     summary: 'List artwork folders',
-    description: 'Retrieves a list of artwork folders with optional filtering and item counts'
+    description:
+      'Retrieves a list of artwork folders with optional filtering and item counts',
   })
   @ApiQuery({
     name: 'sellerId',
     required: false,
     description: 'Filter by seller ID',
-    type: 'string'
+    type: 'string',
   })
   @ApiQuery({
     name: 'parentId',
     required: false,
     description: 'Filter by parent folder ID',
-    type: 'string'
+    type: 'string',
   })
   @ApiQuery({
     name: 'includeCounts',
     required: false,
     description: 'Include artwork counts for each folder',
-    type: 'boolean'
+    type: 'boolean',
   })
   @ApiResponse({
     status: 200,
-    description: 'Artwork folders listed successfully (with itemCount if includeCounts=true)',
-    type: [ArtworkFolderObject]
+    description:
+      'Artwork folders listed successfully (with itemCount if includeCounts=true)',
+    type: [ArtworkFolderObject],
   })
   async listArtworkFolders(
     @Query('sellerId') sellerId?: string,
     @Query('parentId') parentId?: string,
-    @Query('includeCounts') includeCounts?: string
+    @Query('includeCounts') includeCounts?: string,
   ): Promise<ArtworkFolderObject[]> {
     const requestId = uuidv4();
     const includeCountsBool = includeCounts === 'true' || includeCounts === '1';
     const options = { sellerId, parentId };
 
-    this.logger.log(`[ArtworkFoldersController] [ReqID: ${requestId}] - Listing artwork folders`, {
-      options,
-      includeCounts: includeCountsBool
-    });
+    this.logger.log(
+      `[ArtworkFoldersController] [ReqID: ${requestId}] - Listing artwork folders`,
+      {
+        options,
+        includeCounts: includeCountsBool,
+      },
+    );
 
     try {
       if (sellerId && sellerId.length < 10) {
@@ -161,13 +186,16 @@ export class ArtworkFoldersController {
       }
 
       const folders = await this.queryBus.execute(
-        new ListArtworkFoldersQuery(options, includeCountsBool)
+        new ListArtworkFoldersQuery(options, includeCountsBool),
       );
 
-      this.logger.log(`[ArtworkFoldersController] [ReqID: ${requestId}] - Artwork folders listed successfully`, {
-        count: folders.length,
-        withCounts: includeCountsBool
-      });
+      this.logger.log(
+        `[ArtworkFoldersController] [ReqID: ${requestId}] - Artwork folders listed successfully`,
+        {
+          count: folders.length,
+          withCounts: includeCountsBool,
+        },
+      );
 
       return folders;
     } catch (error) {
@@ -175,37 +203,47 @@ export class ArtworkFoldersController {
         throw error;
       }
 
-      this.logger.error(`[ArtworkFoldersController] [ReqID: ${requestId}] - Unexpected error: list artwork folders`, {
-        options,
-        error: error.message,
-        stack: error.stack
-      });
-      throw new InternalServerErrorException('Failed to retrieve artwork folders');
+      this.logger.error(
+        `[ArtworkFoldersController] [ReqID: ${requestId}] - Unexpected error: list artwork folders`,
+        {
+          options,
+          error: error.message,
+          stack: error.stack,
+        },
+      );
+      throw new InternalServerErrorException(
+        'Failed to retrieve artwork folders',
+      );
     }
   }
 
   @Get('tree/:sellerId')
   @ApiOperation({
     summary: 'Get folder tree for seller',
-    description: 'Retrieves the hierarchical folder structure for a specific seller'
+    description:
+      'Retrieves the hierarchical folder structure for a specific seller',
   })
   @ApiParam({
     name: 'sellerId',
     description: 'The seller ID to get folder tree for',
-    type: 'string'
+    type: 'string',
   })
   @ApiResponse({
     status: 200,
     description: 'Folder tree retrieved successfully',
-    type: [ArtworkFolderObject]
+    type: [ArtworkFolderObject],
   })
   @ApiResponse({
     status: 400,
-    description: 'Invalid seller ID'
+    description: 'Invalid seller ID',
   })
-  async getFolderTree(@Param('sellerId') sellerId: string): Promise<ArtworkFolderObject[]> {
+  async getFolderTree(
+    @Param('sellerId') sellerId: string,
+  ): Promise<ArtworkFolderObject[]> {
     const requestId = uuidv4();
-    this.logger.log(`[ArtworkFoldersController] [ReqID: ${requestId}] - Getting folder tree for seller: ${sellerId}`);
+    this.logger.log(
+      `[ArtworkFoldersController] [ReqID: ${requestId}] - Getting folder tree for seller: ${sellerId}`,
+    );
 
     try {
       if (!sellerId || sellerId.trim() === '') {
@@ -216,12 +254,17 @@ export class ArtworkFoldersController {
         throw new BadRequestException('Invalid seller ID format');
       }
 
-      const tree = await this.queryBus.execute(new GetFolderTreeQuery(sellerId));
+      const tree = await this.queryBus.execute(
+        new GetFolderTreeQuery(sellerId),
+      );
 
-      this.logger.log(`[ArtworkFoldersController] [ReqID: ${requestId}] - Folder tree retrieved successfully`, {
-        sellerId,
-        rootCount: tree.length
-      });
+      this.logger.log(
+        `[ArtworkFoldersController] [ReqID: ${requestId}] - Folder tree retrieved successfully`,
+        {
+          sellerId,
+          rootCount: tree.length,
+        },
+      );
 
       return tree;
     } catch (error) {
@@ -229,11 +272,14 @@ export class ArtworkFoldersController {
         throw error;
       }
 
-      this.logger.error(`[ArtworkFoldersController] [ReqID: ${requestId}] - Unexpected error: get folder tree`, {
-        sellerId,
-        error: error.message,
-        stack: error.stack
-      });
+      this.logger.error(
+        `[ArtworkFoldersController] [ReqID: ${requestId}] - Unexpected error: get folder tree`,
+        {
+          sellerId,
+          error: error.message,
+          stack: error.stack,
+        },
+      );
       throw new InternalServerErrorException('Failed to retrieve folder tree');
     }
   }
@@ -241,25 +287,29 @@ export class ArtworkFoldersController {
   @Get(':folderId/artworks')
   @ApiOperation({
     summary: 'Get artworks in folder',
-    description: 'Retrieves all artworks within a specific folder'
+    description: 'Retrieves all artworks within a specific folder',
   })
   @ApiParam({
     name: 'folderId',
     description: 'The folder ID to get artworks from',
-    type: 'string'
+    type: 'string',
   })
   @ApiResponse({
     status: 200,
     description: 'Artworks in folder retrieved successfully',
-    type: [ArtworkObject]
+    type: [ArtworkObject],
   })
   @ApiResponse({
     status: 400,
-    description: 'Invalid folder ID'
+    description: 'Invalid folder ID',
   })
-  async findArtworksInFolder(@Param('folderId') folderId: string): Promise<ArtworkObject[]> {
+  async findArtworksInFolder(
+    @Param('folderId') folderId: string,
+  ): Promise<ArtworkObject[]> {
     const requestId = uuidv4();
-    this.logger.log(`[ArtworkFoldersController] [ReqID: ${requestId}] - Getting artworks in folder: ${folderId}`);
+    this.logger.log(
+      `[ArtworkFoldersController] [ReqID: ${requestId}] - Getting artworks in folder: ${folderId}`,
+    );
 
     try {
       if (!folderId || folderId.trim() === '') {
@@ -270,12 +320,17 @@ export class ArtworkFoldersController {
         throw new BadRequestException('Invalid folder ID format');
       }
 
-      const artworks = await this.queryBus.execute(new FindArtworksInFolderQuery(folderId));
+      const artworks = await this.queryBus.execute(
+        new FindArtworksInFolderQuery(folderId),
+      );
 
-      this.logger.log(`[ArtworkFoldersController] [ReqID: ${requestId}] - Artworks in folder retrieved successfully`, {
-        folderId,
-        count: artworks.length
-      });
+      this.logger.log(
+        `[ArtworkFoldersController] [ReqID: ${requestId}] - Artworks in folder retrieved successfully`,
+        {
+          folderId,
+          count: artworks.length,
+        },
+      );
 
       return artworks;
     } catch (error) {
@@ -283,40 +338,49 @@ export class ArtworkFoldersController {
         throw error;
       }
 
-      this.logger.error(`[ArtworkFoldersController] [ReqID: ${requestId}] - Unexpected error: get artworks in folder`, {
-        folderId,
-        error: error.message,
-        stack: error.stack
-      });
-      throw new InternalServerErrorException('Failed to retrieve artworks in folder');
+      this.logger.error(
+        `[ArtworkFoldersController] [ReqID: ${requestId}] - Unexpected error: get artworks in folder`,
+        {
+          folderId,
+          error: error.message,
+          stack: error.stack,
+        },
+      );
+      throw new InternalServerErrorException(
+        'Failed to retrieve artworks in folder',
+      );
     }
   }
 
   @Get(':folderId/artworks/count')
   @ApiOperation({
     summary: 'Count artworks in folder',
-    description: 'Returns the number of artworks within a specific folder'
+    description: 'Returns the number of artworks within a specific folder',
   })
   @ApiParam({
     name: 'folderId',
     description: 'The folder ID to count artworks in',
-    type: 'string'
+    type: 'string',
   })
   @ApiResponse({
     status: 200,
     description: 'Artwork count retrieved successfully',
     schema: {
       type: 'number',
-      example: 42
-    }
+      example: 42,
+    },
   })
   @ApiResponse({
     status: 400,
-    description: 'Invalid folder ID'
+    description: 'Invalid folder ID',
   })
-  async countArtworksInFolder(@Param('folderId') folderId: string): Promise<number> {
+  async countArtworksInFolder(
+    @Param('folderId') folderId: string,
+  ): Promise<number> {
     const requestId = uuidv4();
-    this.logger.log(`[ArtworkFoldersController] [ReqID: ${requestId}] - Counting artworks in folder: ${folderId}`);
+    this.logger.log(
+      `[ArtworkFoldersController] [ReqID: ${requestId}] - Counting artworks in folder: ${folderId}`,
+    );
 
     try {
       if (!folderId || folderId.trim() === '') {
@@ -327,12 +391,17 @@ export class ArtworkFoldersController {
         throw new BadRequestException('Invalid folder ID format');
       }
 
-      const count = await this.queryBus.execute(new CountArtworksInFolderQuery(folderId));
+      const count = await this.queryBus.execute(
+        new CountArtworksInFolderQuery(folderId),
+      );
 
-      this.logger.log(`[ArtworkFoldersController] [ReqID: ${requestId}] - Artwork count retrieved successfully`, {
-        folderId,
-        count
-      });
+      this.logger.log(
+        `[ArtworkFoldersController] [ReqID: ${requestId}] - Artwork count retrieved successfully`,
+        {
+          folderId,
+          count,
+        },
+      );
 
       return count;
     } catch (error) {
@@ -340,39 +409,49 @@ export class ArtworkFoldersController {
         throw error;
       }
 
-      this.logger.error(`[ArtworkFoldersController] [ReqID: ${requestId}] - Unexpected error: count artworks in folder`, {
-        folderId,
-        error: error.message,
-        stack: error.stack
-      });
-      throw new InternalServerErrorException('Failed to count artworks in folder');
+      this.logger.error(
+        `[ArtworkFoldersController] [ReqID: ${requestId}] - Unexpected error: count artworks in folder`,
+        {
+          folderId,
+          error: error.message,
+          stack: error.stack,
+        },
+      );
+      throw new InternalServerErrorException(
+        'Failed to count artworks in folder',
+      );
     }
   }
 
   @Post()
   @ApiOperation({
     summary: 'Create artwork folder',
-    description: 'Creates a new artwork folder with the provided details'
+    description: 'Creates a new artwork folder with the provided details',
   })
   @ApiBody({
     type: CreateArtworkFolderInput,
-    description: 'Artwork folder creation data'
+    description: 'Artwork folder creation data',
   })
   @ApiResponse({
     status: 201,
     description: 'Artwork folder created successfully',
-    type: ArtworkFolderObject
+    type: ArtworkFolderObject,
   })
   @ApiResponse({
     status: 400,
-    description: 'Invalid input data'
+    description: 'Invalid input data',
   })
-  async createArtworkFolder(@Body() input: CreateArtworkFolderInput): Promise<ArtworkFolderObject> {
+  async createArtworkFolder(
+    @Body() input: CreateArtworkFolderInput,
+  ): Promise<ArtworkFolderObject> {
     const requestId = uuidv4();
-    this.logger.log(`[ArtworkFoldersController] [ReqID: ${requestId}] - Creating artwork folder`, {
-      sellerId: input?.sellerId,
-      name: input?.name
-    });
+    this.logger.log(
+      `[ArtworkFoldersController] [ReqID: ${requestId}] - Creating artwork folder`,
+      {
+        sellerId: input?.sellerId,
+        name: input?.name,
+      },
+    );
 
     try {
       if (!input) {
@@ -392,19 +471,26 @@ export class ArtworkFoldersController {
       }
 
       if (input.name.length > 100) {
-        throw new BadRequestException('Folder name must be less than 100 characters');
+        throw new BadRequestException(
+          'Folder name must be less than 100 characters',
+        );
       }
 
       if (input.parentId && input.parentId.length < 10) {
         throw new BadRequestException('Invalid parent folder ID format');
       }
 
-      const created = await this.commandBus.execute(new CreateArtworkFolderCommand(input));
+      const created = await this.commandBus.execute(
+        new CreateArtworkFolderCommand(input),
+      );
 
-      this.logger.log(`[ArtworkFoldersController] [ReqID: ${requestId}] - Artwork folder created successfully`, {
-        id: created.id,
-        name: created.name
-      });
+      this.logger.log(
+        `[ArtworkFoldersController] [ReqID: ${requestId}] - Artwork folder created successfully`,
+        {
+          id: created.id,
+          name: created.name,
+        },
+      );
 
       return created;
     } catch (error) {
@@ -412,12 +498,15 @@ export class ArtworkFoldersController {
         throw error;
       }
 
-      this.logger.error(`[ArtworkFoldersController] [ReqID: ${requestId}] - Unexpected error: create artwork folder`, {
-        sellerId: input?.sellerId,
-        name: input?.name,
-        error: error.message,
-        stack: error.stack
-      });
+      this.logger.error(
+        `[ArtworkFoldersController] [ReqID: ${requestId}] - Unexpected error: create artwork folder`,
+        {
+          sellerId: input?.sellerId,
+          name: input?.name,
+          error: error.message,
+          stack: error.stack,
+        },
+      );
       throw new InternalServerErrorException('Failed to create artwork folder');
     }
   }
@@ -425,36 +514,38 @@ export class ArtworkFoldersController {
   @Put(':id')
   @ApiOperation({
     summary: 'Update artwork folder',
-    description: 'Updates an existing artwork folder with new information'
+    description: 'Updates an existing artwork folder with new information',
   })
   @ApiParam({
     name: 'id',
     description: 'The unique identifier of the artwork folder to update',
-    type: 'string'
+    type: 'string',
   })
   @ApiBody({
     type: UpdateArtworkFolderInput,
-    description: 'Artwork folder update data'
+    description: 'Artwork folder update data',
   })
   @ApiResponse({
     status: 200,
     description: 'Artwork folder updated successfully',
-    type: ArtworkFolderObject
+    type: ArtworkFolderObject,
   })
   @ApiResponse({
     status: 404,
-    description: 'Artwork folder not found'
+    description: 'Artwork folder not found',
   })
   @ApiResponse({
     status: 400,
-    description: 'Invalid input data'
+    description: 'Invalid input data',
   })
   async updateArtworkFolder(
     @Param('id') id: string,
-    @Body() input: UpdateArtworkFolderInput
+    @Body() input: UpdateArtworkFolderInput,
   ): Promise<ArtworkFolderObject> {
     const requestId = uuidv4();
-    this.logger.log(`[ArtworkFoldersController] [ReqID: ${requestId}] - Updating artwork folder: ${id}`);
+    this.logger.log(
+      `[ArtworkFoldersController] [ReqID: ${requestId}] - Updating artwork folder: ${id}`,
+    );
 
     try {
       if (!id || id.trim() === '') {
@@ -474,33 +565,48 @@ export class ArtworkFoldersController {
           throw new BadRequestException('Folder name cannot be empty');
         }
         if (input.name.length > 100) {
-          throw new BadRequestException('Folder name must be less than 100 characters');
+          throw new BadRequestException(
+            'Folder name must be less than 100 characters',
+          );
         }
       }
 
-      if (input.parentId !== undefined && input.parentId && input.parentId.length < 10) {
+      if (
+        input.parentId !== undefined &&
+        input.parentId &&
+        input.parentId.length < 10
+      ) {
         throw new BadRequestException('Invalid parent folder ID format');
       }
 
-      const updated = await this.commandBus.execute(new UpdateArtworkFolderCommand(id, input));
+      const updated = await this.commandBus.execute(
+        new UpdateArtworkFolderCommand(id, input),
+      );
 
       if (!updated) {
-        this.logger.warn(`[ArtworkFoldersController] [ReqID: ${requestId}] - Artwork folder not found for update: ${id}`);
+        this.logger.warn(
+          `[ArtworkFoldersController] [ReqID: ${requestId}] - Artwork folder not found for update: ${id}`,
+        );
         throw new NotFoundException(`Artwork folder with ID ${id} not found`);
       }
 
-      this.logger.log(`[ArtworkFoldersController] [ReqID: ${requestId}] - Artwork folder updated successfully: ${id}`);
+      this.logger.log(
+        `[ArtworkFoldersController] [ReqID: ${requestId}] - Artwork folder updated successfully: ${id}`,
+      );
       return updated;
     } catch (error) {
       if (error instanceof HttpException) {
         throw error;
       }
 
-      this.logger.error(`[ArtworkFoldersController] [ReqID: ${requestId}] - Unexpected error: update artwork folder`, {
-        id,
-        error: error.message,
-        stack: error.stack
-      });
+      this.logger.error(
+        `[ArtworkFoldersController] [ReqID: ${requestId}] - Unexpected error: update artwork folder`,
+        {
+          id,
+          error: error.message,
+          stack: error.stack,
+        },
+      );
       throw new InternalServerErrorException('Failed to update artwork folder');
     }
   }
@@ -509,12 +615,12 @@ export class ArtworkFoldersController {
   @HttpCode(HttpStatus.OK)
   @ApiOperation({
     summary: 'Delete artwork folder',
-    description: 'Permanently removes an artwork folder from the system'
+    description: 'Permanently removes an artwork folder from the system',
   })
   @ApiParam({
     name: 'id',
     description: 'The unique identifier of the artwork folder to delete',
-    type: 'string'
+    type: 'string',
   })
   @ApiResponse({
     status: 200,
@@ -522,21 +628,25 @@ export class ArtworkFoldersController {
     schema: {
       type: 'object',
       properties: {
-        success: { type: 'boolean', example: true }
-      }
-    }
+        success: { type: 'boolean', example: true },
+      },
+    },
   })
   @ApiResponse({
     status: 404,
-    description: 'Artwork folder not found'
+    description: 'Artwork folder not found',
   })
   @ApiResponse({
     status: 400,
-    description: 'Invalid folder ID'
+    description: 'Invalid folder ID',
   })
-  async deleteArtworkFolder(@Param('id') id: string): Promise<{ success: boolean }> {
+  async deleteArtworkFolder(
+    @Param('id') id: string,
+  ): Promise<{ success: boolean }> {
     const requestId = uuidv4();
-    this.logger.log(`[ArtworkFoldersController] [ReqID: ${requestId}] - Deleting artwork folder: ${id}`);
+    this.logger.log(
+      `[ArtworkFoldersController] [ReqID: ${requestId}] - Deleting artwork folder: ${id}`,
+    );
 
     try {
       if (!id || id.trim() === '') {
@@ -547,25 +657,34 @@ export class ArtworkFoldersController {
         throw new BadRequestException('Invalid folder ID format');
       }
 
-      const result = await this.commandBus.execute(new DeleteArtworkFolderCommand(id));
+      const result = await this.commandBus.execute(
+        new DeleteArtworkFolderCommand(id),
+      );
 
       if (!result) {
-        this.logger.warn(`[ArtworkFoldersController] [ReqID: ${requestId}] - Artwork folder not found for deletion: ${id}`);
+        this.logger.warn(
+          `[ArtworkFoldersController] [ReqID: ${requestId}] - Artwork folder not found for deletion: ${id}`,
+        );
         throw new NotFoundException(`Artwork folder with ID ${id} not found`);
       }
 
-      this.logger.log(`[ArtworkFoldersController] [ReqID: ${requestId}] - Artwork folder deleted successfully: ${id}`);
+      this.logger.log(
+        `[ArtworkFoldersController] [ReqID: ${requestId}] - Artwork folder deleted successfully: ${id}`,
+      );
       return { success: true };
     } catch (error) {
       if (error instanceof HttpException) {
         throw error;
       }
 
-      this.logger.error(`[ArtworkFoldersController] [ReqID: ${requestId}] - Unexpected error: delete artwork folder`, {
-        id,
-        error: error.message,
-        stack: error.stack
-      });
+      this.logger.error(
+        `[ArtworkFoldersController] [ReqID: ${requestId}] - Unexpected error: delete artwork folder`,
+        {
+          id,
+          error: error.message,
+          stack: error.stack,
+        },
+      );
       throw new InternalServerErrorException('Failed to delete artwork folder');
     }
   }
@@ -573,36 +692,42 @@ export class ArtworkFoldersController {
   @Put(':id/move')
   @ApiOperation({
     summary: 'Move artwork folder',
-    description: 'Moves an artwork folder to a new parent folder or to root level'
+    description:
+      'Moves an artwork folder to a new parent folder or to root level',
   })
   @ApiParam({
     name: 'id',
     description: 'The unique identifier of the artwork folder to move',
-    type: 'string'
+    type: 'string',
   })
   @ApiBody({
     type: MoveFolderInput,
-    description: 'Folder move operation data'
+    description: 'Folder move operation data',
   })
   @ApiResponse({
     status: 200,
     description: 'Artwork folder moved successfully',
-    type: ArtworkFolderObject
+    type: ArtworkFolderObject,
   })
   @ApiResponse({
     status: 404,
-    description: 'Artwork folder not found'
+    description: 'Artwork folder not found',
   })
   @ApiResponse({
     status: 400,
-    description: 'Invalid input data'
+    description: 'Invalid input data',
   })
-  async moveArtworkFolder(@Body() input: MoveFolderInput): Promise<ArtworkFolderObject> {
+  async moveArtworkFolder(
+    @Body() input: MoveFolderInput,
+  ): Promise<ArtworkFolderObject> {
     const requestId = uuidv4();
-    this.logger.log(`[ArtworkFoldersController] [ReqID: ${requestId}] - Moving artwork folder`, {
-      folderId: input?.folderId,
-      newParentId: input?.newParentId
-    });
+    this.logger.log(
+      `[ArtworkFoldersController] [ReqID: ${requestId}] - Moving artwork folder`,
+      {
+        folderId: input?.folderId,
+        newParentId: input?.newParentId,
+      },
+    );
 
     try {
       if (!input) {
@@ -626,18 +751,25 @@ export class ArtworkFoldersController {
       }
 
       const moved = await this.commandBus.execute(
-        new MoveArtworkFolderCommand(input.folderId, input.newParentId || null)
+        new MoveArtworkFolderCommand(input.folderId, input.newParentId || null),
       );
 
       if (!moved) {
-        this.logger.warn(`[ArtworkFoldersController] [ReqID: ${requestId}] - Artwork folder not found for move: ${input.folderId}`);
-        throw new NotFoundException(`Artwork folder with ID ${input.folderId} not found`);
+        this.logger.warn(
+          `[ArtworkFoldersController] [ReqID: ${requestId}] - Artwork folder not found for move: ${input.folderId}`,
+        );
+        throw new NotFoundException(
+          `Artwork folder with ID ${input.folderId} not found`,
+        );
       }
 
-      this.logger.log(`[ArtworkFoldersController] [ReqID: ${requestId}] - Artwork folder moved successfully`, {
-        folderId: input.folderId,
-        newParentId: input.newParentId
-      });
+      this.logger.log(
+        `[ArtworkFoldersController] [ReqID: ${requestId}] - Artwork folder moved successfully`,
+        {
+          folderId: input.folderId,
+          newParentId: input.newParentId,
+        },
+      );
 
       return moved;
     } catch (error) {
@@ -645,12 +777,15 @@ export class ArtworkFoldersController {
         throw error;
       }
 
-      this.logger.error(`[ArtworkFoldersController] [ReqID: ${requestId}] - Unexpected error: move artwork folder`, {
-        folderId: input?.folderId,
-        newParentId: input?.newParentId,
-        error: error.message,
-        stack: error.stack
-      });
+      this.logger.error(
+        `[ArtworkFoldersController] [ReqID: ${requestId}] - Unexpected error: move artwork folder`,
+        {
+          folderId: input?.folderId,
+          newParentId: input?.newParentId,
+          error: error.message,
+          stack: error.stack,
+        },
+      );
       throw new InternalServerErrorException('Failed to move artwork folder');
     }
   }
@@ -658,25 +793,29 @@ export class ArtworkFoldersController {
   @Post('default-root/:sellerId')
   @ApiOperation({
     summary: 'Create default root folder',
-    description: 'Creates a default root folder for a new seller'
+    description: 'Creates a default root folder for a new seller',
   })
   @ApiParam({
     name: 'sellerId',
     description: 'The seller ID to create default root folder for',
-    type: 'string'
+    type: 'string',
   })
   @ApiResponse({
     status: 201,
     description: 'Default root folder created successfully',
-    type: ArtworkFolderObject
+    type: ArtworkFolderObject,
   })
   @ApiResponse({
     status: 400,
-    description: 'Invalid seller ID'
+    description: 'Invalid seller ID',
   })
-  async createDefaultRootFolder(@Param('sellerId') sellerId: string): Promise<ArtworkFolderObject> {
+  async createDefaultRootFolder(
+    @Param('sellerId') sellerId: string,
+  ): Promise<ArtworkFolderObject> {
     const requestId = uuidv4();
-    this.logger.log(`[ArtworkFoldersController] [ReqID: ${requestId}] - Creating default root folder for seller: ${sellerId}`);
+    this.logger.log(
+      `[ArtworkFoldersController] [ReqID: ${requestId}] - Creating default root folder for seller: ${sellerId}`,
+    );
 
     try {
       if (!sellerId || sellerId.trim() === '') {
@@ -687,12 +826,17 @@ export class ArtworkFoldersController {
         throw new BadRequestException('Invalid seller ID format');
       }
 
-      const folder = await this.commandBus.execute(new CreateDefaultRootFolderCommand(sellerId));
+      const folder = await this.commandBus.execute(
+        new CreateDefaultRootFolderCommand(sellerId),
+      );
 
-      this.logger.log(`[ArtworkFoldersController] [ReqID: ${requestId}] - Default root folder created successfully`, {
-        sellerId,
-        folderId: folder.id
-      });
+      this.logger.log(
+        `[ArtworkFoldersController] [ReqID: ${requestId}] - Default root folder created successfully`,
+        {
+          sellerId,
+          folderId: folder.id,
+        },
+      );
 
       return folder;
     } catch (error) {
@@ -700,19 +844,25 @@ export class ArtworkFoldersController {
         throw error;
       }
 
-      this.logger.error(`[ArtworkFoldersController] [ReqID: ${requestId}] - Unexpected error: create default root folder`, {
-        sellerId,
-        error: error.message,
-        stack: error.stack
-      });
-      throw new InternalServerErrorException('Failed to create default root folder');
+      this.logger.error(
+        `[ArtworkFoldersController] [ReqID: ${requestId}] - Unexpected error: create default root folder`,
+        {
+          sellerId,
+          error: error.message,
+          stack: error.stack,
+        },
+      );
+      throw new InternalServerErrorException(
+        'Failed to create default root folder',
+      );
     }
   }
 
   @Put('reorder')
   @ApiOperation({
     summary: 'Reorder folders',
-    description: 'Reorder folders by providing an array of folder IDs in the desired order'
+    description:
+      'Reorder folders by providing an array of folder IDs in the desired order',
   })
   @ApiBody({
     description: 'Reorder folders request',
@@ -723,16 +873,16 @@ export class ArtworkFoldersController {
         sellerId: {
           type: 'string',
           description: 'The seller ID who owns the folders',
-          example: '123e4567-e89b-12d3-a456-426614174000'
+          example: '123e4567-e89b-12d3-a456-426614174000',
         },
         folderIds: {
           type: 'array',
           items: { type: 'string' },
           description: 'Array of folder IDs in desired order',
-          example: ['folder-3', 'folder-1', 'folder-2']
-        }
-      }
-    }
+          example: ['folder-3', 'folder-1', 'folder-2'],
+        },
+      },
+    },
   })
   @ApiResponse({
     status: 200,
@@ -743,41 +893,53 @@ export class ArtworkFoldersController {
         success: { type: 'boolean' },
         folders: {
           type: 'array',
-          items: { $ref: '#/components/schemas/ArtworkFolderObject' }
-        }
-      }
-    }
+          items: { $ref: '#/components/schemas/ArtworkFolderObject' },
+        },
+      },
+    },
   })
   @ApiResponse({
     status: 400,
-    description: 'Invalid input or folders not found'
+    description: 'Invalid input or folders not found',
   })
   async reorderFolders(
-    @Body() body: { sellerId: string; folderIds: string[] }
+    @Body() body: { sellerId: string; folderIds: string[] },
   ): Promise<{ success: boolean; folders: ArtworkFolderObject[] }> {
     const requestId = uuidv4();
-    this.logger.log(`[ArtworkFoldersController] [ReqID: ${requestId}] - Reordering folders`, {
-      sellerId: body.sellerId,
-      count: body.folderIds?.length
-    });
+    this.logger.log(
+      `[ArtworkFoldersController] [ReqID: ${requestId}] - Reordering folders`,
+      {
+        sellerId: body.sellerId,
+        count: body.folderIds?.length,
+      },
+    );
 
     try {
       if (!body.sellerId || body.sellerId.trim() === '') {
         throw new BadRequestException('Seller ID is required');
       }
 
-      if (!body.folderIds || !Array.isArray(body.folderIds) || body.folderIds.length === 0) {
-        throw new BadRequestException('Folder IDs array is required and must not be empty');
+      if (
+        !body.folderIds ||
+        !Array.isArray(body.folderIds) ||
+        body.folderIds.length === 0
+      ) {
+        throw new BadRequestException(
+          'Folder IDs array is required and must not be empty',
+        );
       }
 
       const result = await this.commandBus.execute(
-        new ReorderFoldersCommand(body.sellerId, body.folderIds)
+        new ReorderFoldersCommand(body.sellerId, body.folderIds),
       );
 
-      this.logger.log(`[ArtworkFoldersController] [ReqID: ${requestId}] - Folders reordered successfully`, {
-        sellerId: body.sellerId,
-        reorderedCount: result.folders.length
-      });
+      this.logger.log(
+        `[ArtworkFoldersController] [ReqID: ${requestId}] - Folders reordered successfully`,
+        {
+          sellerId: body.sellerId,
+          reorderedCount: result.folders.length,
+        },
+      );
 
       return result;
     } catch (error) {
@@ -785,11 +947,14 @@ export class ArtworkFoldersController {
         throw error;
       }
 
-      this.logger.error(`[ArtworkFoldersController] [ReqID: ${requestId}] - Unexpected error: reorder folders`, {
-        sellerId: body.sellerId,
-        error: error.message,
-        stack: error.stack
-      });
+      this.logger.error(
+        `[ArtworkFoldersController] [ReqID: ${requestId}] - Unexpected error: reorder folders`,
+        {
+          sellerId: body.sellerId,
+          error: error.message,
+          stack: error.stack,
+        },
+      );
       throw new InternalServerErrorException('Failed to reorder folders');
     }
   }
@@ -797,12 +962,12 @@ export class ArtworkFoldersController {
   @Patch(':id/visibility')
   @ApiOperation({
     summary: 'Toggle folder visibility',
-    description: 'Show or hide a folder from display'
+    description: 'Show or hide a folder from display',
   })
   @ApiParam({
     name: 'id',
     description: 'The folder ID to toggle visibility for',
-    type: 'string'
+    type: 'string',
   })
   @ApiBody({
     description: 'Toggle visibility request',
@@ -813,39 +978,42 @@ export class ArtworkFoldersController {
         sellerId: {
           type: 'string',
           description: 'The seller ID who owns the folder',
-          example: '123e4567-e89b-12d3-a456-426614174000'
+          example: '123e4567-e89b-12d3-a456-426614174000',
         },
         isHidden: {
           type: 'boolean',
           description: 'Whether the folder should be hidden',
-          example: true
-        }
-      }
-    }
+          example: true,
+        },
+      },
+    },
   })
   @ApiResponse({
     status: 200,
     description: 'Folder visibility toggled successfully',
-    type: ArtworkFolderObject
+    type: ArtworkFolderObject,
   })
   @ApiResponse({
     status: 400,
-    description: 'Invalid folder ID or seller ID'
+    description: 'Invalid folder ID or seller ID',
   })
   @ApiResponse({
     status: 404,
-    description: 'Folder not found'
+    description: 'Folder not found',
   })
   async toggleFolderVisibility(
     @Param('id') id: string,
-    @Body() body: { sellerId: string; isHidden: boolean }
+    @Body() body: { sellerId: string; isHidden: boolean },
   ): Promise<{ folder: ArtworkFolderObject }> {
     const requestId = uuidv4();
-    this.logger.log(`[ArtworkFoldersController] [ReqID: ${requestId}] - Toggling folder visibility`, {
-      folderId: id,
-      sellerId: body.sellerId,
-      isHidden: body.isHidden
-    });
+    this.logger.log(
+      `[ArtworkFoldersController] [ReqID: ${requestId}] - Toggling folder visibility`,
+      {
+        folderId: id,
+        sellerId: body.sellerId,
+        isHidden: body.isHidden,
+      },
+    );
 
     try {
       if (!id || id.trim() === '') {
@@ -861,13 +1029,16 @@ export class ArtworkFoldersController {
       }
 
       const result = await this.commandBus.execute(
-        new ToggleFolderVisibilityCommand(id, body.isHidden, body.sellerId)
+        new ToggleFolderVisibilityCommand(id, body.isHidden, body.sellerId),
       );
 
-      this.logger.log(`[ArtworkFoldersController] [ReqID: ${requestId}] - Folder visibility toggled successfully`, {
-        folderId: id,
-        isHidden: body.isHidden
-      });
+      this.logger.log(
+        `[ArtworkFoldersController] [ReqID: ${requestId}] - Folder visibility toggled successfully`,
+        {
+          folderId: id,
+          isHidden: body.isHidden,
+        },
+      );
 
       return result;
     } catch (error) {
@@ -875,13 +1046,18 @@ export class ArtworkFoldersController {
         throw error;
       }
 
-      this.logger.error(`[ArtworkFoldersController] [ReqID: ${requestId}] - Unexpected error: toggle folder visibility`, {
-        folderId: id,
-        sellerId: body.sellerId,
-        error: error.message,
-        stack: error.stack
-      });
-      throw new InternalServerErrorException('Failed to toggle folder visibility');
+      this.logger.error(
+        `[ArtworkFoldersController] [ReqID: ${requestId}] - Unexpected error: toggle folder visibility`,
+        {
+          folderId: id,
+          sellerId: body.sellerId,
+          error: error.message,
+          stack: error.stack,
+        },
+      );
+      throw new InternalServerErrorException(
+        'Failed to toggle folder visibility',
+      );
     }
   }
 }

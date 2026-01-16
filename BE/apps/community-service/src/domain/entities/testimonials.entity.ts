@@ -1,5 +1,5 @@
-import { AbstractEntity } from "@app/common";
-import { Column, Entity, Index, PrimaryGeneratedColumn } from "typeorm";
+import { AbstractEntity } from '@app/common';
+import { Column, Entity, Index, PrimaryGeneratedColumn } from 'typeorm';
 
 @Entity({ name: 'testimonials' })
 @Index(['artworkId', 'isApproved'])
@@ -30,7 +30,12 @@ export class Testimonial extends AbstractEntity {
   @Column({ name: 'buyer_name', type: 'varchar', length: 255, nullable: true })
   buyerName?: string | null;
 
-  @Column({ name: 'artwork_title', type: 'varchar', length: 500, nullable: true })
+  @Column({
+    name: 'artwork_title',
+    type: 'varchar',
+    length: 500,
+    nullable: true,
+  })
   artworkTitle?: string | null;
 
   @Column({ name: 'is_approved', type: 'boolean', default: false })
@@ -67,8 +72,8 @@ export class Testimonial extends AbstractEntity {
   detailedRatings?: {
     accuracy?: number;
     communication?: number;
-    shipping?: number; 
-    value?: number; 
+    shipping?: number;
+    value?: number;
   } | null;
 
   @Column({ name: 'approved_at', type: 'timestamp', nullable: true })

@@ -1,6 +1,15 @@
 import { CommandHandler, ICommandHandler } from '@nestjs/cqrs';
-import { Logger, BadRequestException, NotFoundException, HttpException, Inject } from '@nestjs/common';
-import { UpdateVerificationStatusCommand, UpdateVerificationStatusResult } from '../UpdateVerificationStatus.command';
+import {
+  Logger,
+  BadRequestException,
+  NotFoundException,
+  HttpException,
+  Inject,
+} from '@nestjs/common';
+import {
+  UpdateVerificationStatusCommand,
+  UpdateVerificationStatusResult,
+} from '../UpdateVerificationStatus.command';
 import { ISellerProfileRepository } from '../../../domain/interfaces/seller-profile.repository.interface';
 
 /**
@@ -20,8 +29,10 @@ import { ISellerProfileRepository } from '../../../domain/interfaces/seller-prof
  * - May emit SellerVerifiedEvent for other services
  */
 @CommandHandler(UpdateVerificationStatusCommand)
-export class UpdateVerificationStatusHandler
-  implements ICommandHandler<UpdateVerificationStatusCommand, UpdateVerificationStatusResult> {
+export class UpdateVerificationStatusHandler implements ICommandHandler<
+  UpdateVerificationStatusCommand,
+  UpdateVerificationStatusResult
+> {
   private readonly logger = new Logger(UpdateVerificationStatusHandler.name);
 
   constructor(
@@ -29,34 +40,38 @@ export class UpdateVerificationStatusHandler
     private readonly sellerProfileRepository: ISellerProfileRepository,
   ) {}
 
-  async execute(command: UpdateVerificationStatusCommand): Promise<UpdateVerificationStatusResult> {
+  async execute(
+    command: UpdateVerificationStatusCommand,
+  ): Promise<UpdateVerificationStatusResult> {
     try {
       const { profileId, adminUserId, input } = command;
 
       this.logger.debug(
-        `Updating verification status for profile: ${profileId} by admin: ${adminUserId}`
+        `Updating verification status for profile: ${profileId} by admin: ${adminUserId}`,
       );
 
       // Find the existing profile
-      const existingProfile = await this.sellerProfileRepository.findById(profileId);
+      const existingProfile =
+        await this.sellerProfileRepository.findById(profileId);
       if (!existingProfile) {
         this.logger.warn(`Seller profile not found: ${profileId}`);
         throw new NotFoundException('Seller profile not found');
       }
 
       // Update verification status
-      const updatedProfile = await this.sellerProfileRepository.updateVerificationStatus(
-        profileId,
-        input.isVerified,
-        adminUserId,
-      );
+      const updatedProfile =
+        await this.sellerProfileRepository.updateVerificationStatus(
+          profileId,
+          input.isVerified,
+          adminUserId,
+        );
 
       if (!updatedProfile) {
         throw new NotFoundException('Failed to update verification status');
       }
 
       this.logger.log(
-        `Verification status updated for profile: ${profileId} - Verified: ${input.isVerified}`
+        `Verification status updated for profile: ${profileId} - Verified: ${input.isVerified}`,
       );
 
       // TODO: Emit SellerVerifiedEvent for other services to consume
@@ -68,7 +83,10 @@ export class UpdateVerificationStatusHandler
 
       return { sellerProfile: updatedProfile };
     } catch (error) {
-      this.logger.error(`Failed to update verification status: ${error.message}`, error.stack);
+      this.logger.error(
+        `Failed to update verification status: ${error.message}`,
+        error.stack,
+      );
 
       if (error instanceof HttpException) {
         throw error;
