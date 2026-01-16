@@ -2,9 +2,6 @@
 import Image from "next/image";
 import Link from "next/link";
 
-// @shared - ui
-import { Button } from "@shared/components/ui/button";
-
 // @shared - utils
 import { cn } from "@shared/lib/utils";
 
@@ -79,20 +76,20 @@ type SeeAllActionProps = {
 };
 
 const SeeAllAction = ({ href }: SeeAllActionProps) => {
-  const className = "h-auto px-0 text-sm font-semibold text-blue-600 hover:text-blue-700 no-underline hover:no-underline";
+  const className = "text-sm font-semibold text-blue-600 hover:text-blue-700";
 
   if (href) {
     return (
-      <Button asChild variant="link" size="xs" className={className}>
-        <Link href={href}>SEE ALL &gt;</Link>
-      </Button>
+      <Link href={href} className={className}>
+        SEE ALL &gt;
+      </Link>
     );
   }
 
   return (
-    <Button type="button" variant="link" size="xs" className={className}>
+    <button type="button" className={className}>
       SEE ALL &gt;
-    </Button>
+    </button>
   );
 };
 
