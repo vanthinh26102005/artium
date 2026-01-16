@@ -38,7 +38,7 @@ export const MoodboardsSection = ({
   return (
     <section
       className={cn(
-        "p-4 sm:p-6",
+        "p-4 sm:p-6 font-['Inter']",
         className,
       )}
     >

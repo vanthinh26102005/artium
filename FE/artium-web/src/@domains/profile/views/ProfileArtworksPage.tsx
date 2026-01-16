@@ -14,12 +14,14 @@ type ProfileArtworksPageViewProps = {
 };
 
 export const ProfileArtworksPageView = ({ username: _username }: ProfileArtworksPageViewProps) => {
+  // -- derived --
   const profileData = useProfileDraftData(profileOverviewData);
   const usernameFromRoute = Array.isArray(_username) ? _username[0] : _username;
   const resolvedUsername = usernameFromRoute || profileData.user.username;
   const pageTitle = `${profileData.user.displayName} (@${resolvedUsername}) | Artworks`;
   const baseHref = `/profile/${resolvedUsername}`;
 
+  // -- render --
   return (
     <>
       <Metadata title={pageTitle} />

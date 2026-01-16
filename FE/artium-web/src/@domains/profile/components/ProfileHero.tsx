@@ -24,7 +24,7 @@ const formatStat = (value: number) => {
 
 export const ProfileHero = ({ user, stats }: ProfileHeroProps) => {
   return (
-    <section className="w-full py-8 lg:py-12">
+    <section className="w-full py-8 lg:py-12 font-['Inter']">
       <div className="flex w-full flex-col gap-6 lg:flex-row lg:items-center lg:justify-between">
         <div className="flex w-full flex-col items-start gap-3 lg:flex-row lg:items-center lg:gap-4">
           <div className="flex w-auto items-center justify-center p-2 lg:p-6">

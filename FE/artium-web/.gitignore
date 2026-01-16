@@ -48,3 +48,6 @@ AGENTS.md
 
 # project docs
 /docs
+
+# local settings
+.vscode/
