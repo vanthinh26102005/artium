@@ -34,11 +34,11 @@ export const AvatarUpload = ({
         Profile Picture <span className="text-rose-500">*</span>
       </label>
       <div className="mt-3">
-        <div className="relative">
+        <div className="relative h-40 w-40">
           <button
             type="button"
             onClick={onPick}
-            className="group relative h-40 w-40 overflow-hidden rounded-2xl bg-slate-200 shadow-sm transition hover:shadow-md"
+            className="group relative h-full w-full overflow-hidden rounded-2xl bg-slate-200 shadow-sm transition hover:shadow-md"
             aria-label="Upload profile picture"
           >
             {hasAvatar ? (
@@ -60,10 +60,10 @@ export const AvatarUpload = ({
             <button
               type="button"
               onClick={onRemove}
-              className="absolute -right-2 -top-2 rounded-full bg-white p-1 text-slate-600 shadow-sm hover:text-slate-900"
+              className="absolute right-1.5 top-1.5 z-10 flex h-6 w-6 items-center justify-center rounded-full bg-white/90 text-slate-600 shadow-sm ring-1 ring-black/5 backdrop-blur-sm transition hover:bg-white hover:text-slate-900 focus-visible:outline focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-blue-500"
               aria-label="Remove profile picture"
             >
-              <X className="h-4 w-4" />
+              <X className="h-3.5 w-3.5" />
             </button>
           ) : null}
         </div>
