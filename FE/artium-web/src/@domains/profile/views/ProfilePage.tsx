@@ -88,8 +88,9 @@ export const ProfilePageView = ({ username: _username }: ProfilePageViewProps) =
           <ProfileTabs
             tabs={PROFILE_TABS}
             activeTab={activeTab}
-            onTabChange={(tab) => setActiveTab(tab)}
+            onTabChange={setActiveTab}
             tabHrefs={{
+              overview: baseHref,
               artworks: `${baseHref}/artworks`,
               moments: `${baseHref}/moments`,
               moodboards: `${baseHref}/moodboards`,
@@ -97,7 +98,7 @@ export const ProfilePageView = ({ username: _username }: ProfilePageViewProps) =
           />
         </div>
         <div className="container py-6">
-          <div className="space-y-4 lg:space-y-6">{renderTabContent()}</div>
+          {renderTabContent()}
         </div>
       </div>
     </>

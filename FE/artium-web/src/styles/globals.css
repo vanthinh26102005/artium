@@ -33,3 +33,21 @@ body {
   color: var(--foreground);
   font-family: "ABC Monument Grotesk", "Segoe UI", Tahoma, sans-serif;
 }
+
+@keyframes accordion-down {
+  from {
+    height: 0;
+  }
+  to {
+    height: var(--radix-accordion-content-height);
+  }
+}
+
+@keyframes accordion-up {
+  from {
+    height: var(--radix-accordion-content-height);
+  }
+  to {
+    height: 0;
+  }
+}

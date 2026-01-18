@@ -170,7 +170,7 @@ export const ShareSocialModal = (props: ShareSocialModalProps) => {
     <div
       className={cn(
         "w-96 max-w-[90vw] rounded-2xl border border-white/30 bg-white/20 p-4 shadow-[0_8px_32px_0_rgba(31,38,135,0.37)] backdrop-blur-xl",
-        className,
+        className
       )}
       style={{
         background: "rgba(255, 255, 255, 0.1)",
