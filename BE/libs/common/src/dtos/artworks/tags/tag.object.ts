@@ -1,5 +1,6 @@
 import { ApiProperty, ApiPropertyOptional } from '@nestjs/swagger';
-import { AbstractEntity, TagStatus } from '@app/common';
+import { AbstractEntity } from '../../../entities/abstract.entity';
+import { TagStatus } from '../../../enums/tag.enum';
 
 export class TagObject extends AbstractEntity {
   @ApiProperty({

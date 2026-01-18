@@ -1,5 +1,7 @@
 import { CommandHandler, ICommandHandler } from '@nestjs/cqrs';
-import { Logger } from '@nestjs/common';
+import { Logger, HttpException } from '@nestjs/common';
+import { RpcException } from '@nestjs/microservices';
+import { RpcExceptionHelper } from '@app/common';
 import { CreateStripeCustomerCommand } from '../CreateStripeCustomer.command';
 import { OutboxService } from '@app/outbox';
 import { ExchangeName, RoutingKey } from '@app/rabbitmq';
@@ -65,7 +67,13 @@ export class CreateStripeCustomerHandler implements ICommandHandler<CreateStripe
       };
     } catch (error) {
       this.logger.error('Failed to create Stripe customer', error.stack);
-      throw error;
+      if (error instanceof RpcException) {
+        throw error;
+      }
+      if (error instanceof HttpException) {
+        throw RpcExceptionHelper.from(error.getStatus(), error.message);
+      }
+      throw RpcExceptionHelper.internalError(error.message);
     }
   }
 }

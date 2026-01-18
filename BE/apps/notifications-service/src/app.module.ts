@@ -5,7 +5,7 @@ import { Module, OnApplicationBootstrap } from '@nestjs/common';
 import { ConfigModule, ConfigService } from '@nestjs/config';
 import { CqrsModule } from '@nestjs/cqrs';
 import { TypeOrmModule } from '@nestjs/typeorm';
-import { OutboxEntity, OutboxModule } from 'libs/outbox';
+import { OutboxEntity, OutboxModule } from '@app/outbox';
 import { join } from 'path';
 import {
   CreateNotificationHistoryHandler,

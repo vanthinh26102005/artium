@@ -8,7 +8,7 @@ import { JwtModule } from '@nestjs/jwt';
 import { TypeOrmModule } from '@nestjs/typeorm';
 import * as redisStore from 'cache-manager-redis-store';
 import { OAuth2Client } from 'google-auth-library';
-import { OutboxEntity, OutboxModule } from 'libs/outbox';
+import { OutboxEntity, OutboxModule } from '@app/outbox';
 import {
   CompleteUserRegistrationHandler,
   ConfirmNewPasswordHandler,

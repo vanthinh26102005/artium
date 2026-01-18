@@ -1,6 +1,6 @@
 import { ApiPropertyOptional } from '@nestjs/swagger';
 import { IsOptional, IsString } from 'class-validator';
-import { TagStatus } from '@app/common';
+import { TagStatus } from '../../../enums/tag.enum';
 
 export class UpdateTagInput {
   @ApiPropertyOptional({

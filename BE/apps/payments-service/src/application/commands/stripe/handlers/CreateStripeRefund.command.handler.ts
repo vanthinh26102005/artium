@@ -1,14 +1,14 @@
-import { CommandHandler, ICommandHandler } from '@nestjs/cqrs';
-import { Inject, Logger } from '@nestjs/common';
 import { RpcExceptionHelper, TransactionStatus } from '@app/common';
-import { CreateStripeRefundCommand } from '../CreateStripeRefund.command';
-import { StripeService } from '../../../../infrastructure/services/stripe.service';
-import { IPaymentTransactionRepository } from '../../../../domain/interfaces/payment-transaction.repository.interface';
-import { PaymentTransaction } from '../../../../domain/entities/payment-transaction.entity';
-import { RefundReason } from '../../../../domain/dtos/stripe';
 import { OutboxService } from '@app/outbox';
 import { ExchangeName, RoutingKey } from '@app/rabbitmq';
+import { HttpException, Inject, Logger } from '@nestjs/common';
+import { CommandHandler, ICommandHandler } from '@nestjs/cqrs';
+import { RpcException } from '@nestjs/microservices';
+import { PaymentTransaction } from '../../../../domain/entities/payment-transaction.entity';
 import { PaymentRefundedEvent } from '../../../../domain/events';
+import { IPaymentTransactionRepository } from '../../../../domain/interfaces/payment-transaction.repository.interface';
+import { StripeService } from '../../../../infrastructure/services/stripe.service';
+import { CreateStripeRefundCommand } from '../CreateStripeRefund.command';
 
 @CommandHandler(CreateStripeRefundCommand)
 export class CreateStripeRefundHandler implements ICommandHandler<CreateStripeRefundCommand> {
@@ -114,7 +114,13 @@ export class CreateStripeRefundHandler implements ICommandHandler<CreateStripeRe
       return updatedTransaction!;
     } catch (error) {
       this.logger.error('Failed to create Stripe refund', error.stack);
-      throw error;
+      if (error instanceof RpcException) {
+        throw error;
+      }
+      if (error instanceof HttpException) {
+        throw RpcExceptionHelper.from(error.getStatus(), error.message);
+      }
+      throw RpcExceptionHelper.internalError(error.message);
     }
   }
 }

@@ -1,5 +1,6 @@
 import { CommandHandler, ICommandHandler } from '@nestjs/cqrs';
-import { Inject, Logger } from '@nestjs/common';
+import { Inject, Logger, HttpException } from '@nestjs/common';
+import { RpcException } from '@nestjs/microservices';
 import { RpcExceptionHelper } from '@app/common';
 import { ConfirmStripePaymentIntentCommand } from '../ConfirmStripePaymentIntent.command';
 import { StripeService } from '../../../../infrastructure/services/stripe.service';
@@ -97,7 +98,13 @@ export class ConfirmStripePaymentIntentHandler implements ICommandHandler<Confir
       return updatedTransaction!;
     } catch (error) {
       this.logger.error('Failed to confirm Stripe payment intent', error.stack);
-      throw error;
+      if (error instanceof RpcException) {
+        throw error;
+      }
+      if (error instanceof HttpException) {
+        throw RpcExceptionHelper.from(error.getStatus(), error.message);
+      }
+      throw RpcExceptionHelper.internalError(error.message);
     }
   }
 }

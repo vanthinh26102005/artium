@@ -1,6 +1,7 @@
 import { ApiProperty } from '@nestjs/swagger';
 import { IsOptional } from 'class-validator';
-import { BusinessAddressInput, ProfileType } from '@app/common';
+import { BusinessAddressInput } from '../users/input';
+import { ProfileType } from '../../enums/profile-type.enum';
 
 export class SellerProfilePayload {
   @ApiProperty({

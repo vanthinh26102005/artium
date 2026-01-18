@@ -1,10 +1,11 @@
 import { CommandHandler, ICommandHandler } from '@nestjs/cqrs';
-import { Inject, Logger } from '@nestjs/common';
+import { Inject, Logger, HttpException } from '@nestjs/common';
+import { RpcException } from '@nestjs/microservices';
+import { RpcExceptionHelper, PaymentProvider, PaymentMethodType } from '@app/common';
 import { AttachStripePaymentMethodCommand } from '../AttachStripePaymentMethod.command';
 import { StripeService } from '../../../../infrastructure/services/stripe.service';
 import { IPaymentMethodRepository } from '../../../../domain/interfaces/payment-method.repository.interface';
 import { PaymentMethod } from '../../../../domain/entities/payment-method.entity';
-import { PaymentProvider, PaymentMethodType } from '@app/common';
 import { OutboxService } from '@app/outbox';
 import { ExchangeName, RoutingKey } from '@app/rabbitmq';
 import { PaymentMethodAttachedEvent } from '../../../../domain/events';
@@ -81,7 +82,13 @@ export class AttachStripePaymentMethodHandler implements ICommandHandler<AttachS
       return savedPaymentMethod;
     } catch (error) {
       this.logger.error('Failed to attach payment method', error.stack);
-      throw error;
+      if (error instanceof RpcException) {
+        throw error;
+      }
+      if (error instanceof HttpException) {
+        throw RpcExceptionHelper.from(error.getStatus(), error.message);
+      }
+      throw RpcExceptionHelper.internalError(error.message);
     }
   }
 }

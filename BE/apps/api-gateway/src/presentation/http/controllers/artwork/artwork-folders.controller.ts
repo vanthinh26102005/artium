@@ -4,7 +4,7 @@ import {
   MoveFolderInput,
   UpdateArtworkFolderInput,
 } from '@app/common';
-import { ArtworkFolderObject } from '@app/common/dtos';
+import { ArtworkFolderObject } from '@app/common';
 import {
   Body,
   Controller,

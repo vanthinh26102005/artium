@@ -9,7 +9,7 @@ export class GetTransactionsDto {
   })
   @IsOptional()
   @IsString()
-  userId?: string;
+  userId: string;
 
   @ApiProperty({
     description: 'Number of records to skip for pagination',

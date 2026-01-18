@@ -17,19 +17,19 @@ export class RefreshToken extends AbstractEntity {
   @PrimaryGeneratedColumn('uuid')
   id: string;
 
-  @Column({ unique: true })
+  @Column({ type: 'varchar', unique: true })
   token: string;
 
   @Column({ type: 'timestamptz' })
   expiresAt: Date;
 
-  @Column({ nullable: true })
+  @Column({ type: 'varchar', nullable: true })
   deviceInfo?: string;
 
-  @Column({ nullable: true })
+  @Column({ type: 'varchar', nullable: true })
   ipAddress?: string;
 
-  @Column({ default: false })
+  @Column({ type: 'boolean', default: false })
   revoked: boolean;
 
   @ManyToOne(() => User, (user) => user.id, { onDelete: 'CASCADE' })

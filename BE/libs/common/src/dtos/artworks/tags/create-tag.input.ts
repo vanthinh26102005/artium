@@ -1,6 +1,6 @@
 import { ApiProperty, ApiPropertyOptional } from '@nestjs/swagger';
 import { IsOptional, IsString, IsNotEmpty } from 'class-validator';
-import { TagStatus } from '@app/common';
+import { TagStatus } from '../../../enums/tag.enum';
 
 export class CreateTagInput {
   @ApiProperty({ description: 'The name of the tag', example: 'Landscape' })

@@ -1,3 +1,4 @@
+import 'reflect-metadata';  
 import { DataSource } from 'typeorm';
 import { v4 as uuidv4 } from 'uuid';
 import { ArtworkSeeder } from './artwork.seed';
@@ -25,7 +26,7 @@ export async function runArtworkSeeds(
  * Supports both ISOLATED (per-service DB) and SHARED (schema-based) strategies.
  */
 function getDatabaseConfig() {
-  const strategy = process.env.DB_STRATEGY || 'ISOLATED';
+  const strategy = process.env.DB_STRATEGY || 'SHARED';
   const isShared = strategy === 'SHARED';
 
   if (isShared) {
@@ -42,7 +43,7 @@ function getDatabaseConfig() {
   // ISOLATED mode (default)
   return {
     host: process.env.DB_HOST || 'localhost',
-    port: parseInt(process.env.DB_PORT || '5454'),
+    port: parseInt(process.env.DB_PORT || '5434'),
     username: process.env.DB_USER || 'artwork_user',
     password: process.env.DB_PASS || '1',
     database: process.env.DB_NAME || 'artwork_db',
@@ -67,7 +68,7 @@ async function ensureSchemaExists(config: ReturnType<typeof getDatabaseConfig>) 
     username: config.username,
     password: config.password,
     database: config.database,
-    synchronize: false,
+    synchronize: true,
     logging: false,
   });
 

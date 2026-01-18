@@ -1,8 +1,10 @@
+import 'reflect-metadata';
 import { DataSource } from 'typeorm';
 import { IdentitySeeder } from './identity.seed';
 import { User } from '../../domain/entities/user.entity';
 import { SellerProfile } from '../../domain/entities/seller_profiles.entity';
 import { SellerWebsite } from '../../domain/entities/seller_websites.entity';
+import { RefreshToken } from '../../domain/entities/refresh-token.entity';
 
 const SERVICE_NAME = 'identity';
 
@@ -30,7 +32,7 @@ export async function runIdentitySeeds(
  * Supports both ISOLATED (per-service DB) and SHARED (schema-based) strategies.
  */
 function getDatabaseConfig() {
-  const strategy = process.env.DB_STRATEGY || 'ISOLATED';
+  const strategy = process.env.DB_STRATEGY || 'SHARED';
   const isShared = strategy === 'SHARED';
 
   if (isShared) {
@@ -47,7 +49,7 @@ function getDatabaseConfig() {
   // ISOLATED mode (default)
   return {
     host: process.env.DB_HOST || 'localhost',
-    port: parseInt(process.env.DB_PORT || '5454'),
+    port: parseInt(process.env.DB_PORT || '5437'),
     username: process.env.DB_USER || 'identity_user',
     password: process.env.DB_PASS || '1',
     database: process.env.DB_NAME || 'identity_db',
@@ -107,8 +109,8 @@ async function main() {
     password: dbConfig.password,
     database: dbConfig.database,
     schema: dbConfig.schema,
-    entities: [User, SellerProfile, SellerWebsite],
-    synchronize: false,
+    entities: [User, SellerProfile, SellerWebsite, RefreshToken],
+    synchronize: true,
     logging: false,
   });
 

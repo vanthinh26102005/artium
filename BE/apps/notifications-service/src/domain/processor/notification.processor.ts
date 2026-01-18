@@ -6,7 +6,7 @@ import {
   NotificationHistory,
   NotificationStatus,
 } from '..';
-import { OutboxService } from 'libs/outbox';
+import { OutboxService } from '@app/outbox';
 import { SendEmailEventPayload } from '../dtos/payload';
 import { ExchangeName, RoutingKey } from '@app/rabbitmq';
 

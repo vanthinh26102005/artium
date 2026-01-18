@@ -25,37 +25,37 @@
     ],
     "paths": {
       "@app/api-clients": [
-        "libs/api-clients/src/index.ts"
+        "libs/api-clients/src"
       ],
       "@app/api-clients/*": [
         "libs/api-clients/src/*"
       ],
       "@app/auth": [
-        "libs/auth/src/index.ts"
+        "libs/auth/src"
       ],
       "@app/auth/*": [
         "libs/auth/src/*"
       ],
       "@app/common": [
-        "libs/common/src/index.ts"
+        "libs/common/src"
       ],
       "@app/common/*": [
         "libs/common/src/*"
       ],
       "@app/metrics": [
-        "libs/metrics/src/index.ts"
+        "libs/metrics/src"
       ],
       "@app/metrics/*": [
         "libs/metrics/src/*"
       ],
       "@app/outbox": [
-        "libs/outbox/src/index.ts"
+        "libs/outbox/src"
       ],
       "@app/outbox/*": [
         "libs/outbox/src/*"
       ],
       "@app/rabbitmq": [
-        "libs/rabbitmq/src/index.ts"
+        "libs/rabbitmq/src"
       ],
       "@app/rabbitmq/*": [
         "libs/rabbitmq/src/*"

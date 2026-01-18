@@ -1,12 +1,9 @@
-import { ITransactionService, TransactionService, DynamicDatabaseModule } from '@app/common';
-import { ApolloDriver, ApolloDriverConfig } from '@nestjs/apollo';
+import { DynamicDatabaseModule, ITransactionService, TransactionService } from '@app/common';
+import { OutboxEntity, OutboxModule } from '@app/outbox';
 import { Module } from '@nestjs/common';
 import { ConfigModule, ConfigService } from '@nestjs/config';
 import { CqrsModule } from '@nestjs/cqrs';
-import { GraphQLModule } from '@nestjs/graphql';
 import { TypeOrmModule } from '@nestjs/typeorm';
-import { OutboxEntity, OutboxModule } from 'libs/outbox';
-import { join } from 'path';
 
 import {
   Invoice,

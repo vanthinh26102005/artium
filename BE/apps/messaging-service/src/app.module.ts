@@ -1,17 +1,17 @@
+import { DynamicDatabaseModule } from '@app/common';
 import { HttpModule } from '@nestjs/axios';
 import { Module } from '@nestjs/common';
-import { ConfigModule, ConfigService } from '@nestjs/config';
+import { ConfigModule } from '@nestjs/config';
 import { CqrsModule } from '@nestjs/cqrs';
-import { TypeOrmModule } from '@nestjs/typeorm';
 import { MulterModule } from '@nestjs/platform-express';
-import { DynamicDatabaseModule } from '@app/common';
+import { TypeOrmModule } from '@nestjs/typeorm';
 import { CreateConversationCommandHandler } from './application/commands/handlers/CreateConversation.command.handler';
-import { PostMessageCommandHandler } from './application/commands/handlers/PostMessage.command.handler';
-import { UpdateMessageCommandHandler } from './application/commands/handlers/UpdateMessage.command.handler';
 import { DeleteMessageCommandHandler } from './application/commands/handlers/DeleteMessage.command.handler';
 import { MarkMessageAsReadCommandHandler } from './application/commands/handlers/MarkMessageAsRead.command.handler';
-import { GetConversationsForUserQueryHandler } from './application/queries/handlers/GetConversationsForUser.query.handler';
+import { PostMessageCommandHandler } from './application/commands/handlers/PostMessage.command.handler';
+import { UpdateMessageCommandHandler } from './application/commands/handlers/UpdateMessage.command.handler';
 import { GetConversationByIdQueryHandler } from './application/queries/handlers/GetConversationById.query.handler';
+import { GetConversationsForUserQueryHandler } from './application/queries/handlers/GetConversationsForUser.query.handler';
 import { GetMessageByIdQueryHandler } from './application/queries/handlers/GetMessageById.query.handler';
 import { GetMessagesInConversationQueryHandler } from './application/queries/handlers/GetMessagesInConversation.query.handler';
 import { ConversationParticipant } from './domain/entities/conversation-participant.entity';
@@ -22,7 +22,6 @@ import { MessagingGateway } from './presentation/gateways/messaging.gateway';
 import { ConversationsController } from './presentation/http/controllers/conversations.controller';
 import { MessagesController } from './presentation/http/controllers/messages.controller';
 import { UploadController } from './presentation/http/controllers/upload.controller';
-import { OutboxEntity } from 'libs/outbox';
 
 export const CommandHandlers = [
   PostMessageCommandHandler,

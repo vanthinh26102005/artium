@@ -14,6 +14,8 @@ import { MessagingController } from './presentation/http/controllers/messaging.c
 import { NotificationsController } from './presentation/http/controllers/notification/notifications.controller';
 import { OrdersController } from './presentation/http/controllers/orders.controller';
 import { PaymentsController } from './presentation/http/controllers/payment/payments.controller';
+import { InvoicesController } from './presentation/http/controllers/payment/invoices.controller';
+import { PayoutsController } from './presentation/http/controllers/payment/payouts.controller';
 
 @Module({
   imports: [
@@ -57,6 +59,9 @@ import { PaymentsController } from './presentation/http/controllers/payment/paym
     ArtworkFoldersController,
 
     PaymentsController,
+    InvoicesController,
+    PayoutsController,
+
     OrdersController,
     MessagingController,
     NotificationsController,

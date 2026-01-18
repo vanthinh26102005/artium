@@ -22,7 +22,13 @@ import {
 } from '@nestjs/swagger';
 import { MICROSERVICES } from '../../../../config';
 import { JwtAuthGuard } from '@app/auth';
-import { CreatePaymentIntentDto } from '@app/common';
+import {
+  CreatePaymentIntentDto,
+  ConfirmPaymentIntentDto,
+  CreateStripeCustomerDto,
+  CreateRefundDto,
+  AttachPaymentMethodDto,
+} from '@app/common';
 import { sendRpc } from '../../utils';
 
 @ApiTags('Payments')
@@ -32,6 +38,8 @@ export class PaymentsController {
     @Inject(MICROSERVICES.PAYMENTS_SERVICE)
     private readonly paymentsClient: ClientProxy,
   ) {}
+
+  // ==================== STRIPE OPERATIONS ====================
 
   @Post('stripe/payment-intent')
   @UseGuards(JwtAuthGuard)
@@ -43,10 +51,91 @@ export class PaymentsController {
     description: 'Payment intent created successfully',
   })
   @ApiResponse({ status: 400, description: 'Invalid input data' })
+  @ApiResponse({ status: 401, description: 'Unauthorized' })
   async createPaymentIntent(@Body() data: CreatePaymentIntentDto) {
     return sendRpc(
       this.paymentsClient,
       { cmd: 'create_payment_intent' },
+      data,
+    );
+  }
+
+  @Post('stripe/payment-intent/confirm')
+  @UseGuards(JwtAuthGuard)
+  @ApiBearerAuth()
+  @ApiOperation({ summary: 'Confirm Stripe payment intent' })
+  @ApiBody({ type: ConfirmPaymentIntentDto })
+  @ApiResponse({
+    status: 200,
+    description: 'Payment intent confirmed successfully',
+  })
+  @ApiResponse({ status: 400, description: 'Invalid input data' })
+  @ApiResponse({ status: 401, description: 'Unauthorized' })
+  @ApiResponse({ status: 404, description: 'Payment intent not found' })
+  async confirmPaymentIntent(@Body() data: ConfirmPaymentIntentDto) {
+    return sendRpc(
+      this.paymentsClient,
+      { cmd: 'confirm_payment_intent' },
+      data,
+    );
+  }
+
+  @Post('stripe/customers')
+  @UseGuards(JwtAuthGuard)
+  @ApiBearerAuth()
+  @ApiOperation({ summary: 'Create Stripe customer' })
+  @ApiBody({ type: CreateStripeCustomerDto })
+  @ApiResponse({
+    status: 201,
+    description: 'Customer created successfully',
+  })
+  @ApiResponse({ status: 400, description: 'Invalid input data' })
+  @ApiResponse({ status: 401, description: 'Unauthorized' })
+  @ApiResponse({ status: 409, description: 'Customer already exists' })
+  async createStripeCustomer(@Body() data: CreateStripeCustomerDto) {
+    return sendRpc(
+      this.paymentsClient,
+      { cmd: 'create_stripe_customer' },
+      data,
+    );
+  }
+
+  @Post('stripe/refunds')
+  @UseGuards(JwtAuthGuard)
+  @ApiBearerAuth()
+  @ApiOperation({ summary: 'Create a refund' })
+  @ApiBody({ type: CreateRefundDto })
+  @ApiResponse({
+    status: 201,
+    description: 'Refund created successfully',
+  })
+  @ApiResponse({ status: 400, description: 'Invalid input data' })
+  @ApiResponse({ status: 401, description: 'Unauthorized' })
+  @ApiResponse({ status: 404, description: 'Payment intent not found' })
+  async createRefund(@Body() data: CreateRefundDto) {
+    return sendRpc(
+      this.paymentsClient,
+      { cmd: 'create_refund' },
+      data,
+    );
+  }
+
+  @Post('stripe/payment-methods/attach')
+  @UseGuards(JwtAuthGuard)
+  @ApiBearerAuth()
+  @ApiOperation({ summary: 'Attach payment method to customer' })
+  @ApiBody({ type: AttachPaymentMethodDto })
+  @ApiResponse({
+    status: 200,
+    description: 'Payment method attached successfully',
+  })
+  @ApiResponse({ status: 400, description: 'Invalid input data' })
+  @ApiResponse({ status: 401, description: 'Unauthorized' })
+  @ApiResponse({ status: 404, description: 'Customer or payment method not found' })
+  async attachPaymentMethod(@Body() data: AttachPaymentMethodDto) {
+    return sendRpc(
+      this.paymentsClient,
+      { cmd: 'attach_payment_method' },
       data,
     );
   }
@@ -71,14 +160,17 @@ export class PaymentsController {
     );
   }
 
+  // ==================== TRANSACTIONS ====================
+
   @Get('transactions')
   @UseGuards(JwtAuthGuard)
   @ApiBearerAuth()
-  @ApiOperation({ summary: 'Get payment transactions' })
+  @ApiOperation({ summary: 'Get my payment transactions' })
   @ApiResponse({
     status: 200,
     description: 'Transactions retrieved successfully',
   })
+  @ApiResponse({ status: 401, description: 'Unauthorized' })
   async getTransactions(@Req() req: any) {
     return sendRpc(
       this.paymentsClient,
@@ -96,12 +188,32 @@ export class PaymentsController {
     status: 200,
     description: 'Transaction retrieved successfully',
   })
+  @ApiResponse({ status: 401, description: 'Unauthorized' })
   @ApiResponse({ status: 404, description: 'Transaction not found' })
   async getTransactionById(@Param('id') id: string) {
     return sendRpc(
       this.paymentsClient,
       { cmd: 'get_transaction_by_id' },
       { id },
+    );
+  }
+
+  // ==================== PAYMENT METHODS ====================
+
+  @Get('payment-methods')
+  @UseGuards(JwtAuthGuard)
+  @ApiBearerAuth()
+  @ApiOperation({ summary: 'Get my saved payment methods' })
+  @ApiResponse({
+    status: 200,
+    description: 'Payment methods retrieved successfully',
+  })
+  @ApiResponse({ status: 401, description: 'Unauthorized' })
+  async getPaymentMethods(@Req() req: any) {
+    return sendRpc(
+      this.paymentsClient,
+      { cmd: 'get_payment_methods' },
+      { userId: req.user?.id },
     );
   }
 }

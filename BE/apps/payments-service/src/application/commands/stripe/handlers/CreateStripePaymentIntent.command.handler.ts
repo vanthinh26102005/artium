@@ -1,5 +1,6 @@
 import { CommandHandler, ICommandHandler } from '@nestjs/cqrs';
-import { Inject, Logger } from '@nestjs/common';
+import { Inject, Logger, HttpException } from '@nestjs/common';
+import { RpcException } from '@nestjs/microservices';
 import { CreateStripePaymentIntentCommand } from '../CreateStripePaymentIntent.command';
 import { StripeService } from '../../../../infrastructure/services/stripe.service';
 import { IPaymentTransactionRepository } from '../../../../domain/interfaces/payment-transaction.repository.interface';
@@ -120,7 +121,13 @@ export class CreateStripePaymentIntentHandler implements ICommandHandler<CreateS
       return transaction;
     } catch (error) {
       this.logger.error('Failed to create Stripe payment intent', error.stack);
-      throw error;
+      if (error instanceof RpcException) {
+        throw error;
+      }
+      if (error instanceof HttpException) {
+        throw RpcExceptionHelper.from(error.getStatus(), error.message);
+      }
+      throw RpcExceptionHelper.internalError(error.message);
     }
   }
 }
