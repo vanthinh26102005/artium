@@ -1,14 +1,9 @@
 import { CommandHandler, ICommandHandler } from '@nestjs/cqrs';
-import {
-  Inject,
-  Logger,
-  NotFoundException,
-  BadRequestException,
-} from '@nestjs/common';
+import { Inject, Logger } from '@nestjs/common';
+import { RpcExceptionHelper, InvoiceStatus } from '@app/common';
 import { MarkInvoiceAsPaidCommand } from '../MarkInvoiceAsPaid.command';
 import { Invoice } from '../../../../domain/entities';
 import { IInvoiceRepository } from '../../../../domain/interfaces';
-import { InvoiceStatus } from '@app/common';
 
 @CommandHandler(MarkInvoiceAsPaidCommand)
 export class MarkInvoiceAsPaidHandler implements ICommandHandler<MarkInvoiceAsPaidCommand> {
@@ -27,15 +22,15 @@ export class MarkInvoiceAsPaidHandler implements ICommandHandler<MarkInvoiceAsPa
 
     const invoice = await this.invoiceRepo.findById(invoiceId);
     if (!invoice) {
-      throw new NotFoundException(`Invoice with ID ${invoiceId} not found`);
+      throw RpcExceptionHelper.notFound(`Invoice with ID ${invoiceId} not found`);
     }
 
     if (invoice.status === InvoiceStatus.PAID) {
-      throw new BadRequestException('Invoice is already paid');
+      throw RpcExceptionHelper.badRequest('Invoice is already paid');
     }
 
     if (invoice.status === InvoiceStatus.CANCELLED) {
-      throw new BadRequestException('Cannot mark cancelled invoice as paid');
+      throw RpcExceptionHelper.badRequest('Cannot mark cancelled invoice as paid');
     }
 
     const result = await this.invoiceRepo.markAsPaid(

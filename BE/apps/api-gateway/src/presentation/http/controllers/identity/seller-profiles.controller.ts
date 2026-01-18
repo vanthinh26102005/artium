@@ -41,7 +41,7 @@ import {
 import { JwtAuthGuard, Roles, RolesGuard } from '@app/auth';
 import { ClientProxy } from '@nestjs/microservices';
 import { MICROSERVICES } from 'apps/api-gateway/src/config';
-import { firstValueFrom } from 'rxjs';
+import { sendRpc } from '../../utils';
 
 @ApiTags('Identity')
 @Controller('identity/seller-profiles')
@@ -49,7 +49,7 @@ export class SellerProfilesController {
   constructor(
     @Inject(MICROSERVICES.IDENTITY_SERVICE)
     private readonly identityClient: ClientProxy,
-  ) { }
+  ) {}
 
   @Get(':profileId')
   @ApiOperation({
@@ -77,11 +77,10 @@ export class SellerProfilesController {
   async getSellerProfileById(
     @Param('profileId') profileId: string,
   ): Promise<SellerProfilePayload> {
-    return firstValueFrom(
-      this.identityClient.send(
-        { cmd: 'get_seller_profile_by_id' },
-        { profileId },
-      ),
+    return sendRpc<SellerProfilePayload>(
+      this.identityClient,
+      { cmd: 'get_seller_profile_by_id' },
+      { profileId },
     );
   }
 
@@ -111,11 +110,10 @@ export class SellerProfilesController {
   async getSellerProfileByUserId(
     @Param('userId') userId: string,
   ): Promise<SellerProfilePayload> {
-    return firstValueFrom(
-      this.identityClient.send(
-        { cmd: 'get_seller_profile_by_user_id' },
-        { userId },
-      ),
+    return sendRpc<SellerProfilePayload>(
+      this.identityClient,
+      { cmd: 'get_seller_profile_by_user_id' },
+      { userId },
     );
   }
 
@@ -146,8 +144,10 @@ export class SellerProfilesController {
   async getSellerProfileBySlug(
     @Param('slug') slug: string,
   ): Promise<SellerProfilePayload> {
-    return firstValueFrom(
-      this.identityClient.send({ cmd: 'get_seller_profile_by_slug' }, { slug }),
+    return sendRpc<SellerProfilePayload>(
+      this.identityClient,
+      { cmd: 'get_seller_profile_by_slug' },
+      { slug },
     );
   }
 
@@ -230,22 +230,21 @@ export class SellerProfilesController {
     @Query('sortBy') sortBy?: string,
     @Query('sortOrder') sortOrder?: 'ASC' | 'DESC',
   ): Promise<PaginatedSellerProfilesPayload> {
-    return firstValueFrom(
-      this.identityClient.send(
-        { cmd: 'list_seller_profiles' },
-        {
-          profileType,
-          isActive,
-          isVerified,
-          isFeatured,
-          location,
-          searchQuery,
-          skip,
-          take,
-          sortBy,
-          sortOrder,
-        },
-      ),
+    return sendRpc<PaginatedSellerProfilesPayload>(
+      this.identityClient,
+      { cmd: 'list_seller_profiles' },
+      {
+        profileType,
+        isActive,
+        isVerified,
+        isFeatured,
+        location,
+        searchQuery,
+        skip,
+        take,
+        sortBy,
+        sortOrder,
+      },
     );
   }
 
@@ -268,11 +267,10 @@ export class SellerProfilesController {
   async getFeaturedSellerProfiles(
     @Query('limit') limit?: string,
   ): Promise<SellerProfilePayload[]> {
-    return firstValueFrom(
-      this.identityClient.send(
-        { cmd: 'get_featured_seller_profiles' },
-        { limit },
-      ),
+    return sendRpc<SellerProfilePayload[]>(
+      this.identityClient,
+      { cmd: 'get_featured_seller_profiles' },
+      { limit },
     );
   }
 
@@ -303,11 +301,10 @@ export class SellerProfilesController {
     @Request() req: any,
     @Body() input: CreateSellerProfileInputType,
   ): Promise<CreateSellerProfileResponse> {
-    return firstValueFrom(
-      this.identityClient.send(
-        { cmd: 'create_seller_profile' },
-        { ...input, user: req.user },
-      ),
+    return sendRpc<CreateSellerProfileResponse>(
+      this.identityClient,
+      { cmd: 'create_seller_profile' },
+      { ...input, user: req.user },
     );
   }
 
@@ -353,11 +350,10 @@ export class SellerProfilesController {
     @Request() req: any,
     @Body() input: UpdateSellerProfileInputType,
   ): Promise<UpdateSellerProfileResponse> {
-    return firstValueFrom(
-      this.identityClient.send(
-        { cmd: 'update_seller_profile' },
-        { profileId, input, user: req.user },
-      ),
+    return sendRpc<UpdateSellerProfileResponse>(
+      this.identityClient,
+      { cmd: 'update_seller_profile' },
+      { profileId, input, user: req.user },
     );
   }
 
@@ -405,11 +401,10 @@ export class SellerProfilesController {
     @Request() req: any,
     @Query('hardDelete') hardDelete?: string,
   ): Promise<DeleteSellerProfileResponse> {
-    return firstValueFrom(
-      this.identityClient.send(
-        { cmd: 'delete_seller_profile' },
-        { profileId, hardDelete, user: req.user },
-      ),
+    return sendRpc<DeleteSellerProfileResponse>(
+      this.identityClient,
+      { cmd: 'delete_seller_profile' },
+      { profileId, hardDelete, user: req.user },
     );
   }
 
@@ -456,11 +451,10 @@ export class SellerProfilesController {
     @Request() req: any,
     @Body() input: UpdateVerificationStatusInput,
   ): Promise<UpdateSellerProfileResponse> {
-    return firstValueFrom(
-      this.identityClient.send(
-        { cmd: 'update_verification_status' },
-        { profileId, input, user: req.user },
-      ),
+    return sendRpc<UpdateSellerProfileResponse>(
+      this.identityClient,
+      { cmd: 'update_verification_status' },
+      { profileId, input, user: req.user },
     );
   }
 
@@ -506,11 +500,10 @@ export class SellerProfilesController {
     @Request() req: any,
     @Body() input: UpdateProfileVisibilityInput,
   ): Promise<UpdateSellerProfileResponse> {
-    return firstValueFrom(
-      this.identityClient.send(
-        { cmd: 'update_profile_visibility' },
-        { profileId, input, user: req.user },
-      ),
+    return sendRpc<UpdateSellerProfileResponse>(
+      this.identityClient,
+      { cmd: 'update_profile_visibility' },
+      { profileId, input, user: req.user },
     );
   }
 
@@ -557,11 +550,10 @@ export class SellerProfilesController {
     @Request() req: any,
     @Body() input: UpdatePaymentOnboardingInput,
   ): Promise<UpdateSellerProfileResponse> {
-    return firstValueFrom(
-      this.identityClient.send(
-        { cmd: 'update_payment_onboarding' },
-        { profileId, input, user: req.user },
-      ),
+    return sendRpc<UpdateSellerProfileResponse>(
+      this.identityClient,
+      { cmd: 'update_payment_onboarding' },
+      { profileId, input, user: req.user },
     );
   }
 }

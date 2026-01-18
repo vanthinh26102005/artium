@@ -1,13 +1,11 @@
 import {
   Injectable,
   Logger,
-  NotFoundException,
-  ForbiddenException,
-  BadRequestException,
 } from '@nestjs/common';
 import { CommandHandler, ICommandHandler } from '@nestjs/cqrs';
 import { InjectRepository } from '@nestjs/typeorm';
 import { Repository } from 'typeorm';
+import { RpcExceptionHelper } from '@app/common';
 import { Message } from '../../../domain/entities/message.entity';
 import { ConversationParticipant } from '../../../domain/entities/conversation-participant.entity';
 import { UpdateMessageCommand } from '../UpdateMessage.command';
@@ -38,7 +36,7 @@ export class UpdateMessageCommandHandler implements ICommandHandler<
         this.logger.warn(
           `Update request for message ${messageId} by user ${userId} has no content or mediaUrl`,
         );
-        throw new BadRequestException(
+        throw RpcExceptionHelper.badRequest(
           'At least content or mediaUrl must be provided',
         );
       }
@@ -52,7 +50,7 @@ export class UpdateMessageCommandHandler implements ICommandHandler<
         this.logger.warn(
           `Message ${messageId} not found for update by user ${userId}`,
         );
-        throw new NotFoundException('Message not found');
+        throw RpcExceptionHelper.notFound('Message not found');
       }
 
       // Check if user is a participant in the conversation
@@ -64,7 +62,7 @@ export class UpdateMessageCommandHandler implements ICommandHandler<
         this.logger.warn(
           `User ${userId} is not a participant in conversation ${message.conversationId}`,
         );
-        throw new ForbiddenException(
+        throw RpcExceptionHelper.forbidden(
           'User is not a participant in this conversation',
         );
       }
@@ -74,7 +72,7 @@ export class UpdateMessageCommandHandler implements ICommandHandler<
         this.logger.warn(
           `User ${userId} attempted to update message ${messageId} owned by user ${message.senderId}`,
         );
-        throw new ForbiddenException(
+        throw RpcExceptionHelper.forbidden(
           'Only the message sender can update the message',
         );
       }

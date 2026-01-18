@@ -1,12 +1,7 @@
 import { CommandHandler, ICommandHandler } from '@nestjs/cqrs';
-import {
-  ForbiddenException,
-  Logger,
-  BadRequestException,
-  NotFoundException,
-  ConflictException,
-  Inject,
-} from '@nestjs/common';
+import { Logger, Inject } from '@nestjs/common';
+import { RpcException } from '@nestjs/microservices';
+import { RpcExceptionHelper } from '@app/common';
 import {
   UpdateSellerProfileCommand,
   UpdateSellerProfileResult,
@@ -52,7 +47,7 @@ export class UpdateSellerProfileHandler implements ICommandHandler<
         await this.sellerProfileRepository.findById(profileId);
       if (!existingProfile) {
         this.logger.warn(`Seller profile not found: ${profileId}`);
-        throw new NotFoundException('Seller profile not found');
+        throw RpcExceptionHelper.notFound('Seller profile not found');
       }
 
       // Verify ownership (user must own the profile)
@@ -60,7 +55,7 @@ export class UpdateSellerProfileHandler implements ICommandHandler<
         this.logger.warn(
           `User ${userId} attempted to update profile ${profileId} owned by ${existingProfile.userId}`,
         );
-        throw new ForbiddenException(
+        throw RpcExceptionHelper.forbidden(
           'You do not have permission to update this profile',
         );
       }
@@ -73,7 +68,7 @@ export class UpdateSellerProfileHandler implements ICommandHandler<
         );
         if (slugTaken) {
           this.logger.warn(`Slug already taken: ${input.slug}`);
-          throw new ConflictException(
+          throw RpcExceptionHelper.conflict(
             'Slug is already taken. Please choose a different one.',
           );
         }
@@ -86,7 +81,7 @@ export class UpdateSellerProfileHandler implements ICommandHandler<
       );
 
       if (!updatedProfile) {
-        throw new NotFoundException('Failed to update seller profile');
+        throw RpcExceptionHelper.notFound('Failed to update seller profile');
       }
 
       this.logger.log(`Seller profile updated successfully: ${profileId}`);
@@ -102,17 +97,12 @@ export class UpdateSellerProfileHandler implements ICommandHandler<
       );
 
       // Re-throw known errors
-      if (
-        error instanceof ConflictException ||
-        error instanceof BadRequestException ||
-        error instanceof NotFoundException ||
-        error instanceof ForbiddenException
-      ) {
+      if (error instanceof RpcException) {
         throw error;
       }
 
       // Log unexpected errors and throw generic message
-      throw new BadRequestException('Failed to update seller profile');
+      throw RpcExceptionHelper.badRequest('Failed to update seller profile');
     }
   }
 }

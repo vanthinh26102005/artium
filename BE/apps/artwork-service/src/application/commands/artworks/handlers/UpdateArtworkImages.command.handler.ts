@@ -1,5 +1,6 @@
 import { CommandHandler, ICommandHandler } from '@nestjs/cqrs';
-import { Inject, Logger, NotFoundException } from '@nestjs/common';
+import { Inject, Logger } from '@nestjs/common';
+import { RpcExceptionHelper } from '@app/common';
 import {
   IArtworkRepository,
   GcsStorageService,
@@ -28,7 +29,7 @@ export class UpdateArtworkImagesHandler implements ICommandHandler<UpdateArtwork
         this.logger.warn(
           `[${reqId}] artwork not found id=${command.artworkId}`,
         );
-        throw new NotFoundException(`Artwork ${command.artworkId} not found`);
+        throw RpcExceptionHelper.notFound(`Artwork ${command.artworkId} not found`);
       }
 
       const currentImages = existingArtwork.images || [];

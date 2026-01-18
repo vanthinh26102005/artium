@@ -1,6 +1,6 @@
 import { CommandHandler, ICommandHandler } from '@nestjs/cqrs';
-import { Inject, Logger, NotFoundException } from '@nestjs/common';
-import { ArtworkImage } from '@app/common';
+import { Inject, Logger } from '@nestjs/common';
+import { RpcExceptionHelper, ArtworkImage } from '@app/common';
 import { IArtworkRepository } from 'apps/artwork-service/src/domain';
 import { AddImagesToArtworkCommand } from '../AddImagesToArtwork.command';
 
@@ -22,7 +22,7 @@ export class AddImagesToArtworkHandler implements ICommandHandler<AddImagesToArt
         this.logger.warn(
           `[${reqId}] artwork not found id=${command.artworkId}`,
         );
-        throw new NotFoundException(`Artwork ${command.artworkId} not found`);
+        throw RpcExceptionHelper.notFound(`Artwork ${command.artworkId} not found`);
       }
 
       const currentImages = existingArtwork.images || [];

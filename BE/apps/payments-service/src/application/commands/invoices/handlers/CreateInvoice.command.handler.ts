@@ -1,12 +1,12 @@
 import { CommandHandler, ICommandHandler } from '@nestjs/cqrs';
-import { Inject, Logger, BadRequestException } from '@nestjs/common';
+import { Inject, Logger } from '@nestjs/common';
+import { RpcExceptionHelper, InvoiceStatus } from '@app/common';
 import { CreateInvoiceCommand } from '../CreateInvoice.command';
 import { Invoice, InvoiceItem } from '../../../../domain/entities';
 import {
   IInvoiceRepository,
   IInvoiceItemRepository,
 } from '../../../../domain/interfaces';
-import { InvoiceStatus } from '@app/common';
 
 @CommandHandler(CreateInvoiceCommand)
 export class CreateInvoiceHandler implements ICommandHandler<CreateInvoiceCommand> {
@@ -30,14 +30,14 @@ export class CreateInvoiceHandler implements ICommandHandler<CreateInvoiceComman
       data.invoiceNumber,
     );
     if (existing) {
-      throw new BadRequestException(
+      throw RpcExceptionHelper.badRequest(
         `Invoice number ${data.invoiceNumber} already exists`,
       );
     }
 
     // Validate items
     if (!data.items || data.items.length === 0) {
-      throw new BadRequestException('Invoice must have at least one item');
+      throw RpcExceptionHelper.badRequest('Invoice must have at least one item');
     }
 
     // Calculate totals

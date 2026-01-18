@@ -1,5 +1,6 @@
 import { CommandHandler, ICommandHandler } from '@nestjs/cqrs';
-import { Inject, Logger, NotFoundException } from '@nestjs/common';
+import { Inject, Logger } from '@nestjs/common';
+import { RpcExceptionHelper } from '@app/common';
 import { ConfirmStripePaymentIntentCommand } from '../ConfirmStripePaymentIntent.command';
 import { StripeService } from '../../../../infrastructure/services/stripe.service';
 import { IPaymentTransactionRepository } from '../../../../domain/interfaces/payment-transaction.repository.interface';
@@ -41,7 +42,7 @@ export class ConfirmStripePaymentIntentHandler implements ICommandHandler<Confir
         );
 
       if (!transaction) {
-        throw new NotFoundException(
+        throw RpcExceptionHelper.notFound(
           `Transaction not found for payment intent: ${data.paymentIntentId}`,
         );
       }

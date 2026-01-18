@@ -1,11 +1,7 @@
 import { CommandHandler, ICommandHandler } from '@nestjs/cqrs';
-import {
-  Inject,
-  Logger,
-  NotFoundException,
-  BadRequestException,
-  InternalServerErrorException,
-} from '@nestjs/common';
+import { Inject, Logger } from '@nestjs/common';
+import { RpcException } from '@nestjs/microservices';
+import { RpcExceptionHelper } from '@app/common';
 import { UpdateArtworkFolderCommand } from '../UpdateArtworkFolder.command';
 import {
   ArtworkFolder,
@@ -28,17 +24,17 @@ export class UpdateArtworkFolderHandler implements ICommandHandler<UpdateArtwork
     this.logger.log(`[${reqId}] Start updating folder id=${id}`, { input });
 
     if (!id) {
-      throw new BadRequestException('Folder ID is required.');
+      throw RpcExceptionHelper.badRequest('Folder ID is required.');
     }
     if (!input || Object.keys(input).length === 0) {
-      throw new BadRequestException('No fields provided for update.');
+      throw RpcExceptionHelper.badRequest('No fields provided for update.');
     }
 
     try {
       const existing = await this.repo.findById(id);
       if (!existing) {
         this.logger.warn(`[${reqId}] Folder not found id=${id}`);
-        throw new NotFoundException(`Folder with id=${id} not found.`);
+        throw RpcExceptionHelper.notFound(`Folder with id=${id} not found.`);
       }
 
       const updateData: Partial<ArtworkFolder> = {
@@ -51,7 +47,7 @@ export class UpdateArtworkFolderHandler implements ICommandHandler<UpdateArtwork
 
       if (!updated) {
         this.logger.error(`[${reqId}] Update returned null for id=${id}`);
-        throw new InternalServerErrorException(
+        throw RpcExceptionHelper.internalError(
           'Failed to update artwork folder.',
         );
       }
@@ -64,12 +60,8 @@ export class UpdateArtworkFolderHandler implements ICommandHandler<UpdateArtwork
         err.stack || err,
       );
 
-      if (
-        err instanceof NotFoundException ||
-        err instanceof BadRequestException
-      )
-        throw err;
-      throw new InternalServerErrorException(
+      if (err instanceof RpcException) throw err;
+      throw RpcExceptionHelper.internalError(
         'Unexpected error while updating artwork folder.',
       );
     }

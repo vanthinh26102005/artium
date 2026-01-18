@@ -1,12 +1,11 @@
 import {
   Injectable,
   Logger,
-  NotFoundException,
-  ForbiddenException,
 } from '@nestjs/common';
 import { CommandHandler, ICommandHandler } from '@nestjs/cqrs';
 import { InjectRepository } from '@nestjs/typeorm';
 import { Repository } from 'typeorm';
+import { RpcExceptionHelper } from '@app/common';
 import { Message } from '../../../domain/entities/message.entity';
 import { ConversationParticipant } from '../../../domain/entities/conversation-participant.entity';
 import { DeleteMessageCommand } from '../DeleteMessage.command';
@@ -41,7 +40,7 @@ export class DeleteMessageCommandHandler implements ICommandHandler<
         this.logger.warn(
           `Message ${messageId} not found for deletion by user ${userId}`,
         );
-        throw new NotFoundException('Message not found');
+        throw RpcExceptionHelper.notFound('Message not found');
       }
 
       // Check if user is a participant in the conversation
@@ -53,7 +52,7 @@ export class DeleteMessageCommandHandler implements ICommandHandler<
         this.logger.warn(
           `User ${userId} is not a participant in conversation ${message.conversationId}`,
         );
-        throw new ForbiddenException(
+        throw RpcExceptionHelper.forbidden(
           'User is not a participant in this conversation',
         );
       }
@@ -63,7 +62,7 @@ export class DeleteMessageCommandHandler implements ICommandHandler<
         this.logger.warn(
           `User ${userId} attempted to delete message ${messageId} owned by user ${message.senderId}`,
         );
-        throw new ForbiddenException(
+        throw RpcExceptionHelper.forbidden(
           'Only the message sender can delete the message',
         );
       }

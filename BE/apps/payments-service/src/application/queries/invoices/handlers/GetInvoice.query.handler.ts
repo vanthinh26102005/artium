@@ -1,5 +1,6 @@
 import { QueryHandler, IQueryHandler } from '@nestjs/cqrs';
-import { Inject, Logger, NotFoundException } from '@nestjs/common';
+import { Inject, Logger } from '@nestjs/common';
+import { RpcExceptionHelper } from '@app/common';
 import { GetInvoiceQuery } from '../GetInvoice.query';
 import { Invoice } from '../../../../domain/entities';
 import { IInvoiceRepository } from '../../../../domain/interfaces';
@@ -19,7 +20,7 @@ export class GetInvoiceHandler implements IQueryHandler<GetInvoiceQuery> {
 
     const invoice = await this.invoiceRepo.findById(invoiceId);
     if (!invoice) {
-      throw new NotFoundException(`Invoice with ID ${invoiceId} not found`);
+      throw RpcExceptionHelper.notFound(`Invoice with ID ${invoiceId} not found`);
     }
 
     return invoice;

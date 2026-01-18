@@ -1,9 +1,8 @@
 import {
-  BadRequestException,
   Inject,
   Logger,
-  UnauthorizedException,
 } from '@nestjs/common';
+import { RpcExceptionHelper } from '@app/common';
 import { ConfigService } from '@nestjs/config';
 import { CommandHandler, ICommandHandler } from '@nestjs/cqrs';
 import { OAuth2Client } from 'google-auth-library';
@@ -42,7 +41,7 @@ export class LoginByGoogleHandler implements ICommandHandler<
 
     const payload = ticket.getPayload();
     if (!payload || !payload.email) {
-      throw new UnauthorizedException(
+      throw RpcExceptionHelper.unauthorized(
         'Invalid Google token or email not provided.',
       );
     }
@@ -55,7 +54,7 @@ export class LoginByGoogleHandler implements ICommandHandler<
     } = payload;
 
     if (!email)
-      throw new BadRequestException('Email là bắt buộc cho Google login.');
+      throw RpcExceptionHelper.badRequest('Email là bắt buộc cho Google login.');
 
     let user = await this.userRepository.findByEmail(email);
 
@@ -75,7 +74,7 @@ export class LoginByGoogleHandler implements ICommandHandler<
           this.logger.warn(
             `Failed to update user with ID ${user.id}: user not found.`,
           );
-          throw new BadRequestException(`Cannot update user ${user.id}`);
+          throw RpcExceptionHelper.badRequest(`Cannot update user ${user.id}`);
         }
         this.logger.log(`Updated user ${user.id} with Google info.`);
       } catch (error) {
@@ -83,7 +82,7 @@ export class LoginByGoogleHandler implements ICommandHandler<
           `Error updating user ${user.id} with Google info`,
           error.stack,
         );
-        throw new BadRequestException(`Failed to update user ${user.id}`);
+        throw RpcExceptionHelper.badRequest(`Failed to update user ${user.id}`);
       }
     } else {
       try {
@@ -108,7 +107,7 @@ export class LoginByGoogleHandler implements ICommandHandler<
           `Failed to create user with email ${email} via Google login`,
           error.stack,
         );
-        throw new BadRequestException(`Cannot create user with email ${email}`);
+        throw RpcExceptionHelper.badRequest(`Cannot create user with email ${email}`);
       }
     }
 

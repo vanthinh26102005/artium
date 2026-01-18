@@ -3,7 +3,10 @@ import { ValidationPipe, Logger } from '@nestjs/common';
 import { ApiGatewayModule } from './app.module';
 import { DocumentBuilder, SwaggerModule } from '@nestjs/swagger';
 import { AllExceptionsFilter } from './presentation/http/filters';
-import { LoggingInterceptor } from './presentation/http/interceptors';
+import {
+  LoggingInterceptor,
+  RpcExceptionInterceptor,
+} from './presentation/http/interceptors';
 
 async function bootstrap() {
   const logger = new Logger('ApiGateway');
@@ -23,7 +26,10 @@ async function bootstrap() {
   });
 
   app.useGlobalFilters(new AllExceptionsFilter());
-  app.useGlobalInterceptors(new LoggingInterceptor());
+  app.useGlobalInterceptors(
+    new LoggingInterceptor(),
+    new RpcExceptionInterceptor(),
+  );
 
   app.useGlobalPipes(
     new ValidationPipe({

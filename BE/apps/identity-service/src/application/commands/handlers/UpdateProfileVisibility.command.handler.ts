@@ -1,11 +1,10 @@
 import { CommandHandler, ICommandHandler } from '@nestjs/cqrs';
 import {
-  ForbiddenException,
   Logger,
-  BadRequestException,
-  NotFoundException,
   Inject,
 } from '@nestjs/common';
+import { RpcException } from '@nestjs/microservices';
+import { RpcExceptionHelper } from '@app/common';
 import {
   UpdateProfileVisibilityCommand,
   UpdateProfileVisibilityResult,
@@ -57,7 +56,7 @@ export class UpdateProfileVisibilityHandler implements ICommandHandler<
         await this.sellerProfileRepository.findById(profileId);
       if (!existingProfile) {
         this.logger.warn(`Seller profile not found: ${profileId}`);
-        throw new NotFoundException('Seller profile not found');
+        throw RpcExceptionHelper.notFound('Seller profile not found');
       }
 
       // Verify ownership for non-admin users
@@ -65,7 +64,7 @@ export class UpdateProfileVisibilityHandler implements ICommandHandler<
         this.logger.warn(
           `User ${userId} attempted to update visibility for profile ${profileId} owned by ${existingProfile.userId}`,
         );
-        throw new ForbiddenException(
+        throw RpcExceptionHelper.forbidden(
           'You do not have permission to update this profile',
         );
       }
@@ -75,7 +74,7 @@ export class UpdateProfileVisibilityHandler implements ICommandHandler<
         this.logger.warn(
           `Non-admin user ${userId} attempted to change featured status for profile ${profileId}`,
         );
-        throw new ForbiddenException(
+        throw RpcExceptionHelper.forbidden(
           'Only administrators can change featured status',
         );
       }
@@ -89,7 +88,7 @@ export class UpdateProfileVisibilityHandler implements ICommandHandler<
         );
 
       if (!updatedProfile) {
-        throw new NotFoundException('Failed to update profile visibility');
+        throw RpcExceptionHelper.notFound('Failed to update profile visibility');
       }
 
       this.logger.log(
@@ -107,16 +106,12 @@ export class UpdateProfileVisibilityHandler implements ICommandHandler<
       );
 
       // Re-throw known errors
-      if (
-        error instanceof BadRequestException ||
-        error instanceof NotFoundException ||
-        error instanceof ForbiddenException
-      ) {
+      if (error instanceof RpcException) {
         throw error;
       }
 
       // Log unexpected errors and throw generic message
-      throw new BadRequestException('Failed to update profile visibility');
+      throw RpcExceptionHelper.badRequest('Failed to update profile visibility');
     }
   }
 }

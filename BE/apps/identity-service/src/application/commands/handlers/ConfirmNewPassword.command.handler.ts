@@ -1,4 +1,4 @@
-import { Inject, Logger, NotFoundException } from '@nestjs/common';
+import { Inject, Logger } from '@nestjs/common';
 import { CommandHandler, ICommandHandler } from '@nestjs/cqrs';
 import {
   IUserRepository,
@@ -8,7 +8,7 @@ import {
   TokenService,
 } from 'apps/identity-service/src/domain';
 import * as bcrypt from 'bcryptjs';
-import { ITransactionService } from '@app/common';
+import { ITransactionService, RpcExceptionHelper } from '@app/common';
 import { ConfirmNewPasswordCommand } from '../ConfirmNewPassword.command';
 
 @CommandHandler(ConfirmNewPasswordCommand)
@@ -47,7 +47,7 @@ export class ConfirmNewPasswordHandler implements ICommandHandler<
         this.logger.warn(
           `User with ID ${userId} not found when resetting password.`,
         );
-        throw new NotFoundException(`User with ID ${userId} not found.`);
+        throw RpcExceptionHelper.notFound(`User with ID ${userId} not found.`);
       }
 
       this.logger.log(

@@ -1,5 +1,6 @@
 import { IQueryHandler, QueryHandler } from '@nestjs/cqrs';
-import { Inject, BadRequestException, Logger } from '@nestjs/common';
+import { Inject, Logger } from '@nestjs/common';
+import { RpcExceptionHelper } from '@app/common';
 import { GetSellerProfileBySlugQuery } from '../GetSellerProfileBySlug.query';
 import { ISellerProfileRepository } from '../../../domain/interfaces/seller-profile.repository.interface';
 import { SellerProfile } from '../../../domain/entities/seller_profiles.entity';
@@ -22,7 +23,7 @@ export class GetSellerProfileBySlugHandler implements IQueryHandler<
     const { slug } = query;
 
     if (!slug) {
-      throw new BadRequestException('Slug is required');
+      throw RpcExceptionHelper.badRequest('Slug is required');
     }
 
     this.logger.debug(`Fetching seller profile by slug: ${slug}`);

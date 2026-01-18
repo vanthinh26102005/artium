@@ -1,4 +1,6 @@
 export * from './app.module';
+export * from './filters';
+export * from './exceptions';
 export * from './entities/abstract.entity';
 export * from './enums/artwork-status.enum';
 export * from './enums/discount-type.enum';

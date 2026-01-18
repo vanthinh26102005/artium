@@ -1,5 +1,6 @@
 import { IQueryHandler, QueryHandler } from '@nestjs/cqrs';
-import { Inject, Logger, InternalServerErrorException } from '@nestjs/common';
+import { Inject, Logger } from '@nestjs/common';
+import { RpcExceptionHelper } from '@app/common';
 import { SearchTagsQuery } from '../SearchTags.query';
 import { ITagRepository } from 'apps/artwork-service/src/domain';
 
@@ -24,7 +25,7 @@ export class SearchTagsHandler implements IQueryHandler<SearchTagsQuery> {
         `Failed to search tags for sellerId=${sellerId ?? 'N/A'} with query="${q}": ${error.message}`,
         error.stack,
       );
-      throw new InternalServerErrorException(
+      throw RpcExceptionHelper.internalError(
         'Error occurred while searching for tags',
       );
     }

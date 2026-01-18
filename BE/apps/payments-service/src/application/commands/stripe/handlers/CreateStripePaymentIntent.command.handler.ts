@@ -1,5 +1,5 @@
 import { CommandHandler, ICommandHandler } from '@nestjs/cqrs';
-import { Inject, Logger, BadRequestException } from '@nestjs/common';
+import { Inject, Logger } from '@nestjs/common';
 import { CreateStripePaymentIntentCommand } from '../CreateStripePaymentIntent.command';
 import { StripeService } from '../../../../infrastructure/services/stripe.service';
 import { IPaymentTransactionRepository } from '../../../../domain/interfaces/payment-transaction.repository.interface';
@@ -8,6 +8,7 @@ import {
   PaymentProvider,
   TransactionStatus,
   TransactionType,
+  RpcExceptionHelper,
 } from '@app/common';
 import { ITransactionService } from '@app/common';
 import { OutboxService } from '@app/outbox';
@@ -37,11 +38,11 @@ export class CreateStripePaymentIntentHandler implements ICommandHandler<CreateS
     );
 
     if (data.amount <= 0) {
-      throw new BadRequestException('Payment amount must be greater than 0');
+      throw RpcExceptionHelper.badRequest('Payment amount must be greater than 0');
     }
 
     if (data.currency.length !== 3) {
-      throw new BadRequestException('Currency must be a 3-letter ISO code');
+      throw RpcExceptionHelper.badRequest('Currency must be a 3-letter ISO code');
     }
 
     try {

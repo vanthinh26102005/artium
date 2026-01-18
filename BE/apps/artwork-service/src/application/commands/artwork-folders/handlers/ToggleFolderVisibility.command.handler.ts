@@ -1,10 +1,6 @@
 import { CommandHandler, ICommandHandler } from '@nestjs/cqrs';
-import {
-  Inject,
-  Logger,
-  NotFoundException,
-  BadRequestException,
-} from '@nestjs/common';
+import { Inject, Logger } from '@nestjs/common';
+import { RpcExceptionHelper } from '@app/common';
 import { ToggleFolderVisibilityCommand } from '../ToggleFolderVisibility.command';
 import { IArtworkFolderRepository } from 'apps/artwork-service/src/domain';
 
@@ -28,11 +24,11 @@ export class ToggleFolderVisibilityHandler implements ICommandHandler<ToggleFold
 
       if (!folder) {
         this.logger.warn(`[${reqId}] folder not found id=${command.folderId}`);
-        throw new NotFoundException(`Folder ${command.folderId} not found`);
+        throw RpcExceptionHelper.notFound(`Folder ${command.folderId} not found`);
       }
 
       if (folder.sellerId !== command.sellerId) {
-        throw new BadRequestException(
+        throw RpcExceptionHelper.badRequest(
           'Folder does not belong to the specified seller',
         );
       }

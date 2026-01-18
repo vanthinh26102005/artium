@@ -1,10 +1,6 @@
 import { CommandHandler, ICommandHandler } from '@nestjs/cqrs';
-import {
-  Inject,
-  Logger,
-  BadRequestException,
-  InternalServerErrorException,
-} from '@nestjs/common';
+import { Inject, Logger } from '@nestjs/common';
+import { RpcExceptionHelper } from '@app/common';
 import { CreateArtworkFolderCommand } from '../CreateArtworkFolder.command';
 import {
   ArtworkFolder,
@@ -27,7 +23,7 @@ export class CreateArtworkFolderHandler implements ICommandHandler<CreateArtwork
     const { sellerId, name, parentId } = command.input;
 
     if (!sellerId || !name?.trim()) {
-      throw new BadRequestException('sellerId and name are required.');
+      throw RpcExceptionHelper.badRequest('sellerId and name are required.');
     }
 
     try {
@@ -49,7 +45,7 @@ export class CreateArtworkFolderHandler implements ICommandHandler<CreateArtwork
       return created;
     } catch (err) {
       this.logger.error(`[${reqId}] failed to create folder`, err.stack || err);
-      throw new InternalServerErrorException('Failed to create artwork folder');
+      throw RpcExceptionHelper.internalError('Failed to create artwork folder');
     }
   }
 }

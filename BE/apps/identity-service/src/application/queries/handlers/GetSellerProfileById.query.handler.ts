@@ -1,5 +1,6 @@
 import { IQueryHandler, QueryHandler } from '@nestjs/cqrs';
-import { Inject, BadRequestException, Logger } from '@nestjs/common';
+import { Inject, Logger } from '@nestjs/common';
+import { RpcExceptionHelper } from '@app/common';
 import { GetSellerProfileByIdQuery } from '../GetSellerProfileById.query';
 import { ISellerProfileRepository } from '../../../domain/interfaces/seller-profile.repository.interface';
 import { SellerProfile } from '../../../domain/entities/seller_profiles.entity';
@@ -34,7 +35,7 @@ export class GetSellerProfileByIdHandler implements IQueryHandler<
     const { profileId } = query;
 
     if (!profileId) {
-      throw new BadRequestException('Profile ID is required');
+      throw RpcExceptionHelper.badRequest('Profile ID is required');
     }
 
     this.logger.debug(`Fetching seller profile by ID: ${profileId}`);

@@ -1,10 +1,6 @@
 import { CommandHandler, ICommandHandler } from '@nestjs/cqrs';
-import {
-  Inject,
-  Logger,
-  BadRequestException,
-  NotFoundException,
-} from '@nestjs/common';
+import { Inject, Logger } from '@nestjs/common';
+import { RpcExceptionHelper } from '@app/common';
 import { BulkDeleteArtworksCommand } from '../BulkDeleteArtworks.command';
 import {
   IArtworkRepository,
@@ -29,7 +25,7 @@ export class BulkDeleteArtworksHandler implements ICommandHandler<BulkDeleteArtw
     try {
       // Validate artworkIds array
       if (!command.artworkIds || command.artworkIds.length === 0) {
-        throw new BadRequestException(
+        throw RpcExceptionHelper.badRequest(
           'At least one artwork ID must be provided',
         );
       }
@@ -47,7 +43,7 @@ export class BulkDeleteArtworksHandler implements ICommandHandler<BulkDeleteArtw
         const missingIds = command.artworkIds.filter(
           (id) => !foundIds.includes(id),
         );
-        throw new NotFoundException(
+        throw RpcExceptionHelper.notFound(
           `Some artworks not found or do not belong to seller: ${missingIds.join(', ')}`,
         );
       }

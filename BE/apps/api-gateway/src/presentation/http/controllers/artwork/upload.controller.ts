@@ -18,7 +18,7 @@ import {
   ApiTags,
 } from '@nestjs/swagger';
 import { MICROSERVICES } from 'apps/api-gateway/src/config';
-import { firstValueFrom } from 'rxjs';
+import { sendRpc } from '../../utils';
 
 class UploadArtworkImageDto {
   sellerId: string;
@@ -102,8 +102,10 @@ export class UploadController {
     @UploadedFile() file: Express.Multer.File,
     @Body() dto: UploadArtworkImageDto,
   ): Promise<ArtworkImageInput> {
-    return firstValueFrom(
-      this.artworkClient.send({ cmd: 'upload_artwork_image' }, { file, dto }),
+    return sendRpc<ArtworkImageInput>(
+      this.artworkClient,
+      { cmd: 'upload_artwork_image' },
+      { ...dto, file },
     );
   }
 
@@ -163,8 +165,10 @@ export class UploadController {
     @UploadedFiles() files: Express.Multer.File[],
     @Body() dto: UploadArtworkImageDto,
   ): Promise<ArtworkImageInput[]> {
-    return firstValueFrom(
-      this.artworkClient.send({ cmd: 'upload_artwork_images' }, { files, dto }),
+    return sendRpc<ArtworkImageInput[]>(
+      this.artworkClient,
+      { cmd: 'upload_artwork_images' },
+      { ...dto, files },
     );
   }
 
@@ -208,8 +212,10 @@ export class UploadController {
     @UploadedFile() file: Express.Multer.File,
     @Body() dto: UploadAvatarDto,
   ): Promise<{ url: string; secureUrl: string }> {
-    return firstValueFrom(
-      this.artworkClient.send({ cmd: 'upload_avatar' }, { file, dto }),
+    return sendRpc<{ url: string; secureUrl: string }>(
+      this.artworkClient,
+      { cmd: 'upload_avatar' },
+      { ...dto, file },
     );
   }
 }

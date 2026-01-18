@@ -29,7 +29,7 @@ import {
   ApiTags,
 } from '@nestjs/swagger';
 import { MICROSERVICES } from 'apps/api-gateway/src/config';
-import { firstValueFrom } from 'rxjs';
+import { sendRpc } from '../../utils';
 
 @ApiTags('artwork-folders')
 @Controller('artwork-folders')
@@ -65,8 +65,10 @@ export class ArtworkFoldersController {
   async getArtworkFolder(
     @Param('id') id: string,
   ): Promise<ArtworkFolderObject | null> {
-    return firstValueFrom(
-      this.artworkClient.send({ cmd: 'get_artwork_folder' }, { id }),
+    return sendRpc<ArtworkFolderObject | null>(
+      this.artworkClient,
+      { cmd: 'get_artwork_folder' },
+      { id },
     );
   }
 
@@ -105,11 +107,10 @@ export class ArtworkFoldersController {
     @Query('parentId') parentId?: string,
     @Query('includeCounts') includeCounts?: string,
   ): Promise<ArtworkFolderObject[]> {
-    return firstValueFrom(
-      this.artworkClient.send(
-        { cmd: 'get_artwork_folders' },
-        { sellerId, parentId, includeCounts },
-      ),
+    return sendRpc<ArtworkFolderObject[]>(
+      this.artworkClient,
+      { cmd: 'get_artwork_folders' },
+      { sellerId, parentId, includeCounts },
     );
   }
 
@@ -136,8 +137,10 @@ export class ArtworkFoldersController {
   async getFolderTree(
     @Param('sellerId') sellerId: string,
   ): Promise<ArtworkFolderObject[]> {
-    return firstValueFrom(
-      this.artworkClient.send({ cmd: 'get_folder_tree' }, { sellerId }),
+    return sendRpc<ArtworkFolderObject[]>(
+      this.artworkClient,
+      { cmd: 'get_folder_tree' },
+      { sellerId },
     );
   }
 
@@ -163,8 +166,10 @@ export class ArtworkFoldersController {
   async findArtworksInFolder(
     @Param('folderId') folderId: string,
   ): Promise<ArtworkObject[]> {
-    return firstValueFrom(
-      this.artworkClient.send({ cmd: 'find_artworks_in_folder' }, { folderId }),
+    return sendRpc<ArtworkObject[]>(
+      this.artworkClient,
+      { cmd: 'find_artworks_in_folder' },
+      { folderId },
     );
   }
 
@@ -193,11 +198,10 @@ export class ArtworkFoldersController {
   async countArtworksInFolder(
     @Param('folderId') folderId: string,
   ): Promise<number> {
-    return firstValueFrom(
-      this.artworkClient.send(
-        { cmd: 'count_artworks_in_folder' },
-        { folderId },
-      ),
+    return sendRpc<number>(
+      this.artworkClient,
+      { cmd: 'count_artworks_in_folder' },
+      { folderId },
     );
   }
 
@@ -222,8 +226,10 @@ export class ArtworkFoldersController {
   async createArtworkFolder(
     @Body() input: CreateArtworkFolderInput,
   ): Promise<ArtworkFolderObject> {
-    return firstValueFrom(
-      this.artworkClient.send({ cmd: 'create_artwork_folder' }, input),
+    return sendRpc<ArtworkFolderObject>(
+      this.artworkClient,
+      { cmd: 'create_artwork_folder' },
+      input,
     );
   }
 
@@ -258,8 +264,10 @@ export class ArtworkFoldersController {
     @Param('id') id: string,
     @Body() input: UpdateArtworkFolderInput,
   ): Promise<ArtworkFolderObject> {
-    return firstValueFrom(
-      this.artworkClient.send({ cmd: 'update_artwork_folder' }, { id, input }),
+    return sendRpc<ArtworkFolderObject>(
+      this.artworkClient,
+      { cmd: 'update_artwork_folder' },
+      { id, input },
     );
   }
 
@@ -295,8 +303,10 @@ export class ArtworkFoldersController {
   async deleteArtworkFolder(
     @Param('id') id: string,
   ): Promise<{ success: boolean }> {
-    return firstValueFrom(
-      this.artworkClient.send({ cmd: 'delete_artwork_folder' }, { id }),
+    return sendRpc<{ success: boolean }>(
+      this.artworkClient,
+      { cmd: 'delete_artwork_folder' },
+      { id },
     );
   }
 
@@ -331,8 +341,10 @@ export class ArtworkFoldersController {
   async moveArtworkFolder(
     @Body() input: MoveFolderInput,
   ): Promise<ArtworkFolderObject> {
-    return firstValueFrom(
-      this.artworkClient.send({ cmd: 'move_artwork_folder' }, input),
+    return sendRpc<ArtworkFolderObject>(
+      this.artworkClient,
+      { cmd: 'move_artwork_folder' },
+      input,
     );
   }
 
@@ -358,11 +370,10 @@ export class ArtworkFoldersController {
   async createDefaultRootFolder(
     @Param('sellerId') sellerId: string,
   ): Promise<ArtworkFolderObject> {
-    return firstValueFrom(
-      this.artworkClient.send(
-        { cmd: 'create_default_root_folder' },
-        { sellerId },
-      ),
+    return sendRpc<ArtworkFolderObject>(
+      this.artworkClient,
+      { cmd: 'create_default_root_folder' },
+      { sellerId },
     );
   }
 
@@ -413,8 +424,10 @@ export class ArtworkFoldersController {
   async reorderFolders(
     @Body() body: { sellerId: string; folderIds: string[] },
   ): Promise<{ success: boolean; folders: ArtworkFolderObject[] }> {
-    return firstValueFrom(
-      this.artworkClient.send({ cmd: 'reorder_folders' }, body),
+    return sendRpc<{ success: boolean; folders: ArtworkFolderObject[] }>(
+      this.artworkClient,
+      { cmd: 'reorder_folders' },
+      body,
     );
   }
 
@@ -464,11 +477,10 @@ export class ArtworkFoldersController {
     @Param('id') id: string,
     @Body() body: { sellerId: string; isHidden: boolean },
   ): Promise<{ folder: ArtworkFolderObject }> {
-    return firstValueFrom(
-      this.artworkClient.send(
-        { cmd: 'toggle_folder_visibility' },
-        { id, body },
-      ),
+    return sendRpc<{ folder: ArtworkFolderObject }>(
+      this.artworkClient,
+      { cmd: 'toggle_folder_visibility' },
+      { id, ...body },
     );
   }
 }

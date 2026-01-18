@@ -1,14 +1,9 @@
 import { CommandHandler, ICommandHandler } from '@nestjs/cqrs';
-import {
-  Inject,
-  Logger,
-  NotFoundException,
-  BadRequestException,
-} from '@nestjs/common';
+import { Inject, Logger } from '@nestjs/common';
+import { RpcExceptionHelper, InvoiceStatus } from '@app/common';
 import { CancelInvoiceCommand } from '../CancelInvoice.command';
 import { Invoice } from '../../../../domain/entities';
 import { IInvoiceRepository } from '../../../../domain/interfaces';
-import { InvoiceStatus } from '@app/common';
 
 @CommandHandler(CancelInvoiceCommand)
 export class CancelInvoiceHandler implements ICommandHandler<CancelInvoiceCommand> {
@@ -25,15 +20,15 @@ export class CancelInvoiceHandler implements ICommandHandler<CancelInvoiceComman
 
     const invoice = await this.invoiceRepo.findById(invoiceId);
     if (!invoice) {
-      throw new NotFoundException(`Invoice with ID ${invoiceId} not found`);
+      throw RpcExceptionHelper.notFound(`Invoice with ID ${invoiceId} not found`);
     }
 
     if (invoice.status === InvoiceStatus.PAID) {
-      throw new BadRequestException('Cannot cancel a paid invoice');
+      throw RpcExceptionHelper.badRequest('Cannot cancel a paid invoice');
     }
 
     if (invoice.status === InvoiceStatus.CANCELLED) {
-      throw new BadRequestException('Invoice is already cancelled');
+      throw RpcExceptionHelper.badRequest('Invoice is already cancelled');
     }
 
     const result = await this.invoiceRepo.cancelInvoice(invoiceId);

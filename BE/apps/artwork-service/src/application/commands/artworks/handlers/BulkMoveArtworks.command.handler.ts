@@ -1,10 +1,6 @@
 import { CommandHandler, ICommandHandler } from '@nestjs/cqrs';
-import {
-  Inject,
-  Logger,
-  NotFoundException,
-  BadRequestException,
-} from '@nestjs/common';
+import { Inject, Logger } from '@nestjs/common';
+import { RpcExceptionHelper } from '@app/common';
 import { BulkMoveArtworksCommand } from '../BulkMoveArtworks.command';
 import {
   IArtworkRepository,
@@ -25,13 +21,13 @@ export class BulkMoveArtworksHandler implements ICommandHandler<BulkMoveArtworks
   async execute(command: BulkMoveArtworksCommand) {
     const reqId = `bulkMove:${Date.now()}`;
     this.logger.log(
-      `[${reqId}] executing bulk-move-artworks count=${command.artworkIds.length} to folderId=${command.folderId || 'root'}`,
+      `[${reqId}] executing bulk-move-artworks count=${command.artworkIds.length} to folderId=${command.folderId || 'root'} `,
     );
 
     try {
       // Validate artworkIds array
       if (!command.artworkIds || command.artworkIds.length === 0) {
-        throw new BadRequestException(
+        throw RpcExceptionHelper.badRequest(
           'At least one artwork ID must be provided',
         );
       }
@@ -43,11 +39,11 @@ export class BulkMoveArtworksHandler implements ICommandHandler<BulkMoveArtworks
           this.logger.warn(
             `[${reqId}] folder not found id=${command.folderId}`,
           );
-          throw new NotFoundException(`Folder ${command.folderId} not found`);
+          throw RpcExceptionHelper.notFound(`Folder ${command.folderId} not found`);
         }
 
         if (folder.sellerId !== command.sellerId) {
-          throw new BadRequestException(
+          throw RpcExceptionHelper.badRequest(
             'Folder does not belong to the specified seller',
           );
         }
@@ -66,7 +62,7 @@ export class BulkMoveArtworksHandler implements ICommandHandler<BulkMoveArtworks
         const missingIds = command.artworkIds.filter(
           (id) => !foundIds.includes(id),
         );
-        throw new NotFoundException(
+        throw RpcExceptionHelper.notFound(
           `Some artworks not found or do not belong to seller: ${missingIds.join(', ')}`,
         );
       }
@@ -78,7 +74,7 @@ export class BulkMoveArtworksHandler implements ICommandHandler<BulkMoveArtworks
       );
 
       this.logger.log(
-        `[${reqId}] bulk-moved ${updated} artworks to folderId=${command.folderId || 'root'}`,
+        `[${reqId}] bulk-moved ${updated} artworks to folderId=${command.folderId || 'root'} `,
       );
 
       // Fetch and return updated artworks

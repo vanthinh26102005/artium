@@ -3,6 +3,7 @@ import { ValidationPipe, Logger } from '@nestjs/common';
 import { IdentityServiceModule } from './app.module';
 import { DocumentBuilder, SwaggerModule } from '@nestjs/swagger';
 import { Transport, MicroserviceOptions } from '@nestjs/microservices';
+import { AllRpcExceptionsFilter } from '@app/common';
 
 async function bootstrap() {
   const logger = new Logger('IdentityService');
@@ -48,6 +49,9 @@ async function bootstrap() {
       port: microservicePort,
     },
   });
+
+  // Apply RPC exception filter for microservice communication
+  app.useGlobalFilters(new AllRpcExceptionsFilter());
 
   await app.startAllMicroservices();
 

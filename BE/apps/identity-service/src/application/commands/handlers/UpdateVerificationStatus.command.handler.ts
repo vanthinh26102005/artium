@@ -1,11 +1,10 @@
 import { CommandHandler, ICommandHandler } from '@nestjs/cqrs';
 import {
   Logger,
-  BadRequestException,
-  NotFoundException,
-  HttpException,
   Inject,
 } from '@nestjs/common';
+import { RpcException } from '@nestjs/microservices';
+import { RpcExceptionHelper } from '@app/common';
 import {
   UpdateVerificationStatusCommand,
   UpdateVerificationStatusResult,
@@ -55,7 +54,7 @@ export class UpdateVerificationStatusHandler implements ICommandHandler<
         await this.sellerProfileRepository.findById(profileId);
       if (!existingProfile) {
         this.logger.warn(`Seller profile not found: ${profileId}`);
-        throw new NotFoundException('Seller profile not found');
+        throw RpcExceptionHelper.notFound('Seller profile not found');
       }
 
       // Update verification status
@@ -67,7 +66,7 @@ export class UpdateVerificationStatusHandler implements ICommandHandler<
         );
 
       if (!updatedProfile) {
-        throw new NotFoundException('Failed to update verification status');
+        throw RpcExceptionHelper.notFound('Failed to update verification status');
       }
 
       this.logger.log(
@@ -88,11 +87,11 @@ export class UpdateVerificationStatusHandler implements ICommandHandler<
         error.stack,
       );
 
-      if (error instanceof HttpException) {
+      if (error instanceof RpcException) {
         throw error;
       }
 
-      throw new BadRequestException('Failed to update verification status');
+      throw RpcExceptionHelper.badRequest('Failed to update verification status');
     }
   }
 }

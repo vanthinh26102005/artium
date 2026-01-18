@@ -44,7 +44,7 @@ import {
   ApiTags,
 } from '@nestjs/swagger';
 import { MICROSERVICES } from 'apps/api-gateway/src/config';
-import { firstValueFrom } from 'rxjs';
+import { sendRpc } from '../../utils';
 
 @ApiTags('Identity')
 @Controller('identity')
@@ -70,8 +70,10 @@ export class UserController {
   async getUserProfile(
     @Request() req: Express.Request & { user: GetUserProfileDto['user'] },
   ) {
-    return firstValueFrom(
-      this.identityClient.send({ cmd: 'get_user_profile' }, { user: req.user }),
+    return sendRpc<UserPayload>(
+      this.identityClient,
+      { cmd: 'get_user_profile' },
+      { user: req.user },
     );
   }
 
@@ -99,8 +101,10 @@ export class UserController {
     description: 'Invalid user ID format',
   })
   async getUserById(@Param('userId') userId: string) {
-    return firstValueFrom(
-      this.identityClient.send({ cmd: 'get_user_by_id' }, { userId }),
+    return sendRpc<UserPayload>(
+      this.identityClient,
+      { cmd: 'get_user_by_id' },
+      { userId },
     );
   }
 
@@ -132,8 +136,10 @@ export class UserController {
     description: 'Internal Server Error - Unexpected system error',
   })
   async login(@Body() loginInput: LoginEmailDto) {
-    return firstValueFrom(
-      this.identityClient.send({ cmd: 'login_email' }, loginInput),
+    return sendRpc<LoginResponse>(
+      this.identityClient,
+      { cmd: 'login_email' },
+      loginInput,
     );
   }
 
@@ -165,8 +171,10 @@ export class UserController {
     description: 'Internal Server Error - Unexpected system error',
   })
   async loginWithGoogle(@Body() loginInput: LoginGoogleDto) {
-    return firstValueFrom(
-      this.identityClient.send({ cmd: 'login_google' }, loginInput),
+    return sendRpc<LoginResponse>(
+      this.identityClient,
+      { cmd: 'login_google' },
+      loginInput,
     );
   }
 
@@ -199,8 +207,10 @@ export class UserController {
     description: 'Internal Server Error - Unexpected system error',
   })
   async initiateRegistration(@Body() input: RegisterInitiateDto) {
-    return firstValueFrom(
-      this.identityClient.send({ cmd: 'initiate_registeration' }, input),
+    return sendRpc<{ success: boolean; message: string }>(
+      this.identityClient,
+      { cmd: 'initiate_registeration' },
+      input,
     );
   }
 
@@ -229,8 +239,10 @@ export class UserController {
     description: 'Internal Server Error - Unexpected system error',
   })
   async completeRegistration(@Body() input: RegisterCompleteDto) {
-    return firstValueFrom(
-      this.identityClient.send({ cmd: 'complete_registeration' }, input),
+    return sendRpc<LoginResponse>(
+      this.identityClient,
+      { cmd: 'complete_registeration' },
+      input,
     );
   }
 
@@ -254,8 +266,10 @@ export class UserController {
     description: 'Invalid email format',
   })
   async requestPasswordReset(@Body() input: PasswordResetRequestDto) {
-    return firstValueFrom(
-      this.identityClient.send({ cmd: 'request_password_reset' }, input),
+    return sendRpc<{ success: boolean; message: string }>(
+      this.identityClient,
+      { cmd: 'request_password_reset' },
+      input,
     );
   }
 
@@ -279,8 +293,10 @@ export class UserController {
     description: 'Invalid or expired reset token',
   })
   async verifyPasswordReset(@Body() input: PasswordResetVerifyDto) {
-    return firstValueFrom(
-      this.identityClient.send({ cmd: 'verify_password_reset' }, input),
+    return sendRpc<{ valid: boolean }>(
+      this.identityClient,
+      { cmd: 'password_reset_verify' },
+      input,
     );
   }
 
@@ -304,8 +320,10 @@ export class UserController {
     description: 'Invalid token or password confirmation',
   })
   async confirmPasswordReset(@Body() input: PasswordResetConfirmDto) {
-    return firstValueFrom(
-      this.identityClient.send({ cmd: 'confirm_password_reset' }, input),
+    return sendRpc<LoginResponse>(
+      this.identityClient,
+      { cmd: 'password_reset_confirm' },
+      input,
     );
   }
 }

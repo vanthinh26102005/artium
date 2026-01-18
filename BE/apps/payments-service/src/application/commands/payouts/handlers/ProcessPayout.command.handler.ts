@@ -1,14 +1,9 @@
 import { CommandHandler, ICommandHandler } from '@nestjs/cqrs';
-import {
-  Inject,
-  Logger,
-  NotFoundException,
-  BadRequestException,
-} from '@nestjs/common';
+import { Inject, Logger } from '@nestjs/common';
+import { RpcExceptionHelper, PayoutStatus } from '@app/common';
 import { ProcessPayoutCommand } from '../ProcessPayout.command';
 import { Payout } from '../../../../domain/entities';
 import { IPayoutRepository } from '../../../../domain/interfaces';
-import { PayoutStatus } from '@app/common';
 
 @CommandHandler(ProcessPayoutCommand)
 export class ProcessPayoutHandler implements ICommandHandler<ProcessPayoutCommand> {
@@ -26,12 +21,12 @@ export class ProcessPayoutHandler implements ICommandHandler<ProcessPayoutComman
     // Get the payout
     const payout = await this.payoutRepo.findById(payoutId);
     if (!payout) {
-      throw new NotFoundException(`Payout with ID ${payoutId} not found`);
+      throw RpcExceptionHelper.notFound(`Payout with ID ${payoutId} not found`);
     }
 
     // Validate payout status
     if (payout.status !== PayoutStatus.PENDING) {
-      throw new BadRequestException(
+      throw RpcExceptionHelper.badRequest(
         `Cannot process payout with status: ${payout.status}`,
       );
     }

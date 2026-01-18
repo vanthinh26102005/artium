@@ -1,6 +1,7 @@
-import { Inject, Logger, NotFoundException } from '@nestjs/common';
+import { Inject, Logger } from '@nestjs/common';
 import { CommandHandler, ICommandHandler } from '@nestjs/cqrs';
-import { ITransactionService } from '@app/common';
+import { RpcException } from '@nestjs/microservices';
+import { ITransactionService, RpcExceptionHelper } from '@app/common';
 import {
   INotificationHistoryRepository,
   NotificationHistory,
@@ -36,7 +37,7 @@ export class UpdateNotificationHistoryHandler implements ICommandHandler<
         );
 
         if (!updatedHistory) {
-          throw new NotFoundException(
+          throw RpcExceptionHelper.notFound(
             `Không tìm thấy NotificationHistory với ID: ${id} để cập nhật.`,
           );
         }
@@ -45,12 +46,12 @@ export class UpdateNotificationHistoryHandler implements ICommandHandler<
 
         return updatedHistory;
       } catch (error) {
-        if (!(error instanceof NotFoundException)) {
+        if (!(error instanceof RpcException)) {
           this.logger.error(
             `Lỗi khi cập nhật NotificationHistory ID: ${id}. Lỗi: ${error.message}`,
             {
               stack: error.stack,
-              command: JSON.stringify(command), // Log cả command để dễ debug
+              command: JSON.stringify(command),
             },
           );
         }

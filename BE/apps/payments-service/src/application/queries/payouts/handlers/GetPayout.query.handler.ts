@@ -1,5 +1,6 @@
 import { QueryHandler, IQueryHandler } from '@nestjs/cqrs';
-import { Inject, Logger, NotFoundException } from '@nestjs/common';
+import { Inject, Logger } from '@nestjs/common';
+import { RpcExceptionHelper } from '@app/common';
 import { GetPayoutQuery } from '../GetPayout.query';
 import { Payout } from '../../../../domain/entities';
 import { IPayoutRepository } from '../../../../domain/interfaces';
@@ -19,7 +20,7 @@ export class GetPayoutHandler implements IQueryHandler<GetPayoutQuery> {
 
     const payout = await this.payoutRepo.findById(payoutId);
     if (!payout) {
-      throw new NotFoundException(`Payout with ID ${payoutId} not found`);
+      throw RpcExceptionHelper.notFound(`Payout with ID ${payoutId} not found`);
     }
 
     return payout;

@@ -1,11 +1,6 @@
 import { CommandHandler, ICommandHandler } from '@nestjs/cqrs';
-import {
-  Inject,
-  Logger,
-  NotFoundException,
-  BadRequestException,
-} from '@nestjs/common';
-import { ArtworkStatus } from '@app/common';
+import { Inject, Logger } from '@nestjs/common';
+import { RpcExceptionHelper, ArtworkStatus } from '@app/common';
 import { DuplicateArtworkCommand } from '../DuplicateArtwork.command';
 import { IArtworkRepository } from 'apps/artwork-service/src/domain';
 
@@ -29,11 +24,11 @@ export class DuplicateArtworkHandler implements ICommandHandler<DuplicateArtwork
         this.logger.warn(
           `[${reqId}] artwork not found id=${command.artworkId}`,
         );
-        throw new NotFoundException(`Artwork ${command.artworkId} not found`);
+        throw RpcExceptionHelper.notFound(`Artwork ${command.artworkId} not found`);
       }
 
       if (original.sellerId !== command.sellerId) {
-        throw new BadRequestException(
+        throw RpcExceptionHelper.badRequest(
           'Artwork does not belong to the specified seller',
         );
       }

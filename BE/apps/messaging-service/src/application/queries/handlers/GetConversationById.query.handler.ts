@@ -1,12 +1,11 @@
 import {
   Injectable,
   Logger,
-  NotFoundException,
-  ForbiddenException,
 } from '@nestjs/common';
 import { IQueryHandler, QueryHandler } from '@nestjs/cqrs';
 import { InjectRepository } from '@nestjs/typeorm';
 import { Repository } from 'typeorm';
+import { RpcExceptionHelper } from '@app/common';
 import { Conversation } from '../../../domain/entities/conversation.entity';
 import { ConversationParticipant } from '../../../domain/entities/conversation-participant.entity';
 import { GetConversationByIdQuery } from '../GetConversationById.query';
@@ -38,7 +37,7 @@ export class GetConversationByIdQueryHandler implements IQueryHandler<GetConvers
         this.logger.warn(
           `User ${userId} is not a participant in conversation ${conversationId}`,
         );
-        throw new ForbiddenException(
+        throw RpcExceptionHelper.forbidden(
           'User is not a participant in this conversation',
         );
       }
@@ -51,7 +50,7 @@ export class GetConversationByIdQueryHandler implements IQueryHandler<GetConvers
 
       if (!conversation) {
         this.logger.warn(`Conversation ${conversationId} not found`);
-        throw new NotFoundException('Conversation not found');
+        throw RpcExceptionHelper.notFound('Conversation not found');
       }
 
       this.logger.log(

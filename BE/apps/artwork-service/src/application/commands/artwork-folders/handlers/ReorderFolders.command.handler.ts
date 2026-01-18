@@ -1,8 +1,8 @@
 import { CommandHandler, ICommandHandler } from '@nestjs/cqrs';
-import { Inject, Logger, BadRequestException } from '@nestjs/common';
+import { Inject, Logger } from '@nestjs/common';
+import { RpcExceptionHelper, SortDirection } from '@app/common';
 import { ReorderFoldersCommand } from '../ReorderFolders.command';
 import { IArtworkFolderRepository } from 'apps/artwork-service/src/domain';
-import { SortDirection } from '@app/common';
 
 @CommandHandler(ReorderFoldersCommand)
 export class ReorderFoldersHandler implements ICommandHandler<ReorderFoldersCommand> {
@@ -21,7 +21,7 @@ export class ReorderFoldersHandler implements ICommandHandler<ReorderFoldersComm
 
     try {
       if (!command.folderIds || command.folderIds.length === 0) {
-        throw new BadRequestException(
+        throw RpcExceptionHelper.badRequest(
           'At least one folder ID must be provided',
         );
       }
@@ -38,7 +38,7 @@ export class ReorderFoldersHandler implements ICommandHandler<ReorderFoldersComm
         const missingIds = command.folderIds.filter(
           (id) => !foundIds.includes(id),
         );
-        throw new BadRequestException(
+        throw RpcExceptionHelper.badRequest(
           `Some folders not found or do not belong to seller: ${missingIds.join(', ')}`,
         );
       }

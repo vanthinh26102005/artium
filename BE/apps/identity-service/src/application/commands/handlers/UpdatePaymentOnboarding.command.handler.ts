@@ -1,11 +1,10 @@
 import { CommandHandler, ICommandHandler } from '@nestjs/cqrs';
 import {
   Logger,
-  BadRequestException,
-  NotFoundException,
-  HttpException,
   Inject,
 } from '@nestjs/common';
+import { RpcException } from '@nestjs/microservices';
+import { RpcExceptionHelper } from '@app/common';
 import {
   UpdatePaymentOnboardingCommand,
   UpdatePaymentOnboardingResult,
@@ -54,7 +53,7 @@ export class UpdatePaymentOnboardingHandler implements ICommandHandler<
         await this.sellerProfileRepository.findById(profileId);
       if (!existingProfile) {
         this.logger.warn(`Seller profile not found: ${profileId}`);
-        throw new NotFoundException('Seller profile not found');
+        throw RpcExceptionHelper.notFound('Seller profile not found');
       }
 
       // Update Stripe onboarding if provided
@@ -89,7 +88,7 @@ export class UpdatePaymentOnboardingHandler implements ICommandHandler<
         await this.sellerProfileRepository.findById(profileId);
 
       if (!updatedProfile) {
-        throw new NotFoundException(
+        throw RpcExceptionHelper.notFound(
           'Failed to retrieve updated seller profile',
         );
       }
@@ -106,11 +105,11 @@ export class UpdatePaymentOnboardingHandler implements ICommandHandler<
         error.stack,
       );
 
-      if (error instanceof HttpException) {
+      if (error instanceof RpcException) {
         throw error;
       }
 
-      throw new BadRequestException('Failed to update payment onboarding');
+      throw RpcExceptionHelper.badRequest('Failed to update payment onboarding');
     }
   }
 }

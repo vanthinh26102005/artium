@@ -1,17 +1,12 @@
 import { CommandHandler, ICommandHandler } from '@nestjs/cqrs';
-import {
-  Inject,
-  Logger,
-  NotFoundException,
-  BadRequestException,
-} from '@nestjs/common';
+import { Inject, Logger } from '@nestjs/common';
+import { RpcExceptionHelper, InvoiceStatus } from '@app/common';
 import { UpdateInvoiceCommand } from '../UpdateInvoice.command';
 import { Invoice } from '../../../../domain/entities';
 import {
   IInvoiceRepository,
   IInvoiceItemRepository,
 } from '../../../../domain/interfaces';
-import { InvoiceStatus } from '@app/common';
 
 @CommandHandler(UpdateInvoiceCommand)
 export class UpdateInvoiceHandler implements ICommandHandler<UpdateInvoiceCommand> {
@@ -31,7 +26,7 @@ export class UpdateInvoiceHandler implements ICommandHandler<UpdateInvoiceComman
     // Check if invoice exists
     const invoice = await this.invoiceRepo.findById(invoiceId);
     if (!invoice) {
-      throw new NotFoundException(`Invoice with ID ${invoiceId} not found`);
+      throw RpcExceptionHelper.notFound(`Invoice with ID ${invoiceId} not found`);
     }
 
     // Can only update draft or sent invoices
@@ -39,7 +34,7 @@ export class UpdateInvoiceHandler implements ICommandHandler<UpdateInvoiceComman
       invoice.status === InvoiceStatus.PAID ||
       invoice.status === InvoiceStatus.CANCELLED
     ) {
-      throw new BadRequestException(
+      throw RpcExceptionHelper.badRequest(
         `Cannot update invoice with status: ${invoice.status}`,
       );
     }

@@ -1,15 +1,10 @@
 import { CommandHandler, ICommandHandler } from '@nestjs/cqrs';
-import {
-  Inject,
-  Logger,
-  NotFoundException,
-  BadRequestException,
-} from '@nestjs/common';
+import { Inject, Logger } from '@nestjs/common';
+import { RpcExceptionHelper, TransactionStatus } from '@app/common';
 import { CreateStripeRefundCommand } from '../CreateStripeRefund.command';
 import { StripeService } from '../../../../infrastructure/services/stripe.service';
 import { IPaymentTransactionRepository } from '../../../../domain/interfaces/payment-transaction.repository.interface';
 import { PaymentTransaction } from '../../../../domain/entities/payment-transaction.entity';
-import { TransactionStatus } from '@app/common';
 import { RefundReason } from '../../../../domain/dtos/stripe';
 import { OutboxService } from '@app/outbox';
 import { ExchangeName, RoutingKey } from '@app/rabbitmq';
@@ -41,25 +36,25 @@ export class CreateStripeRefundHandler implements ICommandHandler<CreateStripeRe
       );
 
       if (!transaction) {
-        throw new NotFoundException(
+        throw RpcExceptionHelper.notFound(
           `Transaction not found: ${data.transactionId}`,
         );
       }
 
       if (transaction.stripePaymentIntentId !== data.paymentIntentId) {
-        throw new BadRequestException(
+        throw RpcExceptionHelper.badRequest(
           'Payment intent ID does not match transaction',
         );
       }
 
       if (transaction.status !== TransactionStatus.SUCCEEDED) {
-        throw new BadRequestException('Can only refund succeeded transactions');
+        throw RpcExceptionHelper.badRequest('Can only refund succeeded transactions');
       }
 
       const refundAmount = data.amount || transaction.amount;
 
       if (refundAmount > transaction.amount) {
-        throw new BadRequestException(
+        throw RpcExceptionHelper.badRequest(
           'Refund amount cannot exceed original transaction amount',
         );
       }

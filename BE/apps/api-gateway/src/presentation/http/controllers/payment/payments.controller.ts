@@ -20,10 +20,10 @@ import {
   ApiResponse,
   ApiTags,
 } from '@nestjs/swagger';
-import { firstValueFrom } from 'rxjs';
 import { MICROSERVICES } from '../../../../config';
 import { JwtAuthGuard } from '@app/auth';
 import { CreatePaymentIntentDto } from '@app/common';
+import { sendRpc } from '../../utils';
 
 @ApiTags('Payments')
 @Controller('payments')
@@ -44,8 +44,10 @@ export class PaymentsController {
   })
   @ApiResponse({ status: 400, description: 'Invalid input data' })
   async createPaymentIntent(@Body() data: CreatePaymentIntentDto) {
-    return firstValueFrom(
-      this.paymentsClient.send({ cmd: 'create_payment_intent' }, data),
+    return sendRpc(
+      this.paymentsClient,
+      { cmd: 'create_payment_intent' },
+      data,
     );
   }
 
@@ -62,11 +64,10 @@ export class PaymentsController {
     @Req() req: RawBodyRequest<Request>,
     @Headers('stripe-signature') signature: string,
   ) {
-    return firstValueFrom(
-      this.paymentsClient.send(
-        { cmd: 'stripe_webhook' },
-        { body: req.rawBody, signature }
-      )
+    return sendRpc<{ received: boolean }>(
+      this.paymentsClient,
+      { cmd: 'stripe_webhook' },
+      { body: req.rawBody, signature },
     );
   }
 
@@ -78,9 +79,11 @@ export class PaymentsController {
     status: 200,
     description: 'Transactions retrieved successfully',
   })
-  async getTransactions() {
-    return firstValueFrom(
-      this.paymentsClient.send({ cmd: 'get_transactions' }, {}),
+  async getTransactions(@Req() req: any) {
+    return sendRpc(
+      this.paymentsClient,
+      { cmd: 'get_transactions' },
+      { userId: req.user?.id },
     );
   }
 
@@ -95,8 +98,10 @@ export class PaymentsController {
   })
   @ApiResponse({ status: 404, description: 'Transaction not found' })
   async getTransactionById(@Param('id') id: string) {
-    return firstValueFrom(
-      this.paymentsClient.send({ cmd: 'get_transaction_by_id' }, { id }),
+    return sendRpc(
+      this.paymentsClient,
+      { cmd: 'get_transaction_by_id' },
+      { id },
     );
   }
 }

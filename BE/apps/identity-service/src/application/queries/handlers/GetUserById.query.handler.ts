@@ -1,5 +1,6 @@
 import { IQueryHandler, QueryHandler } from '@nestjs/cqrs';
-import { Inject, UnauthorizedException } from '@nestjs/common';
+import { Inject } from '@nestjs/common';
+import { RpcExceptionHelper } from '@app/common';
 import { GetUserByIdQuery } from '../GetUserById.query';
 import { IUserRepository, User } from 'apps/identity-service/src/domain';
 
@@ -15,7 +16,7 @@ export class GetUserByIdHandler implements IQueryHandler<
   async execute(query: GetUserByIdQuery) {
     const { userId } = query;
     if (!userId) {
-      throw new UnauthorizedException('User ID is required');
+      throw RpcExceptionHelper.unauthorized('User ID is required');
     }
     return this.userRepository.findById(userId);
   }

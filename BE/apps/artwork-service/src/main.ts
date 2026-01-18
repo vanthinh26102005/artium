@@ -5,6 +5,7 @@ import { DocumentBuilder, SwaggerModule } from '@nestjs/swagger';
 import { AllExceptionsFilter } from './presentation/http/filters';
 import { LoggingInterceptor } from './presentation/http/interceptors';
 import { Transport, MicroserviceOptions } from '@nestjs/microservices';
+import { AllRpcExceptionsFilter } from '@app/common';
 
 async function bootstrap() {
   const logger = new Logger('ArtworkService');
@@ -54,6 +55,9 @@ async function bootstrap() {
       port: microservicePort,
     },
   });
+
+  // Apply RPC exception filter for microservice communication
+  app.useGlobalFilters(new AllRpcExceptionsFilter());
 
   await app.startAllMicroservices();
 

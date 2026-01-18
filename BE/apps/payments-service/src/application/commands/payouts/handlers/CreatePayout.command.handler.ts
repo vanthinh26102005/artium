@@ -1,9 +1,9 @@
 import { CommandHandler, ICommandHandler } from '@nestjs/cqrs';
-import { Inject, Logger, BadRequestException } from '@nestjs/common';
+import { Inject, Logger } from '@nestjs/common';
+import { RpcExceptionHelper, PayoutStatus } from '@app/common';
 import { CreatePayoutCommand } from '../CreatePayout.command';
 import { Payout } from '../../../../domain/entities';
 import { IPayoutRepository } from '../../../../domain/interfaces';
-import { PayoutStatus } from '@app/common';
 
 @CommandHandler(CreatePayoutCommand)
 export class CreatePayoutHandler implements ICommandHandler<CreatePayoutCommand> {
@@ -22,7 +22,7 @@ export class CreatePayoutHandler implements ICommandHandler<CreatePayoutCommand>
 
     // Validate amount
     if (data.amount <= 0) {
-      throw new BadRequestException('Payout amount must be greater than 0');
+      throw RpcExceptionHelper.badRequest('Payout amount must be greater than 0');
     }
 
     // Calculate net amount (after transaction fee)
@@ -30,7 +30,7 @@ export class CreatePayoutHandler implements ICommandHandler<CreatePayoutCommand>
     const netAmount = data.amount - transactionFee;
 
     if (netAmount <= 0) {
-      throw new BadRequestException('Net payout amount must be greater than 0');
+      throw RpcExceptionHelper.badRequest('Net payout amount must be greater than 0');
     }
 
     // Create payout

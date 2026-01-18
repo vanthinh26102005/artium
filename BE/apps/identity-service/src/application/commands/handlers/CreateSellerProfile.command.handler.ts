@@ -1,11 +1,7 @@
 import { CommandHandler, ICommandHandler } from '@nestjs/cqrs';
-import {
-  ConflictException,
-  Logger,
-  BadRequestException,
-  NotFoundException,
-  Inject,
-} from '@nestjs/common';
+import { Logger, Inject } from '@nestjs/common';
+import { RpcException } from '@nestjs/microservices';
+import { RpcExceptionHelper } from '@app/common';
 import {
   CreateSellerProfileCommand,
   CreateSellerProfileResult,
@@ -52,7 +48,7 @@ export class CreateSellerProfileHandler implements ICommandHandler<
       const user = await this.userRepository.findById(userId!);
       if (!user) {
         this.logger.warn(`User not found: ${userId}`);
-        throw new NotFoundException('User not found');
+        throw RpcExceptionHelper.notFound('User not found');
       }
 
       // Check if user already has a seller profile
@@ -61,7 +57,7 @@ export class CreateSellerProfileHandler implements ICommandHandler<
       );
       if (existingProfile) {
         this.logger.warn(`User ${userId} already has a seller profile`);
-        throw new ConflictException('User already has a seller profile');
+        throw RpcExceptionHelper.conflict('User already has a seller profile');
       }
 
       // Check if slug is already taken
@@ -70,7 +66,7 @@ export class CreateSellerProfileHandler implements ICommandHandler<
       );
       if (slugTaken) {
         this.logger.warn(`Slug already taken: ${input.slug}`);
-        throw new ConflictException(
+        throw RpcExceptionHelper.conflict(
           'Slug is already taken. Please choose a different one.',
         );
       }
@@ -105,16 +101,12 @@ export class CreateSellerProfileHandler implements ICommandHandler<
       );
 
       // Re-throw known errors
-      if (
-        error instanceof ConflictException ||
-        error instanceof BadRequestException ||
-        error instanceof NotFoundException
-      ) {
+      if (error instanceof RpcException) {
         throw error;
       }
 
       // Log unexpected errors and throw generic message
-      throw new BadRequestException('Failed to create seller profile');
+      throw RpcExceptionHelper.badRequest('Failed to create seller profile');
     }
   }
 }

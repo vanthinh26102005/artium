@@ -16,10 +16,10 @@ import {
   ApiResponse,
   ApiTags,
 } from '@nestjs/swagger';
-import { firstValueFrom } from 'rxjs';
 import { MICROSERVICES } from '../../../config';
 import { JwtAuthGuard } from '@app/auth';
 import { CreateConversationDto, SendMessageDto } from '@app/common';
+import { sendRpc } from '../utils';
 
 @ApiTags('Messaging')
 @Controller('messaging')
@@ -38,8 +38,10 @@ export class MessagingController {
     description: 'Conversations retrieved successfully',
   })
   async getConversations() {
-    return firstValueFrom(
-      this.messagingClient.send({ cmd: 'get_conversations' }, {}),
+    return sendRpc(
+      this.messagingClient,
+      { cmd: 'get_conversations' },
+      {},
     );
   }
 
@@ -54,8 +56,10 @@ export class MessagingController {
   })
   @ApiResponse({ status: 404, description: 'Conversation not found' })
   async getConversationById(@Param('id') id: string) {
-    return firstValueFrom(
-      this.messagingClient.send({ cmd: 'get_conversation_by_id' }, { id }),
+    return sendRpc(
+      this.messagingClient,
+      { cmd: 'get_conversation_by_id' },
+      { id },
     );
   }
 
@@ -70,8 +74,10 @@ export class MessagingController {
   })
   @ApiResponse({ status: 400, description: 'Invalid input data' })
   async createConversation(@Body() data: CreateConversationDto) {
-    return firstValueFrom(
-      this.messagingClient.send({ cmd: 'create_conversation' }, data),
+    return sendRpc(
+      this.messagingClient,
+      { cmd: 'create_conversation' },
+      data,
     );
   }
 
@@ -83,8 +89,10 @@ export class MessagingController {
   @ApiResponse({ status: 201, description: 'Message sent successfully' })
   @ApiResponse({ status: 400, description: 'Invalid input data' })
   async sendMessage(@Body() data: SendMessageDto) {
-    return firstValueFrom(
-      this.messagingClient.send({ cmd: 'send_message' }, data),
+    return sendRpc(
+      this.messagingClient,
+      { cmd: 'send_message' },
+      data,
     );
   }
 
@@ -100,8 +108,10 @@ export class MessagingController {
   @ApiResponse({ status: 200, description: 'Messages retrieved successfully' })
   @ApiResponse({ status: 404, description: 'Conversation not found' })
   async getMessages(@Param('conversationId') conversationId: string) {
-    return firstValueFrom(
-      this.messagingClient.send({ cmd: 'get_messages' }, { conversationId }),
+    return sendRpc(
+      this.messagingClient,
+      { cmd: 'get_messages' },
+      { conversationId },
     );
   }
 }

@@ -1,11 +1,7 @@
 import { CommandHandler, ICommandHandler } from '@nestjs/cqrs';
-import {
-  Inject,
-  Logger,
-  BadRequestException,
-  NotFoundException,
-  InternalServerErrorException,
-} from '@nestjs/common';
+import { Inject, Logger } from '@nestjs/common';
+import { RpcException } from '@nestjs/microservices';
+import { RpcExceptionHelper } from '@app/common';
 import { MoveArtworkFolderCommand } from '../MoveArtworkFolder.command';
 import {
   ArtworkFolder,
@@ -60,30 +56,32 @@ export class MoveArtworkFolderHandler implements ICommandHandler<MoveArtworkFold
       `[${reqId}] Moving folder ${folderId} → parent ${newParentId}`,
     );
 
-    if (!folderId) throw new BadRequestException('Folder ID is required.');
+    if (!folderId) throw RpcExceptionHelper.badRequest('Folder ID is required.');
 
     try {
       const folder = await this.repo.findById(folderId);
       if (!folder) {
         this.logger.warn(`[${reqId}] Folder not found id=${folderId}`);
-        throw new NotFoundException(`Folder with id=${folderId} not found`);
+        throw RpcExceptionHelper.notFound(`Folder with id=${folderId} not found`);
       }
 
       // Self-parent validation
       if (newParentId && String(folderId) === String(newParentId)) {
-        throw new BadRequestException('A folder cannot be its own parent.');
+        throw RpcExceptionHelper.badRequest(
+          'A folder cannot be its own parent.',
+        );
       }
 
       // Seller consistency check
       if (newParentId) {
         const newParent = await this.repo.findById(newParentId);
         if (!newParent) {
-          throw new NotFoundException(
+          throw RpcExceptionHelper.notFound(
             `Target parent folder id=${newParentId} not found.`,
           );
         }
         if (String(newParent.sellerId) !== String(folder.sellerId)) {
-          throw new BadRequestException(
+          throw RpcExceptionHelper.badRequest(
             'Cannot move folder to another seller’s folder.',
           );
         }
@@ -91,7 +89,7 @@ export class MoveArtworkFolderHandler implements ICommandHandler<MoveArtworkFold
         // Cycle detection (prevent moving into descendant)
         const isCycle = await this.isDescendant(folderId, newParentId);
         if (isCycle) {
-          throw new BadRequestException(
+          throw RpcExceptionHelper.badRequest(
             'Cannot move a folder into its own descendant.',
           );
         }
@@ -102,9 +100,7 @@ export class MoveArtworkFolderHandler implements ICommandHandler<MoveArtworkFold
         this.logger.error(
           `[${reqId}] Move operation failed for folder=${folderId}`,
         );
-        throw new InternalServerErrorException(
-          'Failed to move artwork folder.',
-        );
+        throw RpcExceptionHelper.internalError('Failed to move artwork folder.');
       }
 
       const updated = await this.repo.findById(folderId);
@@ -119,12 +115,8 @@ export class MoveArtworkFolderHandler implements ICommandHandler<MoveArtworkFold
       );
 
       // Re-throw known exceptions, wrap unknown ones
-      if (
-        err instanceof BadRequestException ||
-        err instanceof NotFoundException
-      )
-        throw err;
-      throw new InternalServerErrorException(
+      if (err instanceof RpcException) throw err;
+      throw RpcExceptionHelper.internalError(
         'Unexpected error while moving artwork folder.',
       );
     }

@@ -1,14 +1,9 @@
 import { CommandHandler, ICommandHandler } from '@nestjs/cqrs';
-import {
-  Inject,
-  Logger,
-  NotFoundException,
-  BadRequestException,
-} from '@nestjs/common';
+import { Inject, Logger } from '@nestjs/common';
+import { RpcExceptionHelper, TransactionStatus } from '@app/common';
 import { ProcessRefundCommand } from '../ProcessRefund.command';
 import { PaymentTransaction } from '../../../../domain/entities';
 import { IPaymentTransactionRepository } from '../../../../domain/interfaces';
-import { TransactionStatus } from '@app/common';
 
 @CommandHandler(ProcessRefundCommand)
 export class ProcessRefundHandler implements ICommandHandler<ProcessRefundCommand> {
@@ -28,19 +23,19 @@ export class ProcessRefundHandler implements ICommandHandler<ProcessRefundComman
     // Get the transaction
     const transaction = await this.transactionRepo.findById(transactionId);
     if (!transaction) {
-      throw new NotFoundException(
+      throw RpcExceptionHelper.notFound(
         `Transaction with ID ${transactionId} not found`,
       );
     }
 
     // Validate transaction status
     if (transaction.status !== TransactionStatus.SUCCEEDED) {
-      throw new BadRequestException('Can only refund succeeded transactions');
+      throw RpcExceptionHelper.badRequest('Can only refund succeeded transactions');
     }
 
     // Validate refund amount
     if (refundAmount <= 0 || refundAmount > Number(transaction.amount)) {
-      throw new BadRequestException(
+      throw RpcExceptionHelper.badRequest(
         `Refund amount must be between 0 and ${transaction.amount}`,
       );
     }

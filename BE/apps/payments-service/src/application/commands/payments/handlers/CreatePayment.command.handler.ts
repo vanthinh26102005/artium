@@ -1,9 +1,9 @@
 import { CommandHandler, ICommandHandler } from '@nestjs/cqrs';
-import { Inject, Logger, BadRequestException } from '@nestjs/common';
+import { Inject, Logger } from '@nestjs/common';
+import { RpcExceptionHelper, TransactionStatus } from '@app/common';
 import { CreatePaymentCommand } from '../CreatePayment.command';
 import { PaymentTransaction } from '../../../../domain/entities';
 import { IPaymentTransactionRepository } from '../../../../domain/interfaces';
-import { TransactionStatus } from '@app/common';
 
 @CommandHandler(CreatePaymentCommand)
 export class CreatePaymentHandler implements ICommandHandler<CreatePaymentCommand> {
@@ -22,7 +22,7 @@ export class CreatePaymentHandler implements ICommandHandler<CreatePaymentComman
 
     // Validate amount
     if (data.amount <= 0) {
-      throw new BadRequestException('Payment amount must be greater than 0');
+      throw RpcExceptionHelper.badRequest('Payment amount must be greater than 0');
     }
 
     // Calculate net amount (after platform fee)

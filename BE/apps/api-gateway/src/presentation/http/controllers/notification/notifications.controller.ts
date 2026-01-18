@@ -7,9 +7,9 @@ import {
   ApiResponse,
   ApiTags,
 } from '@nestjs/swagger';
-import { firstValueFrom } from 'rxjs';
 import { MICROSERVICES } from '../../../../config';
 import { JwtAuthGuard } from '@app/auth';
+import { sendRpc } from '../../utils';
 
 @ApiTags('Notifications')
 @Controller('notifications')
@@ -28,8 +28,10 @@ export class NotificationsController {
     description: 'Notifications retrieved successfully',
   })
   async getNotifications() {
-    return firstValueFrom(
-      this.notificationsClient.send({ cmd: 'get_notifications' }, {}),
+    return sendRpc(
+      this.notificationsClient,
+      { cmd: 'get_notifications' },
+      {},
     );
   }
 
@@ -44,8 +46,10 @@ export class NotificationsController {
   })
   @ApiResponse({ status: 404, description: 'Notification not found' })
   async getNotificationById(@Param('id') id: string) {
-    return firstValueFrom(
-      this.notificationsClient.send({ cmd: 'get_notification_by_id' }, { id }),
+    return sendRpc(
+      this.notificationsClient,
+      { cmd: 'get_notification_by_id' },
+      { id },
     );
   }
 
@@ -60,8 +64,10 @@ export class NotificationsController {
   })
   @ApiResponse({ status: 404, description: 'Notification not found' })
   async markAsRead(@Param('id') id: string) {
-    return firstValueFrom(
-      this.notificationsClient.send({ cmd: 'mark_notification_read' }, { id }),
+    return sendRpc(
+      this.notificationsClient,
+      { cmd: 'mark_notification_read' },
+      { id },
     );
   }
 }

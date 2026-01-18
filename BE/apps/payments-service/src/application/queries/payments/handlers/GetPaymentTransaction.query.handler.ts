@@ -1,5 +1,6 @@
 import { QueryHandler, IQueryHandler } from '@nestjs/cqrs';
-import { Inject, Logger, NotFoundException } from '@nestjs/common';
+import { Inject, Logger } from '@nestjs/common';
+import { RpcExceptionHelper } from '@app/common';
 import { GetPaymentTransactionQuery } from '../GetPaymentTransaction.query';
 import { PaymentTransaction } from '../../../../domain/entities';
 import { IPaymentTransactionRepository } from '../../../../domain/interfaces';
@@ -21,7 +22,7 @@ export class GetPaymentTransactionHandler implements IQueryHandler<GetPaymentTra
 
     const transaction = await this.transactionRepo.findById(transactionId);
     if (!transaction) {
-      throw new NotFoundException(
+      throw RpcExceptionHelper.notFound(
         `Transaction with ID ${transactionId} not found`,
       );
     }

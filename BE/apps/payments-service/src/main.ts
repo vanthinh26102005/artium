@@ -4,6 +4,7 @@ import { ConfigService } from '@nestjs/config';
 import { DocumentBuilder, SwaggerModule } from '@nestjs/swagger';
 import { PaymentsServiceModule } from './app.module';
 import { Transport, MicroserviceOptions } from '@nestjs/microservices';
+import { AllRpcExceptionsFilter } from '@app/common';
 
 async function bootstrap() {
   const logger = new Logger('PaymentsService');
@@ -54,6 +55,9 @@ async function bootstrap() {
         port: microservicePort,
       },
     });
+
+    // Apply RPC exception filter for microservice communication
+    app.useGlobalFilters(new AllRpcExceptionsFilter());
 
     await app.startAllMicroservices();
 

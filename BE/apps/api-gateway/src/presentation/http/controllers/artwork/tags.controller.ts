@@ -27,7 +27,7 @@ import {
   ApiTags,
 } from '@nestjs/swagger';
 import { MICROSERVICES } from 'apps/api-gateway/src/config';
-import { firstValueFrom } from 'rxjs';
+import { sendRpc } from '../../utils';
 
 @ApiTags('Artwork')
 @Controller('artwork/tags')
@@ -61,7 +61,11 @@ export class TagsController {
     description: 'Invalid tag ID',
   })
   async getTag(@Param('id') id: string): Promise<TagObject | null> {
-    return firstValueFrom(this.artworkClient.send({ cmd: 'get_tag' }, { id }));
+    return sendRpc<TagObject | null>(
+      this.artworkClient,
+      { cmd: 'get_tag' },
+      { id },
+    );
   }
 
   @Get()
@@ -100,8 +104,10 @@ export class TagsController {
     type: [TagObject],
   })
   async getTags(@Query() filters?: FindTagsArgs): Promise<TagObject[]> {
-    return firstValueFrom(
-      this.artworkClient.send({ cmd: 'get_tags' }, { filters }),
+    return sendRpc<TagObject[]>(
+      this.artworkClient,
+      { cmd: 'get_tags' },
+      filters,
     );
   }
 
@@ -141,11 +147,10 @@ export class TagsController {
     @Query('sellerId') sellerId?: string,
     @Query('limit') limit?: number,
   ): Promise<TagObject[]> {
-    return firstValueFrom(
-      this.artworkClient.send(
-        { cmd: 'search_tags' },
-        { query, sellerId, limit },
-      ),
+    return sendRpc<TagObject[]>(
+      this.artworkClient,
+      { cmd: 'search_tags' },
+      { query, sellerId, limit },
     );
   }
 
@@ -168,8 +173,10 @@ export class TagsController {
     description: 'Invalid input data',
   })
   async createTag(@Body() input: CreateTagInput): Promise<TagObject> {
-    return firstValueFrom(
-      this.artworkClient.send({ cmd: 'create_tag' }, { input }),
+    return sendRpc<TagObject>(
+      this.artworkClient,
+      { cmd: 'create_tag' },
+      input,
     );
   }
 
@@ -204,8 +211,10 @@ export class TagsController {
     @Param('id') id: string,
     @Body() input: UpdateTagInput,
   ): Promise<TagObject> {
-    return firstValueFrom(
-      this.artworkClient.send({ cmd: 'update_tag' }, { id, input }),
+    return sendRpc<TagObject>(
+      this.artworkClient,
+      { cmd: 'update_tag' },
+      { id, input },
     );
   }
 
@@ -239,8 +248,10 @@ export class TagsController {
     description: 'Invalid tag ID',
   })
   async deleteTag(@Param('id') id: string): Promise<{ success: boolean }> {
-    return firstValueFrom(
-      this.artworkClient.send({ cmd: 'delete_tag' }, { id }),
+    return sendRpc<{ success: boolean }>(
+      this.artworkClient,
+      { cmd: 'delete_tag' },
+      { id },
     );
   }
 }

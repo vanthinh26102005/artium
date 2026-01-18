@@ -1,12 +1,10 @@
 import { CommandHandler, ICommandHandler } from '@nestjs/cqrs';
 import {
-  ForbiddenException,
   Logger,
-  BadRequestException,
-  NotFoundException,
-  HttpException,
   Inject,
 } from '@nestjs/common';
+import { RpcException } from '@nestjs/microservices';
+import { RpcExceptionHelper } from '@app/common';
 import {
   DeleteSellerProfileCommand,
   DeleteSellerProfileResult,
@@ -39,14 +37,14 @@ export class DeleteSellerProfileHandler implements ICommandHandler<
         await this.sellerProfileRepository.findById(profileId);
       if (!existingProfile) {
         this.logger.warn(`Seller profile not found: ${profileId}`);
-        throw new NotFoundException('Seller profile not found');
+        throw RpcExceptionHelper.notFound('Seller profile not found');
       }
 
       if (existingProfile.userId !== userId) {
         this.logger.warn(
           `User ${userId} attempted to delete profile ${profileId} owned by ${existingProfile.userId}`,
         );
-        throw new ForbiddenException(
+        throw RpcExceptionHelper.forbidden(
           'You do not have permission to delete this profile',
         );
       }
@@ -85,11 +83,11 @@ export class DeleteSellerProfileHandler implements ICommandHandler<
         error.stack,
       );
 
-      if (error instanceof HttpException) {
+      if (error instanceof RpcException) {
         throw error;
       }
 
-      throw new BadRequestException('Failed to delete seller profile');
+      throw RpcExceptionHelper.badRequest('Failed to delete seller profile');
     }
   }
 }
