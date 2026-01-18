@@ -6,7 +6,7 @@ import Link from "next/link";
 import { cn } from "@shared/lib/utils";
 
 // @domains - profile
-import { type ProfileArtwork } from "@domains/profile/types";
+import { ProfileArtwork } from "@domains/profile/types";
 
 type ArtworksSectionProps = {
   artworks: ProfileArtwork[];
@@ -32,7 +32,6 @@ export const ArtworksSection = ({
   return (
     <section
       className={cn(
-        "p-4 sm:p-6",
         className,
       )}
     >

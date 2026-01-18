@@ -1,17 +1,32 @@
 import { ProfileOverviewData } from "@domains/profile/types";
+import { MOMENTS } from "@domains/profile/constants/moments";
+
+const profileUser = {
+  username: "tarakas",
+  displayName: "Tara Astari Kasenda",
+  bio: "Textural, vibrant narratives that blend figurative forms with bold palettes.",
+  avatarUrl: "https://placehold.co/112x112.png?text=TA",
+  role: "Artist",
+  location: "Jakarta, Indonesia",
+  secondaryLocation: "Paris",
+  verified: true,
+  headline: "Upcoming show @: Silhouettes in motion | 2023",
+};
+
+const userMomentsSource = MOMENTS.filter((moment) => moment.author.username === profileUser.username);
+const profileMomentsSource = userMomentsSource.length > 0 ? userMomentsSource : MOMENTS.slice(0, 6);
+const profileMoments = profileMomentsSource.map((moment, index) => ({
+  id: moment.id,
+  title: moment.caption,
+  imageUrl: moment.posterUrl || moment.mediaUrl,
+  mediaType: moment.type,
+  likes: 2 + index * 3,
+  comments: index % 3,
+  shares: 0,
+}));
 
 export const profileOverviewData: ProfileOverviewData = {
-  user: {
-    username: "tarakas",
-    displayName: "Tara Astari Kasenda",
-    bio: "Textural, vibrant narratives that blend figurative forms with bold palettes.",
-    avatarUrl: "https://placehold.co/112x112.png?text=TA",
-    role: "Artist",
-    location: "Jakarta, Indonesia",
-    secondaryLocation: "Paris",
-    verified: true,
-    headline: "Upcoming show @: Silhouettes in motion | 2023",
-  },
+  user: profileUser,
   stats: {
     artworks: 999000,
     followers: 999000,
@@ -95,53 +110,7 @@ export const profileOverviewData: ProfileOverviewData = {
       actionLabel: "Buy now",
     },
   ],
-  moments: [
-    {
-      id: "m1",
-      title: "New layer studies for the weekend series.",
-      imageUrl:
-        "https://images.unsplash.com/photo-1513364776144-60967b0f800f?auto=format&fit=crop&w=900&q=80",
-      likes: 12,
-      comments: 1,
-      shares: 0,
-    },
-    {
-      id: "m2",
-      title: "First pass on a botanical collage.",
-      imageUrl:
-        "https://images.unsplash.com/photo-1582719478250-c89cae4dc85b?auto=format&fit=crop&w=900&q=80",
-      likes: 8,
-      comments: 2,
-      shares: 0,
-    },
-    {
-      id: "m3",
-      title: "Sketchbook warmups before the studio day.",
-      imageUrl:
-        "https://images.unsplash.com/photo-1519681393784-d120267933ba?auto=format&fit=crop&w=900&q=80",
-      likes: 14,
-      comments: 0,
-      shares: 1,
-    },
-    {
-      id: "m4",
-      title: "Trying a looser brushwork style on this piece.",
-      imageUrl:
-        "https://images.unsplash.com/photo-1500336624523-d727130c3328?auto=format&fit=crop&w=900&q=80",
-      likes: 21,
-      comments: 3,
-      shares: 0,
-    },
-    {
-      id: "m5",
-      title: "Palette for tonight - leaning into cool tones.",
-      imageUrl:
-        "https://images.unsplash.com/photo-1517245386807-bb43f82c33c4?auto=format&fit=crop&w=900&q=80",
-      likes: 10,
-      comments: 0,
-      shares: 0,
-    },
-  ],
+  moments: profileMoments,
   moodboards: [
     {
       id: "b1",
