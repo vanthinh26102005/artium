@@ -138,7 +138,7 @@ export const SiteHeader = () => {
               priority
             />
           </Link>
-          <nav className="flex flex-wrap items-center gap-6 text-[14px]! font-semibold uppercase tracking-[0.2em] sm:gap-8 sm:text-xs">
+          <nav className="flex flex-wrap items-center gap-6 text-[14px]!  font-semibold uppercase tracking-[0.2em] sm:gap-8 sm:text-xs">
             {navLinks.map((link) => {
               const isActive = router.pathname === link.href;
               return (
