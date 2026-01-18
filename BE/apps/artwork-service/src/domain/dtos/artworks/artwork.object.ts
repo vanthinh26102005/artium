@@ -1,10 +1,5 @@
 import { ApiProperty, ApiPropertyOptional } from '@nestjs/swagger';
-import {
-  ArtworkImage,
-  ArtworkStatus,
-  Weight,
-  Dimensions,
-} from '@app/common';
+import { ArtworkImage, ArtworkStatus, Weight, Dimensions } from '@app/common';
 import { ArtworkFolderObject } from '../artwork-folder/artwork-folder.object';
 import { TagObject } from '../tags/tag.object';
 

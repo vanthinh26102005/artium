@@ -3,22 +3,34 @@ import { ApiPropertyOptional } from '@nestjs/swagger';
 import { IsEnum, IsNumber, IsOptional, IsString, Min } from 'class-validator';
 
 export class FindManyArtworkInput {
-  @ApiPropertyOptional({ description: 'Filter artworks by seller ID', example: '123e4567-e89b-12d3-a456-426614174000' })
+  @ApiPropertyOptional({
+    description: 'Filter artworks by seller ID',
+    example: '123e4567-e89b-12d3-a456-426614174000',
+  })
   @IsOptional()
   @IsString()
   sellerId?: string;
 
-  @ApiPropertyOptional({ description: 'Search query for title or description', example: 'landscape' })
+  @ApiPropertyOptional({
+    description: 'Search query for title or description',
+    example: 'landscape',
+  })
   @IsOptional()
   @IsString()
   q?: string;
 
-  @ApiPropertyOptional({ description: 'Filter by artwork status', enum: ArtworkStatus })
+  @ApiPropertyOptional({
+    description: 'Filter by artwork status',
+    enum: ArtworkStatus,
+  })
   @IsOptional()
   @IsEnum(ArtworkStatus)
   status?: ArtworkStatus;
 
-  @ApiPropertyOptional({ description: 'Filter by folder ID (use "null" string for root inventory)', example: '123e4567-e89b-12d3-a456-426614174000' })
+  @ApiPropertyOptional({
+    description: 'Filter by folder ID (use "null" string for root inventory)',
+    example: '123e4567-e89b-12d3-a456-426614174000',
+  })
   @IsOptional()
   @IsString()
   folderId?: string;
@@ -35,18 +47,24 @@ export class FindManyArtworkInput {
   @Min(0)
   maxPrice?: number;
 
-  @ApiPropertyOptional({ description: 'Number of records to skip for pagination', example: 0 })
+  @ApiPropertyOptional({
+    description: 'Number of records to skip for pagination',
+    example: 0,
+  })
   @IsOptional()
   skip?: number;
 
-  @ApiPropertyOptional({ description: 'Number of records to return', example: 20 })
+  @ApiPropertyOptional({
+    description: 'Number of records to return',
+    example: 20,
+  })
   @IsOptional()
   take?: number;
 
   @ApiPropertyOptional({
     description: 'Field to sort by',
     enum: ['createdAt', 'updatedAt', 'title', 'price', 'status'],
-    example: 'createdAt'
+    example: 'createdAt',
   })
   @IsOptional()
   @IsString()
@@ -55,7 +73,7 @@ export class FindManyArtworkInput {
   @ApiPropertyOptional({
     description: 'Sort direction',
     enum: ['ASC', 'DESC', 'asc', 'desc'],
-    example: 'DESC'
+    example: 'DESC',
   })
   @IsOptional()
   @IsString()

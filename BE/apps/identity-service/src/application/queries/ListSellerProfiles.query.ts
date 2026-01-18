@@ -1,4 +1,4 @@
-import { ProfileType } from "@app/common";
+import { ProfileType } from '@app/common';
 
 export class ListSellerProfilesQuery {
   constructor(

@@ -1,7 +1,10 @@
 import { CommandHandler, ICommandHandler } from '@nestjs/cqrs';
 import { Inject, Logger } from '@nestjs/common';
 import { DeleteArtworkCommand } from '../DeleteArtwork.command';
-import { IArtworkRepository, GcsStorageService } from 'apps/artwork-service/src/domain';
+import {
+  IArtworkRepository,
+  GcsStorageService,
+} from 'apps/artwork-service/src/domain';
 
 @CommandHandler(DeleteArtworkCommand)
 export class DeleteArtworkHandler implements ICommandHandler<DeleteArtworkCommand> {
@@ -21,9 +24,17 @@ export class DeleteArtworkHandler implements ICommandHandler<DeleteArtworkComman
       const existingArtwork = await this.repo.findById(command.id);
 
       // Delete images from GCS if they exist
-      if (existingArtwork && existingArtwork.images && existingArtwork.images.length > 0) {
-        this.logger.log(`[${reqId}] Deleting ${existingArtwork.images.length} images from GCS`);
-        const publicIdsToDelete = existingArtwork.images.map(img => img.publicId);
+      if (
+        existingArtwork &&
+        existingArtwork.images &&
+        existingArtwork.images.length > 0
+      ) {
+        this.logger.log(
+          `[${reqId}] Deleting ${existingArtwork.images.length} images from GCS`,
+        );
+        const publicIdsToDelete = existingArtwork.images.map(
+          (img) => img.publicId,
+        );
         await this.gcsStorage.deleteFiles(publicIdsToDelete);
         this.logger.log(`[${reqId}] Images deleted from GCS`);
       }

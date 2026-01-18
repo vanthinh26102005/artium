@@ -6,7 +6,10 @@ import { IArtworkFolderRepository } from 'apps/artwork-service/src/domain';
 @QueryHandler(CountArtworksInFolderQuery)
 export class CountArtworksInFolderHandler implements IQueryHandler<CountArtworksInFolderQuery> {
   private readonly logger = new Logger(CountArtworksInFolderHandler.name);
-  constructor(@Inject(IArtworkFolderRepository) private readonly repo: IArtworkFolderRepository) {}
+  constructor(
+    @Inject(IArtworkFolderRepository)
+    private readonly repo: IArtworkFolderRepository,
+  ) {}
 
   async execute(query: CountArtworksInFolderQuery) {
     const reqId = `countArtworksInFolder:${Date.now()}`;

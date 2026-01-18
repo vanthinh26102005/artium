@@ -1,4 +1,3 @@
-
 import { CommandHandler, ICommandHandler } from '@nestjs/cqrs';
 import { InjectRepository } from '@nestjs/typeorm';
 import { Repository } from 'typeorm';
@@ -9,8 +8,10 @@ import { CreateConversationCommand } from '../CreateConversation.command';
 @CommandHandler(CreateConversationCommand)
 export class CreateConversationCommandHandler implements ICommandHandler<CreateConversationCommand> {
   constructor(
-    @InjectRepository(Conversation) private readonly conversationRepository: Repository<Conversation>,
-    @InjectRepository(ConversationParticipant) private readonly participantRepository: Repository<ConversationParticipant>,
+    @InjectRepository(Conversation)
+    private readonly conversationRepository: Repository<Conversation>,
+    @InjectRepository(ConversationParticipant)
+    private readonly participantRepository: Repository<ConversationParticipant>,
   ) {}
 
   async execute(command: CreateConversationCommand): Promise<Conversation> {
@@ -19,10 +20,14 @@ export class CreateConversationCommandHandler implements ICommandHandler<CreateC
     const allMemberIds = [creatorId, ...memberIds];
 
     const conversation = this.conversationRepository.create({ isGroup });
-    const savedConversation = await this.conversationRepository.save(conversation);
+    const savedConversation =
+      await this.conversationRepository.save(conversation);
 
-    const participants = allMemberIds.map(userId => 
-      this.participantRepository.create({ userId, conversationId: savedConversation.id })
+    const participants = allMemberIds.map((userId) =>
+      this.participantRepository.create({
+        userId,
+        conversationId: savedConversation.id,
+      }),
     );
     await this.participantRepository.save(participants);
 

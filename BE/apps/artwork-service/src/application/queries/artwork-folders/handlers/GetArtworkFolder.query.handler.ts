@@ -6,7 +6,10 @@ import { GetArtworkFolderQuery } from '../GetArtworkFolder.query';
 @QueryHandler(GetArtworkFolderQuery)
 export class GetArtworkFolderHandler implements IQueryHandler<GetArtworkFolderQuery> {
   private readonly logger = new Logger(GetArtworkFolderHandler.name);
-  constructor(@Inject(IArtworkFolderRepository) private readonly repo: IArtworkFolderRepository) {}
+  constructor(
+    @Inject(IArtworkFolderRepository)
+    private readonly repo: IArtworkFolderRepository,
+  ) {}
 
   async execute(query: GetArtworkFolderQuery) {
     const reqId = `getFolder:${Date.now()}`;

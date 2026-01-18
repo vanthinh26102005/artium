@@ -4,13 +4,13 @@ import { ScheduleModule } from '@nestjs/schedule';
 import { OutboxService } from './outbox.service';
 import { OutboxProcessor } from './outbox.processor';
 import { OutboxEntity } from './entities/outbox.entity';
-import { AppRabbitMQModule } from 'libs/rabbitmq';
+import { AppRabbitMQModule } from '@app/rabbitmq';
 
 @Module({
   imports: [
     TypeOrmModule.forFeature([OutboxEntity]),
     ScheduleModule.forRoot(),
-    AppRabbitMQModule
+    AppRabbitMQModule,
   ],
   providers: [OutboxService, OutboxProcessor],
   exports: [OutboxService],

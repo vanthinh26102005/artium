@@ -1,5 +1,11 @@
 import { AbstractEntity } from '@app/common';
-import { Entity, PrimaryGeneratedColumn, Column, CreateDateColumn, Index } from 'typeorm';
+import {
+  Entity,
+  PrimaryGeneratedColumn,
+  Column,
+  CreateDateColumn,
+  Index,
+} from 'typeorm';
 
 @Entity('read_receipts')
 @Index(['conversationId', 'userId'])

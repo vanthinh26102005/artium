@@ -1,4 +1,4 @@
-import { registerEnumType } from "@nestjs/graphql";
+import { registerEnumType } from '@nestjs/graphql';
 
 /**
  * Transaction operation type
@@ -10,7 +10,7 @@ export enum TransactionType {
   /** Refund to customer */
   REFUND = 'REFUND',
   /** Payout to seller */
-  PAYOUT = 'PAYOUT'
+  PAYOUT = 'PAYOUT',
 }
 
 /**
@@ -31,7 +31,7 @@ export enum TransactionStatus {
   /** Transaction fully refunded */
   REFUNDED = 'REFUNDED',
   /** Transaction partially refunded */
-  PARTIALLY_REFUNDED = 'PARTIALLY_REFUNDED'
+  PARTIALLY_REFUNDED = 'PARTIALLY_REFUNDED',
 }
 
 /**
@@ -42,7 +42,7 @@ export enum PaymentProvider {
   /** Stripe payment gateway */
   STRIPE = 'STRIPE',
   /** PayPal payment gateway */
-  PAYPAL = 'PAYPAL'
+  PAYPAL = 'PAYPAL',
 }
 
 /**
@@ -55,7 +55,7 @@ export enum PaymentMethodType {
   /** Bank account (ACH, SEPA) */
   BANK_ACCOUNT = 'BANK_ACCOUNT',
   /** PayPal account */
-  PAYPAL_ACCOUNT = 'PAYPAL_ACCOUNT'
+  PAYPAL_ACCOUNT = 'PAYPAL_ACCOUNT',
 }
 
 /**
@@ -72,7 +72,7 @@ export enum PayoutStatus {
   /** Payout failed */
   FAILED = 'FAILED',
   /** Payout cancelled */
-  CANCELLED = 'CANCELLED'
+  CANCELLED = 'CANCELLED',
 }
 
 /**
@@ -83,36 +83,36 @@ export enum PayoutProvider {
   /** Stripe Connect payout */
   STRIPE = 'STRIPE',
   /** PayPal payout */
-  PAYPAL = 'PAYPAL'
+  PAYPAL = 'PAYPAL',
 }
 
 // GraphQL type registrations
 registerEnumType(TransactionType, {
   name: 'TransactionType',
-  description: 'Payment transaction type (PAYMENT, REFUND, PAYOUT)'
+  description: 'Payment transaction type (PAYMENT, REFUND, PAYOUT)',
 });
 
 registerEnumType(TransactionStatus, {
   name: 'TransactionStatus',
-  description: 'Payment transaction lifecycle status'
+  description: 'Payment transaction lifecycle status',
 });
 
 registerEnumType(PaymentProvider, {
   name: 'PaymentProvider',
-  description: 'Payment service provider (STRIPE, PAYPAL)'
+  description: 'Payment service provider (STRIPE, PAYPAL)',
 });
 
 registerEnumType(PaymentMethodType, {
   name: 'PaymentMethodType',
-  description: 'Payment method type (CARD, BANK_ACCOUNT, PAYPAL_ACCOUNT)'
+  description: 'Payment method type (CARD, BANK_ACCOUNT, PAYPAL_ACCOUNT)',
 });
 
 registerEnumType(PayoutStatus, {
   name: 'PayoutStatus',
-  description: 'Payout processing status'
+  description: 'Payout processing status',
 });
 
 registerEnumType(PayoutProvider, {
   name: 'PayoutProvider',
-  description: 'Payout service provider (STRIPE, PAYPAL)'
+  description: 'Payout service provider (STRIPE, PAYPAL)',
 });

@@ -1,4 +1,9 @@
-import { ArtworkStatus, FindManyOptions, FindOneOptions, WhereOperator } from '@app/common';
+import {
+  ArtworkStatus,
+  FindManyOptions,
+  FindOneOptions,
+  WhereOperator,
+} from '@app/common';
 import { Injectable, Logger } from '@nestjs/common';
 import { InjectRepository } from '@nestjs/typeorm';
 import { mapToTypeOrmWhere } from '@app/common';
@@ -10,7 +15,7 @@ import {
   Like,
   Repository,
   FindManyOptions as TypeOrmFindManyOptions,
-  FindOneOptions as TypeOrmFindOneOptions
+  FindOneOptions as TypeOrmFindOneOptions,
 } from 'typeorm';
 import { Artwork, IArtworkRepository } from '../../domain';
 
@@ -163,7 +168,10 @@ export class ArtworkRepository implements IArtworkRepository {
     transactionManager?: EntityManager,
   ): Promise<Artwork[]> {
     const existingWhere = options.where || {};
-    const mergedWhere = { ...existingWhere, sellerId } as WhereOperator<Artwork>;
+    const mergedWhere = {
+      ...existingWhere,
+      sellerId,
+    } as WhereOperator<Artwork>;
 
     return this.find({ ...options, where: mergedWhere }, transactionManager);
   }
@@ -174,7 +182,10 @@ export class ArtworkRepository implements IArtworkRepository {
     transactionManager?: EntityManager,
   ): Promise<Artwork[]> {
     const existingWhere = options.where || {};
-    const mergedWhere = { ...existingWhere, folder: { id: folderId } } as WhereOperator<Artwork>;
+    const mergedWhere = {
+      ...existingWhere,
+      folder: { id: folderId },
+    } as WhereOperator<Artwork>;
 
     return this.find({ ...options, where: mergedWhere }, transactionManager);
   }
@@ -187,7 +198,11 @@ export class ArtworkRepository implements IArtworkRepository {
     if (artworkIds.length === 0) {
       return 0;
     }
-    return this.updateMany({ id: { $in: artworkIds } }, { status }, transactionManager);
+    return this.updateMany(
+      { id: { $in: artworkIds } },
+      { status },
+      transactionManager,
+    );
   }
 
   async markAsSold(
@@ -248,17 +263,18 @@ export class ArtworkRepository implements IArtworkRepository {
 
     const repo = this.getRepo(transactionManager);
     const qb = repo.createQueryBuilder('artwork');
-    
+
     qb.innerJoin('artwork.tags', 'tag')
       .where('artwork.sellerId = :sellerId', { sellerId })
       .andWhere('tag.id IN (:...tagIds)', { tagIds });
 
     if (options.match === 'all') {
-      qb.groupBy('artwork.id')
-        .having('COUNT(DISTINCT tag.tagId) = :tagCount', { tagCount: tagIds.length });
+      qb.groupBy('artwork.id').having('COUNT(DISTINCT tag.tagId) = :tagCount', {
+        tagCount: tagIds.length,
+      });
     } else {
-       // For 'any', the join and where clause are sufficient. We just need to ensure distinct artworks.
-       qb.groupBy('artwork.id');
+      // For 'any', the join and where clause are sufficient. We just need to ensure distinct artworks.
+      qb.groupBy('artwork.id');
     }
 
     // Apply ordering
@@ -289,10 +305,10 @@ export class ArtworkRepository implements IArtworkRepository {
       currency,
       price: Between(minPrice.toString(), maxPrice.toString()),
     };
-    
+
     return this.getRepo(transactionManager).find({
       ...options,
-      where
+      where,
     });
   }
 
@@ -315,12 +331,12 @@ export class ArtworkRepository implements IArtworkRepository {
     for (const status of Object.values(ArtworkStatus)) {
       result[status] = 0;
     }
-    
+
     // Populate with actual counts from the query
     for (const item of counts) {
       result[item.status] = parseInt(item.count, 10);
     }
-    
+
     return result as Record<ArtworkStatus, number>;
   }
 }

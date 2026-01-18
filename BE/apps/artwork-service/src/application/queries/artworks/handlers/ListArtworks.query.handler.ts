@@ -2,13 +2,19 @@ import { QueryHandler, IQueryHandler } from '@nestjs/cqrs';
 import { Inject, Logger } from '@nestjs/common';
 import { ArtworkStatus } from '@app/common';
 import { ListArtworksQuery } from '../ListArtworks.query';
-import { IArtworkRepository, PaginatedResponse, ArtworkObject } from 'apps/artwork-service/src/domain';
+import {
+  IArtworkRepository,
+  PaginatedResponse,
+  ArtworkObject,
+} from 'apps/artwork-service/src/domain';
 
 @QueryHandler(ListArtworksQuery)
 export class ListArtworksHandler implements IQueryHandler<ListArtworksQuery> {
   private readonly logger = new Logger(ListArtworksHandler.name);
 
-  constructor(@Inject(IArtworkRepository) private readonly repo: IArtworkRepository) {}
+  constructor(
+    @Inject(IArtworkRepository) private readonly repo: IArtworkRepository,
+  ) {}
 
   private getDisplayStatus(status: ArtworkStatus): 'Draft' | 'Hidden' {
     switch (status) {
@@ -29,7 +35,14 @@ export class ListArtworksHandler implements IQueryHandler<ListArtworksQuery> {
     const reqId = `q:list:${Date.now()}`;
     this.logger.debug(`[${reqId}] list artworks`, { options: query.options });
     try {
-      const { skip = 0, take = 20, folderId, sortBy, sortOrder, ...restOptions } = query.options;
+      const {
+        skip = 0,
+        take = 20,
+        folderId,
+        sortBy,
+        sortOrder,
+        ...restOptions
+      } = query.options;
 
       const where: any = { ...restOptions };
 
@@ -43,7 +56,7 @@ export class ListArtworksHandler implements IQueryHandler<ListArtworksQuery> {
 
       const orderBy: any = {};
       if (sortBy) {
-        const direction = (sortOrder?.toUpperCase() === 'DESC') ? 'DESC' : 'ASC';
+        const direction = sortOrder?.toUpperCase() === 'DESC' ? 'DESC' : 'ASC';
         orderBy[sortBy] = direction;
       } else {
         orderBy.createdAt = 'DESC';
@@ -56,7 +69,7 @@ export class ListArtworksHandler implements IQueryHandler<ListArtworksQuery> {
         orderBy,
       });
 
-      const artworkObjects = artworks.map(artwork => ({
+      const artworkObjects = artworks.map((artwork) => ({
         ...artwork,
         thumbnailUrl: artwork.images?.[0]?.secureUrl || null,
         displayStatus: this.getDisplayStatus(artwork.status),

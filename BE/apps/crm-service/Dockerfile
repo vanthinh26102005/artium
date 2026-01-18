@@ -26,7 +26,6 @@ ENV NODE_ENV=production
 
 COPY --from=builder /app/node_modules ./node_modules
 COPY --from=builder /app/dist/apps/crm-service ./dist/apps/crm-service
-COPY --from=builder /app/libs ./dist/libs
 
 
 

@@ -1,6 +1,6 @@
-import { AbstractEntity } from "@app/common";
-import { EventStatus, EventType } from "@app/common";
-import { Column, Entity, Index, PrimaryGeneratedColumn } from "typeorm";
+import { AbstractEntity } from '@app/common';
+import { EventStatus, EventType } from '@app/common';
+import { Column, Entity, Index, PrimaryGeneratedColumn } from 'typeorm';
 
 @Entity({ name: 'events' })
 @Index(['creatorId', 'status'])
@@ -22,21 +22,29 @@ export class Event extends AbstractEntity {
   @Column({
     type: 'enum',
     enum: EventType,
-    default: EventType.EXHIBITION
+    default: EventType.EXHIBITION,
   })
   type!: EventType;
 
   @Column({
     type: 'enum',
     enum: EventStatus,
-    default: EventStatus.DRAFT
+    default: EventStatus.DRAFT,
   })
   status!: EventStatus;
 
-  @Column({ name: 'start_time', type: 'timestamp with time zone', nullable: true })
+  @Column({
+    name: 'start_time',
+    type: 'timestamp with time zone',
+    nullable: true,
+  })
   startTime?: Date;
 
-  @Column({ name: 'end_time', type: 'timestamp with time zone', nullable: true })
+  @Column({
+    name: 'end_time',
+    type: 'timestamp with time zone',
+    nullable: true,
+  })
   endTime?: Date;
 
   @Column({ type: 'varchar', length: 100, nullable: true })
@@ -62,7 +70,12 @@ export class Event extends AbstractEntity {
     accessInstructions?: string;
   } | null;
 
-  @Column({ name: 'cover_image_url', type: 'varchar', length: 1024, nullable: true })
+  @Column({
+    name: 'cover_image_url',
+    type: 'varchar',
+    length: 1024,
+    nullable: true,
+  })
   coverImageUrl?: string | null;
 
   @Column({ name: 'gallery_images', type: 'jsonb', nullable: true })
@@ -92,22 +105,43 @@ export class Event extends AbstractEntity {
   @Column({ name: 'is_free', type: 'boolean', default: true })
   isFree!: boolean;
 
-  @Column({ name: 'ticket_price', type: 'decimal', precision: 10, scale: 2, nullable: true })
+  @Column({
+    name: 'ticket_price',
+    type: 'decimal',
+    precision: 10,
+    scale: 2,
+    nullable: true,
+  })
   ticketPrice?: string | null;
 
   @Column({ type: 'varchar', length: 3, nullable: true })
   currency?: string | null;
 
-  @Column({ name: 'external_url', type: 'varchar', length: 1024, nullable: true })
+  @Column({
+    name: 'external_url',
+    type: 'varchar',
+    length: 1024,
+    nullable: true,
+  })
   externalUrl?: string | null;
 
   @Column({ type: 'jsonb', nullable: true })
   tags?: string[] | null;
 
-  @Column({ name: 'contact_email', type: 'varchar', length: 320, nullable: true })
+  @Column({
+    name: 'contact_email',
+    type: 'varchar',
+    length: 320,
+    nullable: true,
+  })
   contactEmail?: string | null;
 
-  @Column({ name: 'contact_phone', type: 'varchar', length: 50, nullable: true })
+  @Column({
+    name: 'contact_phone',
+    type: 'varchar',
+    length: 50,
+    nullable: true,
+  })
   contactPhone?: string | null;
 
   @Column({ name: 'cancellation_reason', type: 'text', nullable: true })

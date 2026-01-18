@@ -11,7 +11,7 @@ import {
   Raw,
   Repository,
   FindManyOptions as TypeOrmFindManyOptions,
-  FindOneOptions as TypeOrmFindOneOptions
+  FindOneOptions as TypeOrmFindOneOptions,
 } from 'typeorm';
 import {
   CreateNotificationHistoryInput,
@@ -29,17 +29,24 @@ export class NotificationHistoryRepository implements INotificationHistoryReposi
   constructor(
     @InjectRepository(NotificationHistory)
     private readonly ormRepository: Repository<NotificationHistory>,
-  ) { }
+  ) {}
 
   // --- Helpers ---
-  
-  private getRepo(transactionManager?: EntityManager): Repository<NotificationHistory> {
-    return transactionManager ? transactionManager.getRepository(NotificationHistory) : this.ormRepository;
+
+  private getRepo(
+    transactionManager?: EntityManager,
+  ): Repository<NotificationHistory> {
+    return transactionManager
+      ? transactionManager.getRepository(NotificationHistory)
+      : this.ormRepository;
   }
 
   // --- CRUD & IRepository methods ---
 
-  async create(data: CreateNotificationHistoryInput, transactionManager?: EntityManager): Promise<NotificationHistory> {
+  async create(
+    data: CreateNotificationHistoryInput,
+    transactionManager?: EntityManager,
+  ): Promise<NotificationHistory> {
     const repo = this.getRepo(transactionManager);
     const entity = repo.create({
       ...data,
@@ -50,7 +57,11 @@ export class NotificationHistoryRepository implements INotificationHistoryReposi
     return saved;
   }
 
-  async update(id: string, data: UpdateNotificationHistoryInput, transactionManager?: EntityManager): Promise<NotificationHistory | null> {
+  async update(
+    id: string,
+    data: UpdateNotificationHistoryInput,
+    transactionManager?: EntityManager,
+  ): Promise<NotificationHistory | null> {
     const repo = this.getRepo(transactionManager);
     const existing = await repo.findOneBy({ id });
     if (!existing) return null;
@@ -61,18 +72,27 @@ export class NotificationHistoryRepository implements INotificationHistoryReposi
     return saved;
   }
 
-  async delete(id: string, transactionManager?: EntityManager): Promise<boolean> {
+  async delete(
+    id: string,
+    transactionManager?: EntityManager,
+  ): Promise<boolean> {
     const result = await this.getRepo(transactionManager).delete(id);
     const ok = (result.affected ?? 0) > 0;
     if (ok) this.logger.debug(`Deleted NotificationHistory id=${id}`);
     return ok;
   }
 
-  async findById(id: string, transactionManager?: EntityManager): Promise<NotificationHistory | null> {
+  async findById(
+    id: string,
+    transactionManager?: EntityManager,
+  ): Promise<NotificationHistory | null> {
     return this.getRepo(transactionManager).findOneBy({ id });
   }
 
-  async findOne(options: FindOneOptions<NotificationHistory>, transactionManager?: EntityManager): Promise<NotificationHistory | null> {
+  async findOne(
+    options: FindOneOptions<NotificationHistory>,
+    transactionManager?: EntityManager,
+  ): Promise<NotificationHistory | null> {
     const { where, orderBy, ...rest } = options;
     const typeOrmOptions: TypeOrmFindOneOptions<NotificationHistory> = {
       ...rest,
@@ -82,7 +102,10 @@ export class NotificationHistoryRepository implements INotificationHistoryReposi
     return this.getRepo(transactionManager).findOne(typeOrmOptions);
   }
 
-  async find(options: FindManyOptions<NotificationHistory> = {}, transactionManager?: EntityManager): Promise<NotificationHistory[]> {
+  async find(
+    options: FindManyOptions<NotificationHistory> = {},
+    transactionManager?: EntityManager,
+  ): Promise<NotificationHistory[]> {
     const { where, orderBy, ...rest } = options;
     const typeOrmOptions: TypeOrmFindManyOptions<NotificationHistory> = {
       ...rest,
@@ -92,27 +115,46 @@ export class NotificationHistoryRepository implements INotificationHistoryReposi
     return this.getRepo(transactionManager).find(typeOrmOptions);
   }
 
-  async count(where?: WhereOperator<NotificationHistory>, transactionManager?: EntityManager): Promise<number> {
+  async count(
+    where?: WhereOperator<NotificationHistory>,
+    transactionManager?: EntityManager,
+  ): Promise<number> {
     const typeOrmWhere = mapToTypeOrmWhere(where as any);
     return this.getRepo(transactionManager).count({ where: typeOrmWhere });
   }
 
-  async exists(where: WhereOperator<NotificationHistory>, transactionManager?: EntityManager): Promise<boolean> {
+  async exists(
+    where: WhereOperator<NotificationHistory>,
+    transactionManager?: EntityManager,
+  ): Promise<boolean> {
     const typeOrmWhere = mapToTypeOrmWhere(where as any);
     return this.getRepo(transactionManager).exists({ where: typeOrmWhere });
   }
 
-  async createMany(data: Omit<NotificationHistory, 'id'>[], transactionManager?: EntityManager): Promise<NotificationHistory[]> {
+  async createMany(
+    data: Omit<NotificationHistory, 'id'>[],
+    transactionManager?: EntityManager,
+  ): Promise<NotificationHistory[]> {
     return this.getRepo(transactionManager).save(data);
   }
 
-  async updateMany(where: WhereOperator<NotificationHistory>, data: Partial<NotificationHistory>, transactionManager?: EntityManager): Promise<number> {
+  async updateMany(
+    where: WhereOperator<NotificationHistory>,
+    data: Partial<NotificationHistory>,
+    transactionManager?: EntityManager,
+  ): Promise<number> {
     const typeOrmWhere = mapToTypeOrmWhere(where as any);
-    const result = await this.getRepo(transactionManager).update(typeOrmWhere, data);
+    const result = await this.getRepo(transactionManager).update(
+      typeOrmWhere,
+      data,
+    );
     return result.affected ?? 0;
   }
 
-  async deleteMany(where: WhereOperator<NotificationHistory>, transactionManager?: EntityManager): Promise<number> {
+  async deleteMany(
+    where: WhereOperator<NotificationHistory>,
+    transactionManager?: EntityManager,
+  ): Promise<number> {
     const typeOrmWhere = mapToTypeOrmWhere(where as any);
     const result = await this.getRepo(transactionManager).delete(typeOrmWhere);
     return result.affected ?? 0;
@@ -130,7 +172,9 @@ export class NotificationHistoryRepository implements INotificationHistoryReposi
       status: NotificationStatus.SENT,
       sentAt: new Date(),
       metadata: {
-        ...(options?.providerResponse ? { providerResponse: options.providerResponse } : {}),
+        ...(options?.providerResponse
+          ? { providerResponse: options.providerResponse }
+          : {}),
         ...(options?.providerId ? { providerId: options.providerId } : {}),
       } as Record<string, any>,
     };
@@ -140,11 +184,18 @@ export class NotificationHistoryRepository implements INotificationHistoryReposi
       // safe update outside explicit transaction
       const existing = await repo.findOneBy({ id: historyId });
       if (existing) {
-        updatePayload.metadata = { ...(existing.metadata ?? {}), ...(updatePayload.metadata ?? {}) };
+        updatePayload.metadata = {
+          ...(existing.metadata ?? {}),
+          ...(updatePayload.metadata ?? {}),
+        };
       }
     } else {
       const existing = await repo.findOne({ where: { id: historyId } });
-      if (existing) updatePayload.metadata = { ...(existing.metadata ?? {}), ...(updatePayload.metadata ?? {}) };
+      if (existing)
+        updatePayload.metadata = {
+          ...(existing.metadata ?? {}),
+          ...(updatePayload.metadata ?? {}),
+        };
     }
 
     await repo.update(historyId, updatePayload as any);
@@ -171,22 +222,30 @@ export class NotificationHistoryRepository implements INotificationHistoryReposi
       status: NotificationStatus.FAILED,
       failureReason,
       metadata,
-      sentAt: new Date(), 
+      sentAt: new Date(),
     } as any);
-    this.logger.warn(`Marked NotificationHistory id=${historyId} as FAILED — reason=${failureReason}`);
+    this.logger.warn(
+      `Marked NotificationHistory id=${historyId} as FAILED — reason=${failureReason}`,
+    );
   }
 
-  async incrementRetryCount(historyId: string, transactionManager?: EntityManager): Promise<number> {
+  async incrementRetryCount(
+    historyId: string,
+    transactionManager?: EntityManager,
+  ): Promise<number> {
     const repo = this.getRepo(transactionManager);
 
     if (transactionManager) {
       const managerRepo = transactionManager.getRepository(NotificationHistory);
 
       const record = await managerRepo.findOneBy({ id: historyId });
-      if (!record) throw new Error(`NotificationHistory ${historyId} not found`);
-      
+      if (!record)
+        throw new Error(`NotificationHistory ${historyId} not found`);
+
       if (record.status === NotificationStatus.SENT) {
-        this.logger.warn(`Notification ${historyId} already SENT, skip increment retryCount.`);
+        this.logger.warn(
+          `Notification ${historyId} already SENT, skip increment retryCount.`,
+        );
         return Number(record.metadata?.retryCount ?? 0);
       }
 
@@ -196,13 +255,16 @@ export class NotificationHistoryRepository implements INotificationHistoryReposi
       meta.retryCount = next;
 
       await managerRepo.update(historyId, { metadata: meta } as any);
-      this.logger.debug(`Incremented retryCount for id=${historyId} to ${next} (within transaction)`);
+      this.logger.debug(
+        `Incremented retryCount for id=${historyId} to ${next} (within transaction)`,
+      );
 
       return next;
     } else {
       // Non-transaction (best-effort; not fully atomic)
       const record = await repo.findOneBy({ id: historyId });
-      if (!record) throw new Error(`NotificationHistory ${historyId} not found`);
+      if (!record)
+        throw new Error(`NotificationHistory ${historyId} not found`);
 
       const meta = { ...(record.metadata ?? {}) } as any;
       const current = Number(meta.retryCount ?? 0);
@@ -210,16 +272,25 @@ export class NotificationHistoryRepository implements INotificationHistoryReposi
       meta.retryCount = next;
 
       await repo.update(historyId, { metadata: meta } as any);
-      this.logger.debug(`Incremented retryCount for id=${historyId} to ${next}`);
+      this.logger.debug(
+        `Incremented retryCount for id=${historyId} to ${next}`,
+      );
 
       return next;
     }
   }
 
-  async findByUserId(userId: string, options: FindManyOptions<NotificationHistory> = {}, transactionManager?: EntityManager): Promise<NotificationHistory[]> {
+  async findByUserId(
+    userId: string,
+    options: FindManyOptions<NotificationHistory> = {},
+    transactionManager?: EntityManager,
+  ): Promise<NotificationHistory[]> {
     const repo = this.getRepo(transactionManager);
     const { where = {}, orderBy, ...rest } = options;
-    const mergedWhere = { ...(where as any), userId } as WhereOperator<NotificationHistory>;
+    const mergedWhere = {
+      ...(where as any),
+      userId,
+    } as WhereOperator<NotificationHistory>;
     const typeOrmOptions: TypeOrmFindManyOptions<NotificationHistory> = {
       ...rest,
       where: mapToTypeOrmWhere(mergedWhere as any),
@@ -243,7 +314,7 @@ export class NotificationHistoryRepository implements INotificationHistoryReposi
     if (options?.olderThan) {
       where.createdAt = LessThan(options.olderThan);
     }
-    
+
     const findOptions: TypeOrmFindManyOptions<NotificationHistory> = {
       where,
       order: { createdAt: 'ASC' },
@@ -251,15 +322,22 @@ export class NotificationHistoryRepository implements INotificationHistoryReposi
     };
 
     const list = await repo.find(findOptions);
-    this.logger.debug(`Fetched ${list.length} pending NotificationHistory records for triggerEvent=${triggerEvent}`);
+    this.logger.debug(
+      `Fetched ${list.length} pending NotificationHistory records for triggerEvent=${triggerEvent}`,
+    );
     return list;
   }
 
-  async findByIdForUpdate(id: string, transactionManager: EntityManager): Promise<NotificationHistory | null> {
+  async findByIdForUpdate(
+    id: string,
+    transactionManager: EntityManager,
+  ): Promise<NotificationHistory | null> {
     if (!transactionManager) {
-      throw new Error('findByIdForUpdate requires an active transaction manager');
+      throw new Error(
+        'findByIdForUpdate requires an active transaction manager',
+      );
     }
-    
+
     const repo = transactionManager.getRepository(NotificationHistory);
     const result = await repo.findOne({
       where: { id },
@@ -279,35 +357,43 @@ export class NotificationHistoryRepository implements INotificationHistoryReposi
     transactionManager?: EntityManager,
   ): Promise<NotificationHistory | null> {
     const repo = this.getRepo(transactionManager);
-    
+
     const found = await repo.findOne({
       where: {
         triggerEvent,
         // Sử dụng Raw để inject một đoạn SQL cho toán tử JSONB @> của Postgres
-        metadata: Raw(alias => `${alias} @> :meta::jsonb`, { 
-            meta: JSON.stringify(metadataMatch) 
+        metadata: Raw((alias) => `${alias} @> :meta::jsonb`, {
+          meta: JSON.stringify(metadataMatch),
         }),
-      }
+      },
     });
 
-    if (found) this.logger.debug(`Found NotificationHistory by triggerEvent+metadata, id=${found.id}`);
+    if (found)
+      this.logger.debug(
+        `Found NotificationHistory by triggerEvent+metadata, id=${found.id}`,
+      );
     return found ?? null;
   }
 
-  async cleanupOld(options: { olderThan: Date; statuses?: NotificationStatus[] }, transactionManager?: EntityManager): Promise<number> {
+  async cleanupOld(
+    options: { olderThan: Date; statuses?: NotificationStatus[] },
+    transactionManager?: EntityManager,
+  ): Promise<number> {
     const repo = this.getRepo(transactionManager);
 
     const where: FindOptionsWhere<NotificationHistory> = {
-        createdAt: LessThan(options.olderThan),
+      createdAt: LessThan(options.olderThan),
     };
 
     if (options.statuses && options.statuses.length > 0) {
-        where.status = In(options.statuses);
+      where.status = In(options.statuses);
     }
 
     const result = await repo.delete(where);
     const affected = result.affected ?? 0;
-    this.logger.log(`Cleaned up ${affected} old NotificationHistory records (olderThan=${options.olderThan.toISOString()})`);
+    this.logger.log(
+      `Cleaned up ${affected} old NotificationHistory records (olderThan=${options.olderThan.toISOString()})`,
+    );
     return affected;
   }
 }

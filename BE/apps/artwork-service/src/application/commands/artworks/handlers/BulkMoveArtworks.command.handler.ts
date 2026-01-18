@@ -1,37 +1,51 @@
 import { CommandHandler, ICommandHandler } from '@nestjs/cqrs';
-import { Inject, Logger, NotFoundException, BadRequestException } from '@nestjs/common';
+import { Inject, Logger } from '@nestjs/common';
+import { RpcExceptionHelper } from '@app/common';
 import { BulkMoveArtworksCommand } from '../BulkMoveArtworks.command';
-import { IArtworkRepository, IArtworkFolderRepository } from 'apps/artwork-service/src/domain';
+import {
+  IArtworkRepository,
+  IArtworkFolderRepository,
+} from 'apps/artwork-service/src/domain';
 
 @CommandHandler(BulkMoveArtworksCommand)
 export class BulkMoveArtworksHandler implements ICommandHandler<BulkMoveArtworksCommand> {
   private readonly logger = new Logger(BulkMoveArtworksHandler.name);
 
   constructor(
-    @Inject(IArtworkRepository) private readonly artworkRepo: IArtworkRepository,
-    @Inject(IArtworkFolderRepository) private readonly folderRepo: IArtworkFolderRepository,
+    @Inject(IArtworkRepository)
+    private readonly artworkRepo: IArtworkRepository,
+    @Inject(IArtworkFolderRepository)
+    private readonly folderRepo: IArtworkFolderRepository,
   ) {}
 
   async execute(command: BulkMoveArtworksCommand) {
     const reqId = `bulkMove:${Date.now()}`;
-    this.logger.log(`[${reqId}] executing bulk-move-artworks count=${command.artworkIds.length} to folderId=${command.folderId || 'root'}`);
+    this.logger.log(
+      `[${reqId}] executing bulk-move-artworks count=${command.artworkIds.length} to folderId=${command.folderId || 'root'} `,
+    );
 
     try {
       // Validate artworkIds array
       if (!command.artworkIds || command.artworkIds.length === 0) {
-        throw new BadRequestException('At least one artwork ID must be provided');
+        throw RpcExceptionHelper.badRequest(
+          'At least one artwork ID must be provided',
+        );
       }
 
       // If moving to a folder (not root), verify folder exists and belongs to seller
       if (command.folderId !== null) {
         const folder = await this.folderRepo.findById(command.folderId);
         if (!folder) {
-          this.logger.warn(`[${reqId}] folder not found id=${command.folderId}`);
-          throw new NotFoundException(`Folder ${command.folderId} not found`);
+          this.logger.warn(
+            `[${reqId}] folder not found id=${command.folderId}`,
+          );
+          throw RpcExceptionHelper.notFound(`Folder ${command.folderId} not found`);
         }
 
         if (folder.sellerId !== command.sellerId) {
-          throw new BadRequestException('Folder does not belong to the specified seller');
+          throw RpcExceptionHelper.badRequest(
+            'Folder does not belong to the specified seller',
+          );
         }
       }
 
@@ -44,9 +58,13 @@ export class BulkMoveArtworksHandler implements ICommandHandler<BulkMoveArtworks
       });
 
       if (artworks.length !== command.artworkIds.length) {
-        const foundIds = artworks.map(a => a.id);
-        const missingIds = command.artworkIds.filter(id => !foundIds.includes(id));
-        throw new NotFoundException(`Some artworks not found or do not belong to seller: ${missingIds.join(', ')}`);
+        const foundIds = artworks.map((a) => a.id);
+        const missingIds = command.artworkIds.filter(
+          (id) => !foundIds.includes(id),
+        );
+        throw RpcExceptionHelper.notFound(
+          `Some artworks not found or do not belong to seller: ${missingIds.join(', ')}`,
+        );
       }
 
       // Perform bulk update
@@ -55,7 +73,9 @@ export class BulkMoveArtworksHandler implements ICommandHandler<BulkMoveArtworks
         { folderId: command.folderId },
       );
 
-      this.logger.log(`[${reqId}] bulk-moved ${updated} artworks to folderId=${command.folderId || 'root'}`);
+      this.logger.log(
+        `[${reqId}] bulk-moved ${updated} artworks to folderId=${command.folderId || 'root'} `,
+      );
 
       // Fetch and return updated artworks
       const updatedArtworks = await this.artworkRepo.find({

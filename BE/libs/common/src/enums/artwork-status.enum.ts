@@ -1,4 +1,4 @@
-import { registerEnumType } from "@nestjs/graphql";
+import { registerEnumType } from '@nestjs/graphql';
 
 /**
  * Artwork lifecycle status
@@ -6,22 +6,23 @@ import { registerEnumType } from "@nestjs/graphql";
  */
 export enum ArtworkStatus {
   /** Draft, not visible to public */
-  DRAFT = "DRAFT",
+  DRAFT = 'DRAFT',
   /** Active and available for sale */
-  ACTIVE = "ACTIVE",
+  ACTIVE = 'ACTIVE',
   /** Artwork has been sold */
-  SOLD = "SOLD",
+  SOLD = 'SOLD',
   /** Reserved for a buyer */
-  RESERVED = "RESERVED",
+  RESERVED = 'RESERVED',
   /** Temporarily inactive/unavailable */
-  INACTIVE = "INACTIVE",
+  INACTIVE = 'INACTIVE',
   /** Soft deleted, hidden from view */
-  DELETED = "DELETED",
+  DELETED = 'DELETED',
   /** Submitted for platform approval */
-  PENDING_REVIEW = "PENDING_REVIEW",
+  PENDING_REVIEW = 'PENDING_REVIEW',
 }
 
 registerEnumType(ArtworkStatus, {
   name: 'ArtworkStatus',
-  description: 'Artwork lifecycle status (DRAFT, ACTIVE, SOLD, RESERVED, INACTIVE, DELETED, PENDING_REVIEW)'
+  description:
+    'Artwork lifecycle status (DRAFT, ACTIVE, SOLD, RESERVED, INACTIVE, DELETED, PENDING_REVIEW)',
 });

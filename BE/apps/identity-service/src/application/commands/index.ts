@@ -15,7 +15,7 @@ export * from './handlers/CompleteUserRegistration.command.handler';
 export * from './handlers/ConfirmNewPassword.command.handler';
 export * from './handlers/CreateSellerProfile.command.handler';
 export * from './handlers/DeleteSellerProfile.command.handler';
-export * from './handlers/InitiateUserRegistration.command.handler.ts';
+export * from './handlers/InitiateUserRegistration.command.handler';
 export * from './handlers/LoginByEmail.command.handler';
 export * from './handlers/LoginByGoogle.command.handler';
 export * from './handlers/RequestPasswordReset.command.handler';

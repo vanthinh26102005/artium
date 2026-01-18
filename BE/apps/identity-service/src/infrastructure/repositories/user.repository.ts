@@ -7,7 +7,7 @@ import {
   FindOptionsOrder,
   Repository,
   FindManyOptions as TypeOrmFindManyOptions,
-  FindOneOptions as TypeOrmFindOneOptions
+  FindOneOptions as TypeOrmFindOneOptions,
 } from 'typeorm';
 import { CreateUserInput, UpdateUserInput, User } from '../../domain';
 import { IUserRepository } from '../../domain/interfaces/user.repository.interface';
@@ -19,7 +19,7 @@ export class UserRepository implements IUserRepository {
   constructor(
     @InjectRepository(User)
     private readonly ormRepository: Repository<User>,
-  ) { }
+  ) {}
   private getRepo(transactionManager?: EntityManager): Repository<User> {
     return transactionManager
       ? transactionManager.getRepository(User)
@@ -180,9 +180,7 @@ export class UserRepository implements IUserRepository {
     transactionManager?: EntityManager,
   ): Promise<number> {
     const typeOrmWhere = mapToTypeOrmWhere(where);
-    const result = await this.getRepo(transactionManager).delete(
-      typeOrmWhere,
-    );
+    const result = await this.getRepo(transactionManager).delete(typeOrmWhere);
     return result.affected ?? 0;
   }
 }

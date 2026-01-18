@@ -1,5 +1,13 @@
 import { CommandBus, QueryBus } from '@nestjs/cqrs';
-import { ConnectedSocket, MessageBody, OnGatewayConnection, OnGatewayDisconnect, SubscribeMessage, WebSocketGateway, WebSocketServer } from '@nestjs/websockets';
+import {
+  ConnectedSocket,
+  MessageBody,
+  OnGatewayConnection,
+  OnGatewayDisconnect,
+  SubscribeMessage,
+  WebSocketGateway,
+  WebSocketServer,
+} from '@nestjs/websockets';
 import { Server, Socket } from 'socket.io';
 import { PostMessageCommand } from '../../application/commands/PostMessage.command';
 import { GetConversationsForUserQuery } from '../../application/queries/GetConversationsForUser.query';
@@ -16,7 +24,9 @@ interface AuthenticatedUser {
     origin: '*', // Adjust for production
   },
 })
-export class MessagingGateway implements OnGatewayConnection, OnGatewayDisconnect {
+export class MessagingGateway
+  implements OnGatewayConnection, OnGatewayDisconnect
+{
   @WebSocketServer()
   server: Server;
 
@@ -41,7 +51,7 @@ export class MessagingGateway implements OnGatewayConnection, OnGatewayDisconnec
     const conversations = await this.queryBus.execute(
       new GetConversationsForUserQuery(user.id),
     );
-    conversations.forEach(convo => client.join(convo.id));
+    conversations.forEach((convo) => client.join(convo.id));
 
     console.log(`User ${user.username} connected`);
   }
@@ -55,18 +65,25 @@ export class MessagingGateway implements OnGatewayConnection, OnGatewayDisconnec
   }
 
   @SubscribeMessage('joinRoom')
-  handleJoinRoom(@MessageBody() conversationId: string, @ConnectedSocket() client: Socket) {
+  handleJoinRoom(
+    @MessageBody() conversationId: string,
+    @ConnectedSocket() client: Socket,
+  ) {
     client.join(conversationId);
   }
 
   @SubscribeMessage('leaveRoom')
-  handleLeaveRoom(@MessageBody() conversationId: string, @ConnectedSocket() client: Socket) {
+  handleLeaveRoom(
+    @MessageBody() conversationId: string,
+    @ConnectedSocket() client: Socket,
+  ) {
     client.leave(conversationId);
   }
 
   @SubscribeMessage('sendMessage')
   async handleMessage(
-    @MessageBody() payload: { conversationId: string; content?: string; media?: Buffer },
+    @MessageBody()
+    payload: { conversationId: string; content?: string; media?: Buffer },
     @ConnectedSocket() client: Socket,
   ) {
     const user: AuthenticatedUser = client.handshake.auth.user;
@@ -96,13 +113,19 @@ export class MessagingGateway implements OnGatewayConnection, OnGatewayDisconnec
   }
 
   @SubscribeMessage('typingStarted')
-  handleTypingStarted(@MessageBody() conversationId: string, @ConnectedSocket() client: Socket) {
+  handleTypingStarted(
+    @MessageBody() conversationId: string,
+    @ConnectedSocket() client: Socket,
+  ) {
     const user: AuthenticatedUser = client.handshake.auth.user;
     client.to(conversationId).emit('typingStarted', { conversationId, user });
   }
 
   @SubscribeMessage('typingStopped')
-  handleTypingStopped(@MessageBody() conversationId: string, @ConnectedSocket() client: Socket) {
+  handleTypingStopped(
+    @MessageBody() conversationId: string,
+    @ConnectedSocket() client: Socket,
+  ) {
     const user: AuthenticatedUser = client.handshake.auth.user;
     client.to(conversationId).emit('typingStopped', { conversationId, user });
   }

@@ -1,5 +1,6 @@
 import { CommandHandler, ICommandHandler } from '@nestjs/cqrs';
-import { Inject, Logger, NotFoundException, BadRequestException } from '@nestjs/common';
+import { Inject, Logger } from '@nestjs/common';
+import { RpcExceptionHelper } from '@app/common';
 import { ToggleFolderVisibilityCommand } from '../ToggleFolderVisibility.command';
 import { IArtworkFolderRepository } from 'apps/artwork-service/src/domain';
 
@@ -8,13 +9,14 @@ export class ToggleFolderVisibilityHandler implements ICommandHandler<ToggleFold
   private readonly logger = new Logger(ToggleFolderVisibilityHandler.name);
 
   constructor(
-    @Inject(IArtworkFolderRepository) private readonly folderRepo: IArtworkFolderRepository,
+    @Inject(IArtworkFolderRepository)
+    private readonly folderRepo: IArtworkFolderRepository,
   ) {}
 
   async execute(command: ToggleFolderVisibilityCommand) {
     const reqId = `toggleVisibility:${Date.now()}`;
     this.logger.log(
-      `[${reqId}] toggling folder visibility folderId=${command.folderId} isHidden=${command.isHidden}`
+      `[${reqId}] toggling folder visibility folderId=${command.folderId} isHidden=${command.isHidden}`,
     );
 
     try {
@@ -22,26 +24,33 @@ export class ToggleFolderVisibilityHandler implements ICommandHandler<ToggleFold
 
       if (!folder) {
         this.logger.warn(`[${reqId}] folder not found id=${command.folderId}`);
-        throw new NotFoundException(`Folder ${command.folderId} not found`);
+        throw RpcExceptionHelper.notFound(`Folder ${command.folderId} not found`);
       }
 
       if (folder.sellerId !== command.sellerId) {
-        throw new BadRequestException('Folder does not belong to the specified seller');
+        throw RpcExceptionHelper.badRequest(
+          'Folder does not belong to the specified seller',
+        );
       }
 
-      await this.folderRepo.update(command.folderId, { isHidden: command.isHidden });
+      await this.folderRepo.update(command.folderId, {
+        isHidden: command.isHidden,
+      });
 
       const updatedFolder = await this.folderRepo.findById(command.folderId);
 
       this.logger.log(
-        `[${reqId}] successfully toggled folder visibility to isHidden=${command.isHidden}`
+        `[${reqId}] successfully toggled folder visibility to isHidden=${command.isHidden}`,
       );
 
       return {
         folder: updatedFolder,
       };
     } catch (err) {
-      this.logger.error(`[${reqId}] toggle visibility failed`, err.stack || err);
+      this.logger.error(
+        `[${reqId}] toggle visibility failed`,
+        err.stack || err,
+      );
       throw err;
     }
   }

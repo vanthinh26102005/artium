@@ -1,5 +1,6 @@
 import { CommandHandler, ICommandHandler } from '@nestjs/cqrs';
-import { Inject, Logger, NotFoundException } from '@nestjs/common';
+import { Inject, Logger } from '@nestjs/common';
+import { RpcExceptionHelper } from '@app/common';
 import { UpdateTagCommand } from '../UpdateTag.command.handler';
 import { ITagRepository } from 'apps/artwork-service/src/domain';
 
@@ -13,7 +14,7 @@ export class UpdateTagHandler implements ICommandHandler<UpdateTagCommand> {
     const updated = await this.repo.update(id, payload as any);
     if (!updated) {
       this.logger.warn(`Tag not found id=${id}`);
-      throw new NotFoundException(`Tag ${id} not found`);
+      throw RpcExceptionHelper.notFound(`Tag ${id} not found`);
     }
     return updated;
   }

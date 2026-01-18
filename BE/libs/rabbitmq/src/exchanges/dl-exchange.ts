@@ -1,4 +1,4 @@
-import { RabbitMQExchangeConfig } from "@golevelup/nestjs-rabbitmq";
+import { RabbitMQExchangeConfig } from '@golevelup/nestjs-rabbitmq';
 
 export const DeadLetterExchangeName = {
   USER_EVENTS_DLX: 'user.events.dlx',
@@ -9,11 +9,11 @@ export const DeadLetterExchanges: RabbitMQExchangeConfig[] = [
   {
     name: DeadLetterExchangeName.USER_EVENTS_DLX,
     type: 'direct',
-    options: { durable: true }
+    options: { durable: true },
   },
   {
     name: DeadLetterExchangeName.NOTIFICATION_EVENTS_DLX,
     type: 'direct',
-    options: { durable: true }
+    options: { durable: true },
   },
 ];

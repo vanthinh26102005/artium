@@ -1,4 +1,3 @@
-
 import { Injectable } from '@nestjs/common';
 import { InjectRepository } from '@nestjs/typeorm';
 import { Repository } from 'typeorm';
@@ -14,9 +13,17 @@ export class SeederService {
 
   async seed() {
     for (const notification of notificationsSeed) {
-      const existingNotification = await this.notificationHistoryRepository.findOne({ where: { userId: notification.userId, triggerEvent: notification.triggerEvent } });
+      const existingNotification =
+        await this.notificationHistoryRepository.findOne({
+          where: {
+            userId: notification.userId,
+            triggerEvent: notification.triggerEvent,
+          },
+        });
       if (!existingNotification) {
-        await this.notificationHistoryRepository.save(this.notificationHistoryRepository.create(notification));
+        await this.notificationHistoryRepository.save(
+          this.notificationHistoryRepository.create(notification),
+        );
       }
     }
   }

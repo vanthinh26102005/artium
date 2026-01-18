@@ -1,8 +1,5 @@
 import { Field, ObjectType, ID, Int } from '@nestjs/graphql';
-import {
-  PaymentProvider,
-  PaymentMethodType,
-} from '@app/common';
+import { PaymentProvider, PaymentMethodType } from '@app/common';
 
 @ObjectType('PaymentMethod')
 export class PaymentMethodObject {

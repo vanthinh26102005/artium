@@ -4,8 +4,10 @@ import { PaymentMethod } from '../entities';
 
 export const IPaymentMethodRepository = Symbol('IPaymentMethodRepository');
 
-export interface IPaymentMethodRepository
-  extends IRepository<PaymentMethod, string> {
+export interface IPaymentMethodRepository extends IRepository<
+  PaymentMethod,
+  string
+> {
   findByUserId(
     userId: string,
     transactionManager?: EntityManager,

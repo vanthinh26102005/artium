@@ -64,11 +64,11 @@ export class AllExceptionsFilter implements ExceptionFilter {
     if (status >= 500) {
       this.logger.error(
         `${request.method} ${request.url} - ${status} - ${message}`,
-        exception instanceof Error ? exception.stack : ''
+        exception instanceof Error ? exception.stack : '',
       );
     } else {
       this.logger.warn(
-        `${request.method} ${request.url} - ${status} - ${message}`
+        `${request.method} ${request.url} - ${status} - ${message}`,
       );
     }
 

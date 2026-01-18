@@ -6,13 +6,18 @@ import { IArtworkFolderRepository } from 'apps/artwork-service/src/domain';
 @QueryHandler(GetFolderTreeQuery)
 export class GetFolderTreeHandler implements IQueryHandler<GetFolderTreeQuery> {
   private readonly logger = new Logger(GetFolderTreeHandler.name);
-  constructor(@Inject(IArtworkFolderRepository) private readonly repo: IArtworkFolderRepository) {}
+  constructor(
+    @Inject(IArtworkFolderRepository)
+    private readonly repo: IArtworkFolderRepository,
+  ) {}
 
   async execute(query: GetFolderTreeQuery) {
     const reqId = `getTree:${Date.now()}`;
     this.logger.log(`[${reqId}] start seller=${query.sellerId}`);
     const tree = await this.repo.findFolderTree(query.sellerId);
-    this.logger.log(`[${reqId}] roots=${Array.isArray(tree) ? tree.length : 0}`);
+    this.logger.log(
+      `[${reqId}] roots=${Array.isArray(tree) ? tree.length : 0}`,
+    );
     return tree;
   }
 }

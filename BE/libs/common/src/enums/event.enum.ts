@@ -1,4 +1,4 @@
-import { registerEnumType } from "@nestjs/graphql";
+import { registerEnumType } from '@nestjs/graphql';
 
 /**
  * Art event type classification
@@ -40,10 +40,12 @@ export enum EventStatus {
 
 registerEnumType(EventType, {
   name: 'EventType',
-  description: 'Art event type (EXHIBITION, GALLERY_OPENING, WORKSHOP, ART_FAIR, etc.)',
+  description:
+    'Art event type (EXHIBITION, GALLERY_OPENING, WORKSHOP, ART_FAIR, etc.)',
 });
 
 registerEnumType(EventStatus, {
   name: 'EventStatus',
-  description: 'Event publication status (DRAFT, PUBLISHED, CANCELLED, COMPLETED)',
+  description:
+    'Event publication status (DRAFT, PUBLISHED, CANCELLED, COMPLETED)',
 });

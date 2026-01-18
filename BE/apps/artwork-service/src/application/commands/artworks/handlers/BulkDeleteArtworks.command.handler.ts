@@ -1,7 +1,11 @@
 import { CommandHandler, ICommandHandler } from '@nestjs/cqrs';
-import { Inject, Logger, BadRequestException, NotFoundException } from '@nestjs/common';
+import { Inject, Logger } from '@nestjs/common';
+import { RpcExceptionHelper } from '@app/common';
 import { BulkDeleteArtworksCommand } from '../BulkDeleteArtworks.command';
-import { IArtworkRepository, GcsStorageService } from 'apps/artwork-service/src/domain';
+import {
+  IArtworkRepository,
+  GcsStorageService,
+} from 'apps/artwork-service/src/domain';
 
 @CommandHandler(BulkDeleteArtworksCommand)
 export class BulkDeleteArtworksHandler implements ICommandHandler<BulkDeleteArtworksCommand> {
@@ -14,12 +18,16 @@ export class BulkDeleteArtworksHandler implements ICommandHandler<BulkDeleteArtw
 
   async execute(command: BulkDeleteArtworksCommand) {
     const reqId = `bulkDelete:${Date.now()}`;
-    this.logger.log(`[${reqId}] executing bulk-delete-artworks count=${command.artworkIds.length}`);
+    this.logger.log(
+      `[${reqId}] executing bulk-delete-artworks count=${command.artworkIds.length}`,
+    );
 
     try {
       // Validate artworkIds array
       if (!command.artworkIds || command.artworkIds.length === 0) {
-        throw new BadRequestException('At least one artwork ID must be provided');
+        throw RpcExceptionHelper.badRequest(
+          'At least one artwork ID must be provided',
+        );
       }
 
       // Verify all artworks exist and belong to seller
@@ -31,22 +39,28 @@ export class BulkDeleteArtworksHandler implements ICommandHandler<BulkDeleteArtw
       });
 
       if (artworks.length !== command.artworkIds.length) {
-        const foundIds = artworks.map(a => a.id);
-        const missingIds = command.artworkIds.filter(id => !foundIds.includes(id));
-        throw new NotFoundException(`Some artworks not found or do not belong to seller: ${missingIds.join(', ')}`);
+        const foundIds = artworks.map((a) => a.id);
+        const missingIds = command.artworkIds.filter(
+          (id) => !foundIds.includes(id),
+        );
+        throw RpcExceptionHelper.notFound(
+          `Some artworks not found or do not belong to seller: ${missingIds.join(', ')}`,
+        );
       }
 
       // Collect all images from all artworks and delete from GCS
       const allPublicIds: string[] = [];
-      artworks.forEach(artwork => {
+      artworks.forEach((artwork) => {
         if (artwork.images && artwork.images.length > 0) {
-          const publicIds = artwork.images.map(img => img.publicId);
+          const publicIds = artwork.images.map((img) => img.publicId);
           allPublicIds.push(...publicIds);
         }
       });
 
       if (allPublicIds.length > 0) {
-        this.logger.log(`[${reqId}] Deleting ${allPublicIds.length} images from GCS`);
+        this.logger.log(
+          `[${reqId}] Deleting ${allPublicIds.length} images from GCS`,
+        );
         await this.gcsStorage.deleteFiles(allPublicIds);
         this.logger.log(`[${reqId}] Images deleted from GCS`);
       }
