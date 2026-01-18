@@ -1,4 +1,4 @@
-import { ITransactionService, TransactionService } from '@app/common';
+import { ITransactionService, TransactionService, DynamicDatabaseModule } from '@app/common';
 import { ApolloDriver, ApolloDriverConfig } from '@nestjs/apollo';
 import { Module } from '@nestjs/common';
 import { ConfigModule, ConfigService } from '@nestjs/config';
@@ -140,27 +140,7 @@ export const Controllers = [
       envFilePath: './apps/payments-service/.env.local',
     }),
 
-    TypeOrmModule.forRootAsync({
-      imports: [ConfigModule],
-      inject: [ConfigService],
-      useFactory: (configService: ConfigService) => ({
-        type: 'postgres',
-        host: configService.get<string>('DB_HOST'),
-        port: +(configService.get<number>('DB_PORT') as number),
-        username: configService.get<string>('DB_USER'),
-        password: configService.get<string>('DB_PASS'),
-        database: configService.get<string>('DB_NAME'),
-        entities: [
-          Invoice,
-          InvoiceItem,
-          PaymentMethod,
-          PaymentTransaction,
-          Payout,
-          OutboxEntity,
-        ],
-        synchronize: true,
-      }),
-    }),
+    DynamicDatabaseModule.forRoot('payments'),
     TypeOrmModule.forFeature([
       Invoice,
       InvoiceItem,

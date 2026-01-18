@@ -64,3 +64,6 @@ export * from './interfaces/artwork-measurements.interface';
 export * from './interfaces/repository.interface';
 export * from './services/transaction/itransaction.service';
 export * from './services/transaction/transaction.service';
+export * from './database/dynamic-database.module';
+export * from './database/database.helper';
+export { ensureSchemaExists, getSharedDbConnectionParams } from './database/database.helper';

@@ -1,4 +1,4 @@
-import { ITransactionService, TransactionService } from '@app/common';
+import { ITransactionService, TransactionService, DynamicDatabaseModule } from '@app/common';
 import { Module, OnApplicationBootstrap } from '@nestjs/common';
 import { ConfigModule, ConfigService } from '@nestjs/config';
 import { CqrsModule } from '@nestjs/cqrs';
@@ -148,20 +148,7 @@ export const Controllers = [
       envFilePath: './apps/artwork-service/.env.local',
     }),
 
-    TypeOrmModule.forRootAsync({
-      imports: [ConfigModule],
-      inject: [ConfigService],
-      useFactory: (configService: ConfigService) => ({
-        type: 'postgres',
-        host: configService.get<string>('DB_HOST'),
-        port: +(configService.get<number>('DB_PORT') as number),
-        username: configService.get<string>('DB_USER'),
-        password: configService.get<string>('DB_PASS'),
-        database: configService.get<string>('DB_NAME'),
-        entities: [Artwork, ArtworkFolder, Tag, OutboxEntity],
-        synchronize: true,
-      }),
-    }),
+    DynamicDatabaseModule.forRoot('artwork'),
     TypeOrmModule.forFeature([Artwork, ArtworkFolder, Tag, OutboxEntity]),
 
     OutboxModule,

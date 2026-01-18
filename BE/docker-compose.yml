@@ -3,9 +3,32 @@ services:
   # ---------------------------
   # PostgreSQL Databases
   # ---------------------------
+  db-shared:
+    image: postgres:17
+    container_name: db-shared
+    profiles: ["shared"]
+    environment:
+      POSTGRES_USER: postgres
+      POSTGRES_PASSWORD: "1"
+      POSTGRES_DB: artium_global
+      TZ: Asia/Ho_Chi_Minh
+    ports:
+      - "5454:5432"
+    volumes:
+      - postgres_shared_data:/var/lib/postgresql/data
+    healthcheck:
+      test: ["CMD-SHELL", "pg_isready -U postgres -d artium_global"]
+      interval: 10s
+      timeout: 5s
+      retries: 5
+    restart: unless-stopped
+    networks:
+      - infra_network
+
   db-identity:
     image: postgres:17
     container_name: db-identity
+    profiles: ["isolated"]
     environment:
       POSTGRES_USER: identity_user
       POSTGRES_PASSWORD: "1"
@@ -35,6 +58,7 @@ services:
   db-notifications:
     image: postgres:17
     container_name: db-notifications
+    profiles: ["isolated"]
     environment:
       POSTGRES_USER: notifications_user
       POSTGRES_PASSWORD: "1"
@@ -64,6 +88,7 @@ services:
   db-artwork:
     image: postgres:17
     container_name: db-artwork
+    profiles: ["isolated"]
     environment:
       POSTGRES_USER: artwork_user
       POSTGRES_PASSWORD: "1"
@@ -93,6 +118,7 @@ services:
   db-messaging:
     image: postgres:17
     container_name: db-messaging
+    profiles: ["isolated"]
     environment:
       POSTGRES_USER: messaging_user
       POSTGRES_PASSWORD: "1"
@@ -122,6 +148,7 @@ services:
   db-payments:
     image: postgres:17
     container_name: db-payments
+    profiles: ["isolated"]
     environment:
       POSTGRES_USER: payments_user
       POSTGRES_PASSWORD: "1"
@@ -274,6 +301,13 @@ services:
       PORT: 3001
       MICROSERVICE_PORT: 3101
       MICROSERVICE_HOST: 0.0.0.0
+      DB_STRATEGY: ${DB_STRATEGY:-ISOLATED}
+      DB_SYNCHRONIZE: "true"
+      SHARED_DB_HOST: db-shared
+      SHARED_DB_PORT: 5432
+      SHARED_DB_USERNAME: postgres
+      SHARED_DB_PASSWORD: "1"
+      SHARED_DB_NAME: artium_global
       DB_HOST: db-identity
       DB_PORT: 5432
       DB_USER: identity_user
@@ -291,7 +325,6 @@ services:
       - .:/app
       - identity_node_modules:/app/node_modules
     depends_on:
-      - db-identity
       - rabbitmq
       - redis
     deploy:
@@ -319,6 +352,13 @@ services:
       PORT: 3002
       MICROSERVICE_PORT: 3106
       MICROSERVICE_HOST: 0.0.0.0
+      DB_STRATEGY: ${DB_STRATEGY:-ISOLATED}
+      DB_SYNCHRONIZE: "true"
+      SHARED_DB_HOST: db-shared
+      SHARED_DB_PORT: 5432
+      SHARED_DB_USERNAME: postgres
+      SHARED_DB_PASSWORD: "1"
+      SHARED_DB_NAME: artium_global
       DB_HOST: db-notifications
       DB_PORT: 5432
       DB_USER: notifications_user
@@ -339,8 +379,6 @@ services:
       - .:/app
       - notifications_node_modules:/app/node_modules
     depends_on:
-      db-notifications:
-        condition: service_healthy
       rabbitmq:
         condition: service_healthy
       redis:
@@ -373,6 +411,13 @@ services:
       PORT: 3003
       MICROSERVICE_PORT: 3102
       MICROSERVICE_HOST: 0.0.0.0
+      DB_STRATEGY: ${DB_STRATEGY:-ISOLATED}
+      DB_SYNCHRONIZE: "true"
+      SHARED_DB_HOST: db-shared
+      SHARED_DB_PORT: 5432
+      SHARED_DB_USERNAME: postgres
+      SHARED_DB_PASSWORD: "1"
+      SHARED_DB_NAME: artium_global
       DB_HOST: db-artwork
       DB_PORT: 5432
       DB_USER: artwork_user
@@ -395,8 +440,6 @@ services:
       - artwork_node_modules:/app/node_modules
       - ./config/gcs-service-account.json:/app/config/gcs-service-account.json:ro
     depends_on:
-      db-artwork:
-        condition: service_healthy
       rabbitmq:
         condition: service_healthy
       redis:
@@ -427,6 +470,13 @@ services:
       PORT: 3004
       MICROSERVICE_PORT: 3105
       MICROSERVICE_HOST: 0.0.0.0
+      DB_STRATEGY: ${DB_STRATEGY:-ISOLATED}
+      DB_SYNCHRONIZE: "true"
+      SHARED_DB_HOST: db-shared
+      SHARED_DB_PORT: 5432
+      SHARED_DB_USERNAME: postgres
+      SHARED_DB_PASSWORD: "1"
+      SHARED_DB_NAME: artium_global
       DB_HOST: db-messaging
       DB_PORT: 5432
       DB_USER: messaging_user
@@ -440,8 +490,6 @@ services:
       - .:/app
       - messaging_node_modules:/app/node_modules
     depends_on:
-      db-messaging:
-        condition: service_healthy
       rabbitmq:
         condition: service_healthy
       redis:
@@ -467,11 +515,17 @@ services:
     command: yarn dev:payments
     ports:
       - "3005:3005"
-      # TCP microservice port (internal only for API Gateway)
     environment:
       PORT: 3005
       MICROSERVICE_PORT: 3103
       MICROSERVICE_HOST: 0.0.0.0
+      DB_STRATEGY: ${DB_STRATEGY:-ISOLATED}
+      DB_SYNCHRONIZE: "true"
+      SHARED_DB_HOST: db-shared
+      SHARED_DB_PORT: 5432
+      SHARED_DB_USERNAME: postgres
+      SHARED_DB_PASSWORD: "1"
+      SHARED_DB_NAME: artium_global
       DB_HOST: db-payments
       DB_PORT: 5432
       DB_USER: payments_user
@@ -487,8 +541,6 @@ services:
       - .:/app
       - payments_node_modules:/app/node_modules
     depends_on:
-      db-payments:
-        condition: service_healthy
       rabbitmq:
         condition: service_healthy
       redis:
@@ -506,6 +558,7 @@ services:
       - services_network
 
 volumes:
+  postgres_shared_data:
   postgres_identity_data:
   postgres_notifications_data:
   postgres_artwork_data:

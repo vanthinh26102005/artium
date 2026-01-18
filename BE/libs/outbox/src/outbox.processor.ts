@@ -19,14 +19,24 @@ export class OutboxProcessor {
   async handleCron() {
     const now = new Date();
 
-    const messages = await this.outboxRepository
-      .createQueryBuilder('outbox')
-      .where('outbox.status = :status', { status: OutboxStatus.PENDING })
-      .andWhere('outbox.attempts < outbox.maxAttempts')
-      .andWhere('outbox.availableAt <= :now', { now })
-      .orderBy('outbox.createdAt', 'ASC')
-      .limit(50)
-      .getMany();
+    let messages: OutboxEntity[];
+    try {
+      messages = await this.outboxRepository
+        .createQueryBuilder('outbox')
+        .where('outbox.status = :status', { status: OutboxStatus.PENDING })
+        .andWhere('outbox.attempts < outbox.maxAttempts')
+        .andWhere('outbox.availableAt <= :now', { now })
+        .orderBy('outbox.createdAt', 'ASC')
+        .limit(50)
+        .getMany();
+    } catch (error: any) {
+      // Handle case where table doesn't exist yet (42P01 = undefined_table)
+      if (error?.code === '42P01') {
+        this.logger.warn('Outbox table not found. Waiting for database synchronization...');
+        return;
+      }
+      throw error;
+    }
 
     if (!messages.length) return;
 

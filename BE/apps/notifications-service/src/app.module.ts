@@ -1,4 +1,4 @@
-import { ITransactionService, TransactionService } from '@app/common';
+import { ITransactionService, TransactionService, DynamicDatabaseModule } from '@app/common';
 import { MailerModule } from '@nestjs-modules/mailer';
 import { HandlebarsAdapter } from '@nestjs-modules/mailer/dist/adapters/handlebars.adapter';
 import { Module, OnApplicationBootstrap } from '@nestjs/common';
@@ -55,20 +55,7 @@ export const Services = [
       envFilePath: './apps/notifications-service/.env.local',
     }),
 
-    TypeOrmModule.forRootAsync({
-      imports: [ConfigModule],
-      inject: [ConfigService],
-      useFactory: (configService: ConfigService) => ({
-        type: 'postgres',
-        host: configService.get<string>('DB_HOST'),
-        port: +(configService.get<number>('DB_PORT') as number),
-        username: configService.get<string>('DB_USER'),
-        password: configService.get<string>('DB_PASS'),
-        database: configService.get<string>('DB_NAME'),
-        entities: [NotificationHistory, OutboxEntity],
-        synchronize: true,
-      }),
-    }),
+    DynamicDatabaseModule.forRoot('notifications'),
     TypeOrmModule.forFeature([NotificationHistory, OutboxEntity]),
 
     MailerModule.forRootAsync({

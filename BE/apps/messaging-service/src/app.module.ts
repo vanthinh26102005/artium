@@ -4,6 +4,7 @@ import { ConfigModule, ConfigService } from '@nestjs/config';
 import { CqrsModule } from '@nestjs/cqrs';
 import { TypeOrmModule } from '@nestjs/typeorm';
 import { MulterModule } from '@nestjs/platform-express';
+import { DynamicDatabaseModule } from '@app/common';
 import { CreateConversationCommandHandler } from './application/commands/handlers/CreateConversation.command.handler';
 import { PostMessageCommandHandler } from './application/commands/handlers/PostMessage.command.handler';
 import { UpdateMessageCommandHandler } from './application/commands/handlers/UpdateMessage.command.handler';
@@ -44,26 +45,7 @@ export const QueryHandlers = [
       isGlobal: true,
       envFilePath: './apps/messaging-service/.env.local',
     }),
-    TypeOrmModule.forRootAsync({
-      imports: [ConfigModule],
-      inject: [ConfigService],
-      useFactory: (configService: ConfigService) => ({
-        type: 'postgres',
-        host: configService.get<string>('DB_HOST'),
-        port: +(configService.get<number>('DB_PORT') as number),
-        username: configService.get<string>('DB_USER'),
-        password: configService.get<string>('DB_PASS'),
-        database: configService.get<string>('DB_NAME'),
-        entities: [
-          Conversation,
-          Message,
-          ConversationParticipant,
-          ReadReceipt,
-          OutboxEntity,
-        ],
-        synchronize: true,
-      }),
-    }),
+    DynamicDatabaseModule.forRoot('messaging'),
     TypeOrmModule.forFeature([
       Conversation,
       Message,

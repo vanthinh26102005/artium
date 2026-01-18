@@ -13,8 +13,6 @@ export class IdentitySeeder {
     const sellerProfileRepo = dataSource.getRepository(SellerProfile);
     const sellerWebsiteRepo = dataSource.getRepository(SellerWebsite);
 
-    // Clear existing data (in reverse order of dependencies)
-    // Using query builder to delete all records (avoids TRUNCATE constraint issues)
     await dataSource
       .createQueryBuilder()
       .delete()
