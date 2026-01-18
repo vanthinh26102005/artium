@@ -39,15 +39,49 @@ export type ProfileMoodboard = {
   id: string;
   title: string;
   author: string;
+  authorAvatarUrl?: string;
   featuredArtist?: string;
   coverUrl: string;
   secondaryCoverUrl?: string;
+  artworkCoverUrls?: string[];
   isPrivate?: boolean;
+};
+
+export type ProfileSalesPoint = {
+  label: string;
+  value: number;
+};
+
+export type ProfileSalesStats = {
+  averagePrice: number;
+  medianPrice: number;
+  currency: string;
+  recentSales: ProfileSalesPoint[];
+};
+
+export type ProfileAbout = {
+  biography: string;
+  websiteUrl: string;
+  instagram: string;
+  twitter: string;
+  profileCategories: string[];
+  roles: string[];
+  artisticVibes: string[];
+  artisticValues: string[];
+  artisticMediums: string[];
+  connectionAffiliations: string;
+  connectionSeenAt: string;
+  connectionCurrently: string;
+  inspireVibes: string[];
+  inspireValues: string[];
+  inspireMediums: string[];
 };
 
 export type ProfileOverviewData = {
   user: ProfileUser;
   stats: ProfileStats;
+  salesStats: ProfileSalesStats;
+  about: ProfileAbout;
   artworks: ProfileArtwork[];
   moments: ProfileMoment[];
   moodboards: ProfileMoodboard[];

@@ -16,6 +16,7 @@ type MoodboardsSectionProps = {
   showSeeAll?: boolean;
   seeAllHref?: string;
   size?: "compact" | "large";
+  detailBaseHref?: string;
 };
 
 export const MoodboardsSection = ({
@@ -26,99 +27,185 @@ export const MoodboardsSection = ({
   showSeeAll = true,
   seeAllHref,
   size = "compact",
+  detailBaseHref,
 }: MoodboardsSectionProps) => {
+  const isLarge = size === "large";
+  const hasHeaderContent = Boolean(title || subtitle || showSeeAll);
+
   return (
     <section
       className={cn(
-        "p-4 sm:p-6",
+        "p-4 sm:p-6 font-['Inter']",
         className,
       )}
     >
-      <div className="flex items-center justify-between gap-3 mb-4">
-        <div>
-          <h3 className="text-[20px] font-semibold leading-[1.2] text-kokushoku-black lg:text-[28px]">{title}</h3>
-          <p className="text-sm text-slate-500">{subtitle}</p>
+      {hasHeaderContent ? (
+        <div className="flex items-center justify-between gap-3 mb-4">
+          <div>
+            <h3 className="text-[20px] font-semibold leading-[1.2] text-kokushoku-black lg:text-[28px]">
+              {title}
+            </h3>
+            <p className="text-sm text-slate-500">{subtitle}</p>
+          </div>
+          {showSeeAll ? <SeeAllAction href={seeAllHref} /> : null}
         </div>
-        {showSeeAll ? (
-          seeAllHref ? (
-            <Link href={seeAllHref} className="text-sm font-semibold text-blue-600 hover:text-blue-700">
-              SEE ALL &gt;
-            </Link>
-          ) : (
-            <button className="text-sm font-semibold text-blue-600 hover:text-blue-700">
-              SEE ALL &gt;
-            </button>
-          )
-        ) : null}
-      </div>
+      ) : null}
 
-      <div className="flex gap-4 overflow-x-auto pb-2">
+      <div
+        className={cn(
+          isLarge
+            ? "grid gap-5 justify-start [grid-template-columns:repeat(auto-fit,minmax(200px,220px))]"
+            : "flex gap-4 overflow-x-auto pb-2",
+        )}
+      >
         {moodboards.map((board) => (
-          <MoodboardCard key={board.id} board={board} size={size} />
+          <MoodboardCard
+            key={board.id}
+            board={board}
+            size={size}
+            href={detailBaseHref ? `${detailBaseHref}/${board.id}` : undefined}
+          />
         ))}
       </div>
     </section>
   );
 };
 
+type SeeAllActionProps = {
+  href?: string;
+};
+
+const SeeAllAction = ({ href }: SeeAllActionProps) => {
+  const className = "text-sm font-semibold text-blue-600 hover:text-blue-700";
+
+  if (href) {
+    return (
+      <Link href={href} className={className}>
+        SEE ALL &gt;
+      </Link>
+    );
+  }
+
+  return (
+    <button type="button" className={className}>
+      SEE ALL &gt;
+    </button>
+  );
+};
+
 type MoodboardCardProps = {
   board: ProfileMoodboard;
   size: "compact" | "large";
+  href?: string;
 };
 
-const MoodboardCard = ({ board, size }: MoodboardCardProps) => {
+const MoodboardCard = ({ board, size, href }: MoodboardCardProps) => {
   const isLarge = size === "large";
-
-  return (
-    <div className={cn(
-      "bg-white border border-slate-200 rounded-2xl shadow-sm hover:shadow-md transition-shadow overflow-hidden flex-shrink-0",
-      isLarge ? "w-[280px]" : "w-[240px]"
-    )}>
-      <div className={cn("relative bg-slate-50 overflow-hidden", isLarge ? "h-48" : "h-40")}>
-        <div className="absolute right-20 top-4 h-28 w-20 -rotate-12 rounded-xl bg-white shadow-lg overflow-hidden">
+  const coverUrls = board.artworkCoverUrls ?? [];
+  const secondaryCover = coverUrls[1] || board.secondaryCoverUrl || board.coverUrl;
+  const primaryCover = coverUrls[0] || board.coverUrl;
+  const extraCoverCount = Math.max(0, coverUrls.length - 1);
+  const featuredSuffix = extraCoverCount > 0 ? ` +${extraCoverCount} other` : "";
+  const authorAvatarUrl = board.authorAvatarUrl || "https://placehold.co/64x64.png?text=HP";
+  const sizeStyles = isLarge
+    ? {
+      secondaryCoverClass: "left-20 bottom-20 h-32 w-26",
+      primaryCoverClass: "left-28 bottom-12 h-48 w-35",
+      coverHeightClass: "h-44 sm:h-48",
+      cardWidthClass: "w-[220px]",
+      contentPaddingClass: "px-4 pb-5 pt-4",
+      titleClassName: "text-[15px]",
+    }
+    : {
+      secondaryCoverClass: "left-20 bottom-12 h-30 w-24",
+      primaryCoverClass: "left-28 bottom-6 h-45 w-32",
+      coverHeightClass: "h-40",
+      cardWidthClass: "w-[200px] flex-shrink-0",
+      contentPaddingClass: "px-3 pb-4 pt-3",
+      titleClassName: "",
+    };
+  const cardBody = (
+    <div
+      className={cn(
+        "bg-white border border-slate-200 rounded-3xl shadow-sm hover:shadow-md transition-shadow overflow-hidden",
+        "w-full",
+      )}
+    >
+      <div
+        className={cn(
+          "relative bg-white overflow-hidden",
+          sizeStyles.coverHeightClass,
+        )}
+      >
+        <div
+          className={cn(
+            "absolute rotate-10 rounded-xl bg-white shadow-lg overflow-hidden",
+            sizeStyles.secondaryCoverClass,
+          )}
+        >
           <Image
-            src={board.secondaryCoverUrl || board.coverUrl}
+            src={secondaryCover}
             alt={`${board.title} secondary`}
-            fill
-            sizes="100px"
-            className="object-cover"
-          />
-        </div>
-        <div className="absolute right-8 top-2 h-32 w-24 rotate-12 rounded-xl bg-white shadow-xl overflow-hidden">
-          <Image
-            src={board.coverUrl}
-            alt={board.title}
             fill
             sizes="120px"
             className="object-cover"
           />
         </div>
+        <div
+          className={cn(
+            "absolute rotate-13 rounded-xl bg-white shadow-xl overflow-hidden",
+            sizeStyles.primaryCoverClass,
+          )}
+        >
+          <Image
+            src={primaryCover}
+            alt={board.title}
+            fill
+            sizes="140px"
+            className="object-cover"
+          />
+        </div>
         {board.isPrivate ? (
-          <span className="absolute top-3 left-3 rounded-full bg-slate-900/80 px-3 py-1 text-xs font-semibold text-white z-10">
-            PRIVATE
+          <span className="absolute top-4 left-4 rounded-full bg-slate-900 px-3 py-1 text-[11px] font-semibold uppercase text-white">
+            Private
           </span>
         ) : null}
       </div>
-      <div className={cn("space-y-1.5", isLarge ? "p-4" : "p-3")}>
+      <div className={cn("space-y-1.5", sizeStyles.contentPaddingClass)}>
         <div className="flex items-center gap-2">
           <div className="relative h-7 w-7 overflow-hidden rounded-full bg-slate-200 flex-shrink-0">
             <Image
-              src="https://placehold.co/64x64.png?text=HP"
+              src={authorAvatarUrl}
               alt={board.author}
               fill
               sizes="28px"
               className="object-cover"
             />
           </div>
-          <div className="min-w-0 flex-1">
-            <p className={cn("text-sm font-semibold text-slate-900 truncate", isLarge && "text-base")}>{board.title}</p>
+          <div className="min-w-0">
+            <p className={cn("text-sm font-semibold text-slate-900 truncate", sizeStyles.titleClassName)}>
+              {board.title}
+            </p>
             <p className="text-xs text-slate-500 truncate">by {board.author}</p>
           </div>
         </div>
         {board.featuredArtist ? (
-          <p className="text-xs text-slate-500 truncate">Featuring {board.featuredArtist}</p>
+          <p className="text-xs text-slate-500 truncate">
+            Featuring {board.featuredArtist}
+            {featuredSuffix}
+          </p>
         ) : null}
       </div>
     </div>
+  );
+
+  if (!href) {
+    return <div className={sizeStyles.cardWidthClass}>{cardBody}</div>;
+  }
+
+  return (
+    <Link href={href} className={cn("inline-flex", sizeStyles.cardWidthClass)}>
+      {cardBody}
+    </Link>
   );
 };

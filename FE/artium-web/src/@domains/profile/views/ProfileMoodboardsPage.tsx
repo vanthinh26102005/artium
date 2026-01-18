@@ -57,6 +57,7 @@ export const ProfileMoodboardsPageView = ({ username: _username }: ProfileMoodbo
             title=""
             subtitle=""
             size="large"
+            detailBaseHref={`${baseHref}/moodboards`}
           />
         </div>
       </div>

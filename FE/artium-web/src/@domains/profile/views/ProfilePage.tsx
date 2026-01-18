@@ -8,7 +8,9 @@ import { Metadata } from "@/components/SEO/Metadata";
 import { ArtworksSection } from "@domains/profile/components/ArtworksSection";
 import { MomentsSection } from "@domains/profile/components/MomentsSection";
 import { MoodboardsSection } from "@domains/profile/components/MoodboardsSection";
+import { ProfileAboutSection } from "@domains/profile/components/ProfileAboutSection";
 import { ProfileHero } from "@domains/profile/components/ProfileHero";
+import { ProfileSalesStatsSection } from "@domains/profile/components/ProfileSalesStatsSection";
 import { ProfileTabs } from "@domains/profile/components/ProfileTabs";
 import { profileOverviewData } from "@domains/profile/constants/mockProfileData";
 import { PROFILE_TABS } from "@domains/profile/constants/profileTabs";
@@ -37,7 +39,12 @@ export const ProfilePageView = ({ username: _username }: ProfilePageViewProps) =
       case "moments":
         return <MomentsSection moments={profileData.moments} showSeeAll={false} />;
       case "moodboards":
-        return <MoodboardsSection moodboards={profileData.moodboards} />;
+        return (
+          <MoodboardsSection
+            moodboards={profileData.moodboards}
+            detailBaseHref={`${baseHref}/moodboards`}
+          />
+        );
       case "overview":
       default:
         return (
@@ -55,6 +62,15 @@ export const ProfilePageView = ({ username: _username }: ProfilePageViewProps) =
             <MoodboardsSection
               moodboards={profileData.moodboards}
               seeAllHref={`${baseHref}/moodboards`}
+              detailBaseHref={`${baseHref}/moodboards`}
+            />
+            <ProfileAboutSection
+              about={profileData.about}
+              editHref={`/profile/${resolvedUsername}/edit`}
+            />
+            <ProfileSalesStatsSection
+              displayName={profileData.user.displayName}
+              stats={profileData.salesStats}
             />
           </div>
         );

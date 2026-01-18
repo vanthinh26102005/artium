@@ -29,7 +29,7 @@ import { WhatInspiresMeSection } from "@domains/profile/components/edit-profile/
 import { profileOverviewData } from "@domains/profile/constants/mockProfileData";
 import { useProfileDraftData } from "@domains/profile/hooks/useProfileDraftData";
 import { FormValues } from "@domains/profile/types/editProfile";
-import { ProfileUser } from "@domains/profile/types";
+import { ProfileAbout, ProfileUser } from "@domains/profile/types";
 import { saveProfileDraft } from "@domains/profile/utils/profileDraftStorage";
 
 type ProfileEditPageViewProps = {
@@ -47,7 +47,11 @@ const splitName = (displayName: string) => {
   };
 };
 
-const buildInitialValues = (user: ProfileUser, resolvedUsername: string): FormValues => {
+const buildInitialValues = (
+  user: ProfileUser,
+  about: ProfileAbout,
+  resolvedUsername: string,
+): FormValues => {
   const { firstName, lastName } = splitName(user.displayName);
   return {
     avatarUrl: user.avatarUrl || "",
@@ -62,21 +66,21 @@ const buildInitialValues = (user: ProfileUser, resolvedUsername: string): FormVa
     country: "VN",
     postalCode: "",
     headline: user.headline || "",
-    biography: user.bio || "",
-    websiteUrl: "",
-    instagram: "",
-    twitter: "",
-    profileCategories: [],
-    roles: [],
-    artisticVibes: [],
-    artisticValues: [],
-    artisticMediums: [],
-    connectionAffiliations: "",
-    connectionSeenAt: "",
-    connectionCurrently: "",
-    inspireVibes: [],
-    inspireValues: [],
-    inspireMediums: [],
+    biography: about.biography || user.bio || "",
+    websiteUrl: about.websiteUrl || "",
+    instagram: about.instagram || "",
+    twitter: about.twitter || "",
+    profileCategories: about.profileCategories || [],
+    roles: about.roles || [],
+    artisticVibes: about.artisticVibes || [],
+    artisticValues: about.artisticValues || [],
+    artisticMediums: about.artisticMediums || [],
+    connectionAffiliations: about.connectionAffiliations || "",
+    connectionSeenAt: about.connectionSeenAt || "",
+    connectionCurrently: about.connectionCurrently || "",
+    inspireVibes: about.inspireVibes || [],
+    inspireValues: about.inspireValues || [],
+    inspireMediums: about.inspireMediums || [],
     bankName: "",
     bankAccountHolder: "",
     bankAccountNumber: "",
@@ -92,8 +96,8 @@ export const ProfileEditPageView = ({ username: _username }: ProfileEditPageView
   const resolvedUsername = profileData.user.username || usernameFromRoute || "";
   const pageTitle = `Edit Profile | ${profileData.user.displayName}`;
   const initialValues = useMemo(
-    () => buildInitialValues(profileData.user, resolvedUsername),
-    [profileData.user, resolvedUsername],
+    () => buildInitialValues(profileData.user, profileData.about, resolvedUsername),
+    [profileData.user, profileData.about, resolvedUsername],
   );
   const formKey = useMemo(
     () =>
