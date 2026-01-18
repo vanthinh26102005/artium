@@ -59,7 +59,7 @@ export const SiteFooter = () => {
         />
       </svg>
 
-      <div className="mt-24 bg-black text-white sm:mt-28">
+      <div className="mt-24 -translate-y-px bg-black text-white sm:mt-28">
         <div className="relative w-full px-10 pb-8 pt-1 sm:px-16 sm:pt-2 lg:px-24">
           <div className="grid gap-12 md:grid-cols-12 md:gap-12 lg:gap-16">
             <div className="md:col-span-8">

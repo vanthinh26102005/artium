@@ -318,7 +318,7 @@ export const InventoryPage = () => {
     <>
       <Metadata title="Inventory | Artium" />
 
-      <div className="min-h-screen -mx-6 -my-4 sm:-mx-8 lg:-mx-12">
+      <div className="min-h-screen -mx-6 -my-1 sm:-mx-8 lg:-mx-12">
         {/* header */}
         <div className="flex items-center justify-between gap-4 px-4 pb-4 pt-4 sm:px-6 lg:px-8">
           <h1 className="text-3xl font-semibold leading-[120%] text-slate-900">
@@ -329,7 +329,7 @@ export const InventoryPage = () => {
             <Button
               variant="outline"
               size="lg"
-              className="border-primary font-bold text-primary hover:bg-primary/10"
+              className="border-primary! font-bold! border text-primary! hover:bg-primary/10!"
               onClick={handleOpenCreateFolder}
             >
               <Plus className="h-4 w-4" />
