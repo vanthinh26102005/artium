@@ -14,7 +14,6 @@ const navLinks = [
 export const SiteHeader = () => {
   const router = useRouter();
   const user = useAuthStore((state) => state.user);
-  const logout = useAuthStore((state) => state.logout);
   const [isScrolled, setIsScrolled] = useState(false);
   const [isSearchOpen, setIsSearchOpen] = useState(false);
   const desktopInputRef = useRef<HTMLInputElement>(null);
@@ -139,7 +138,7 @@ export const SiteHeader = () => {
               priority
             />
           </Link>
-          <nav className="flex flex-wrap items-center gap-6 text-[0.7rem] font-semibold uppercase tracking-[0.2em] sm:gap-8 sm:text-xs">
+          <nav className="flex flex-wrap items-center gap-6 text-[14px]! font-semibold uppercase tracking-[0.2em] sm:gap-8 sm:text-xs">
             {navLinks.map((link) => {
               const isActive = router.pathname === link.href;
               return (
@@ -211,7 +210,7 @@ export const SiteHeader = () => {
             <>
               <button
                 type="button"
-                className="inline-flex items-center gap-2 rounded-full bg-blue-600 px-5 py-2.5 text-sm font-semibold text-white shadow-sm transition hover:bg-blue-700"
+                className="inline-flex items-center gap-2 rounded-full bg-blue-600 px-5 py-2.5 text-[16px] font-semibold text-white shadow-sm transition hover:bg-blue-700"
               >
                 <DollarSign className="h-4 w-4" />
                 Quick Sell
@@ -232,7 +231,7 @@ export const SiteHeader = () => {
               </button>
               <Link
                 href={`/profile/${profileHandle}`}
-                className="hidden items-center gap-2 text-sm font-semibold text-slate-700 hover:text-slate-900 sm:inline-flex"
+                className="hidden items-center gap-2 text-base font-semibold text-slate-700 hover:text-slate-900 sm:inline-flex"
               >
                 <span>@{profileLabel}</span>
                 <Image
@@ -243,15 +242,6 @@ export const SiteHeader = () => {
                   className="h-10 w-10 rounded-full border border-slate-200 object-cover"
                 />
               </Link>
-              <button
-                type="button"
-                onClick={() => {
-                  void logout();
-                }}
-                className="hidden rounded-full border border-slate-200 bg-white px-4 py-2 text-xs font-semibold uppercase tracking-[0.2em] text-slate-700 transition hover:border-slate-300 hover:text-slate-900 sm:inline-flex"
-              >
-                Logout
-              </button>
             </>
           ) : (
             <>

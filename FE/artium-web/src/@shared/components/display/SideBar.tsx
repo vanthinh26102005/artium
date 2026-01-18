@@ -73,11 +73,11 @@ const SidebarItem = ({ label, href, icon: Icon, badge }: SidebarItemConfig) => {
   const isActive = href ? router.asPath === href : false;
   const content = (
     <>
-      <Icon className="h-5 w-5 text-slate-700" />
-      <span className="text-sm font-semibold text-slate-900">{label}</span>
+      <Icon className="h-6 w-6 text-slate-700" />
+      <span className="text-[16px] font-semibold text-slate-900">{label}</span>
       {badge ? (
         <span
-          className={`ml-auto rounded-full px-2.5 py-1 text-xs font-semibold ${badgeStyles[badge]}`}
+          className={`ml-auto rounded-full px-2.5 py-1 text-sm font-semibold ${badgeStyles[badge]}`}
         >
           {badge}
         </span>
@@ -171,7 +171,7 @@ export const SideBar = () => {
           <div className="absolute bottom-16 left-3 w-[220px] rounded-2xl border border-slate-200 bg-white p-2 shadow-xl">
             <button
               type="button"
-              className="flex w-full items-center gap-3 rounded-xl px-3 py-2.5 text-sm font-semibold text-slate-900 transition hover:bg-slate-100"
+              className="flex w-full items-center gap-3 rounded-xl px-3 py-2.5 text-base font-semibold text-slate-900 transition hover:bg-slate-100"
             >
               <User className="h-5 w-5 text-slate-700" />
               Account
@@ -182,7 +182,7 @@ export const SideBar = () => {
                 void logout();
                 setIsMoreOpen(false);
               }}
-              className="flex w-full items-center gap-3 rounded-xl px-3 py-2.5 text-sm font-semibold text-slate-900 transition hover:bg-slate-100"
+              className="flex w-full items-center gap-3 rounded-xl px-3 py-2.5 text-base font-semibold text-slate-900 transition hover:bg-slate-100"
             >
               <LogOut className="h-5 w-5 text-slate-700" />
               Logout
@@ -192,7 +192,7 @@ export const SideBar = () => {
         <button
           type="button"
           onClick={() => setIsMoreOpen((open) => !open)}
-          className="flex w-full items-center gap-3 rounded-lg px-3 py-2.5 text-sm font-semibold text-slate-700 transition hover:bg-slate-100"
+          className="flex w-full items-center gap-3 rounded-lg px-3 py-2.5 text-base font-semibold text-slate-700 transition hover:bg-slate-100"
         >
           <MoreVertical className="h-5 w-5 text-slate-500" />
           More

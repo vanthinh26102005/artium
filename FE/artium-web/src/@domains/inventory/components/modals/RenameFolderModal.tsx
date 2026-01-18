@@ -75,7 +75,7 @@ export const RenameFolderModal = ({
           {/* Header */}
           <div className="border-b border-black/10 px-6 py-4">
             <DialogHeader className="px-0">
-              <DialogTitle className="text-xl font-semibold text-slate-900 lg:text-2xl">
+              <DialogTitle className="text-2xl font-semibold text-slate-900 lg:text-3xl">
                 Rename Folder
               </DialogTitle>
             </DialogHeader>
@@ -84,7 +84,7 @@ export const RenameFolderModal = ({
           {/* Content */}
           <div className="px-6 py-6">
             <div className="space-y-2">
-              <label className="text-xs font-bold uppercase tracking-wider text-slate-500 lg:text-sm">
+              <label className="text-sm font-bold uppercase tracking-wider text-slate-500 lg:text-base">
                 Folder name <span className="text-rose-500">*</span>
               </label>
               <div className="relative">
@@ -93,9 +93,9 @@ export const RenameFolderModal = ({
                   onChange={(event) => setName(event.target.value)}
                   placeholder="Folder name"
                   maxLength={MAX_FOLDER_NAME}
-                  className="h-12 rounded-full border-black/10 bg-white pr-14 text-sm text-slate-900 placeholder:text-slate-400 focus-visible:ring-2 focus-visible:ring-blue-500"
+                  className="h-12 rounded-full border-black/10 bg-white pr-14 text-base text-slate-900 placeholder:text-slate-400 focus-visible:ring-2 focus-visible:ring-blue-500 md:text-base"
                 />
-                <span className="pointer-events-none absolute right-4 top-1/2 -translate-y-1/2 text-xs text-slate-400">
+                <span className="pointer-events-none absolute right-4 top-1/2 -translate-y-1/2 text-sm text-slate-400">
                   {name.length}/{MAX_FOLDER_NAME}
                 </span>
               </div>
@@ -109,7 +109,7 @@ export const RenameFolderModal = ({
                 variant="outline"
                 size="lg"
                 onClick={onClose}
-                className="h-12 min-w-[140px] rounded-full px-10 text-base font-medium"
+                className="h-12 min-w-[140px] rounded-full px-10 text-lg font-medium"
               >
                 Cancel
               </Button>
@@ -117,7 +117,7 @@ export const RenameFolderModal = ({
                 size="lg"
                 onClick={handleSave}
                 disabled={isSaveDisabled}
-                className="h-12 min-w-[140px] rounded-full px-10 text-base font-semibold hover:shadow-lg disabled:bg-muted disabled:text-muted-foreground"
+                className="h-12 min-w-[140px] rounded-full px-10 text-lg font-semibold hover:shadow-lg disabled:bg-muted disabled:text-muted-foreground"
               >
                 Save
               </Button>

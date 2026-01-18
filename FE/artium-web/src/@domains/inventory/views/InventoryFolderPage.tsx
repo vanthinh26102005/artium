@@ -214,7 +214,7 @@ export const InventoryFolderPage = () => {
           <div className="border-b border-black/10 bg-white px-6 py-5">
             <Button
               variant="outline"
-              size="sm"
+              size="lg"
               asChild
             >
               <Link href="/inventory">
@@ -223,11 +223,11 @@ export const InventoryFolderPage = () => {
               </Link>
             </Button>
             <div className="mt-4">
-              <p className="text-xs text-slate-500">Inventory / {folderName}</p>
-              <h1 className="mt-1 text-xl font-semibold text-slate-900">
+              <p className="text-sm text-slate-500">Inventory / {folderName}</p>
+              <h1 className="mt-1 text-2xl font-semibold text-slate-900">
                 {folderName}
               </h1>
-              <p className="mt-1 text-xs text-[#898788]">
+              <p className="mt-1 text-sm text-[#898788]">
                 {folderCount.itemCount} items
               </p>
             </div>
@@ -251,7 +251,7 @@ export const InventoryFolderPage = () => {
           {/* content */}
           <div className="px-6 pb-6">
             {isLoading ? (
-              <div className="rounded-2xl border border-black/10 bg-white py-10 text-center text-sm text-slate-500">
+              <div className="rounded-2xl border border-black/10 bg-white py-10 text-center text-base text-slate-500">
                 Loading...
               </div>
             ) : viewMode === "grid" ? (

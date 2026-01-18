@@ -45,21 +45,21 @@ export const ConfirmDeleteModal = ({
           {/* Header */}
           <div className="px-6 pt-6">
             <DialogHeader className="px-0 text-left">
-              <DialogTitle className="text-sm font-bold uppercase tracking-wider text-slate-900 lg:text-base">
+              <DialogTitle className="text-base font-bold uppercase tracking-wider text-slate-900 lg:text-lg">
                 Delete artwork?
               </DialogTitle>
             </DialogHeader>
           </div>
 
           {/* Content */}
-          <div className="px-6 pb-6 pt-2 text-sm text-slate-700">
+          <div className="px-6 pb-6 pt-2 text-base text-slate-700">
             This will delete the artwork{" "}
             <span className="font-semibold text-slate-900">{artworkTitle}</span>. This action
             cannot be undone.
           </div>
 
           {/* Footer */}
-          <div className="grid grid-cols-2 border-t border-black/10 text-center text-sm font-semibold">
+          <div className="grid grid-cols-2 border-t border-black/10 text-center text-base font-semibold">
             <button
               type="button"
               onClick={onCancel}

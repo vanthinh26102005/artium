@@ -44,7 +44,7 @@ export const Pagination = ({
 
   // -- render --
   return (
-    <div className="flex flex-col gap-3 rounded-2xl border border-black/10 px-4 py-3 text-xs text-slate-600 sm:flex-row sm:items-center sm:justify-between">
+    <div className="flex flex-col gap-3 rounded-2xl border border-black/10 px-4 py-3 text-sm text-slate-600 sm:flex-row sm:items-center sm:justify-between">
       <div className="flex items-center gap-2 text-slate-700">
         <span className="font-medium">Page</span>
         <span className="font-semibold text-slate-900">{page}</span>
@@ -54,12 +54,12 @@ export const Pagination = ({
         <span>Total: {total}</span>
       </div>
       <div className="flex flex-wrap items-center gap-2">
-        <label className="flex items-center gap-2 text-xs text-slate-500">
+        <label className="flex items-center gap-2 text-sm text-slate-500">
           <span>Page size</span>
           <select
             value={pageSize}
             onChange={handlePageSizeChange}
-            className="h-8 rounded-full border border-black/10 bg-white px-3 text-xs text-slate-700"
+            className="h-9 rounded-full border border-black/10 bg-white px-3 text-sm text-slate-700"
           >
             {PAGE_SIZE_OPTIONS.map((size) => (
               <option key={size} value={size}>
@@ -70,7 +70,7 @@ export const Pagination = ({
         </label>
         <Button
           variant="outline"
-          size="sm"
+          size="lg"
           onClick={handlePrev}
           disabled={isPrevDisabled}
           className="disabled:bg-muted disabled:text-muted-foreground"
@@ -79,7 +79,7 @@ export const Pagination = ({
         </Button>
         <Button
           variant="outline"
-          size="sm"
+          size="lg"
           onClick={handleNext}
           disabled={isNextDisabled}
           className="disabled:bg-muted disabled:text-muted-foreground"

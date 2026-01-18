@@ -42,26 +42,26 @@ export const InventoryBulkActionsBar = ({
 
   return (
     <div className="flex flex-col gap-3 border-t border-black/10 px-6 py-4 sm:flex-row sm:items-center sm:justify-between">
-      <p className="text-sm font-medium text-slate-900">
+      <p className="text-base font-medium text-slate-900">
         {selectedCount} selected
       </p>
       <div className="flex flex-wrap items-center gap-2">
         <Button
           variant="outline"
-          size="sm"
+          size="lg"
           onClick={handleClearSelection}
         >
           Unselect
         </Button>
         <Button
           variant="outline"
-          size="sm"
+          size="lg"
           onClick={handleSelectAllOnPage}
           disabled={isSelectAllDisabled}
         >
           Select all on page
         </Button>
-        <Button size="sm" onClick={handleOpenExport}>
+        <Button size="lg" onClick={handleOpenExport}>
           Export as
         </Button>
       </div>

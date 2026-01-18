@@ -62,21 +62,21 @@ export const InventoryFolderGrid = ({
               >
                 <DropdownMenuItem
                   onSelect={() => onRename(folder)}
-                  className="gap-2 px-3 py-2 text-sm font-semibold text-slate-900"
+                  className="gap-2 px-3 py-2 text-base font-semibold text-slate-900"
                 >
                   <Pencil className="h-4 w-4 text-slate-600" />
                   Rename
                 </DropdownMenuItem>
                 <DropdownMenuItem
                   onSelect={() => onDelete(folder)}
-                  className="gap-2 px-3 py-2 text-sm font-semibold text-rose-600"
+                  className="gap-2 px-3 py-2 text-base font-semibold text-rose-600"
                 >
                   <Trash2 className="h-4 w-4 text-rose-500" />
                   Delete folder
                 </DropdownMenuItem>
                 <DropdownMenuItem
                   onSelect={() => onHide(folder)}
-                  className="gap-2 px-3 py-2 text-sm font-semibold text-slate-900"
+                  className="gap-2 px-3 py-2 text-base font-semibold text-slate-900"
                 >
                   <EyeOff className="h-4 w-4 text-slate-600" />
                   Hide folder on profile
@@ -94,10 +94,10 @@ export const InventoryFolderGrid = ({
               <Folder className="h-8 w-8 text-slate-400" />
             </div>
             <div className="flex min-h-[100px] flex-1 flex-col gap-1 px-3 pb-3 pt-3">
-              <p className="text-sm font-medium text-slate-900">
+              <p className="text-base font-medium text-slate-900">
                 {folder.name}
               </p>
-              <p className="text-xs text-[#898788]">
+              <p className="text-sm text-[#898788]">
                 {folder.itemCount} items
               </p>
             </div>

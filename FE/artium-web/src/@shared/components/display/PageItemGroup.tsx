@@ -34,12 +34,12 @@ export const PageItemGroup = ({ label, icon: Icon, items, badge }: PageItemGroup
       <button
         type="button"
         onClick={() => setIsOpen((open) => !open)}
-        className="flex w-full items-center gap-3 rounded-lg px-3 py-2.5 text-sm font-semibold text-slate-900 transition hover:bg-slate-100"
+        className="flex w-full items-center gap-3 rounded-lg px-3 py-2.5 text-base font-semibold text-slate-900 transition hover:bg-slate-100"
       >
         <Icon className="h-5 w-5 text-slate-700" />
         <span>{label}</span>
         {badge ? (
-          <span className={`ml-auto rounded-full px-2.5 py-1 text-xs font-semibold ${badgeStyles[badge]}`}>
+          <span className={`ml-auto rounded-full px-2.5 py-1 text-sm font-semibold ${badgeStyles[badge]}`}>
             {badge}
           </span>
         ) : null}
@@ -54,14 +54,14 @@ export const PageItemGroup = ({ label, icon: Icon, items, badge }: PageItemGroup
               <Link
                 key={item.label}
                 href={item.href}
-                className="block rounded-md px-3 py-1.5 text-xs font-medium text-slate-600 transition hover:bg-slate-100 hover:text-slate-900"
+                className="block rounded-md px-3 py-1.5 text-sm font-medium text-slate-600 transition hover:bg-slate-100 hover:text-slate-900"
               >
                 {item.label}
               </Link>
             ) : (
               <span
                 key={item.label}
-                className="block rounded-md px-3 py-1.5 text-xs font-medium text-slate-600"
+                className="block rounded-md px-3 py-1.5 text-sm font-medium text-slate-600"
               >
                 {item.label}
               </span>
