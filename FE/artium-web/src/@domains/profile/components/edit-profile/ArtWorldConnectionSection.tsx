@@ -35,7 +35,7 @@ export const ArtWorldConnectionSection = ({
             id="connectionAffiliations"
             {...register("connectionAffiliations")}
             maxLength={50}
-            placeholder="e.g. Cohart"
+            placeholder="e.g. Artium"
             className={getInputClasses()}
           />
           <div className="mt-1 flex min-h-[16px] items-center justify-end text-xs text-slate-400">
@@ -54,7 +54,7 @@ export const ArtWorldConnectionSection = ({
             id="connectionSeenAt"
             {...register("connectionSeenAt")}
             maxLength={50}
-            placeholder="e.g. Cohart NFT Art Show"
+            placeholder="e.g. Artium NFT Art Show"
             className={getInputClasses()}
           />
           <div className="mt-1 flex min-h-[16px] items-center justify-end text-xs text-slate-400">
@@ -73,7 +73,7 @@ export const ArtWorldConnectionSection = ({
             id="connectionCurrently"
             {...register("connectionCurrently")}
             maxLength={100}
-            placeholder="e.g. Exploring my Cohart community"
+            placeholder="e.g. Exploring my Artium community"
             className={getInputClasses()}
           />
           <div className="mt-1 flex min-h-[16px] items-center justify-end text-xs text-slate-400">

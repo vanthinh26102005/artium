@@ -51,7 +51,7 @@ export const profileOverviewData: ProfileOverviewData = {
   about: {
     biography:
       "Tara Kasenda, born in 1990, is an Indonesian visual artist who explores various mediums, including oil, installation, print, sculpture, and new media, all while embracing the concept of color within the realm of traditional painting conventions.",
-    websiteUrl: "https://cohart.com",
+    websiteUrl: "https://artium.com",
     instagram: "instagram.com/tara.kasenda",
     twitter: "x.com/tara.kasenda",
     profileCategories: ["Artist", "Collector"],
