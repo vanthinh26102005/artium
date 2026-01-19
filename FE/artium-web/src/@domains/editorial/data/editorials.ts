@@ -19,7 +19,7 @@ const BASE_EDITORIAL_ITEMS: EditorialItem[] = [
     excerpt:
       "A mapped loop through Tenderloin studios, nonprofit spaces, and the blue-chip dens tucked around Union Square.",
     imageUrl:
-      "https://images.unsplash.com/photo-1517248135467-4c7edcad34c4?auto=format&fit=crop&w=2000&q=80",
+      "https://images.unsplash.com/photo-1547891654-e66ed7ebb968?auto=format&fit=crop&w=2000&q=80",
     author: "Artium Editorial Desk",
     readTime: "6 min read",
     publishedAt: "2024-12-08",
@@ -33,7 +33,7 @@ const BASE_EDITORIAL_ITEMS: EditorialItem[] = [
     excerpt:
       "From ceramics with provenance to large-format photography, here are the buying signals we picked up on the ground.",
     imageUrl:
-      "https://images.unsplash.com/photo-1460661419201-fd4cecdf8a8b?auto=format&fit=crop&w=2000&q=80",
+      "https://images.unsplash.com/photo-1579783902614-a3fb3927b6a5?auto=format&fit=crop&w=2000&q=80",
     author: "Maya Richter",
     readTime: "7 min read",
     publishedAt: "2025-01-12",
@@ -46,7 +46,7 @@ const BASE_EDITORIAL_ITEMS: EditorialItem[] = [
     excerpt:
       "A day with musician-turned-painter Lia Tran as she scores canvases with modular synths and analog tape loops.",
     imageUrl:
-      "https://images.unsplash.com/photo-1505685296765-3a2736de412f?auto=format&fit=crop&w=2000&q=80",
+      "https://images.unsplash.com/photo-1547826039-bfc35e0f1ea8?auto=format&fit=crop&w=2000&q=80",
     author: "Tayo Bello",
     readTime: "5 min read",
     publishedAt: "2024-11-22",
@@ -59,7 +59,7 @@ const BASE_EDITORIAL_ITEMS: EditorialItem[] = [
     excerpt:
       "How to set a thesis, work with advisors, and document acquisitions without losing the thrill of discovery.",
     imageUrl:
-      "https://images.unsplash.com/photo-1529108190281-9a4f620bc01c?auto=format&fit=crop&w=2000&q=80",
+      "https://images.unsplash.com/photo-1513364776144-60967b0f800f?auto=format&fit=crop&w=2000&q=80",
     author: "Artium Research",
     readTime: "8 min read",
     publishedAt: "2025-01-04",
@@ -72,7 +72,7 @@ const BASE_EDITORIAL_ITEMS: EditorialItem[] = [
     excerpt:
       "Independent spaces in Euljiro and Seongsu that keep their doors open for collectors hopping between fairs.",
     imageUrl:
-      "https://images.unsplash.com/photo-1504674900247-0877df9cc836?auto=format&fit=crop&w=2000&q=80",
+      "https://images.unsplash.com/photo-1545239351-1141bd82e8a6?auto=format&fit=crop&w=2000&q=80",
     author: "Jun Park",
     readTime: "4 min read",
     publishedAt: "2024-10-30",

@@ -44,8 +44,9 @@ export const SiteHeader = () => {
   const isAuthRoute =
     authRoutes.includes(router.pathname) || router.pathname.startsWith("/auth");
   const isMarketingRoute = marketingRoutes.includes(router.pathname);
-  const borderedHeaderRoutes = ["/discover", "/editorial", "/pricing"];
+  const borderedHeaderRoutes = ["/discover", "/pricing"];
   const shouldForceHeaderBorder = borderedHeaderRoutes.includes(router.pathname);
+  const isEditorialPage = router.pathname === "/editorial";
   const shouldShowSearch = sidebarPrefixes.some((prefix) =>
     router.asPath === prefix || router.asPath.startsWith(`${prefix}/`),
   );
@@ -86,12 +87,24 @@ export const SiteHeader = () => {
     targetInput?.focus();
   }, [isSearchOpen]);
 
+  // Editorial page liquid glass header classes
+  const getEditorialHeaderClasses = () => {
+    if (!isEditorialPage) return "";
+    if (isScrolled) {
+      return "bg-white border-b border-slate-200 shadow-sm backdrop-blur-none";
+    }
+    // Completely transparent at top
+    return "bg-transparent! border-transparent shadow-none backdrop-blur-none";
+  };
+
   const headerClasses = [
     "sticky top-0 z-50 transition-all duration-300",
     isAuthRoute
       ? "bg-transparent border-b border-transparent shadow-none backdrop-blur-none"
       : "backdrop-blur-2xl backdrop-saturate-150",
-    !isAuthRoute &&
+    isEditorialPage
+      ? getEditorialHeaderClasses()
+      : !isAuthRoute &&
       (isScrolled || isMomentDetailPage
         ? "bg-white border-b border-slate-200 shadow-sm"
         : isMarketingRoute
@@ -130,7 +143,7 @@ export const SiteHeader = () => {
           <Link href="/" className="flex items-center">
             <Image
               src={
-                isAuthRoute
+                isAuthRoute || (isEditorialPage && !isScrolled)
                   ? "/images/logo/logo-and-text-dark-mode.png"
                   : "/images/logo/logo-and-text-light-mode.png"
               }
@@ -144,19 +157,19 @@ export const SiteHeader = () => {
           <nav className="flex flex-wrap items-center gap-6 text-[14px]!  font-semibold uppercase tracking-[0.2em] sm:gap-8 sm:text-xs">
             {navLinks.map((link) => {
               const isActive = router.pathname === link.href;
+              const useWhiteText = isAuthRoute || (isEditorialPage && !isScrolled);
               return (
                 <Link
                   key={link.href}
                   href={link.href}
-                  className={`rounded-full px-4 py-2 transition-colors ${
-                    isAuthRoute
-                      ? isActive
-                        ? "text-white"
-                        : "text-white/70 hover:bg-white hover:text-black"
-                      : isActive
-                        ? "bg-slate-100 text-slate-900"
-                        : "text-slate-600 hover:bg-slate-100/80 hover:text-slate-900"
-                  }`}
+                  className={`rounded-full px-4 py-2 transition-colors ${useWhiteText
+                    ? isActive
+                      ? "text-white"
+                      : "text-white/70 hover:bg-white/20 hover:text-white"
+                    : isActive
+                      ? "bg-slate-100 text-slate-900"
+                      : "text-slate-600 hover:bg-slate-100/80 hover:text-slate-900"
+                    }`}
                 >
                   {link.label}
                 </Link>

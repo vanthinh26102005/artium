@@ -16,6 +16,7 @@ const formatPublishedDate = (value: string) =>
 
 export const EditorialHero = ({ items }: EditorialHeroProps) => {
   const [activeIndex, setActiveIndex] = useState(0);
+  const [slideDirection, setSlideDirection] = useState<'next' | 'prev'>('next');
 
   const slides = useMemo(() => (items.length > 0 ? items : []), [items]);
   const activeItem = slides[activeIndex] ?? slides[0];
@@ -23,19 +24,32 @@ export const EditorialHero = ({ items }: EditorialHeroProps) => {
     ? formatPublishedDate(activeItem.publishedAt)
     : "";
 
+  const goToSlide = (index: number, direction: 'next' | 'prev') => {
+    setSlideDirection(direction);
+    setActiveIndex(index);
+  };
+
+  const goNext = () => {
+    goToSlide((activeIndex + 1) % slides.length, 'next');
+  };
+
+  const goPrev = () => {
+    goToSlide(activeIndex === 0 ? slides.length - 1 : activeIndex - 1, 'prev');
+  };
+
   useEffect(() => {
     if (slides.length <= 1) {
       return;
     }
 
     const timer = window.setInterval(() => {
-      setActiveIndex((prev) => (prev + 1) % slides.length);
+      goNext();
     }, 7000);
 
     return () => {
       window.clearInterval(timer);
     };
-  }, [slides.length]);
+  }, [slides.length, activeIndex]);
 
   if (!activeItem) {
     return null;
@@ -43,43 +57,67 @@ export const EditorialHero = ({ items }: EditorialHeroProps) => {
 
   return (
     <section className="relative isolate h-[970px] w-full overflow-hidden rounded-none bg-black shadow-[0_16px_48px_rgba(15,23,42,0.25)]">
-      <img
-        src={activeItem.imageUrl}
-        alt={activeItem.title}
-        className="absolute inset-0 h-full w-full object-cover"
-        loading="lazy"
-      />
+      {slides.map((slide, index) => {
+        const isActive = index === activeIndex;
+        const translateClass = isActive
+          ? "translate-x-0"
+          : slideDirection === 'next'
+            ? "translate-x-4"
+            : "-translate-x-4";
+        return (
+          <img
+            key={slide.id}
+            src={slide.imageUrl}
+            alt={slide.title}
+            className={`absolute inset-0 h-full w-full object-cover transition-all duration-[1200ms] ease-out ${isActive
+              ? `opacity-100 scale-100 blur-0 ${translateClass}`
+              : `opacity-0 scale-[1.02] blur-[2px] ${translateClass}`
+              }`}
+            loading={index === 0 ? "eager" : "lazy"}
+            aria-hidden={!isActive}
+          />
+        );
+      })}
       <div className="absolute inset-0 bg-gradient-to-t from-black/80 via-black/35 to-black/10" />
 
       <div className="absolute inset-0 flex flex-col justify-end px-6 pb-10 sm:px-10 lg:px-14">
-        <div className="inline-flex w-fit items-center rounded-full bg-white/15 px-3 py-1 text-[12px] font-semibold leading-tight uppercase tracking-[0.14em] text-white backdrop-blur">
-          {activeItem.category}
-        </div>
-
-        <div className="mt-4 space-y-3">
-          <h1 className="max-w-4xl text-[30px] font-semibold leading-none text-white sm:text-[34px] lg:text-[38px]">
-            {activeItem.title}
-          </h1>
-
-          <div className="flex flex-wrap items-center gap-3 text-white/90">
-            <span className="line-clamp-1 text-[20px] font-normal leading-tight text-white">
-              by {activeItem.author}
-            </span>
-            <span className="h-1 w-1 rounded-full bg-white/60" />
-            <span className="text-[15px] font-medium">{formattedDate}</span>
-            <span className="h-1 w-1 rounded-full bg-white/60" />
-            <span className="inline-flex items-center gap-2 text-[15px] font-medium">
-              <Clock className="h-4 w-4" />
-              {activeItem.readTime}
-            </span>
+        <div
+          className="w-full max-w-4xl space-y-4 rounded-3xl border border-white/25 bg-white/10 p-5 text-white shadow-[0_10px_40px_rgba(15,23,42,0.35)] backdrop-blur-2xl sm:p-6"
+          style={{
+            background: "rgba(255, 255, 255, 0.12)",
+            backdropFilter: "blur(22px) saturate(170%)",
+            WebkitBackdropFilter: "blur(22px) saturate(170%)",
+          }}
+        >
+          <div className="inline-flex w-fit items-center rounded-full border border-white/30 bg-white/15 px-3 py-1 text-[12px] font-semibold leading-tight uppercase tracking-[0.14em] text-white">
+            {activeItem.category}
           </div>
 
-          <Link
-            href={`/editorial/${activeItem.id}`}
-            className="inline-flex w-fit rounded-full bg-white px-5 py-2 text-sm font-semibold text-slate-900 shadow-sm transition hover:-translate-y-0.5 hover:shadow-lg"
-          >
-            Read story
-          </Link>
+          <div className="space-y-3">
+            <h1 className="text-[30px] font-semibold leading-none text-white sm:text-[34px] lg:text-[38px]">
+              {activeItem.title}
+            </h1>
+
+            <div className="flex flex-wrap items-center gap-3 text-white/90">
+              <span className="line-clamp-1 text-[20px] font-normal leading-tight text-white">
+                by {activeItem.author}
+              </span>
+              <span className="h-1 w-1 rounded-full bg-white/60" />
+              <span className="text-[15px] font-medium">{formattedDate}</span>
+              <span className="h-1 w-1 rounded-full bg-white/60" />
+              <span className="inline-flex items-center gap-2 text-[15px] font-medium">
+                <Clock className="h-4 w-4" />
+                {activeItem.readTime}
+              </span>
+            </div>
+
+            <Link
+              href={`/editorial/${activeItem.id}`}
+              className="inline-flex w-fit rounded-full bg-white px-5 py-2 text-sm font-semibold text-slate-900 shadow-sm transition hover:-translate-y-0.5 hover:shadow-lg"
+            >
+              Read story
+            </Link>
+          </div>
         </div>
       </div>
 
@@ -91,12 +129,11 @@ export const EditorialHero = ({ items }: EditorialHeroProps) => {
                 key={slide.id}
                 type="button"
                 aria-label={`Go to slide ${index + 1}`}
-                onClick={() => setActiveIndex(index)}
-                className={`h-2.5 rounded-full transition ${
-                  index === activeIndex
-                    ? "w-6 bg-white"
-                    : "w-2.5 bg-white/50 hover:bg-white/80"
-                }`}
+                onClick={() => goToSlide(index, index > activeIndex ? 'next' : 'prev')}
+                className={`h-2.5 rounded-full transition ${index === activeIndex
+                  ? "w-6 bg-white"
+                  : "w-2.5 bg-white/50 hover:bg-white/80"
+                  }`}
               />
             ))}
           </div>
@@ -105,12 +142,8 @@ export const EditorialHero = ({ items }: EditorialHeroProps) => {
             <button
               type="button"
               aria-label="Previous slide"
-              onClick={() =>
-                setActiveIndex((prev) =>
-                  prev === 0 ? slides.length - 1 : prev - 1
-                )
-              }
-              className="inline-flex h-20 w-20 items-center justify-center text-white transition hover:scale-105"
+              onClick={goPrev}
+              className="inline-flex h-20 w-20 items-center justify-center text-white transition-transform duration-200 hover:scale-110"
             >
               <ChevronLeft
                 className="h-16 w-16 drop-shadow-[0_2px_6px_rgba(0,0,0,0.6)]"
@@ -122,10 +155,8 @@ export const EditorialHero = ({ items }: EditorialHeroProps) => {
             <button
               type="button"
               aria-label="Next slide"
-              onClick={() =>
-                setActiveIndex((prev) => (prev + 1) % slides.length)
-              }
-              className="inline-flex h-20 w-20 items-center justify-center text-white transition hover:scale-105"
+              onClick={goNext}
+              className="inline-flex h-20 w-20 items-center justify-center text-white transition-transform duration-200 hover:scale-110"
             >
               <ChevronRight
                 className="h-16 w-16 drop-shadow-[0_2px_6px_rgba(0,0,0,0.6)]"

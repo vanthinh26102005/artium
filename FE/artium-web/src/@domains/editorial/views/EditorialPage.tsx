@@ -1,4 +1,6 @@
-import { useEffect, useMemo, useRef, useState } from "react";
+import { useCallback, useEffect, useMemo, useRef, useState } from "react";
+import Image from "next/image";
+import Link from "next/link";
 import { Metadata } from "@/components/SEO/Metadata";
 import { EditorialHero } from "@domains/editorial/components/EditorialHero";
 import { EditorialAllList } from "@domains/editorial/components/EditorialAllList";
@@ -43,25 +45,27 @@ export const EditorialPage = () => {
   const [visibleCount, setVisibleCount] = useState(20);
   const [isLoadingMore, setIsLoadingMore] = useState(false);
   const loadMoreRef = useRef<HTMLDivElement | null>(null);
+  const totalItems = allItems.length;
 
   const visibleAllItems = useMemo(
     () => allItems.slice(0, visibleCount),
     [allItems, visibleCount]
   );
 
-  const canLoadMore = visibleCount < allItems.length;
+  const canLoadMore = visibleCount < totalItems;
 
-  const handleLoadMore = () => {
+  const handleLoadMore = useCallback(() => {
     if (!canLoadMore) return;
     setIsLoadingMore(true);
     window.setTimeout(() => {
-      setVisibleCount((prev) => Math.min(prev + 20, allItems.length));
+      setVisibleCount((prev) => Math.min(prev + 20, totalItems));
       setIsLoadingMore(false);
     }, 300);
-  };
+  }, [canLoadMore, totalItems]);
 
   useEffect(() => {
-    if (!loadMoreRef.current || !canLoadMore) {
+    const target = loadMoreRef.current;
+    if (!target || !canLoadMore) {
       return;
     }
 
@@ -80,9 +84,9 @@ export const EditorialPage = () => {
       }
     );
 
-    observer.observe(loadMoreRef.current);
+    observer.observe(target);
     return () => observer.disconnect();
-  }, [canLoadMore, loadMoreRef.current]);
+  }, [canLoadMore, handleLoadMore]);
 
   return (
     <>
@@ -92,7 +96,7 @@ export const EditorialPage = () => {
       />
 
       <div className="pb-12 lg:pb-16">
-        <div className="relative left-1/2 right-1/2 w-screen -translate-x-1/2">
+        <div className="relative left-1/2 right-1/2 w-screen -translate-x-1/2 -mt-20">
           <EditorialHero items={heroItems} />
         </div>
 
@@ -108,7 +112,7 @@ export const EditorialPage = () => {
               "Loading more..."
             ) : !canLoadMore ? (
               <div className="py-8 text-center text-slate-500">
-                You've reached the end
+                You&apos;ve reached the end
               </div>
             ) : null}
           </div>
@@ -121,19 +125,20 @@ export const EditorialPage = () => {
                 Browse curated works from emerging and established creators. Save what you love
                 and build a collection that feels personal.
               </p>
-              <a
+              <Link
                 href="/discover"
                 className="rounded-full bg-blue-600 px-6 py-2.5 text-sm font-semibold text-white shadow-sm transition hover:bg-blue-700"
               >
                 Browse
-              </a>
+              </Link>
             </div>
-            <div className="flex-1 overflow-hidden">
-              <img
+            <div className="relative flex-1 overflow-hidden">
+              <Image
                 src="https://images.unsplash.com/photo-1465311440653-ba9b1d9b0f66?auto=format&fit=crop&w=1600&q=80"
                 alt="Colorful artwork"
-                className="h-full w-full max-w-[850px] object-cover"
-                loading="lazy"
+                fill
+                sizes="(max-width: 640px) 100vw, 850px"
+                className="object-cover"
               />
             </div>
           </div>
