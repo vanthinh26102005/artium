@@ -140,3 +140,32 @@
     height: 0;
   }
 }
+
+/* Marquee animations */
+@keyframes marquee-horizontal {
+  0% {
+    transform: translateX(0);
+  }
+  100% {
+    transform: translateX(calc(-100% - var(--gap, 1rem)));
+  }
+}
+
+@keyframes marquee-vertical {
+  0% {
+    transform: translateY(0);
+  }
+  100% {
+    transform: translateY(calc(-100% - var(--gap, 1rem)));
+  }
+}
+
+.animate-marquee {
+  animation: marquee-horizontal var(--duration, 40s) linear infinite;
+  animation-play-state: var(--marquee-play, running);
+}
+
+.animate-marquee-vertical {
+  animation: marquee-vertical var(--duration, 40s) linear infinite;
+  animation-play-state: var(--marquee-play, running);
+}

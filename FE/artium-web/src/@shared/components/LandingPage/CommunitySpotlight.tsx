@@ -1,173 +1,258 @@
 import Image from "next/image";
 import { Card, CardContent } from "@shared/components/ui/card";
+import Marquee from "@shared/components/ui/marquee";
 import { cn } from "@shared/lib/utils";
 import LandingPageSection from "./LandingPageSection";
 import { Heading, Text } from "./typography";
+import { useMemo, useState, type CSSProperties } from "react";
 
 type CommunitySpotlightSectionProps = {
   className?: string;
 };
 
-const SPOTLIGHT_ARTISTS = [
+type SpotlightBlock = {
+  image?: string;
+  name?: string;
+  highlightNumber?: string;
+  highlightText?: string;
+  highlightBackgroundColor?: string;
+  className?: string;
+};
+
+type SpotlightItem =
+  | { layout: "full"; full: SpotlightBlock; className?: string }
+  | {
+      layout: "split-small-top" | "split-large-top";
+      top: SpotlightBlock;
+      bottom: SpotlightBlock;
+      className?: string;
+    };
+
+const SPOTLIGHT_ARTISTS: SpotlightItem[] = [
   {
+    layout: "split-small-top",
     top: {
-      className: "h-1/3",
       highlightNumber: "8,000+",
       highlightText: "Active Collectors",
-      highlightBackgroundColor: "#E9A6A9",
+      highlightBackgroundColor: "#F5C6CB",
     },
     bottom: {
-      className: "h-2/3",
-      name: "Chris\nKelly",
-      image: "/images/homepage-v2/community-spotlight/img7.png",
+      image: "/images/homepage-v2/community-spotlight/art-1.png",
+      name: "Abi Salami",
     },
   },
   {
-    top: {
-      className: "h-2/3",
-      name: "Abi\nSalami",
-      image: "/images/homepage-v2/community-spotlight/img3.png",
-    },
-    bottom: {
-      className: "h-1/3",
-      image: "/images/homepage-v2/community-spotlight/img9.png",
+    layout: "full",
+    full: {
+      image: "/images/homepage-v2/community-spotlight/art-2.png",
+      name: "Manuela Karin Knaut",
     },
   },
   {
+    layout: "split-large-top",
     top: {
-      className: "h-1/3",
-      highlightNumber: "$6.5M+",
-      highlightText: "In Artwork Sales",
-      highlightBackgroundColor: "#F5FF6B",
+      image: "/images/homepage-v2/community-spotlight/art-3.png",
+      name: "Chris Kelly",
     },
     bottom: {
-      className: "h-2/3",
-      image: "/images/homepage-v2/community-spotlight/img10.png",
+      highlightNumber: "6,000+",
+      highlightText: "In Artwork Sold",
+      highlightBackgroundColor: "#35c9ee",
     },
   },
   {
-    top: {
-      className: "h-2/3",
-      name: "Mary\nRoyall Wilgis",
-      image: "/images/homepage-v2/community-spotlight/img8.png",
+    layout: "full",
+    full: {
+      image: "/images/homepage-v2/community-spotlight/art-5.png",
+      name: "Featured",
     },
-    bottom: {
-      className: "h-1/3",
-      highlightNumber: "40,000+",
+  },
+  {
+    layout: "split-small-top",
+    top: {
+      highlightNumber: "15,000+",
       highlightText: "Artworks Sold",
-      highlightBackgroundColor: "#80CAFF",
+      highlightBackgroundColor: "#f19b10",
+    },
+    bottom: {
+      image: "/images/homepage-v2/community-spotlight/art-6.png",
+      name: "Susan Washington",
     },
   },
   {
+    layout: "full",
+    full: {
+      image: "/images/homepage-v2/community-spotlight/art-7.png",
+      name: "Featured",
+    },
+  },
+  {
+    layout: "split-large-top",
     top: {
-      className: "h-full lg:h-[45%]",
-      image: "/images/homepage-v2/community-spotlight/img11.png",
+      image: "/images/homepage-v2/community-spotlight/art-9.png",
+      name: "Featured",
     },
     bottom: {
-      className: "h-[55%] hidden lg:block",
-      name: "Felipe\nGomez",
-      image: "/images/homepage-v2/community-spotlight/img2.png",
-    },
-  },
-  {
-    className: "lg:hidden",
-    bottom: {
-      className: "h-full",
-      name: "Felipe Gomez",
-      image: "/images/homepage-v2/community-spotlight/img2.png",
+      highlightNumber: "$4.5M+",
+      highlightText: "In Artwork Sales",
+      highlightBackgroundColor: "#22D877",
     },
   },
 ];
 
-const SpotlightCard = ({
-  className,
-  artist,
-}: {
-  className?: string;
-  artist: (typeof SPOTLIGHT_ARTISTS)[number];
-}) => {
+const CARD_HEIGHT = 420;
+const SPLIT_WIDTH = 240;
+const FULL_WIDTH = 320;
+const SPLIT_TOP_LARGE = "70%";
+const SPLIT_TOP_SMALL = "30%";
+const SPLIT_BOTTOM_LARGE = "70%";
+const SPLIT_BOTTOM_SMALL = "30%";
+
+const SpotlightCard = ({ artist, className }: { className?: string; artist: SpotlightItem }) => {
+  if (artist.layout === "full") {
+    const full = artist.full;
+    if (!full.image) return null;
+    return (
+      <Card
+        className={cn(
+          "relative overflow-hidden rounded-[14px] border-none bg-transparent shadow-none",
+          className,
+        )}
+        style={{ height: CARD_HEIGHT, minWidth: FULL_WIDTH, maxWidth: FULL_WIDTH }}
+      >
+        <CardContent className="relative h-full w-full p-0">
+          <Image
+            src={full.image}
+            alt={full.name || "Spotlight Artist"}
+            fill
+            className="object-cover object-center"
+            sizes={`${FULL_WIDTH}px`}
+          />
+          {full.name && (
+            <Text className="absolute bottom-3 left-3 z-10 text-base font-semibold text-white drop-shadow">
+              {full.name}
+            </Text>
+          )}
+        </CardContent>
+      </Card>
+    );
+  }
+
+  const top = artist.top;
+  const bottom = artist.bottom;
+  const isLargeTop = artist.layout === "split-large-top";
+
   return (
-    <div className={cn("flex flex-col gap-2 lg:gap-3", className, artist.className)}>
-      <Card className={cn("border-none bg-transparent only:!h-full empty:hidden", artist.top?.className)}>
-        {artist.top?.highlightNumber && (
+    <div
+      className={cn(
+        "flex flex-col gap-3 rounded-xl bg-transparent",
+        className,
+        artist.className,
+      )}
+      style={{ height: CARD_HEIGHT, minWidth: SPLIT_WIDTH, maxWidth: SPLIT_WIDTH }}
+    >
+      <Card
+        className={cn(
+          "border-none bg-transparent shadow-none",
+          artist.top?.className,
+        )}
+        style={{ height: isLargeTop ? SPLIT_TOP_LARGE : SPLIT_TOP_SMALL }}
+      >
+        {top.highlightNumber ? (
           <div
-            className="flex h-full w-full flex-col justify-between rounded-[10px] p-2 lg:p-3"
-            style={{ backgroundColor: artist.top.highlightBackgroundColor }}
+            className="flex h-full w-full flex-col justify-between rounded-[12px] p-3"
+            style={{ backgroundColor: top.highlightBackgroundColor }}
           >
-            <Heading size="h3" className="text-[32px] font-semibold leading-tight lg:text-[50px]">
-              {artist.top.highlightNumber}
+            <Heading size="h3" className="text-[28px] font-semibold leading-tight lg:text-[40px]">
+              {top.highlightNumber}
             </Heading>
             <Text className="text-sm font-medium leading-tight text-black lg:text-[18px] lg:font-normal">
-              {artist.top.highlightText}
+              {top.highlightText}
             </Text>
           </div>
-        )}
-
-        {artist.top?.image && (
-          <CardContent className="relative h-full w-full p-0">
+        ) : top.image ? (
+          <CardContent className="relative h-full w-full overflow-hidden rounded-[12px] p-0">
             <Image
-              src={artist.top.image}
-              alt={artist.top.name || "Spotlight Artist"}
+              src={top.image}
+              alt={top.name || "Spotlight Artist"}
               fill
-              className="rounded-[10px] object-cover object-top"
-              priority
+              className="object-cover object-center"
+              sizes="200px"
             />
-
-            {artist.top?.name && (
-              <Text className="absolute bottom-1 left-2 z-10 whitespace-pre-line text-[18px] font-medium leading-[25px] text-white lg:text-[25px]">
-                {artist.top.name}
+            {top.name && (
+              <Text className="absolute bottom-2 left-2 z-10 whitespace-pre-line text-[16px] font-semibold leading-5 text-white drop-shadow">
+                {top.name}
               </Text>
             )}
           </CardContent>
-        )}
+        ) : null}
       </Card>
 
-      <Card className={cn("border-none bg-transparent only:!h-full empty:hidden", artist.bottom?.className)}>
-        {artist.bottom?.highlightNumber && (
+      <Card
+        className={cn(
+          "border-none bg-transparent shadow-none",
+          artist.bottom?.className,
+        )}
+        style={{ height: isLargeTop ? SPLIT_BOTTOM_SMALL : SPLIT_BOTTOM_LARGE }}
+      >
+        {bottom.highlightNumber ? (
           <div
-            className="flex h-full w-full flex-col justify-between rounded-[10px] p-2 lg:p-3"
-            style={{ backgroundColor: artist.bottom.highlightBackgroundColor }}
+            className="flex h-full w-full flex-col justify-between rounded-[12px] p-3"
+            style={{ backgroundColor: bottom.highlightBackgroundColor }}
           >
-            <Heading size="h3" className="text-[32px] font-semibold leading-tight lg:text-[50px]">
-              {artist.bottom.highlightNumber}
+            <Heading size="h3" className="text-[28px] font-semibold leading-tight lg:text-[40px]">
+              {bottom.highlightNumber}
             </Heading>
             <Text className="text-sm font-medium leading-tight text-black lg:text-[18px] lg:font-normal">
-              {artist.bottom.highlightText}
+              {bottom.highlightText}
             </Text>
           </div>
-        )}
-
-        {artist.bottom?.image && (
-          <CardContent className="relative h-full w-full p-0">
+        ) : bottom.image ? (
+          <CardContent className="relative h-full w-full overflow-hidden rounded-[12px] p-0">
             <Image
-              src={artist.bottom.image}
-              alt={artist.bottom.name || "Spotlight Artist"}
+              src={bottom.image}
+              alt={bottom.name || "Spotlight Artist"}
               fill
-              className="rounded-[10px] object-cover object-top"
-              priority
+              className="object-cover object-center"
+              sizes="200px"
             />
-
-            {artist.bottom?.name && (
-              <Text className="absolute bottom-1 left-2 z-10 whitespace-pre-line text-[18px] font-medium leading-[25px] text-white lg:text-[25px]">
-                {artist.bottom.name}
+            {bottom.name && (
+              <Text className="absolute bottom-2 left-2 z-10 whitespace-pre-line text-[16px] font-semibold leading-5 text-white drop-shadow">
+                {bottom.name}
               </Text>
             )}
           </CardContent>
-        )}
+        ) : null}
       </Card>
     </div>
   );
 };
 
 const CommunitySpotlight = ({ className }: CommunitySpotlightSectionProps) => {
+  const [paused, setPaused] = useState(false);
+  const style = useMemo<CSSProperties>(
+    () => ({ "--marquee-play": paused ? "paused" : "running" } as CSSProperties),
+    [paused],
+  );
+
   return (
-    <LandingPageSection className={cn(className)}>
-      <div className="grid grid-cols-2 gap-2 lg:grid-cols-5 lg:gap-3">
-        {SPOTLIGHT_ARTISTS.map((artist, idx) => (
-          <SpotlightCard key={idx} artist={artist} className="h-[252px] lg:h-[452px]" />
-        ))}
-      </div>
-    </LandingPageSection>
+    <div className={cn("bg-black", className)}>
+      <LandingPageSection className="!max-w-full !px-0 lg:!px-0">
+        <div
+          className="group relative overflow-hidden py-4"
+          onMouseEnter={() => setPaused(true)}
+          onMouseLeave={() => setPaused(false)}
+        >
+          <Marquee className="!p-0 [--gap:18px]" pauseOnHover repeat={3} style={style}>
+            {SPOTLIGHT_ARTISTS.map((artist, idx) => (
+              <SpotlightCard key={idx} artist={artist} />
+            ))}
+          </Marquee>
+          <div className="pointer-events-none absolute inset-y-0 left-0 w-12 bg-gradient-to-r from-black to-transparent" />
+          <div className="pointer-events-none absolute inset-y-0 right-0 w-12 bg-gradient-to-l from-black to-transparent" />
+        </div>
+      </LandingPageSection>
+    </div>
   );
 };
 
