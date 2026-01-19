@@ -1,4 +1,4 @@
-import { useMemo, useState, useCallback, useEffect, useRef } from 'react'
+import { useMemo } from 'react'
 
 // @domains - editorial
 import { EDITORIAL_ITEMS } from '@domains/editorial/data/editorials'
@@ -10,10 +10,6 @@ type UseGetEditorialsReturn = {
   latestItems: EditorialItem[]
   popularItems: EditorialItem[]
   visibleAllItems: EditorialItem[]
-  isLoadingMore: boolean
-  canLoadMore: boolean
-  handleLoadMore: () => void
-  loadMoreRef: React.MutableRefObject<HTMLDivElement | null>
 }
 
 export const useGetEditorials = (): UseGetEditorialsReturn => {
@@ -45,54 +41,7 @@ export const useGetEditorials = (): UseGetEditorialsReturn => {
     return EDITORIAL_ITEMS.filter((item) => item.id !== featured.id)
   }, [featured.id])
 
-  // -- pagination state --
-  const [visibleCount, setVisibleCount] = useState(20)
-  const [isLoadingMore, setIsLoadingMore] = useState(false)
-  const loadMoreRef = useRef<HTMLDivElement | null>(null)
-  const totalItems = allItems.length
-
-  const visibleAllItems = useMemo(
-    () => allItems.slice(0, visibleCount),
-    [allItems, visibleCount]
-  )
-
-  const canLoadMore = visibleCount < totalItems
-
-  // -- handlers --
-  const handleLoadMore = useCallback(() => {
-    if (!canLoadMore) return
-    setIsLoadingMore(true)
-    window.setTimeout(() => {
-      setVisibleCount((prev) => Math.min(prev + 20, totalItems))
-      setIsLoadingMore(false)
-    }, 300)
-  }, [canLoadMore, totalItems])
-
-  // -- effects --
-  useEffect(() => {
-    const target = loadMoreRef.current
-    if (!target || !canLoadMore) {
-      return
-    }
-
-    const observer = new IntersectionObserver(
-      (entries) => {
-        entries.forEach((entry) => {
-          if (entry.isIntersecting) {
-            handleLoadMore()
-          }
-        })
-      },
-      {
-        root: null,
-        rootMargin: '0px',
-        threshold: 1.0,
-      }
-    )
-
-    observer.observe(target)
-    return () => observer.disconnect()
-  }, [canLoadMore, handleLoadMore])
+  const visibleAllItems = useMemo(() => allItems.slice(0, 20), [allItems])
 
   return {
     featured,
@@ -100,9 +49,5 @@ export const useGetEditorials = (): UseGetEditorialsReturn => {
     latestItems,
     popularItems,
     visibleAllItems,
-    isLoadingMore,
-    canLoadMore,
-    handleLoadMore,
-    loadMoreRef,
   }
 }

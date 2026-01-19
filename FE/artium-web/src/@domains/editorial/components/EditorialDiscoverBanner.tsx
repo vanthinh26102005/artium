@@ -1,34 +1,30 @@
 import Image from 'next/image'
 import Link from 'next/link'
+import { Button } from '@shared/components/ui/button'
 
 export const EditorialDiscoverBanner = () => {
   return (
-    <div className="mx-auto flex h-[285px] max-w-[1506px] flex-col overflow-hidden rounded-2xl bg-slate-50 sm:flex-row">
+    <div className="mx-auto flex flex-wrap overflow-hidden rounded-lg bg-[#F3F3F3]">
       {/* text content */}
-      <div className="flex flex-1 flex-col items-center justify-center gap-4 px-8 text-center sm:px-10 lg:px-12 lg:items-start lg:text-left">
-        <h3 className="text-2xl font-semibold text-slate-900">
-          Discover art tailored to your taste
-        </h3>
-        <p className="max-w-md text-sm text-slate-600">
-          Browse curated works from emerging and established creators. Save what
-          you love and build a collection that feels personal.
-        </p>
-        <Link
-          href="/discover"
-          className="rounded-full bg-blue-600 px-6 py-2.5 text-sm font-semibold text-white shadow-sm transition hover:bg-blue-700"
-        >
-          Browse
-        </Link>
+      <div className="flex w-full items-center justify-center px-4 py-10 sm:w-[250px] sm:py-4 xl:w-[412px]">
+        <div className="flex max-w-[250px] flex-col items-center text-center">
+          <p className="leading-tight sm:text-[18px] xl:text-[24px]">
+            Discover Art Tailored to Your Taste
+          </p>
+          <Button asChild size="sm" className="mt-4 w-[86px]">
+            <Link href="/discover">Browse</Link>
+          </Button>
+        </div>
       </div>
 
       {/* image */}
-      <div className="relative flex-1 overflow-hidden">
+      <div className="relative h-[150px] w-full sm:h-[250px] sm:flex-1">
         <Image
-          src="https://images.unsplash.com/photo-1465311440653-ba9b1d9b0f66?auto=format&fit=crop&w=1600&q=80"
-          alt="Colorful artwork"
+          src="/images/blog/footer.jpg"
+          alt="Editorial footer artwork"
           fill
-          sizes="(max-width: 640px) 100vw, 850px"
-          className="object-cover"
+          sizes="(max-width: 640px) 100vw, 900px"
+          className="object-cover object-left"
         />
       </div>
     </div>

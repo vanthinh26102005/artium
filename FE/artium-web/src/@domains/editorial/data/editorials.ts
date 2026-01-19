@@ -148,7 +148,7 @@ const BASE_EDITORIAL_ITEMS: EditorialItem[] = [
   },
   {
     id: "editorial-paper-colle",
-    title: "Cohart 101: What is Papier Colle",
+    title: "Artium 101: What is Papier Colle",
     category: "Blog",
     excerpt:
       "A quick crash course on building layered compositions with scissors, glue, and archival papers.",
@@ -167,7 +167,7 @@ const BASE_EDITORIAL_ITEMS: EditorialItem[] = [
       "Brooklyn painter Jordyn Owens blends spontaneity and raw emotion in portraits that feel alive.",
     imageUrl:
       "https://images.unsplash.com/photo-1460661419201-fd4cecdf8a8b?auto=format&fit=crop&w=2000&q=80",
-    author: "Cohart",
+    author: "Artium",
     readTime: "6 min read",
     publishedAt: "2025-02-11",
     tags: ["Spotlight", "Process"],
@@ -193,7 +193,7 @@ const BASE_EDITORIAL_ITEMS: EditorialItem[] = [
       "Why the artist keeps returning to simple tools and household forms to study memory and repetition.",
     imageUrl:
       "https://images.unsplash.com/photo-1489515217757-5fd1be406fef?auto=format&fit=crop&w=2000&q=80",
-    author: "Cohart",
+    author: "Ho Vuong Tuong Vy",
     readTime: "5 min read",
     publishedAt: "2025-03-05",
     tags: ["Spotlight", "Objects"],

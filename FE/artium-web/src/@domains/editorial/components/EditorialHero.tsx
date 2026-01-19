@@ -1,6 +1,6 @@
 import { useEffect, useMemo, useState } from 'react'
 import Image from 'next/image'
-import Link from 'next/link'
+import { useRouter } from 'next/router'
 
 // icons
 import { ChevronLeft, ChevronRight, Clock } from 'lucide-react'
@@ -23,6 +23,7 @@ export const EditorialHero = ({ items }: EditorialHeroProps) => {
   // -- state --
   const [activeIndex, setActiveIndex] = useState(0)
   const [slideDirection, setSlideDirection] = useState<'next' | 'prev'>('next')
+  const router = useRouter()
 
   // -- derived --
   const slides = useMemo(() => (items.length > 0 ? items : []), [items])
@@ -65,8 +66,27 @@ export const EditorialHero = ({ items }: EditorialHeroProps) => {
     return null
   }
 
+  const handleNavigate = () => {
+    router.push(`/editorial/${activeItem.id}`)
+  }
+
   return (
-    <section className="relative isolate h-[970px] w-full overflow-hidden rounded-none bg-black shadow-[0_16px_48px_rgba(15,23,42,0.25)]">
+    <section
+      className="relative isolate h-[970px] w-full overflow-hidden rounded-none bg-black shadow-[0_16px_48px_rgba(15,23,42,0.25)]"
+      role="link"
+      tabIndex={0}
+      aria-label={`Read ${activeItem.title}`}
+      onClick={handleNavigate}
+      onKeyDown={(event) => {
+        if (event.currentTarget !== event.target) {
+          return
+        }
+        if (event.key === 'Enter' || event.key === ' ') {
+          event.preventDefault()
+          handleNavigate()
+        }
+      }}
+    >
       {slides.map((slide, index) => {
         const isActive = index === activeIndex
         const translateClass = isActive
@@ -128,12 +148,16 @@ export const EditorialHero = ({ items }: EditorialHeroProps) => {
               </span>
             </div>
 
-            <Link
-              href={`/editorial/${activeItem.id}`}
+            <button
+              type="button"
+              onClick={(event) => {
+                event.stopPropagation()
+                handleNavigate()
+              }}
               className="inline-flex w-fit rounded-full bg-white px-5 py-2 text-sm font-semibold text-slate-900 shadow-sm transition hover:-translate-y-0.5 hover:shadow-lg"
             >
               Read story
-            </Link>
+            </button>
           </div>
         </div>
       </div>
@@ -146,9 +170,10 @@ export const EditorialHero = ({ items }: EditorialHeroProps) => {
                 key={slide.id}
                 type="button"
                 aria-label={`Go to slide ${index + 1}`}
-                onClick={() =>
+                onClick={(event) => {
+                  event.stopPropagation()
                   goToSlide(index, index > activeIndex ? 'next' : 'prev')
-                }
+                }}
                 className={`h-2.5 rounded-full transition ${
                   index === activeIndex
                     ? 'w-6 bg-white'
@@ -162,7 +187,10 @@ export const EditorialHero = ({ items }: EditorialHeroProps) => {
             <button
               type="button"
               aria-label="Previous slide"
-              onClick={goPrev}
+              onClick={(event) => {
+                event.stopPropagation()
+                goPrev()
+              }}
               className="inline-flex h-20 w-20 items-center justify-center text-white transition-transform duration-200 hover:scale-110"
             >
               <ChevronLeft
@@ -175,7 +203,10 @@ export const EditorialHero = ({ items }: EditorialHeroProps) => {
             <button
               type="button"
               aria-label="Next slide"
-              onClick={goNext}
+              onClick={(event) => {
+                event.stopPropagation()
+                goNext()
+              }}
               className="inline-flex h-20 w-20 items-center justify-center text-white transition-transform duration-200 hover:scale-110"
             >
               <ChevronRight
