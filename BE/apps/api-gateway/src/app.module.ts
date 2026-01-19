@@ -21,7 +21,7 @@ import { PayoutsController } from './presentation/http/controllers/payment/payou
   imports: [
     ConfigModule.forRoot({
       isGlobal: true,
-      envFilePath: '.env',
+      envFilePath: './apps/api-gateway/.env.local',
     }),
     AuthLibModule,
     ClientsModule.register([
