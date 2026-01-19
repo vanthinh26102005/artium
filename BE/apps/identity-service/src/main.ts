@@ -10,12 +10,12 @@ async function bootstrap() {
 
   const app = await NestFactory.create(IdentityServiceModule);
 
-  app.enableCors({
-    origin: true,
-    credentials: true,
-    methods: ['GET', 'POST', 'PUT', 'DELETE', 'PATCH', 'OPTIONS'],
-    allowedHeaders: ['Content-Type', 'Authorization', 'Accept'],
-  });
+  // app.enableCors({
+  //   origin: true,
+  //   credentials: true,
+  //   methods: ['GET', 'POST', 'PUT', 'DELETE', 'PATCH', 'OPTIONS'],
+  //   allowedHeaders: ['Content-Type', 'Authorization', 'Accept'],
+  // });
 
   app.useGlobalPipes(
     new ValidationPipe({
