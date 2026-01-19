@@ -1,0 +1,53 @@
+import { cn } from "@shared/lib/utils";
+import type { ComponentPropsWithoutRef, ElementType, ReactNode } from "react";
+
+type HeadingSize = "h1" | "h2" | "h3";
+
+const headingSizeClass: Record<HeadingSize, string> = {
+  h1: "text-[32px] leading-[1.05] lg:text-[64px] xl:text-[80px]",
+  h2: "text-[24px] leading-[1.1] lg:text-[40px] xl:text-[54px]",
+  h3: "text-[20px] leading-[1.15] lg:text-[28px] xl:text-[34px]",
+};
+
+type HeadingProps<T extends ElementType = "h2"> = {
+  as?: T;
+  size?: HeadingSize;
+  className?: string;
+  children: ReactNode;
+} & ComponentPropsWithoutRef<T>;
+
+export const Heading = <T extends ElementType = "h2">({
+  as,
+  size = "h2",
+  className,
+  children,
+  ...props
+}: HeadingProps<T>) => {
+  const Component = (as || "h2") as ElementType;
+  return (
+    <Component
+      className={cn(
+        "font-monument-grotes font-semibold tracking-tight text-white",
+        headingSizeClass[size],
+        className,
+      )}
+      {...props}
+    >
+      {children}
+    </Component>
+  );
+};
+
+type TextProps = {
+  className?: string;
+  children: ReactNode;
+} & ComponentPropsWithoutRef<"p">;
+
+export const Text = ({ className, children, ...props }: TextProps) => (
+  <p
+    className={cn("text-base leading-relaxed text-white/85 lg:text-lg", className)}
+    {...props}
+  >
+    {children}
+  </p>
+);
