@@ -24,10 +24,10 @@ export class Moment extends AbstractEntity {
     length: 1024,
     nullable: true,
   })
-  thumbnailUrl?: string | null;
+  thumbnailUrl: string | null;
 
   @Column({ type: 'text', nullable: true })
-  caption?: string | null;
+  caption: string | null;
 
   @Column({ name: 'is_pinned', type: 'boolean', default: false })
   isPinned!: boolean;
@@ -36,7 +36,7 @@ export class Moment extends AbstractEntity {
   isArchived!: boolean;
 
   @Column({ name: 'expires_at', type: 'timestamp', nullable: true })
-  expiresAt?: Date | null;
+  expiresAt: Date | null;
 
   @Column({ name: 'view_count', type: 'int', default: 0 })
   viewCount!: number;
@@ -48,11 +48,11 @@ export class Moment extends AbstractEntity {
   commentCount!: number;
 
   @Column({ type: 'varchar', length: 255, nullable: true })
-  location?: string | null;
+  location: string | null;
 
   @Column({ type: 'jsonb', nullable: true })
-  hashtags?: string[] | null;
+  hashtags: string[] | null;
 
   @Column({ name: 'duration_seconds', type: 'int', nullable: true })
-  durationSeconds?: number | null;
+  durationSeconds: number | null;
 }

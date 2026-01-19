@@ -2,10 +2,10 @@ import { AbstractEntity } from '@app/common';
 import { Column, Entity, Index, PrimaryGeneratedColumn } from 'typeorm';
 
 export enum LikeableType {
-  MOMENT = 'MOMENT',
-  MOODBOARD = 'MOODBOARD',
-  COMMENT = 'COMMENT',
-  TESTIMONIAL = 'TESTIMONIAL',
+  MOMENT = 'moment',
+  MOODBOARD = 'moodboard',
+  COMMENT = 'comment',
+  TESTIMONIAL = 'testimonial',
 }
 
 @Entity({ name: 'likes' })
