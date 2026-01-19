@@ -25,8 +25,10 @@ export const EditorialAllList = ({
 }: EditorialAllListProps) => {
   return (
     <section className="space-y-3 px-6 sm:px-10 lg:px-14">
+      {/* header */}
       <h2 className="text-[30px] font-semibold text-slate-900">{title}</h2>
 
+      {/* list grid */}
       <div className="grid grid-cols-1 gap-6 lg:grid-cols-2">
         {items.map((item) => (
           <article
@@ -37,6 +39,7 @@ export const EditorialAllList = ({
               href={`/editorial/${item.id}`}
               className="flex h-full w-full items-stretch"
             >
+              {/* image */}
               <div className="relative h-full w-[289px] shrink-0 overflow-hidden rounded-none bg-slate-100">
                 <Image
                   src={item.imageUrl}
@@ -47,6 +50,7 @@ export const EditorialAllList = ({
                 />
               </div>
 
+              {/* content */}
               <div className="flex h-full min-w-0 flex-col justify-between gap-2 p-3">
                 <div className="space-y-2">
                   <p className="line-clamp-1 text-[12px] font-semibold leading-tight text-[#191414]">

@@ -25,8 +25,10 @@ export const EditorialLatestRail = ({
 }: EditorialLatestRailProps) => {
   return (
     <section className="space-y-3 px-6 sm:px-10 lg:px-14">
+      {/* header */}
       <h2 className="text-[30px] font-semibold text-slate-900">{title}</h2>
 
+      {/* scroll area */}
       <div className="overflow-x-auto pb-2">
         <div className="flex snap-x snap-mandatory gap-6 px-1 sm:px-2 lg:px-3">
           {items.map((item) => (
@@ -35,6 +37,7 @@ export const EditorialLatestRail = ({
               className="group min-h-[340px] w-[350px] shrink-0 snap-start space-y-3 sm:w-[350px] lg:w-[350px]"
             >
               <Link href={`/editorial/${item.id}`} className="block space-y-3">
+                {/* image */}
                 <div className="overflow-hidden rounded-md bg-slate-100">
                   <div className="relative h-[192px] w-full bg-slate-200">
                     <Image
@@ -47,6 +50,7 @@ export const EditorialLatestRail = ({
                   </div>
                 </div>
 
+                {/* content */}
                 <div className="space-y-2">
                   <p className="line-clamp-1 text-[12px] font-semibold leading-tight text-[#191414]">
                     {item.category}
