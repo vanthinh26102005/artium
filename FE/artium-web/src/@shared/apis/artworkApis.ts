@@ -1,0 +1,129 @@
+import { apiFetch } from "@shared/services/apiClient";
+
+type ArtworkImage = {
+  url?: string;
+  secureUrl?: string;
+};
+
+type ArtworkFolderRef = {
+  id: string;
+};
+
+export type ArtworkApiItem = {
+  id: string;
+  sellerId: string;
+  title: string;
+  creatorName?: string | null;
+  displayStatus?: "Draft" | "Hidden";
+  status?: string;
+  price?: number | string | null;
+  thumbnailUrl?: string | null;
+  images?: ArtworkImage[];
+  folder?: ArtworkFolderRef | null;
+  folderId?: string | null;
+};
+
+export type ListArtworksParams = {
+  sellerId?: string;
+  folderId?: string | null;
+  status?: string;
+  q?: string;
+  skip?: number;
+  take?: number;
+  minPrice?: number;
+  maxPrice?: number;
+  sortBy?: string;
+  sortOrder?: string;
+};
+
+export type CreateArtworkInput = {
+  sellerId: string;
+  title: string;
+  creatorName?: string | null;
+  description?: string;
+  creationYear?: number;
+  editionRun?: string;
+  materials?: string;
+  location?: string;
+  price?: string;
+  currency?: string;
+  quantity?: number;
+  status?: string;
+  isPublished?: boolean;
+  folderId?: string | null;
+  tagIds?: string[];
+  images?: Array<{
+    publicId: string;
+    secureUrl: string;
+    url?: string;
+    format?: string;
+    size?: number;
+    width?: number;
+    height?: number;
+    isPrimary?: boolean;
+  }>;
+};
+
+export type UpdateArtworkInput = Partial<CreateArtworkInput>;
+
+type BulkMoveInput = {
+  artworkIds: string[];
+  folderId?: string | null;
+  sellerId: string;
+};
+
+const ARTWORK_BASE_URL = (
+  process.env.NEXT_PUBLIC_ARTWORK_API_URL ??
+  process.env.NEXT_PUBLIC_API_URL ??
+  ""
+).replace(/\/$/, "");
+
+const buildQuery = (params?: Record<string, string | number | boolean | null | undefined>) => {
+  if (!params) {
+    return "";
+  }
+
+  const entries = Object.entries(params).filter(
+    ([, value]) => value !== undefined && value !== null && value !== "",
+  );
+
+  if (entries.length === 0) {
+    return "";
+  }
+
+  const query = new URLSearchParams(
+    entries.map(([key, value]) => [key, String(value)]),
+  );
+  return `?${query.toString()}`;
+};
+
+const apiWithBase = async <T>(path: string, options?: Parameters<typeof apiFetch<T>>[1]) => {
+  return apiFetch<T>(path, { ...options, baseUrl: ARTWORK_BASE_URL });
+};
+
+const artworkApis = {
+  listArtworks: (params?: ListArtworksParams) =>
+    apiWithBase<ArtworkApiItem[]>(`/artworks${buildQuery(params)}`),
+  getArtworkById: (id: string) => apiWithBase<ArtworkApiItem | null>(`/artworks/${id}`),
+  createArtwork: (input: CreateArtworkInput) =>
+    apiWithBase<ArtworkApiItem>("/artworks", {
+      method: "POST",
+      body: JSON.stringify(input),
+    }),
+  updateArtwork: (id: string, input: UpdateArtworkInput) =>
+    apiWithBase<ArtworkApiItem>(`/artworks/${id}`, {
+      method: "PUT",
+      body: JSON.stringify(input),
+    }),
+  deleteArtwork: (id: string) =>
+    apiWithBase<{ success: boolean }>(`/artworks/${id}`, {
+      method: "DELETE",
+    }),
+  bulkMoveArtworks: (input: BulkMoveInput) =>
+    apiWithBase<{ movedCount: number }>(`/artworks/bulk/move`, {
+      method: "POST",
+      body: JSON.stringify(input),
+    }),
+};
+
+export default artworkApis;

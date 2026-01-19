@@ -13,6 +13,7 @@ import { Metadata } from "@/components/SEO/Metadata";
 
 // @shared - components
 import { Button } from "@shared/components/ui/button";
+import artworkApis from "@shared/apis/artworkApis";
 
 // @domains - inventory
 import { InventoryArtworkGrid } from "@domains/inventory/components/InventoryArtworkGrid";
@@ -22,6 +23,7 @@ import { Pagination } from "@domains/inventory/components/Pagination";
 import { InventoryArtworkDetailsPanel } from "@domains/inventory/components/modals/InventoryArtworkDetailsPanel";
 import { InventoryToolbar } from "@domains/inventory/components/InventoryToolbar";
 import { useDebounce } from "@domains/inventory/hooks/useDebounce";
+import { useInventoryBootstrap } from "@domains/inventory/hooks/useInventoryBootstrap";
 import { useInventoryPagination } from "@domains/inventory/hooks/useInventoryPagination";
 import { useInventoryDataStore } from "@domains/inventory/stores/useInventoryDataStore";
 import { useInventorySelectionStore } from "@domains/inventory/stores/useInventorySelectionStore";
@@ -29,6 +31,7 @@ import { useInventoryUiStore } from "@domains/inventory/stores/useInventoryUiSto
 import { type InventoryArtwork } from "@domains/inventory/types/inventoryArtwork";
 import { type InventoryFolder } from "@domains/inventory/types/inventoryFolder";
 import { type InventoryViewMode } from "@domains/inventory/types/inventoryUi";
+import { useAuthStore } from "@domains/auth/stores/useAuthStore";
 
 type FolderWithCount = InventoryFolder & { itemCount: number };
 
@@ -48,12 +51,14 @@ export const InventoryFolderPage = () => {
 
   const viewMode = useInventoryUiStore((state) => state.viewMode);
   const setViewMode = useInventoryUiStore((state) => state.setViewMode);
+  const user = useAuthStore((state) => state.user);
   const artworks = useInventoryDataStore((state) => state.artworks);
   const folders = useInventoryDataStore((state) => state.folders);
   const removeArtwork = useInventoryDataStore((state) => state.removeArtwork);
   const moveArtwork = useInventoryDataStore((state) => state.moveArtwork);
   const selectedIds = useInventorySelectionStore((state) => state.selectedIds);
   const setMany = useInventorySelectionStore((state) => state.setMany);
+  const { error: bootstrapError } = useInventoryBootstrap();
 
   // -- derived --
   const folderId =
@@ -141,32 +146,57 @@ export const InventoryFolderPage = () => {
     setDeleteTarget(null);
   };
 
-  const handleConfirmDelete = () => {
+  const handleConfirmDelete = async () => {
     if (!deleteTarget) {
       return;
     }
 
     const deletedId = deleteTarget.id;
-    removeArtwork(deletedId);
-    setMany(selectedIds.filter((id) => id !== deletedId));
-    setDeleteTarget(null);
-    setToastMessage("Artwork deleted successfully.");
+    try {
+      await artworkApis.deleteArtwork(deletedId);
+      removeArtwork(deletedId);
+      setMany(selectedIds.filter((id) => id !== deletedId));
+      setToastMessage("Artwork deleted successfully.");
+    } catch (error) {
+      const message =
+        error instanceof Error ? error.message : "Failed to delete artwork.";
+      setToastMessage(message);
+    } finally {
+      setDeleteTarget(null);
+    }
   };
 
   const handleCloseMoveModal = () => {
     setMoveTarget(null);
   };
 
-  const handleConfirmMove = (folderId?: string) => {
+  const handleConfirmMove = async (folderId?: string) => {
     if (!moveTarget) {
       return;
     }
 
+    if (!user?.id) {
+      setToastMessage("Please log in to move artwork.");
+      return;
+    }
+
     const targetId = moveTarget.id;
-    moveArtwork(targetId, folderId);
-    setMany(selectedIds.filter((id) => id !== targetId));
-    setMoveTarget(null);
-    setToastMessage("Artwork moved successfully.");
+    try {
+      await artworkApis.bulkMoveArtworks({
+        artworkIds: [targetId],
+        folderId: folderId ?? null,
+        sellerId: user.id,
+      });
+      moveArtwork(targetId, folderId);
+      setMany(selectedIds.filter((id) => id !== targetId));
+      setToastMessage("Artwork moved successfully.");
+    } catch (error) {
+      const message =
+        error instanceof Error ? error.message : "Failed to move artwork.";
+      setToastMessage(message);
+    } finally {
+      setMoveTarget(null);
+    }
   };
 
   const handleMoveSelected = () => {
@@ -202,6 +232,12 @@ export const InventoryFolderPage = () => {
 
     return () => window.clearTimeout(timeout);
   }, [toastMessage]);
+
+  useEffect(() => {
+    if (bootstrapError) {
+      setToastMessage(bootstrapError);
+    }
+  }, [bootstrapError]);
 
   // -- render --
   return (

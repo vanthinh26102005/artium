@@ -3,8 +3,6 @@ import { create } from "zustand";
 import { persist } from "zustand/middleware";
 
 // @domains - inventory
-import { mockInventoryArtworks } from "@domains/inventory/mock/mockInventoryArtworks";
-import { mockInventoryFolders } from "@domains/inventory/mock/mockInventoryFolders";
 import { type InventoryArtwork } from "@domains/inventory/types/inventoryArtwork";
 import { type InventoryFolder } from "@domains/inventory/types/inventoryFolder";
 
@@ -25,8 +23,8 @@ type InventoryDataState = {
 export const useInventoryDataStore = create<InventoryDataState>()(
   persist(
     (set) => ({
-      artworks: mockInventoryArtworks,
-      folders: mockInventoryFolders,
+      artworks: [],
+      folders: [],
       setArtworks: (artworks) => set({ artworks }),
       setFolders: (folders) => set({ folders }),
       addFolder: (folder) =>

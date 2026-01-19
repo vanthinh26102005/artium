@@ -9,6 +9,8 @@ import { Metadata } from "@/components/SEO/Metadata";
 
 // @shared - components
 import { Button } from "@shared/components/ui/button";
+import artworkApis from "@shared/apis/artworkApis";
+import artworkFolderApis from "@shared/apis/artworkFolderApis";
 
 // @domains - inventory
 import { InventoryArtistGrid } from "@domains/inventory/components/InventoryArtistGrid";
@@ -22,6 +24,7 @@ import { InventoryArtworkDetailsPanel } from "@domains/inventory/components/moda
 import { InventoryToolbar } from "@domains/inventory/components/InventoryToolbar";
 import { UploadArtworkMenu } from "@domains/inventory/components/menus/UploadArtworkMenu";
 import { useDebounce } from "@domains/inventory/hooks/useDebounce";
+import { useInventoryBootstrap } from "@domains/inventory/hooks/useInventoryBootstrap";
 import { useInventoryPagination } from "@domains/inventory/hooks/useInventoryPagination";
 import { mockInventoryArtists } from "@domains/inventory/mock/mockInventoryArtists";
 import { useInventoryDataStore } from "@domains/inventory/stores/useInventoryDataStore";
@@ -30,6 +33,7 @@ import { useInventoryUiStore } from "@domains/inventory/stores/useInventoryUiSto
 import { type InventoryArtwork } from "@domains/inventory/types/inventoryArtwork";
 import { type InventoryFolder } from "@domains/inventory/types/inventoryFolder";
 import { type InventoryViewMode } from "@domains/inventory/types/inventoryUi";
+import { useAuthStore } from "@domains/auth/stores/useAuthStore";
 
 type FolderWithCount = InventoryFolder & { itemCount: number };
 
@@ -57,6 +61,7 @@ export const InventoryPage = () => {
   const setViewMode = useInventoryUiStore((state) => state.setViewMode);
   const activeTab = useInventoryUiStore((state) => state.activeTab);
   const setActiveTab = useInventoryUiStore((state) => state.setActiveTab);
+  const user = useAuthStore((state) => state.user);
   const artworks = useInventoryDataStore((state) => state.artworks);
   const folders = useInventoryDataStore((state) => state.folders);
   const addFolder = useInventoryDataStore((state) => state.addFolder);
@@ -69,6 +74,7 @@ export const InventoryPage = () => {
   );
   const selectedIds = useInventorySelectionStore((state) => state.selectedIds);
   const setMany = useInventorySelectionStore((state) => state.setMany);
+  const { error: bootstrapError } = useInventoryBootstrap();
 
   // -- derived --
   const folderCounts = useMemo(() => {
@@ -167,16 +173,31 @@ export const InventoryPage = () => {
 
   const handleUploadArtwork = () => {};
 
-  const handleCreateFolder = (name: string, description: string) => {
-    const newFolder: InventoryFolder = {
-      id: `folder-${Date.now()}`,
-      name,
-      description: description || undefined,
-    };
+  const handleCreateFolder = async (name: string, _description: string) => {
+    if (!user?.id) {
+      setToastMessage("Please log in to create a folder.");
+      return;
+    }
 
-    addFolder(newFolder);
-    setIsCreateFolderOpen(false);
-    setToastMessage("Folder created successfully.");
+    try {
+      const created = await artworkFolderApis.createFolder({
+        sellerId: user.id,
+        name,
+      });
+      const newFolder: InventoryFolder = {
+        id: created.id,
+        name: created.name,
+        isHidden: created.isHidden ?? false,
+      };
+      addFolder(newFolder);
+      setToastMessage("Folder created successfully.");
+    } catch (error) {
+      const message =
+        error instanceof Error ? error.message : "Failed to create folder.";
+      setToastMessage(message);
+    } finally {
+      setIsCreateFolderOpen(false);
+    }
   };
 
   const handleEditArtwork = (artwork: InventoryArtwork) => {
@@ -197,32 +218,57 @@ export const InventoryPage = () => {
     setDeleteTarget(null);
   };
 
-  const handleConfirmDelete = () => {
+  const handleConfirmDelete = async () => {
     if (!deleteTarget) {
       return;
     }
 
     const deletedId = deleteTarget.id;
-    removeArtwork(deletedId);
-    setMany(selectedIds.filter((id) => id !== deletedId));
-    setDeleteTarget(null);
-    setToastMessage("Artwork deleted successfully.");
+    try {
+      await artworkApis.deleteArtwork(deletedId);
+      removeArtwork(deletedId);
+      setMany(selectedIds.filter((id) => id !== deletedId));
+      setToastMessage("Artwork deleted successfully.");
+    } catch (error) {
+      const message =
+        error instanceof Error ? error.message : "Failed to delete artwork.";
+      setToastMessage(message);
+    } finally {
+      setDeleteTarget(null);
+    }
   };
 
   const handleCloseMoveModal = () => {
     setMoveTarget(null);
   };
 
-  const handleConfirmMove = (folderId?: string) => {
+  const handleConfirmMove = async (folderId?: string) => {
     if (!moveTarget) {
       return;
     }
 
+    if (!user?.id) {
+      setToastMessage("Please log in to move artwork.");
+      return;
+    }
+
     const targetId = moveTarget.id;
-    moveArtwork(targetId, folderId);
-    setMany(selectedIds.filter((id) => id !== targetId));
-    setMoveTarget(null);
-    setToastMessage("Artwork moved successfully.");
+    try {
+      await artworkApis.bulkMoveArtworks({
+        artworkIds: [targetId],
+        folderId: folderId ?? null,
+        sellerId: user.id,
+      });
+      moveArtwork(targetId, folderId);
+      setMany(selectedIds.filter((id) => id !== targetId));
+      setToastMessage("Artwork moved successfully.");
+    } catch (error) {
+      const message =
+        error instanceof Error ? error.message : "Failed to move artwork.";
+      setToastMessage(message);
+    } finally {
+      setMoveTarget(null);
+    }
   };
 
   const handleMoveSelected = () => {
@@ -251,14 +297,22 @@ export const InventoryPage = () => {
     setRenameFolderTarget(null);
   };
 
-  const handleSaveRenameFolder = (name: string) => {
+  const handleSaveRenameFolder = async (name: string) => {
     if (!renameFolderTarget) {
       return;
     }
 
-    renameFolder(renameFolderTarget.id, name);
-    setRenameFolderTarget(null);
-    setToastMessage("Folder renamed successfully.");
+    try {
+      await artworkFolderApis.updateFolder(renameFolderTarget.id, { name });
+      renameFolder(renameFolderTarget.id, name);
+      setToastMessage("Folder renamed successfully.");
+    } catch (error) {
+      const message =
+        error instanceof Error ? error.message : "Failed to rename folder.";
+      setToastMessage(message);
+    } finally {
+      setRenameFolderTarget(null);
+    }
   };
 
   const handleOpenDeleteFolder = (folder: InventoryFolder) => {
@@ -269,14 +323,22 @@ export const InventoryPage = () => {
     setDeleteFolderTarget(null);
   };
 
-  const handleConfirmDeleteFolder = () => {
+  const handleConfirmDeleteFolder = async () => {
     if (!deleteFolderTarget) {
       return;
     }
 
-    removeFolder(deleteFolderTarget.id);
-    setDeleteFolderTarget(null);
-    setToastMessage("Folder deleted successfully.");
+    try {
+      await artworkFolderApis.deleteFolder(deleteFolderTarget.id);
+      removeFolder(deleteFolderTarget.id);
+      setToastMessage("Folder deleted successfully.");
+    } catch (error) {
+      const message =
+        error instanceof Error ? error.message : "Failed to delete folder.";
+      setToastMessage(message);
+    } finally {
+      setDeleteFolderTarget(null);
+    }
   };
 
   const handleOpenHideFolder = (folder: InventoryFolder) => {
@@ -287,15 +349,37 @@ export const InventoryPage = () => {
     setHideFolderTarget(null);
   };
 
-  const handleConfirmHideFolder = () => {
+  const handleConfirmHideFolder = async () => {
     if (!hideFolderTarget) {
       return;
     }
 
-    setFolderHidden(hideFolderTarget.id, true);
-    setHideFolderTarget(null);
-    setToastMessage("Folder hidden successfully.");
+    if (!user?.id) {
+      setToastMessage("Please log in to hide a folder.");
+      return;
+    }
+
+    try {
+      await artworkFolderApis.toggleVisibility(hideFolderTarget.id, {
+        sellerId: user.id,
+        isHidden: true,
+      });
+      setFolderHidden(hideFolderTarget.id, true);
+      setToastMessage("Folder hidden successfully.");
+    } catch (error) {
+      const message =
+        error instanceof Error ? error.message : "Failed to hide folder.";
+      setToastMessage(message);
+    } finally {
+      setHideFolderTarget(null);
+    }
   };
+
+  useEffect(() => {
+    if (bootstrapError) {
+      setToastMessage(bootstrapError);
+    }
+  }, [bootstrapError]);
 
   useEffect(() => {
     setPage(1);
