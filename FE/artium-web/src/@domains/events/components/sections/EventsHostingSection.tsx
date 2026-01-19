@@ -58,9 +58,14 @@ export const EventsHostingSection = () => {
   const updateEventFromForm = useHostingEventsStore((state) => state.updateEventFromForm);
   const [editingEvent, setEditingEvent] = useState<HostingEvent | null>(null);
 
-  // Scroll to top when page changes
+  // Track previous page to detect actual page changes (not initial mount)
+  const prevPageRef = useRef(currentPage);
   useEffect(() => {
-    sectionRef.current?.scrollIntoView({ behavior: 'smooth', block: 'start' });
+    // Only scroll if page actually changed (user clicked pagination)
+    if (prevPageRef.current !== currentPage) {
+      sectionRef.current?.scrollIntoView({ behavior: 'smooth', block: 'start' });
+      prevPageRef.current = currentPage;
+    }
   }, [currentPage]);
 
   // -- derived --
