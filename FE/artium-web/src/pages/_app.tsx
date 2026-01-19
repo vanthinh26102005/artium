@@ -1,4 +1,7 @@
-import "@/styles/globals.css";
+import "../styles/globals.css";
+import "@shared/styles/container.css";
+import "react-international-phone/style.css";
+import "photoswipe/style.css";
 import type { ReactElement } from "react";
 import type { AppProps } from "next/app";
 import { SessionProvider } from "next-auth/react";

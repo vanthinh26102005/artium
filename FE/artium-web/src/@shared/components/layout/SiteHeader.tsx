@@ -36,6 +36,9 @@ export const SiteHeader = () => {
     "/sales/transactions",
     "/profile",
   ];
+
+  // Check if current route is a moment detail page
+  const isMomentDetailPage = router.pathname === "/profile/[username]/moments/[id]";
   const authRoutes = ["/login", "/sign-up", "/forgot-password", "/reset-password"];
   const marketingRoutes = ["/", "/discover", "/editorial", "/pricing"];
   const isAuthRoute =
@@ -89,7 +92,7 @@ export const SiteHeader = () => {
       ? "bg-transparent border-b border-transparent shadow-none backdrop-blur-none"
       : "backdrop-blur-2xl backdrop-saturate-150",
     !isAuthRoute &&
-      (isScrolled
+      (isScrolled || isMomentDetailPage
         ? "bg-white border-b border-slate-200 shadow-sm"
         : isMarketingRoute
           ? shouldForceHeaderBorder

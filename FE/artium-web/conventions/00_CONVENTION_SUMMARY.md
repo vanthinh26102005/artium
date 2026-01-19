@@ -1,4 +1,4 @@
-#  Convention Summary (Inventory Domain)
+# Convention Summary (Inventory Domain)
 
 This handbook distills the coding standards from the **Inventory Domain** (`src/@domains/inventory`), considered the "Gold Standard" for the Artium rebuild.
 
