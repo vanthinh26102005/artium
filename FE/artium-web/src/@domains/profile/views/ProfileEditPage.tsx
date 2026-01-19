@@ -17,6 +17,9 @@ import { useController, useForm, useWatch, SubmitHandler } from "react-hook-form
 // internal - components
 import { Metadata } from "@/components/SEO/Metadata";
 
+// @shared - ui
+import { Portal } from "@shared/components/ui/Portal";
+
 // @domains - profile
 import { AboutMeSection } from "@domains/profile/components/edit-profile/AboutMeSection";
 import { ArtisticDirectionSection } from "@domains/profile/components/edit-profile/ArtisticDirectionSection";
@@ -189,6 +192,48 @@ const ProfileEditForm = ({ initialValues }: ProfileEditFormProps) => {
     };
   }, [isDirty, router]);
 
+  // Intercept all navigation attempts via links
+  useEffect(() => {
+    const handleRouteChangeStart = (url: string) => {
+      // Allow navigation if no unsaved changes
+      if (!isDirty) return;
+
+      // Check if navigating to same page
+      if (router.asPath === url) return;
+
+      // Prevent navigation and show confirmation modal
+      pendingRouteRef.current = url;
+      setShowExitConfirm(true);
+      router.events.emit('routeChangeError');
+      throw 'Route change aborted by user confirmation';
+    };
+
+    router.events.on('routeChangeStart', handleRouteChangeStart);
+
+    return () => {
+      router.events.off('routeChangeStart', handleRouteChangeStart);
+    };
+  }, [isDirty, router]);
+
+  // Lock body scroll when modal is open
+  useEffect(() => {
+    if (showExitConfirm) {
+      const scrollY = window.scrollY;
+      document.body.style.position = 'fixed';
+      document.body.style.top = `-${scrollY}px`;
+      document.body.style.width = '100%';
+      document.body.style.overflow = 'hidden';
+
+      return () => {
+        document.body.style.position = '';
+        document.body.style.top = '';
+        document.body.style.width = '';
+        document.body.style.overflow = '';
+        window.scrollTo(0, scrollY);
+      };
+    }
+  }, [showExitConfirm]);
+
   const handleFormSubmit: SubmitHandler<FormValues> = async (data) => {
     const payload = { ...data };
     setSaveStatus("saving");
@@ -312,37 +357,41 @@ const ProfileEditForm = ({ initialValues }: ProfileEditFormProps) => {
       </div>
 
       {saveStatus !== "idle" ? (
-        <SaveStatusToast
-          status={saveStatus === "saving" ? "saving" : "success"}
-          onClose={() => setSaveStatus("idle")}
-        />
+        <Portal>
+          <SaveStatusToast
+            status={saveStatus === "saving" ? "saving" : "success"}
+            onClose={() => setSaveStatus("idle")}
+          />
+        </Portal>
       ) : null}
 
       {showExitConfirm ? (
-        <div className="fixed inset-0 z-40 flex items-center justify-center bg-black/40 p-4">
-          <div className="w-full max-w-sm rounded-3xl bg-white p-6 shadow-lg">
-            <h3 className="text-lg font-semibold text-slate-900">Leave without saving?</h3>
-            <p className="mt-2 text-sm text-slate-600">
-              You have unsaved changes. Are you sure you want to leave this page?
-            </p>
-            <div className="mt-6 flex items-center justify-end gap-3">
-              <button
-                type="button"
-                onClick={handleCancelExit}
-                className="rounded-full border border-slate-200 px-4 py-2 text-sm font-semibold text-slate-700 hover:border-slate-300"
-              >
-                Stay
-              </button>
-              <button
-                type="button"
-                onClick={handleConfirmExit}
-                className="rounded-full bg-slate-900 px-4 py-2 text-sm font-semibold text-white hover:bg-slate-800"
-              >
-                Leave
-              </button>
+        <Portal>
+          <div className="fixed inset-0 z-[60] flex items-center justify-center bg-black/40 p-4">
+            <div className="w-full max-w-sm rounded-3xl bg-white p-6 shadow-lg">
+              <h3 className="text-lg font-semibold text-slate-900">Leave without saving?</h3>
+              <p className="mt-2 text-sm text-slate-600">
+                You have unsaved changes. Are you sure you want to leave this page?
+              </p>
+              <div className="mt-6 flex items-center justify-end gap-3">
+                <button
+                  type="button"
+                  onClick={handleCancelExit}
+                  className="rounded-full border border-slate-200 px-4 py-2 text-sm font-semibold text-slate-700 hover:border-slate-300"
+                >
+                  Stay
+                </button>
+                <button
+                  type="button"
+                  onClick={handleConfirmExit}
+                  className="rounded-full bg-slate-900 px-4 py-2 text-sm font-semibold text-white hover:bg-slate-800"
+                >
+                  Leave
+                </button>
+              </div>
             </div>
           </div>
-        </div>
+        </Portal>
       ) : null}
     </>
   );

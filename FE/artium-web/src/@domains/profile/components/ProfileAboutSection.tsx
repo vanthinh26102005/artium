@@ -67,7 +67,7 @@ export const ProfileAboutSection = ({ about, editHref, className }: ProfileAbout
   ].filter((item) => item.value);
 
   return (
-    <section className={cn("p-4 sm:p-6 font-['Inter']", className)}>
+    <section className={cn(className)}>
       <div className="flex items-center gap-3">
         <h3 className="text-[20px] font-semibold leading-[1.2] text-kokushoku-black lg:text-[28px]">
           About Me

@@ -48,7 +48,7 @@ export const ProfilePageView = ({ username: _username }: ProfilePageViewProps) =
       case "overview":
       default:
         return (
-          <div className="space-y-4">
+          <div className="space-y-8">
             <ArtworksSection
               artworks={profileData.artworks}
               limit={5}
@@ -58,6 +58,7 @@ export const ProfilePageView = ({ username: _username }: ProfilePageViewProps) =
               moments={profileData.moments}
               limit={6}
               seeAllHref={`${baseHref}/moments`}
+              detailBaseHref={`${baseHref}/moments`}
             />
             <MoodboardsSection
               moodboards={profileData.moodboards}
@@ -97,7 +98,7 @@ export const ProfilePageView = ({ username: _username }: ProfilePageViewProps) =
             }}
           />
         </div>
-        <div className="container py-6">
+        <div className="container py-6 px-4 sm:px-6">
           {renderTabContent()}
         </div>
       </div>

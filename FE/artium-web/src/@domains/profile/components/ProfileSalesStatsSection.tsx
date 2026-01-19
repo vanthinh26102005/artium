@@ -42,7 +42,7 @@ export const ProfileSalesStatsSection = ({
   const firstName = displayName.split(" ")[0] || displayName;
 
   return (
-    <section className={cn("p-4 sm:p-6 font-['Inter']", className)}>
+    <section className={cn(className)}>
       <div className="grid gap-6 lg:grid-cols-[minmax(0,1fr)_minmax(0,1.2fr)] lg:items-center">
         <div className="space-y-4">
           <h3 className="text-[28px] font-medium leading-none text-slate-900">
