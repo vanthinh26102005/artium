@@ -7,18 +7,21 @@ import { ProfileHero } from "@domains/profile/components/ProfileHero";
 import { ProfileTabs } from "@domains/profile/components/ProfileTabs";
 import { profileOverviewData } from "@domains/profile/constants/mockProfileData";
 import { PROFILE_TABS } from "@domains/profile/constants/profileTabs";
+import { useProfileDraftData } from "@domains/profile/hooks/useProfileDraftData";
 
 type ProfileArtworksPageViewProps = {
   username?: string | string[];
 };
 
 export const ProfileArtworksPageView = ({ username: _username }: ProfileArtworksPageViewProps) => {
-  const profileData = profileOverviewData;
+  // -- derived --
+  const profileData = useProfileDraftData(profileOverviewData);
   const usernameFromRoute = Array.isArray(_username) ? _username[0] : _username;
   const resolvedUsername = usernameFromRoute || profileData.user.username;
   const pageTitle = `${profileData.user.displayName} (@${resolvedUsername}) | Artworks`;
   const baseHref = `/profile/${resolvedUsername}`;
 
+  // -- render --
   return (
     <>
       <Metadata title={pageTitle} />

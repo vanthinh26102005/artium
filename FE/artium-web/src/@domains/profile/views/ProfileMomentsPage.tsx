@@ -7,6 +7,7 @@ import { ProfileHero } from "@domains/profile/components/ProfileHero";
 import { ProfileTabs } from "@domains/profile/components/ProfileTabs";
 import { profileOverviewData } from "@domains/profile/constants/mockProfileData";
 import { PROFILE_TABS } from "@domains/profile/constants/profileTabs";
+import { useProfileDraftData } from "@domains/profile/hooks/useProfileDraftData";
 import { MOMENTS } from "@domains/profile/constants/moments";
 
 type ProfileMomentsPageViewProps = {
@@ -14,7 +15,7 @@ type ProfileMomentsPageViewProps = {
 };
 
 export const ProfileMomentsPageView = ({ username: _username }: ProfileMomentsPageViewProps) => {
-  const profileData = profileOverviewData;
+  const profileData = useProfileDraftData(profileOverviewData);
   const usernameFromRoute = Array.isArray(_username) ? _username[0] : _username;
   const resolvedUsername = usernameFromRoute || profileData.user.username;
   const pageTitle = `${profileData.user.displayName} (@${resolvedUsername}) | Moments`;

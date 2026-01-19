@@ -1,5 +1,6 @@
 // next
 import Image from "next/image";
+import Link from "next/link";
 
 // third-party
 import { BadgeCheck, MapPin, Pencil, Share } from "lucide-react";
@@ -47,7 +48,7 @@ export const ProfileHero = ({ user, stats }: ProfileHeroProps) => {
   };
 
   return (
-    <section className="w-full py-8 lg:py-12">
+    <section className="w-full py-8 lg:py-12 font-['Inter']">
       <div className="flex w-full flex-col gap-6 lg:flex-row lg:items-center lg:justify-between">
         <div className="flex w-full flex-col items-start gap-3 lg:flex-row lg:items-center lg:gap-4">
           <div className="flex w-auto items-center justify-center p-2 lg:p-6">
@@ -94,10 +95,13 @@ export const ProfileHero = ({ user, stats }: ProfileHeroProps) => {
             </div>
           </div>
           <div className="mt-8 inline-flex h-[50px] w-full items-stretch gap-2 justify-center">
-            <button className="inline-flex items-center justify-center gap-2 rounded-full border border-black/10 px-6 py-3 text-sm font-semibold text-slate-900 hover:shadow-md">
+            <Link
+              href={`/profile/${user.username}/edit`}
+              className="inline-flex items-center justify-center gap-2 rounded-full border border-black/10 px-6 py-3 text-sm font-semibold text-slate-900 hover:shadow-md"
+            >
               <Pencil className="h-4 w-4" />
               <span className="ml-1 text-[12px] font-medium lg:ml-2 lg:text-[16px]">Edit Profile</span>
-            </button>
+            </Link>
             <button
               onClick={handleShare}
               className="inline-flex items-center justify-center gap-2 rounded-full border border-black/10 px-6 py-3 text-sm font-semibold text-slate-900 hover:shadow-md"
@@ -119,10 +123,13 @@ export const ProfileHero = ({ user, stats }: ProfileHeroProps) => {
             <StatBlock label="following" value={stats.following} compact />
           </div>
           <div className="inline-flex h-[44px] w-full items-stretch gap-2 justify-start">
-            <button className="inline-flex items-center justify-center gap-2 rounded-full border border-black/10 px-4 py-2 text-sm font-semibold text-slate-900 hover:shadow-sm">
+            <Link
+              href={`/profile/${user.username}/edit`}
+              className="inline-flex items-center justify-center gap-2 rounded-full border border-black/10 px-4 py-2 text-sm font-semibold text-slate-900 hover:shadow-sm"
+            >
               <Pencil className="h-4 w-4" />
               <span className="text-[12px] font-medium">Edit Profile</span>
-            </button>
+            </Link>
             <button
               onClick={handleShare}
               className="inline-flex items-center justify-center gap-2 rounded-full border border-black/10 px-4 py-2 text-sm font-semibold text-slate-900 hover:shadow-sm"
