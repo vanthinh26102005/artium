@@ -32,6 +32,7 @@ const Banner = ({ className }: BannerProps) => {
           <div className="flex flex-wrap gap-3">
             <Button
               size="lg"
+              variant="secondary"
               className="rounded-full bg-white text-black hover:bg-white/90"
             >
               Get Started
@@ -39,7 +40,7 @@ const Banner = ({ className }: BannerProps) => {
             <Button
               size="lg"
               variant="outline"
-              className="rounded-full border-white/30 bg-transparent text-white hover:bg-white/10"
+              className="rounded-full border-white/30 bg-transparent text-white hover:bg-white/10 hover:text-white focus-visible:ring-2 focus-visible:ring-white/30 focus-visible:ring-offset-0"
             >
               Book a Demo
             </Button>
