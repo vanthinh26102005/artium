@@ -1,15 +1,5 @@
-export type EditorialItem = {
-  id: string;
-  title: string;
-  category: string;
-  excerpt: string;
-  imageUrl: string;
-  author: string;
-  readTime: string;
-  publishedAt: string;
-  tags: string[];
-  featured?: boolean;
-};
+// @domains - editorial
+import type { EditorialItem } from '@domains/editorial/types'
 
 const BASE_EDITORIAL_ITEMS: EditorialItem[] = [
   {

@@ -1,22 +1,27 @@
-import Link from "next/link";
-import { Clock } from "lucide-react";
-import { EditorialItem } from "@domains/editorial/data/editorials";
+import Image from 'next/image'
+import Link from 'next/link'
+
+// icons
+import { Clock } from 'lucide-react'
+
+// @domains - editorial
+import type { EditorialItem } from '@domains/editorial/types'
 
 type EditorialLatestRailProps = {
-  items: EditorialItem[];
-  title?: string;
-};
+  items: EditorialItem[]
+  title?: string
+}
 
 const formatDate = (value: string) =>
-  new Intl.DateTimeFormat("en-US", {
-    year: "numeric",
-    month: "2-digit",
-    day: "2-digit",
-  }).format(new Date(value));
+  new Intl.DateTimeFormat('en-US', {
+    year: 'numeric',
+    month: '2-digit',
+    day: '2-digit',
+  }).format(new Date(value))
 
 export const EditorialLatestRail = ({
   items,
-  title = "Latest",
+  title = 'Latest',
 }: EditorialLatestRailProps) => {
   return (
     <section className="space-y-3 px-6 sm:px-10 lg:px-14">
@@ -27,16 +32,17 @@ export const EditorialLatestRail = ({
           {items.map((item) => (
             <article
               key={item.id}
-              className="group w-[350px] shrink-0 snap-start space-y-3 sm:w-[350px] lg:w-[350px] min-h-[340px]"
+              className="group min-h-[340px] w-[350px] shrink-0 snap-start space-y-3 sm:w-[350px] lg:w-[350px]"
             >
               <Link href={`/editorial/${item.id}`} className="block space-y-3">
                 <div className="overflow-hidden rounded-md bg-slate-100">
-                  <div className="h-[192px] w-full bg-slate-200">
-                    <img
+                  <div className="relative h-[192px] w-full bg-slate-200">
+                    <Image
                       src={item.imageUrl}
                       alt={item.title}
-                      className="h-full w-full object-cover transition-transform duration-300 group-hover:scale-120"
-                      loading="lazy"
+                      fill
+                      className="object-cover transition-transform duration-300 group-hover:scale-120"
+                      sizes="(max-width: 640px) 100vw, 350px"
                     />
                   </div>
                 </div>
@@ -48,11 +54,11 @@ export const EditorialLatestRail = ({
                   <h3
                     className="text-[18px] font-normal leading-tight text-slate-900 group-hover:underline"
                     style={{
-                      display: "-webkit-box",
+                      display: '-webkit-box',
                       WebkitLineClamp: 2,
-                      WebkitBoxOrient: "vertical",
-                      overflow: "hidden",
-                      minHeight: "48px",
+                      WebkitBoxOrient: 'vertical',
+                      overflow: 'hidden',
+                      minHeight: '48px',
                     }}
                   >
                     {item.title}
@@ -80,5 +86,5 @@ export const EditorialLatestRail = ({
         </div>
       </div>
     </section>
-  );
-};
+  )
+}

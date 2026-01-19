@@ -1,22 +1,27 @@
-import Link from "next/link";
-import { Clock } from "lucide-react";
-import { EditorialItem } from "@domains/editorial/data/editorials";
+import Image from 'next/image'
+import Link from 'next/link'
+
+// icons
+import { Clock } from 'lucide-react'
+
+// @domains - editorial
+import type { EditorialItem } from '@domains/editorial/types'
 
 type EditorialAllListProps = {
-  items: EditorialItem[];
-  title?: string;
-};
+  items: EditorialItem[]
+  title?: string
+}
 
 const formatDate = (value: string) =>
-  new Intl.DateTimeFormat("en-US", {
-    year: "numeric",
-    month: "2-digit",
-    day: "2-digit",
-  }).format(new Date(value));
+  new Intl.DateTimeFormat('en-US', {
+    year: 'numeric',
+    month: '2-digit',
+    day: '2-digit',
+  }).format(new Date(value))
 
 export const EditorialAllList = ({
   items,
-  title = "All Articles",
+  title = 'All Articles',
 }: EditorialAllListProps) => {
   return (
     <section className="space-y-3 px-6 sm:px-10 lg:px-14">
@@ -28,13 +33,17 @@ export const EditorialAllList = ({
             key={item.id}
             className="group flex h-[178px] w-[677px] max-w-full items-stretch overflow-hidden rounded-md bg-white transition"
           >
-            <Link href={`/editorial/${item.id}`} className="flex h-full w-full items-stretch">
-              <div className="h-full w-[289px] shrink-0 overflow-hidden rounded-none bg-slate-100">
-                <img
+            <Link
+              href={`/editorial/${item.id}`}
+              className="flex h-full w-full items-stretch"
+            >
+              <div className="relative h-full w-[289px] shrink-0 overflow-hidden rounded-none bg-slate-100">
+                <Image
                   src={item.imageUrl}
                   alt={item.title}
-                  className="h-full w-full object-cover transition-transform duration-300 group-hover:scale-120"
-                  loading="lazy"
+                  fill
+                  className="object-cover transition-transform duration-300 group-hover:scale-120"
+                  sizes="(max-width: 640px) 100px, 289px"
                 />
               </div>
 
@@ -71,5 +80,5 @@ export const EditorialAllList = ({
         ))}
       </div>
     </section>
-  );
-};
+  )
+}

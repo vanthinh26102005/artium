@@ -1,82 +1,99 @@
-import Link from "next/link";
-import { useEffect, useMemo, useState } from "react";
-import { ChevronLeft, ChevronRight, Clock } from "lucide-react";
-import { EditorialItem } from "@domains/editorial/data/editorials";
+import { useEffect, useMemo, useState } from 'react'
+import Image from 'next/image'
+import Link from 'next/link'
+
+// icons
+import { ChevronLeft, ChevronRight, Clock } from 'lucide-react'
+
+// @domains - editorial
+import type { EditorialItem } from '@domains/editorial/types'
 
 type EditorialHeroProps = {
-  items: EditorialItem[];
-};
+  items: EditorialItem[]
+}
 
 const formatPublishedDate = (value: string) =>
-  new Intl.DateTimeFormat("en-US", {
-    month: "long",
-    day: "numeric",
-    year: "numeric",
-  }).format(new Date(value));
+  new Intl.DateTimeFormat('en-US', {
+    month: 'long',
+    day: 'numeric',
+    year: 'numeric',
+  }).format(new Date(value))
 
 export const EditorialHero = ({ items }: EditorialHeroProps) => {
-  const [activeIndex, setActiveIndex] = useState(0);
-  const [slideDirection, setSlideDirection] = useState<'next' | 'prev'>('next');
+  // -- state --
+  const [activeIndex, setActiveIndex] = useState(0)
+  const [slideDirection, setSlideDirection] = useState<'next' | 'prev'>('next')
 
-  const slides = useMemo(() => (items.length > 0 ? items : []), [items]);
-  const activeItem = slides[activeIndex] ?? slides[0];
+  // -- derived --
+  const slides = useMemo(() => (items.length > 0 ? items : []), [items])
+  const activeItem = slides[activeIndex] ?? slides[0]
   const formattedDate = activeItem
     ? formatPublishedDate(activeItem.publishedAt)
-    : "";
+    : ''
 
+  // -- handlers --
   const goToSlide = (index: number, direction: 'next' | 'prev') => {
-    setSlideDirection(direction);
-    setActiveIndex(index);
-  };
+    setSlideDirection(direction)
+    setActiveIndex(index)
+  }
 
   const goNext = () => {
-    goToSlide((activeIndex + 1) % slides.length, 'next');
-  };
+    goToSlide((activeIndex + 1) % slides.length, 'next')
+  }
 
   const goPrev = () => {
-    goToSlide(activeIndex === 0 ? slides.length - 1 : activeIndex - 1, 'prev');
-  };
+    goToSlide(activeIndex === 0 ? slides.length - 1 : activeIndex - 1, 'prev')
+  }
 
+  // -- effects --
   useEffect(() => {
     if (slides.length <= 1) {
-      return;
+      return
     }
 
     const timer = window.setInterval(() => {
-      goNext();
-    }, 7000);
+      goNext()
+    }, 7000)
 
     return () => {
-      window.clearInterval(timer);
-    };
-  }, [slides.length, activeIndex]);
+      window.clearInterval(timer)
+    }
+  }, [slides.length, activeIndex])
 
+  // -- render --
   if (!activeItem) {
-    return null;
+    return null
   }
 
   return (
     <section className="relative isolate h-[970px] w-full overflow-hidden rounded-none bg-black shadow-[0_16px_48px_rgba(15,23,42,0.25)]">
       {slides.map((slide, index) => {
-        const isActive = index === activeIndex;
+        const isActive = index === activeIndex
         const translateClass = isActive
-          ? "translate-x-0"
+          ? 'translate-x-0'
           : slideDirection === 'next'
-            ? "translate-x-4"
-            : "-translate-x-4";
+          ? 'translate-x-4'
+          : '-translate-x-4'
         return (
-          <img
+          <div
             key={slide.id}
-            src={slide.imageUrl}
-            alt={slide.title}
-            className={`absolute inset-0 h-full w-full object-cover transition-all duration-[1200ms] ease-out ${isActive
-              ? `opacity-100 scale-100 blur-0 ${translateClass}`
-              : `opacity-0 scale-[1.02] blur-[2px] ${translateClass}`
-              }`}
-            loading={index === 0 ? "eager" : "lazy"}
+            className={`absolute inset-0 h-full w-full transition-all duration-[1200ms] ease-out ${
+              isActive
+                ? `scale-100 opacity-100 blur-0 ${translateClass}`
+                : `scale-[1.02] opacity-0 blur-[2px] ${translateClass}`
+            }`}
             aria-hidden={!isActive}
-          />
-        );
+          >
+            <Image
+              src={slide.imageUrl}
+              alt={slide.title}
+              fill
+              className="object-cover"
+              priority={index === 0}
+              sizes="100vw"
+            />
+          </div>
+        )
       })}
       <div className="absolute inset-0 bg-gradient-to-t from-black/80 via-black/35 to-black/10" />
 
@@ -84,9 +101,9 @@ export const EditorialHero = ({ items }: EditorialHeroProps) => {
         <div
           className="w-full max-w-4xl space-y-4 rounded-3xl border border-white/25 bg-white/10 p-5 text-white shadow-[0_10px_40px_rgba(15,23,42,0.35)] backdrop-blur-2xl sm:p-6"
           style={{
-            background: "rgba(255, 255, 255, 0.12)",
-            backdropFilter: "blur(22px) saturate(170%)",
-            WebkitBackdropFilter: "blur(22px) saturate(170%)",
+            background: 'rgba(255, 255, 255, 0.12)',
+            backdropFilter: 'blur(22px) saturate(170%)',
+            WebkitBackdropFilter: 'blur(22px) saturate(170%)',
           }}
         >
           <div className="inline-flex w-fit items-center rounded-full border border-white/30 bg-white/15 px-3 py-1 text-[12px] font-semibold leading-tight uppercase tracking-[0.14em] text-white">
@@ -129,11 +146,14 @@ export const EditorialHero = ({ items }: EditorialHeroProps) => {
                 key={slide.id}
                 type="button"
                 aria-label={`Go to slide ${index + 1}`}
-                onClick={() => goToSlide(index, index > activeIndex ? 'next' : 'prev')}
-                className={`h-2.5 rounded-full transition ${index === activeIndex
-                  ? "w-6 bg-white"
-                  : "w-2.5 bg-white/50 hover:bg-white/80"
-                  }`}
+                onClick={() =>
+                  goToSlide(index, index > activeIndex ? 'next' : 'prev')
+                }
+                className={`h-2.5 rounded-full transition ${
+                  index === activeIndex
+                    ? 'w-6 bg-white'
+                    : 'w-2.5 bg-white/50 hover:bg-white/80'
+                }`}
               />
             ))}
           </div>
@@ -167,5 +187,5 @@ export const EditorialHero = ({ items }: EditorialHeroProps) => {
         </>
       ) : null}
     </section>
-  );
-};
+  )
+}
