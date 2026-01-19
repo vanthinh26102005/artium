@@ -70,7 +70,7 @@ export const InventoryArtworkDetailsPanel = ({
         >
           {/* Header */}
           <div className="flex items-center justify-between border-b border-slate-200 px-8 py-4">
-            <h2 className="text-lg font-semibold text-slate-900">
+            <h2 className="text-xl font-semibold text-slate-900">
               Artwork Information Details
             </h2>
             <button
@@ -95,24 +95,24 @@ export const InventoryArtworkDetailsPanel = ({
                       className="h-full w-full object-cover"
                     />
                   </div>
-                  <div className="flex items-center justify-center gap-10 border-t border-slate-200/70 bg-white py-4 text-sm text-slate-600">
+                  <div className="flex items-center justify-center gap-10 border-t border-slate-200/70 bg-white py-4 text-base text-slate-600">
                     <button
                       type="button"
-                      className="inline-flex items-center gap-2 text-sm font-medium text-slate-700"
+                      className="inline-flex items-center gap-2 text-base font-medium text-slate-700"
                     >
                       <Heart className="h-4 w-4" />
                       Like
                     </button>
                     <button
                       type="button"
-                      className="inline-flex items-center gap-2 text-sm font-medium text-slate-700"
+                      className="inline-flex items-center gap-2 text-base font-medium text-slate-700"
                     >
                       <Bookmark className="h-4 w-4" />
                       Save
                     </button>
                     <button
                       type="button"
-                      className="inline-flex items-center gap-2 text-sm font-medium text-slate-700"
+                      className="inline-flex items-center gap-2 text-base font-medium text-slate-700"
                     >
                       <Share2 className="h-4 w-4" />
                       Share
@@ -123,19 +123,19 @@ export const InventoryArtworkDetailsPanel = ({
 
               <div className="space-y-6">
                 <div>
-                  <p className="text-xs font-semibold uppercase text-slate-400">
+                  <p className="text-sm font-semibold uppercase text-slate-400">
                     {artwork.status}
                   </p>
-                  <h3 className="mt-2 text-[32px] font-semibold leading-[40px] text-slate-900">
+                  <h3 className="mt-2 text-[36px] font-semibold leading-[44px] text-slate-900">
                     {artwork.title}
                   </h3>
-                  <p className="mt-2 text-base text-slate-500">
+                  <p className="mt-2 text-lg text-slate-500">
                     Created and listed by{" "}
                     <span className="font-semibold text-slate-900">
                       {artwork.creatorName}
                     </span>
                   </p>
-                  <div className="mt-4 flex flex-wrap items-center gap-4 text-base text-slate-600">
+                  <div className="mt-4 flex flex-wrap items-center gap-4 text-lg text-slate-600">
                     <span>oil</span>
                     <span>12 × 34 × 56 in</span>
                     <span className="text-slate-300">/</span>
@@ -148,15 +148,15 @@ export const InventoryArtworkDetailsPanel = ({
                 </div>
 
                 <div>
-                  <p className="text-2xl font-semibold text-slate-900">
+                  <p className="text-3xl font-semibold text-slate-900">
                     {priceLabel}
                   </p>
-                  <p className="mt-2 text-base text-slate-500">
+                  <p className="mt-2 text-lg text-slate-500">
                     Only {artwork.status === "Hidden" ? "0" : "7"} available.
                   </p>
                 </div>
 
-                <div className="space-y-2 text-base text-slate-600">
+                <div className="space-y-2 text-lg text-slate-600">
                   <div className="flex items-start gap-3">
                     <span className="mt-2 h-1.5 w-1.5 rounded-full bg-slate-400" />
                     <span>Unique piece. Only 1 available. Get yours now!</span>
@@ -167,13 +167,16 @@ export const InventoryArtworkDetailsPanel = ({
                   </div>
                 </div>
 
-                <Button className="w-fit rounded-full px-5 py-2.5 text-sm font-semibold shadow-sm">
+                <Button
+                  size="lg"
+                  className="w-fit rounded-full px-5 py-2.5 text-base font-semibold shadow-sm"
+                >
                   <DollarSign className="h-4 w-4" />
                   Quick Sell
                 </Button>
 
-                <div className="border-t border-slate-200 pt-4 text-base text-slate-600">
-                  <div className="flex items-center justify-between text-xs font-semibold uppercase text-slate-400">
+                <div className="border-t border-slate-200 pt-4 text-lg text-slate-600">
+                  <div className="flex items-center justify-between text-sm font-semibold uppercase text-slate-400">
                     <span>Shipping and taxes</span>
                     <span>^</span>
                   </div>
@@ -185,14 +188,14 @@ export const InventoryArtworkDetailsPanel = ({
                   <p className="mt-1">Artium insures your order</p>
                   <button
                     type="button"
-                    className="mt-2 text-base font-medium underline"
+                    className="mt-2 text-lg font-medium underline"
                   >
                     Learn more
                   </button>
                 </div>
 
-                <div className="border-t border-slate-200 pt-4 text-base text-slate-600">
-                  <div className="flex items-center justify-between text-xs font-semibold uppercase text-slate-400">
+                <div className="border-t border-slate-200 pt-4 text-lg text-slate-600">
+                  <div className="flex items-center justify-between text-sm font-semibold uppercase text-slate-400">
                     <span>Artium satisfaction guarantee</span>
                     <span>^</span>
                   </div>
@@ -201,7 +204,7 @@ export const InventoryArtworkDetailsPanel = ({
                   <p className="mt-1">Authenticity guarantee</p>
                   <button
                     type="button"
-                    className="mt-2 text-base font-medium underline"
+                    className="mt-2 text-lg font-medium underline"
                   >
                     Learn more
                   </button>
@@ -210,7 +213,7 @@ export const InventoryArtworkDetailsPanel = ({
             </div>
 
             <div className="mt-10 border-t border-slate-200 pt-6">
-              <div className="flex items-center justify-center gap-12 text-lg font-semibold text-slate-500">
+              <div className="flex items-center justify-center gap-12 text-xl font-semibold text-slate-500">
                 <button
                   type="button"
                   onClick={() => setActiveSection("artwork")}
@@ -235,8 +238,8 @@ export const InventoryArtworkDetailsPanel = ({
                 </button>
               </div>
 
-              <div className="mt-8 text-base text-slate-600">
-                <p className="text-sm font-semibold uppercase text-slate-400">
+              <div className="mt-8 text-lg text-slate-600">
+                <p className="text-base font-semibold uppercase text-slate-400">
                   About the {isArtworkSection ? "Artwork" : "Creator"}
                 </p>
                 <p className="mt-3">
@@ -248,7 +251,7 @@ export const InventoryArtworkDetailsPanel = ({
             </div>
           </div>
 
-          <div className="sticky bottom-0 flex items-center justify-between border-t border-slate-200 bg-white px-10 py-6 text-base">
+          <div className="sticky bottom-0 flex items-center justify-between border-t border-slate-200 bg-white px-10 py-6 text-lg">
             <button type="button" className="flex items-center gap-2 text-rose-600">
               <Trash2 className="h-4 w-4" />
               Delete artwork

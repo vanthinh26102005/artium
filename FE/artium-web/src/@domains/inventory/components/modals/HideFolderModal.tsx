@@ -51,7 +51,7 @@ export const HideFolderModal = ({
           {/* Header */}
           <div className="border-b border-black/10 px-6 py-4">
             <DialogHeader className="px-0">
-              <DialogTitle className="text-xl font-semibold text-slate-900 lg:text-2xl">
+              <DialogTitle className="text-2xl font-semibold text-slate-900 lg:text-3xl">
                 Hide Folder
               </DialogTitle>
             </DialogHeader>
@@ -59,7 +59,7 @@ export const HideFolderModal = ({
 
           {/* Content */}
           <div className="px-6 py-6">
-            <p className="text-sm text-slate-700">
+            <p className="text-base text-slate-700">
               Are you sure you want to hide{" "}
               <span className="font-semibold text-slate-900">{folderName}</span>{" "}
               from your profile?
@@ -71,17 +71,17 @@ export const HideFolderModal = ({
             <DialogFooter className="gap-3 px-0 sm:justify-center">
               <Button
                 variant="outline"
-                size="sm"
+                size="lg"
                 onClick={onCancel}
-                className="h-11 rounded-full px-8 text-sm"
+                className="h-11 rounded-full px-8 text-base"
               >
                 Cancel
               </Button>
               <Button
                 variant="destructive"
-                size="sm"
+                size="lg"
                 onClick={onConfirm}
-                className="h-11 rounded-full px-8 text-sm font-semibold hover:shadow-lg"
+                className="h-11 rounded-full px-8 text-base font-semibold hover:shadow-lg"
               >
                 Hide Folder
               </Button>

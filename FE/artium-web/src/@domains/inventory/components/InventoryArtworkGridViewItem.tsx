@@ -163,42 +163,42 @@ export const InventoryArtworkGridViewItem = ({
             >
               <DropdownMenuItem
                 onSelect={handleEdit}
-                className="gap-3 rounded-xl px-4 py-3 text-sm font-medium text-slate-900 hover:bg-slate-50"
+                className="gap-3 rounded-xl px-4 py-3 text-base font-medium text-slate-900 hover:bg-slate-50"
               >
                 <Pencil className="h-4 w-4 text-slate-600" />
                 Edit Artwork
               </DropdownMenuItem>
               <DropdownMenuItem
                 onSelect={handleChangeToDraft}
-                className="gap-3 rounded-xl px-4 py-3 text-sm font-medium text-slate-900 hover:bg-slate-50"
+                className="gap-3 rounded-xl px-4 py-3 text-base font-medium text-slate-900 hover:bg-slate-50"
               >
                 <Repeat2 className="h-4 w-4 text-slate-600" />
                 Change to Draft
               </DropdownMenuItem>
               <DropdownMenuItem
                 onSelect={handleMove}
-                className="gap-3 rounded-xl px-4 py-3 text-sm font-medium text-slate-900 hover:bg-slate-50"
+                className="gap-3 rounded-xl px-4 py-3 text-base font-medium text-slate-900 hover:bg-slate-50"
               >
                 <Folder className="h-4 w-4 text-slate-600" />
                 Move to folder
               </DropdownMenuItem>
               <DropdownMenuItem
                 onSelect={handleDuplicate}
-                className="gap-3 rounded-xl px-4 py-3 text-sm font-medium text-slate-900 hover:bg-slate-50"
+                className="gap-3 rounded-xl px-4 py-3 text-base font-medium text-slate-900 hover:bg-slate-50"
               >
                 <Copy className="h-4 w-4 text-slate-600" />
                 Duplicate artwork
               </DropdownMenuItem>
               <DropdownMenuItem
                 onSelect={handleCopyLink}
-                className="gap-3 rounded-xl px-4 py-3 text-sm font-medium text-slate-900 hover:bg-slate-50"
+                className="gap-3 rounded-xl px-4 py-3 text-base font-medium text-slate-900 hover:bg-slate-50"
               >
                 <Link2 className="h-4 w-4 text-slate-600" />
                 Copy link to this artwork
               </DropdownMenuItem>
               <DropdownMenuItem
                 onSelect={handleToggleVisibility}
-                className="gap-3 rounded-xl px-4 py-3 text-sm font-medium text-slate-900 hover:bg-slate-50"
+                className="gap-3 rounded-xl px-4 py-3 text-base font-medium text-slate-900 hover:bg-slate-50"
               >
                 <Eye className="h-4 w-4 text-slate-600" />
                 Show Artwork on Profile
@@ -206,7 +206,7 @@ export const InventoryArtworkGridViewItem = ({
               <div className="my-1 h-px bg-black/5" />
               <DropdownMenuItem
                 onSelect={handleDelete}
-                className="gap-3 rounded-xl px-4 py-3 text-sm font-medium text-rose-600 hover:bg-rose-50"
+                className="gap-3 rounded-xl px-4 py-3 text-base font-medium text-rose-600 hover:bg-rose-50"
               >
                 <Trash2 className="h-4 w-4 text-rose-500" />
                 Delete Artwork
@@ -232,11 +232,11 @@ export const InventoryArtworkGridViewItem = ({
         <div className="flex items-center gap-2">
           <div className="h-8 w-8 overflow-hidden rounded-full bg-slate-200">
             {/* Placeholder for user avatar - replace with actual avatar if available */}
-            <div className="flex h-full w-full items-center justify-center bg-gradient-to-br from-blue-400 to-purple-500 text-xs font-bold text-white">
+            <div className="flex h-full w-full items-center justify-center bg-gradient-to-br from-blue-400 to-purple-500 text-sm font-bold text-white">
               {artwork.creatorName.charAt(0).toUpperCase()}
             </div>
           </div>
-          <span className="text-sm font-medium text-slate-600">
+          <span className="text-base font-medium text-slate-600">
             {artwork.creatorName}
           </span>
           <button
@@ -249,7 +249,7 @@ export const InventoryArtworkGridViewItem = ({
         </div>
 
         {/* Title */}
-        <h3 className="line-clamp-2 text-base font-semibold leading-snug text-slate-900">
+        <h3 className="line-clamp-2 text-lg font-semibold leading-snug text-slate-900">
           {artwork.title}
         </h3>
 
@@ -257,17 +257,17 @@ export const InventoryArtworkGridViewItem = ({
         <div className="flex items-center gap-2">
           {priceLabel ? (
             <>
-              <span className="text-lg font-bold text-blue-600">●</span>
-              <span className="text-sm font-semibold text-slate-900">
+              <span className="text-xl font-bold text-blue-600">●</span>
+              <span className="text-base font-semibold text-slate-900">
                 {priceLabel}
               </span>
             </>
           ) : (
             <>
-              <span className={`text-base ${statusConfig.className}`}>
+              <span className={`text-lg ${statusConfig.className}`}>
                 {statusConfig.icon}
               </span>
-              <span className={`text-sm font-medium ${statusConfig.className}`}>
+              <span className={`text-base font-medium ${statusConfig.className}`}>
                 {statusConfig.label}
               </span>
             </>

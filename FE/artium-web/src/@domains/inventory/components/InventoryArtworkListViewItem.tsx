@@ -116,11 +116,11 @@ export const InventoryArtworkListViewItem = ({
             />
           </div>
           <div className="min-w-0">
-            <p className="truncate text-base font-semibold text-slate-900">
+            <p className="truncate text-lg font-semibold text-slate-900">
               {artwork.title}
             </p>
             {subtitleLabel ? (
-              <p className="truncate text-sm text-slate-500">
+              <p className="truncate text-base text-slate-500">
                 {subtitleLabel}
               </p>
             ) : null}
@@ -131,7 +131,7 @@ export const InventoryArtworkListViewItem = ({
             {artwork.status === "Hidden" && (
               <EyeOff className="h-4 w-4 text-slate-400" />
             )}
-            <span className="text-xs font-semibold uppercase text-slate-500">
+            <span className="text-sm font-semibold uppercase text-slate-500">
               {visibilityLabel}
             </span>
           </div>
@@ -154,49 +154,49 @@ export const InventoryArtworkListViewItem = ({
             >
               <DropdownMenuItem
                 onSelect={handleEdit}
-                className="gap-2 px-3 py-2 text-sm font-semibold text-slate-900"
+                className="gap-2 px-3 py-2 text-base font-semibold text-slate-900"
               >
                 <Pencil className="h-4 w-4 text-slate-600" />
                 Edit Artwork
               </DropdownMenuItem>
               <DropdownMenuItem
                 onSelect={handleChangeToDraft}
-                className="gap-2 px-3 py-2 text-sm font-semibold text-slate-900"
+                className="gap-2 px-3 py-2 text-base font-semibold text-slate-900"
               >
                 <Repeat2 className="h-4 w-4 text-slate-600" />
                 Change to Draft
               </DropdownMenuItem>
               <DropdownMenuItem
                 onSelect={handleMove}
-                className="gap-2 px-3 py-2 text-sm font-semibold text-slate-900"
+                className="gap-2 px-3 py-2 text-base font-semibold text-slate-900"
               >
                 <Folder className="h-4 w-4 text-slate-600" />
                 Move to folder
               </DropdownMenuItem>
               <DropdownMenuItem
                 onSelect={handleDuplicate}
-                className="gap-2 px-3 py-2 text-sm font-semibold text-slate-900"
+                className="gap-2 px-3 py-2 text-base font-semibold text-slate-900"
               >
                 <Copy className="h-4 w-4 text-slate-600" />
                 Duplicate artwork
               </DropdownMenuItem>
               <DropdownMenuItem
                 onSelect={handleCopyLink}
-                className="gap-2 px-3 py-2 text-sm font-semibold text-slate-900"
+                className="gap-2 px-3 py-2 text-base font-semibold text-slate-900"
               >
                 <Link2 className="h-4 w-4 text-slate-600" />
                 Copy link to this artwork
               </DropdownMenuItem>
               <DropdownMenuItem
                 onSelect={handleToggleVisibility}
-                className="gap-2 px-3 py-2 text-sm font-semibold text-slate-900"
+                className="gap-2 px-3 py-2 text-base font-semibold text-slate-900"
               >
                 <Eye className="h-4 w-4 text-slate-600" />
                 Show Artwork on Profile
               </DropdownMenuItem>
               <DropdownMenuItem
                 onSelect={handleDelete}
-                className="gap-2 px-3 py-2 text-sm font-semibold text-rose-600"
+                className="gap-2 px-3 py-2 text-base font-semibold text-rose-600"
               >
                 <Trash2 className="h-4 w-4 text-rose-500" />
                 Delete Artwork
@@ -206,31 +206,31 @@ export const InventoryArtworkListViewItem = ({
         </div>
       </div>
 
-      <div className="mt-3 ml-[2rem] flex items-start gap-8 text-sm">
+      <div className="mt-3 ml-[2rem] flex items-start gap-8 text-base">
         <div className="flex min-w-0 flex-1 gap-8">
           <div className="flex min-w-0 flex-1 flex-col gap-2">
             <div className="flex items-center justify-between gap-4">
-              <span className="text-xs text-slate-400">Material</span>
-              <span className="text-sm font-medium text-slate-900">—</span>
+              <span className="text-sm text-slate-400">Material</span>
+              <span className="text-base font-medium text-slate-900">—</span>
             </div>
             <div className="flex items-center justify-between gap-4">
               <div className="flex items-center gap-1">
-                <span className="text-xs text-slate-400">Dimensions</span>
+                <span className="text-sm text-slate-400">Dimensions</span>
                 <Info className="h-3 w-3 text-slate-400" />
               </div>
-              <span className="text-sm font-medium text-slate-900">
+              <span className="text-base font-medium text-slate-900">
                 {DIMENSIONS_PLACEHOLDER}
               </span>
             </div>
           </div>
           <div className="flex min-w-0 flex-1 flex-col gap-2">
             <div className="flex items-center justify-between gap-4">
-              <span className="text-xs text-slate-400">Location</span>
-              <span className="text-sm font-medium text-slate-900">—</span>
+              <span className="text-sm text-slate-400">Location</span>
+              <span className="text-base font-medium text-slate-900">—</span>
             </div>
             <div className="flex items-center justify-between gap-4">
-              <span className="text-xs text-slate-400">Listing status</span>
-              <span className="text-sm font-medium text-slate-900">—</span>
+              <span className="text-sm text-slate-400">Listing status</span>
+              <span className="text-base font-medium text-slate-900">—</span>
             </div>
           </div>
         </div>

@@ -24,19 +24,11 @@ import {
 import { PageItemGroup } from "@shared/components/display/PageItemGroup";
 import { useAuthStore } from "@domains/auth/stores/useAuthStore";
 
-type BadgeType = "Pro" | "Premier";
-
 interface SidebarItemConfig {
   label: string;
   href?: string;
   icon: ComponentType<{ className?: string }>;
-  badge?: BadgeType;
 }
-
-const badgeStyles: Record<BadgeType, string> = {
-  Pro: "bg-blue-600 text-white",
-  Premier: "bg-amber-400 text-white",
-};
 
 const topItems: SidebarItemConfig[] = [
   { label: "Home", href: "/homepage", icon: Home },
@@ -46,19 +38,18 @@ const topItems: SidebarItemConfig[] = [
 
 const mainItems: SidebarItemConfig[] = [
   { label: "Portfolio", href: "/portfolio", icon: Store },
-  { label: "Custom Website", href: "/custom-website", icon: Globe, badge: "Pro" },
-  { label: "Events", href: "/events", icon: Calendar, badge: "Pro" },
+  { label: "Custom Website", href: "/custom-website", icon: Globe },
+  { label: "Events", href: "/events", icon: Calendar },
   { label: "Inventory", href: "/inventory", icon: ImageIcon },
   {
     label: "Artist Management",
     href: "/artist-management",
     icon: Users,
-    badge: "Premier",
   },
   { label: "Contact Management", href: "/contact-management", icon: Contact },
-  { label: "Marketing Email", href: "/marketing-email", icon: Mail, badge: "Pro" },
+  { label: "Marketing Email", href: "/marketing-email", icon: Mail },
   { label: "Private Views", href: "/private-views", icon: LayoutPanelLeft },
-  { label: "Promotions", href: "/promotions", icon: Gift, badge: "Pro" },
+  { label: "Promotions", href: "/promotions", icon: Gift },
   { label: "Refer & earn", href: "/refer-and-earn", icon: Share2 },
 ];
 
@@ -68,20 +59,13 @@ const bottomItems: SidebarItemConfig[] = [
 
 const messagesCount = 2;
 
-const SidebarItem = ({ label, href, icon: Icon, badge }: SidebarItemConfig) => {
+const SidebarItem = ({ label, href, icon: Icon }: SidebarItemConfig) => {
   const router = useRouter();
   const isActive = href ? router.asPath === href : false;
   const content = (
     <>
-      <Icon className="h-5 w-5 text-slate-700" />
-      <span className="text-sm font-semibold text-slate-900">{label}</span>
-      {badge ? (
-        <span
-          className={`ml-auto rounded-full px-2.5 py-1 text-xs font-semibold ${badgeStyles[badge]}`}
-        >
-          {badge}
-        </span>
-      ) : null}
+      <Icon className="h-6 w-6 text-slate-700" />
+      <span className="text-[16px] font-semibold text-[#191414]">{label}</span>
       {label === "Messages" && messagesCount > 0 ? (
         <span className="ml-auto flex h-5 min-w-[20px] items-center justify-center rounded-full bg-red-500 px-1 text-[10px] font-semibold text-white">
           {messagesCount}
@@ -130,7 +114,7 @@ export const SideBar = () => {
   }, [isMoreOpen]);
 
   return (
-    <aside className="fixed left-0 top-20 z-40 hidden h-[calc(100vh-80px)] w-[256px] flex-col border-r border-slate-200 bg-white lg:flex">
+    <aside className="fixed left-0 top-20 z-40 hidden h-[calc(100vh-80px)] w-[300px] flex-col border-r border-slate-200 bg-white lg:flex">
       <div className="flex-1 overflow-y-auto px-3 py-6">
         <div className="space-y-1">
           {topItems.map((item) => (
@@ -171,7 +155,7 @@ export const SideBar = () => {
           <div className="absolute bottom-16 left-3 w-[220px] rounded-2xl border border-slate-200 bg-white p-2 shadow-xl">
             <button
               type="button"
-              className="flex w-full items-center gap-3 rounded-xl px-3 py-2.5 text-sm font-semibold text-slate-900 transition hover:bg-slate-100"
+              className="flex w-full items-center gap-3 rounded-xl px-3 py-2.5 text-base font-semibold text-[#191414] transition hover:bg-slate-100"
             >
               <User className="h-5 w-5 text-slate-700" />
               Account
@@ -182,7 +166,7 @@ export const SideBar = () => {
                 void logout();
                 setIsMoreOpen(false);
               }}
-              className="flex w-full items-center gap-3 rounded-xl px-3 py-2.5 text-sm font-semibold text-slate-900 transition hover:bg-slate-100"
+              className="flex w-full items-center gap-3 rounded-xl px-3 py-2.5 text-base font-semibold text-[#191414] transition hover:bg-slate-100"
             >
               <LogOut className="h-5 w-5 text-slate-700" />
               Logout
@@ -192,7 +176,7 @@ export const SideBar = () => {
         <button
           type="button"
           onClick={() => setIsMoreOpen((open) => !open)}
-          className="flex w-full items-center gap-3 rounded-lg px-3 py-2.5 text-sm font-semibold text-slate-700 transition hover:bg-slate-100"
+          className="flex w-full items-center gap-3 rounded-lg px-3 py-2.5 text-base font-semibold text-[#191414] transition hover:bg-slate-100"
         >
           <MoreVertical className="h-5 w-5 text-slate-500" />
           More

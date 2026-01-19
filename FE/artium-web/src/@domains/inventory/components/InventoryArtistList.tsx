@@ -8,7 +8,7 @@ type InventoryArtistListProps = {
 export const InventoryArtistList = ({ artists }: InventoryArtistListProps) => {
   if (artists.length === 0) {
     return (
-      <div className="rounded-2xl border border-black/10 bg-white py-10 text-center text-sm text-slate-500">
+      <div className="rounded-2xl border border-black/10 bg-white py-10 text-center text-base text-slate-500">
         No artists found.
       </div>
     );
@@ -30,14 +30,14 @@ export const InventoryArtistList = ({ artists }: InventoryArtistListProps) => {
                   className="h-full w-full object-cover"
                 />
               ) : (
-                <div className="flex h-full w-full items-center justify-center bg-slate-300 text-sm font-semibold text-slate-700">
+                <div className="flex h-full w-full items-center justify-center bg-slate-300 text-base font-semibold text-slate-700">
                   {artist.name.charAt(0).toUpperCase()}
                 </div>
               )}
             </div>
             <div>
               <div className="flex items-center gap-2">
-                <p className="text-base font-semibold text-slate-900">
+                <p className="text-lg font-semibold text-slate-900">
                   {artist.name}
                 </p>
                 {artist.isVerified ? (
@@ -48,7 +48,7 @@ export const InventoryArtistList = ({ artists }: InventoryArtistListProps) => {
                   />
                 ) : null}
               </div>
-              <p className="text-sm text-slate-500">
+              <p className="text-base text-slate-500">
                 {artist.artworkCount} artwork{artist.artworkCount !== 1 ? "s" : ""}
               </p>
             </div>
