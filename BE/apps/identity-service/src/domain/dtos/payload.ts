@@ -1,39 +1,73 @@
 import { UserRole } from '@app/common';
-import { Field, ObjectType, registerEnumType } from '@nestjs/graphql';
+import { ApiProperty } from '@nestjs/swagger';
 
-registerEnumType(UserRole, {
-  name: 'UserRole',
-});
-
-@ObjectType()
 export class UserPayload {
-  @Field()
+  @ApiProperty({
+    example: '123e4567-e89b-12d3-a456-426614174000',
+    description: 'Unique user identifier',
+  })
   id: string;
 
-  @Field()
+  @ApiProperty({
+    example: 'dg.pthinh@gmail.com',
+    description: 'User email address',
+  })
   email: string;
 
-  @Field({ nullable: true })
-  fullName?: string;
+  @ApiProperty({
+    example: 'Duong Phuong Thinh',
+    required: false,
+    description: 'Full name of the user',
+  })
+  fullName: string | null;
 
-  @Field({ nullable: true })
-  avatarUrl?: string;
+  @ApiProperty({
+    example: 'https://example.com/avatar.jpg',
+    required: false,
+    description: 'URL to user avatar image',
+  })
+  avatarUrl: string | null;
 
-  @Field({ nullable: true })
-  googleId?: string;
+  @ApiProperty({
+    example: '112233445566778899',
+    required: false,
+    description: 'Google OAuth ID if user logged in with Google',
+  })
+  googleId: string | null;
 
-  @Field()
+  @ApiProperty({
+    example: true,
+    description: 'Whether the user has verified their email',
+  })
   isEmailVerified: boolean;
 
-  @Field(() => [UserRole])
+  @ApiProperty({
+    enum: UserRole,
+    isArray: true,
+    example: ['USER'],
+    description: 'User roles and permissions',
+  })
   roles: UserRole[];
 
-  @Field({ nullable: true })
-  stripeCustomerId?: string;
+  @ApiProperty({
+    example: 'cus_1234567890',
+    required: false,
+    description: 'Stripe customer ID for payments',
+  })
+  stripeCustomerId: string | null;
 
-  @Field(() => Date, { nullable: true })
-  lastLogin?: Date;
+  @ApiProperty({
+    type: String,
+    format: 'date-time',
+    example: '2026-01-09T07:00:00.000Z',
+    required: false,
+    description: 'Last login timestamp',
+  })
+  lastLogin: Date | null;
 
-  @Field()
+  @ApiProperty({
+    example: true,
+    description: 'Whether the user account is active',
+  })
   isActive: boolean;
 }

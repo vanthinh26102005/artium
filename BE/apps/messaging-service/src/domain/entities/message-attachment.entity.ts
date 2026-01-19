@@ -1,6 +1,11 @@
 import { AbstractEntity } from '@app/common';
-import { Entity, PrimaryGeneratedColumn, Column, CreateDateColumn, Index } from 'typeorm';
-
+import {
+  Entity,
+  PrimaryGeneratedColumn,
+  Column,
+  CreateDateColumn,
+  Index,
+} from 'typeorm';
 
 export enum AttachmentType {
   IMAGE = 'IMAGE',
@@ -8,7 +13,7 @@ export enum AttachmentType {
   AUDIO = 'AUDIO',
   DOCUMENT = 'DOCUMENT',
   ARTWORK = 'ARTWORK',
-  MOODBOARD = 'MOODBOARD'
+  MOODBOARD = 'MOODBOARD',
 }
 
 @Entity('message_attachments')
@@ -25,7 +30,7 @@ export class MessageAttachment extends AbstractEntity {
 
   @Column({
     type: 'enum',
-    enum: AttachmentType
+    enum: AttachmentType,
   })
   type: AttachmentType;
 

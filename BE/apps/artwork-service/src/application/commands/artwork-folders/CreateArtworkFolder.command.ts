@@ -1,5 +1,5 @@
-import { CreateArtworkFolderInput } from "apps/artwork-service/src/domain";
+import { CreateArtworkFolderInput } from 'apps/artwork-service/src/domain';
 
 export class CreateArtworkFolderCommand {
-  constructor(public readonly input: CreateArtworkFolderInput) {} 
+  constructor(public readonly input: CreateArtworkFolderInput) {}
 }

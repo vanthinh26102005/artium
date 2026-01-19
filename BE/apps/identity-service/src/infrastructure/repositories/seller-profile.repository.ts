@@ -1,4 +1,9 @@
-import { FindManyOptions, FindOneOptions, WhereOperator, mapToTypeOrmWhere } from '@app/common';
+import {
+  FindManyOptions,
+  FindOneOptions,
+  WhereOperator,
+  mapToTypeOrmWhere,
+} from '@app/common';
 import { Injectable, Logger } from '@nestjs/common';
 import { InjectRepository } from '@nestjs/typeorm';
 import {
@@ -11,7 +16,10 @@ import {
 } from 'typeorm';
 import { SellerProfile } from '../../domain/entities/seller_profiles.entity';
 import { ISellerProfileRepository } from '../../domain/interfaces/seller-profile.repository.interface';
-import { CreateSellerProfileInput, UpdateSellerProfileInput } from '../../domain/dtos/seller-profile.input';
+import {
+  CreateSellerProfileInput,
+  UpdateSellerProfileInput,
+} from '../../domain/dtos/seller-profile.input';
 
 @Injectable()
 export class SellerProfileRepository implements ISellerProfileRepository {
@@ -22,7 +30,9 @@ export class SellerProfileRepository implements ISellerProfileRepository {
     private readonly ormRepository: Repository<SellerProfile>,
   ) {}
 
-  private getRepo(transactionManager?: EntityManager): Repository<SellerProfile> {
+  private getRepo(
+    transactionManager?: EntityManager,
+  ): Repository<SellerProfile> {
     return transactionManager
       ? transactionManager.getRepository(SellerProfile)
       : this.ormRepository;
@@ -44,7 +54,7 @@ export class SellerProfileRepository implements ISellerProfileRepository {
   ): Promise<SellerProfile | null> {
     const repo = this.getRepo(transactionManager);
 
-    const entity = await repo.findOneBy({ profileId });
+    const entity = await repo.findOneBy({ id: profileId });
     if (!entity) {
       this.logger.warn(`Seller profile not found for update: ${profileId}`);
       return null;
@@ -72,21 +82,27 @@ export class SellerProfileRepository implements ISellerProfileRepository {
   ): Promise<SellerProfile | null> {
     const repo = this.getRepo(transactionManager);
 
-    const entity = await repo.findOneBy({ profileId });
+    const entity = await repo.findOneBy({ id: profileId });
     if (!entity) {
-      this.logger.warn(`Seller profile not found for payment update: ${profileId}`);
+      this.logger.warn(
+        `Seller profile not found for payment update: ${profileId}`,
+      );
       return null;
     }
 
     if (provider === 'stripe') {
       if (accountId !== undefined) entity.stripeAccountId = accountId;
-      if (onboardingComplete !== undefined) entity.stripeOnboardingComplete = onboardingComplete;
+      if (onboardingComplete !== undefined)
+        entity.stripeOnboardingComplete = onboardingComplete;
     } else if (provider === 'paypal') {
       if (accountId !== undefined) entity.paypalMerchantId = accountId;
-      if (onboardingComplete !== undefined) entity.paypalOnboardingComplete = onboardingComplete;
+      if (onboardingComplete !== undefined)
+        entity.paypalOnboardingComplete = onboardingComplete;
     }
 
-    this.logger.debug(`Updating ${provider} onboarding for profile: ${profileId}`);
+    this.logger.debug(
+      `Updating ${provider} onboarding for profile: ${profileId}`,
+    );
     return repo.save(entity);
   }
 
@@ -98,16 +114,20 @@ export class SellerProfileRepository implements ISellerProfileRepository {
   ): Promise<SellerProfile | null> {
     const repo = this.getRepo(transactionManager);
 
-    const entity = await repo.findOneBy({ profileId });
+    const entity = await repo.findOneBy({ id: profileId });
     if (!entity) {
-      this.logger.warn(`Seller profile not found for verification update: ${profileId}`);
+      this.logger.warn(
+        `Seller profile not found for verification update: ${profileId}`,
+      );
       return null;
     }
 
     entity.isVerified = isVerified;
     entity.verifiedAt = isVerified ? new Date() : null;
 
-    this.logger.debug(`Updating verification status for profile: ${profileId} - Verified: ${isVerified}`);
+    this.logger.debug(
+      `Updating verification status for profile: ${profileId} - Verified: ${isVerified}`,
+    );
     return repo.save(entity);
   }
 
@@ -119,9 +139,11 @@ export class SellerProfileRepository implements ISellerProfileRepository {
   ): Promise<SellerProfile | null> {
     const repo = this.getRepo(transactionManager);
 
-    const entity = await repo.findOneBy({ profileId });
+    const entity = await repo.findOneBy({ id: profileId });
     if (!entity) {
-      this.logger.warn(`Seller profile not found for visibility update: ${profileId}`);
+      this.logger.warn(
+        `Seller profile not found for visibility update: ${profileId}`,
+      );
       return null;
     }
 
@@ -141,7 +163,7 @@ export class SellerProfileRepository implements ISellerProfileRepository {
   ): Promise<void> {
     const repo = this.getRepo(transactionManager);
 
-    const entity = await repo.findOneBy({ profileId });
+    const entity = await repo.findOneBy({ id: profileId });
     if (!entity) return;
 
     const currentTotal = parseFloat(entity.totalSales || '0');
@@ -149,7 +171,9 @@ export class SellerProfileRepository implements ISellerProfileRepository {
     entity.soldArtworkCount += 1;
 
     await repo.save(entity);
-    this.logger.debug(`Updated sales stats for profile: ${profileId} - Added: ${salesAmount}`);
+    this.logger.debug(
+      `Updated sales stats for profile: ${profileId} - Added: ${salesAmount}`,
+    );
   }
 
   async updateAverageRating(
@@ -159,12 +183,14 @@ export class SellerProfileRepository implements ISellerProfileRepository {
   ): Promise<void> {
     const repo = this.getRepo(transactionManager);
     await repo.update(
-      { profileId },
+      { id: profileId },
       {
         averageRating: averageRating.toFixed(2),
       },
     );
-    this.logger.debug(`Updated average rating for profile: ${profileId} - Avg: ${averageRating}`);
+    this.logger.debug(
+      `Updated average rating for profile: ${profileId} - Avg: ${averageRating}`,
+    );
   }
 
   async findByUserId(
@@ -252,7 +278,12 @@ export class SellerProfileRepository implements ISellerProfileRepository {
     }
 
     // Apply sorting
-    const validSortFields = ['createdAt', 'displayName', 'averageRating', 'totalSales'];
+    const validSortFields = [
+      'createdAt',
+      'displayName',
+      'averageRating',
+      'totalSales',
+    ];
     const sortField = validSortFields.includes(sortBy) ? sortBy : 'createdAt';
     queryBuilder.orderBy(`seller_profile.${sortField}`, sortOrder);
 
@@ -314,7 +345,7 @@ export class SellerProfileRepository implements ISellerProfileRepository {
     id: string,
     transactionManager?: EntityManager,
   ): Promise<boolean> {
-    const result = await this.getRepo(transactionManager).delete({ profileId: id });
+    const result = await this.getRepo(transactionManager).delete({ id });
     return (result.affected ?? 0) > 0;
   }
 
@@ -323,7 +354,7 @@ export class SellerProfileRepository implements ISellerProfileRepository {
     transactionManager?: EntityManager,
   ): Promise<SellerProfile | null> {
     return this.getRepo(transactionManager).findOne({
-      where: { profileId: id },
+      where: { id },
       relations: ['websites'],
     });
   }
@@ -397,9 +428,7 @@ export class SellerProfileRepository implements ISellerProfileRepository {
     transactionManager?: EntityManager,
   ): Promise<number> {
     const typeOrmWhere = mapToTypeOrmWhere(where);
-    const result = await this.getRepo(transactionManager).delete(
-      typeOrmWhere,
-    );
+    const result = await this.getRepo(transactionManager).delete(typeOrmWhere);
     return result.affected ?? 0;
   }
 }

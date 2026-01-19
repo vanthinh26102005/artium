@@ -1,16 +1,16 @@
-
 import { Field, ID, ObjectType, registerEnumType } from '@nestjs/graphql';
 import { AbstractEntity, GraphQLJSONObject } from '@app/common';
+import { Column, Entity, Index, PrimaryGeneratedColumn } from 'typeorm';
 import {
-  Column,
-  Entity,
-  Index,
-  PrimaryGeneratedColumn
-} from 'typeorm';
-import { NotificationChannel, NotificationStatus, NotificationTriggerEvent } from '../enums/notification.enums';
+  NotificationChannel,
+  NotificationStatus,
+  NotificationTriggerEvent,
+} from '../enums/notification.enums';
 
 registerEnumType(NotificationChannel, { name: 'NotificationChannel' });
-registerEnumType(NotificationTriggerEvent, { name: 'NotificationTriggerEvent' });
+registerEnumType(NotificationTriggerEvent, {
+  name: 'NotificationTriggerEvent',
+});
 registerEnumType(NotificationStatus, { name: 'NotificationStatus' });
 
 @ObjectType('NotificationHistory')
@@ -22,9 +22,9 @@ export class NotificationHistory extends AbstractEntity {
   @PrimaryGeneratedColumn('uuid')
   id: string;
 
-  @Field()
-  @Column({ name: 'user_id', type: 'uuid' })
-  userId: string;
+  @Field({ nullable: true })
+  @Column({ name: 'user_id', type: 'uuid', nullable: true })
+  userId?: string;
 
   @Field(() => NotificationChannel)
   @Column({ type: 'enum', enum: NotificationChannel })
@@ -35,7 +35,11 @@ export class NotificationHistory extends AbstractEntity {
   triggerEvent: NotificationTriggerEvent;
 
   @Field(() => NotificationStatus)
-  @Column({ type: 'enum', enum: NotificationStatus, default: NotificationStatus.PENDING })
+  @Column({
+    type: 'enum',
+    enum: NotificationStatus,
+    default: NotificationStatus.PENDING,
+  })
   @Index()
   status: NotificationStatus;
 
@@ -47,11 +51,17 @@ export class NotificationHistory extends AbstractEntity {
   @Column({ type: 'text' })
   body: string;
 
-  @Field(() => GraphQLJSONObject, { nullable: true, description: 'Template context data' })
+  @Field(() => GraphQLJSONObject, {
+    nullable: true,
+    description: 'Template context data',
+  })
   @Column({ type: 'jsonb', nullable: true, name: 'template_context' })
   templateContext: Record<string, any>;
 
-  @Field(() => GraphQLJSONObject, { nullable: true, description: 'Additional metadata' })
+  @Field(() => GraphQLJSONObject, {
+    nullable: true,
+    description: 'Additional metadata',
+  })
   @Column({ type: 'jsonb', nullable: true })
   metadata: Record<string, any>;
 

@@ -1,12 +1,9 @@
-import { IQueryHandler, QueryHandler } from "@nestjs/cqrs";
-import { Inject, Logger } from "@nestjs/common";
-import { ListSellerProfilesQuery } from "../ListSellerProfiles.query";
-import { ISellerProfileRepository } from "../../../domain/interfaces/seller-profile.repository.interface";
-import { SellerProfile } from "../../../domain/entities/seller_profiles.entity";
+import { IQueryHandler, QueryHandler } from '@nestjs/cqrs';
+import { Inject, Logger } from '@nestjs/common';
+import { ListSellerProfilesQuery } from '../ListSellerProfiles.query';
+import { ISellerProfileRepository } from '../../../domain/interfaces/seller-profile.repository.interface';
+import { SellerProfile } from '../../../domain/entities/seller_profiles.entity';
 
-/**
- * Result type for paginated seller profiles
- */
 export interface ListSellerProfilesResult {
   items: SellerProfile[];
   total: number;
@@ -15,22 +12,11 @@ export interface ListSellerProfilesResult {
   hasMore: boolean;
 }
 
-/**
- * Query handler for listing seller profiles with filters and pagination
- *
- * Returns:
- * - Paginated list of seller profiles
- * - Total count for pagination UI
- * - hasMore flag for infinite scroll
- *
- * Use Cases:
- * - Browse all sellers page
- * - Admin seller management
- * - Search and filter sellers
- */
 @QueryHandler(ListSellerProfilesQuery)
-export class ListSellerProfilesHandler
-  implements IQueryHandler<ListSellerProfilesQuery, ListSellerProfilesResult> {
+export class ListSellerProfilesHandler implements IQueryHandler<
+  ListSellerProfilesQuery,
+  ListSellerProfilesResult
+> {
   private readonly logger = new Logger(ListSellerProfilesHandler.name);
 
   constructor(
@@ -38,10 +24,14 @@ export class ListSellerProfilesHandler
     private readonly sellerProfileRepository: ISellerProfileRepository,
   ) {}
 
-  async execute(query: ListSellerProfilesQuery): Promise<ListSellerProfilesResult> {
+  async execute(
+    query: ListSellerProfilesQuery,
+  ): Promise<ListSellerProfilesResult> {
     const { filters, skip, take, sortBy, sortOrder } = query;
 
-    this.logger.debug(`Listing seller profiles with filters: ${JSON.stringify(filters)}`);
+    this.logger.debug(
+      `Listing seller profiles with filters: ${JSON.stringify(filters)}`,
+    );
 
     const { items, total } = await this.sellerProfileRepository.findWithFilters(
       filters,
@@ -53,7 +43,9 @@ export class ListSellerProfilesHandler
 
     const hasMore = skip + items.length < total;
 
-    this.logger.debug(`Found ${items.length} seller profiles out of ${total} total`);
+    this.logger.debug(
+      `Found ${items.length} seller profiles out of ${total} total`,
+    );
 
     return {
       items,

@@ -1,4 +1,3 @@
-
 import { ArtworkStatus, TagStatus } from '@app/common';
 import { Tag, Artwork, ArtworkFolder } from '../../domain';
 

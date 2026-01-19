@@ -7,11 +7,15 @@ import { IArtworkRepository } from 'apps/artwork-service/src/domain';
 export class SearchArtworksHandler implements IQueryHandler<SearchArtworksQuery> {
   private readonly logger = new Logger(SearchArtworksHandler.name);
 
-  constructor(@Inject(IArtworkRepository) private readonly repo: IArtworkRepository) {}
+  constructor(
+    @Inject(IArtworkRepository) private readonly repo: IArtworkRepository,
+  ) {}
 
   async execute(query: SearchArtworksQuery) {
     const reqId = `q:search:${Date.now()}`;
-    this.logger.debug(`[${reqId}] search seller=${query.sellerId} q=${query.q}`);
+    this.logger.debug(
+      `[${reqId}] search seller=${query.sellerId} q=${query.q}`,
+    );
     try {
       return await this.repo.search(query.sellerId, query.q, query.opts);
     } catch (err) {

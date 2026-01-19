@@ -1,236 +1,377 @@
-import { ProfileType } from '@app/common';
-import { Field, ObjectType, registerEnumType } from '@nestjs/graphql';
+import { ApiProperty } from '@nestjs/swagger';
 import { IsOptional } from 'class-validator';
+import { ProfileType } from '@app/common';
 import { BusinessAddress } from './bussiness-addess.object';
 
-// Register enum for GraphQL if not already registered
-registerEnumType(ProfileType, {
-  name: 'ProfileType',
-  description: 'The type of seller profile',
-});
-
-/**
- * GraphQL ObjectType for SellerProfile responses
- * Excludes sensitive internal fields
- */
-@ObjectType()
 export class SellerProfilePayload {
-  @Field()
+  @ApiProperty({
+    example: '123e4567-e89b-12d3-a456-426614174000',
+    description: 'Unique seller profile identifier',
+  })
   profileId: string;
 
-  @Field()
+  @ApiProperty({
+    example: '123e4567-e89b-12d3-a456-426614174001',
+    description: 'User ID associated with this profile',
+  })
   userId: string;
 
-  @Field(() => ProfileType)
+  @ApiProperty({
+    enum: ProfileType,
+    example: ProfileType.INDIVIDUAL,
+    description: 'Type of seller profile',
+  })
   profileType: ProfileType;
 
-  @Field()
+  @ApiProperty({
+    example: 'Artisan Gallery',
+    description: 'Display name for the seller profile',
+  })
   displayName: string;
 
-  @Field()
+  @ApiProperty({
+    example: 'artisan-gallery',
+    description: 'URL-friendly slug for the profile',
+  })
   slug: string;
 
-  @Field(() => String, { nullable: true })
+  @ApiProperty({
+    example: 'Contemporary artist specializing in abstract paintings',
+    required: false,
+    description: 'Biography or description of the seller',
+  })
+  @IsOptional()
   bio?: string | null;
 
-  @Field(() => String, { nullable: true })
+  @ApiProperty({
+    example: 'https://example.com/profile.jpg',
+    required: false,
+    description: 'URL to profile image',
+  })
+  @IsOptional()
   profileImageUrl?: string | null;
 
-  @Field(() => String, { nullable: true })
+  @ApiProperty({
+    example: 'https://example.com/cover.jpg',
+    required: false,
+    description: 'URL to cover image',
+  })
+  @IsOptional()
   coverImageUrl?: string | null;
 
-  @Field(() => String, { nullable: true })
+  @ApiProperty({
+    example: 'https://artisan-gallery.com',
+    required: false,
+    description: 'Personal website URL',
+  })
+  @IsOptional()
   websiteUrl?: string | null;
 
-  @Field(() => String, { nullable: true })
+  @ApiProperty({
+    example: 'Ho Chi Minh City, Vietnam',
+    required: false,
+    description: 'Location of the seller',
+  })
+  @IsOptional()
   location?: string | null;
 
-  // Payment status (hide sensitive IDs)
-  @Field()
+  @ApiProperty({
+    example: true,
+    description: 'Whether Stripe onboarding is completed',
+  })
   stripeOnboardingComplete: boolean;
 
-  @Field()
+  @ApiProperty({
+    example: false,
+    description: 'Whether PayPal onboarding is completed',
+  })
   paypalOnboardingComplete: boolean;
 
-  // Social media links
-  @Field(() => String, { nullable: true })
+  @ApiProperty({
+    example: 'https://instagram.com/artisan_gallery',
+    required: false,
+    description: 'Instagram profile URL',
+  })
+  @IsOptional()
   instagramUrl?: string | null;
 
-  @Field(() => String, { nullable: true })
+  @ApiProperty({
+    example: 'https://facebook.com/artisan.gallery',
+    required: false,
+    description: 'Facebook page URL',
+  })
+  @IsOptional()
   facebookUrl?: string | null;
 
-  @Field(() => String, { nullable: true })
+  @ApiProperty({
+    example: 'https://twitter.com/artisan_gallery',
+    required: false,
+    description: 'Twitter profile URL',
+  })
+  @IsOptional()
   twitterUrl?: string | null;
 
-  @Field(() => String, { nullable: true })
+  @ApiProperty({
+    example: 'https://linkedin.com/in/artisan-gallery',
+    required: false,
+    description: 'LinkedIn profile URL',
+  })
+  @IsOptional()
   linkedinUrl?: string | null;
 
-  // Business information (public fields only)
-  @Field(() => String, { nullable: true })
+  @ApiProperty({
+    example: '+84123456789',
+    required: false,
+    description: 'Business phone number',
+  })
+  @IsOptional()
   businessPhone?: string | null;
 
-  @Field(() => BusinessAddress, { nullable: true })
+  @ApiProperty({
+    type: () => BusinessAddress,
+    required: false,
+    description: 'Business address information',
+  })
   @IsOptional()
   businessAddress?: BusinessAddress | null;
 
-  // Profile status
-  @Field()
+  @ApiProperty({ example: true, description: 'Whether the profile is active' })
   isActive: boolean;
 
-  @Field()
+  @ApiProperty({
+    example: true,
+    description: 'Whether the profile is verified by admin',
+  })
   isVerified: boolean;
 
-  @Field(() => Date, { nullable: true })
+  @ApiProperty({
+    example: '2026-01-09T07:00:00.000Z',
+    required: false,
+    description: 'Timestamp when the profile was verified',
+  })
+  @IsOptional()
   verifiedAt?: Date | null;
 
-  // Statistics
-  @Field()
+  @ApiProperty({ example: 25, description: 'Number of artworks sold' })
   soldArtworkCount: number;
 
-  @Field()
+  @ApiProperty({ example: '150000.00', description: 'Total sales amount' })
   totalSales: string;
 
-  @Field(() => String, { nullable: true })
+  @ApiProperty({
+    example: '4.8',
+    required: false,
+    description: 'Average rating from reviews',
+  })
+  @IsOptional()
   averageRating?: string | null;
 
-  // SEO
-  @Field()
+  @ApiProperty({
+    example: false,
+    description: 'Whether the profile is featured on homepage',
+  })
   isFeatured: boolean;
 
-  @Field(() => String, { nullable: true })
+  @ApiProperty({
+    example:
+      'Contemporary art gallery specializing in abstract and modern pieces',
+    required: false,
+    description: 'SEO meta description',
+  })
+  @IsOptional()
   metaDescription?: string | null;
 
-  @Field(() => [String], { nullable: true })
-  tags?: string[] | null;
+  @ApiProperty({
+    type: [String],
+    example: ['tag-uuid-1', 'tag-uuid-2', 'tag-uuid-3'],
+    required: false,
+    description: 'Array of Tag IDs from artwork-service Tag table',
+  })
+  @IsOptional()
+  tagIds?: string[] | null;
 
-  // Timestamps
-  @Field(() => Date)
+  @ApiProperty({
+    example: '2026-01-01T00:00:00.000Z',
+    description: 'Profile creation timestamp',
+  })
   createdAt: Date;
 
-  @Field(() => Date)
+  @ApiProperty({
+    example: '2026-01-09T07:00:00.000Z',
+    description: 'Last update timestamp',
+  })
   updatedAt: Date;
 }
 
-/**
- * GraphQL ObjectType for SellerWebsite
- */
-@ObjectType()
 export class SellerWebsitePayload {
-  @Field()
+  @ApiProperty({
+    example: '123e4567-e89b-12d3-a456-426614174000',
+    description: 'Unique website identifier',
+  })
   websiteId: string;
 
-  @Field()
+  @ApiProperty({
+    example: '123e4567-e89b-12d3-a456-426614174001',
+    description: 'Seller profile ID',
+  })
   sellerId: string;
 
-  @Field()
+  @ApiProperty({
+    example: 'portfolio',
+    description: 'Type of website (portfolio, shop, blog, etc.)',
+  })
   websiteType: string;
 
-  @Field()
+  @ApiProperty({
+    example: 'My Portfolio',
+    description: 'Title of the website link',
+  })
   title: string;
 
-  @Field()
+  @ApiProperty({
+    example: 'https://myportfolio.com',
+    description: 'Website URL',
+  })
   url: string;
 
-  @Field(() => String, { nullable: true })
+  @ApiProperty({
+    example: 'My personal art portfolio and gallery',
+    required: false,
+    description: 'Description of the website',
+  })
+  @IsOptional()
   description?: string | null;
 
-  @Field(() => String, { nullable: true })
+  @ApiProperty({
+    example: 'https://example.com/icon.png',
+    required: false,
+    description: 'Icon or favicon URL',
+  })
+  @IsOptional()
   icon?: string | null;
 
-  @Field()
+  @ApiProperty({ example: 1, description: 'Display order for sorting' })
   displayOrder: number;
 
-  @Field()
+  @ApiProperty({
+    example: true,
+    description: 'Whether the website link is visible',
+  })
   isVisible: boolean;
 
-  @Field(() => Date)
+  @ApiProperty({
+    example: '2026-01-01T00:00:00.000Z',
+    description: 'Creation timestamp',
+  })
   createdAt: Date;
 
-  @Field(() => Date)
+  @ApiProperty({
+    example: '2026-01-09T07:00:00.000Z',
+    description: 'Last update timestamp',
+  })
   updatedAt: Date;
 }
 
-/**
- * GraphQL ObjectType for SellerProfile with relationships
- * Includes nested websites array
- */
-@ObjectType()
 export class SellerProfileWithRelationsPayload extends SellerProfilePayload {
-  @Field(() => [SellerWebsitePayload], { nullable: true })
+  @ApiProperty({
+    type: [SellerWebsitePayload],
+    required: false,
+    description: 'Associated websites for this seller profile',
+  })
+  @IsOptional()
   websites?: SellerWebsitePayload[];
 }
 
-/**
- * GraphQL ObjectType for paginated seller profile list
- */
-@ObjectType()
 export class PaginatedSellerProfilesPayload {
-  @Field(() => [SellerProfilePayload])
+  @ApiProperty({
+    type: [SellerProfilePayload],
+    description: 'Array of seller profiles',
+  })
   items: SellerProfilePayload[];
 
-  @Field()
+  @ApiProperty({
+    example: 100,
+    description: 'Total number of profiles matching criteria',
+  })
   total: number;
 
-  @Field()
+  @ApiProperty({ example: 0, description: 'Number of items skipped' })
   skip: number;
 
-  @Field()
+  @ApiProperty({ example: 20, description: 'Number of items returned' })
   take: number;
 
-  @Field()
+  @ApiProperty({
+    example: true,
+    description: 'Whether more items are available',
+  })
   hasMore: boolean;
 }
 
-/**
- * GraphQL ObjectType for seller profile creation response
- */
-@ObjectType()
 export class CreateSellerProfileResponse {
-  @Field()
+  @ApiProperty({
+    example: true,
+    description: 'Whether the profile was created successfully',
+  })
   success: boolean;
 
-  @Field()
+  @ApiProperty({
+    example: 'Seller profile created successfully',
+    description: 'Response message',
+  })
   message: string;
 
-  @Field(() => SellerProfilePayload)
+  @ApiProperty({
+    type: () => SellerProfilePayload,
+    description: 'The created seller profile',
+  })
   sellerProfile: SellerProfilePayload;
 }
 
-/**
- * GraphQL ObjectType for seller profile update response
- */
-@ObjectType()
 export class UpdateSellerProfileResponse {
-  @Field()
+  @ApiProperty({
+    example: true,
+    description: 'Whether the profile was updated successfully',
+  })
   success: boolean;
 
-  @Field()
+  @ApiProperty({
+    example: 'Seller profile updated successfully',
+    description: 'Response message',
+  })
   message: string;
 
-  @Field(() => SellerProfilePayload)
+  @ApiProperty({
+    type: () => SellerProfilePayload,
+    description: 'The updated seller profile',
+  })
   sellerProfile: SellerProfilePayload;
 }
 
-/**
- * GraphQL ObjectType for seller profile deletion response
- */
-@ObjectType()
 export class DeleteSellerProfileResponse {
-  @Field()
+  @ApiProperty({
+    example: true,
+    description: 'Whether the profile was deleted successfully',
+  })
   success: boolean;
 
-  @Field()
+  @ApiProperty({
+    example: 'Seller profile deleted successfully',
+    description: 'Response message',
+  })
   message: string;
 }
 
-/**
- * GraphQL ObjectType for simple success responses
- */
-@ObjectType()
 export class SellerProfileOperationResponse {
-  @Field()
+  @ApiProperty({
+    example: true,
+    description: 'Whether the operation was successful',
+  })
   success: boolean;
 
-  @Field()
+  @ApiProperty({
+    example: 'Operation completed successfully',
+    description: 'Response message',
+  })
   message: string;
 }

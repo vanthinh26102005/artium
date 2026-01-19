@@ -1,5 +1,12 @@
-
-import { Entity, PrimaryGeneratedColumn, Column, CreateDateColumn, UpdateDateColumn, OneToMany, Index } from 'typeorm';
+import {
+  Entity,
+  PrimaryGeneratedColumn,
+  Column,
+  CreateDateColumn,
+  UpdateDateColumn,
+  OneToMany,
+  Index,
+} from 'typeorm';
 import { Message } from './message.entity';
 import { ConversationParticipant } from './conversation-participant.entity';
 import { AbstractEntity } from '@app/common';
@@ -8,7 +15,7 @@ export enum ConversationType {
   DIRECT = 'DIRECT',
   GROUP = 'GROUP',
   EVENT_CHAT = 'EVENT_CHAT',
-  INQUIRY = 'INQUIRY'
+  INQUIRY = 'INQUIRY',
 }
 
 @Entity('conversations')
@@ -26,7 +33,7 @@ export class Conversation extends AbstractEntity {
   @Column({
     type: 'enum',
     enum: ConversationType,
-    default: ConversationType.DIRECT
+    default: ConversationType.DIRECT,
   })
   type: ConversationType;
 
@@ -63,9 +70,12 @@ export class Conversation extends AbstractEntity {
   @Column({ default: true })
   isActive: boolean;
 
-  @OneToMany(() => Message, message => message.conversation)
+  @OneToMany(() => Message, (message) => message.conversation)
   messages: Message[];
 
-  @OneToMany(() => ConversationParticipant, participant => participant.conversation)
+  @OneToMany(
+    () => ConversationParticipant,
+    (participant) => participant.conversation,
+  )
   participants: ConversationParticipant[];
 }

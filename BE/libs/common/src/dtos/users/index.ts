@@ -1,3 +1,3 @@
 export * from './input';
-export * from './payload';
 export * from './response';
+export * from './user.payload';

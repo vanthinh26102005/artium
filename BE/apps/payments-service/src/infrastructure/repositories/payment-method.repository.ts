@@ -8,7 +8,7 @@ import {
   FindManyOptions,
   FindOneOptions,
   WhereOperator,
-  mapToTypeOrmWhere
+  mapToTypeOrmWhere,
 } from '@app/common';
 
 @Injectable()
@@ -198,16 +198,10 @@ export class PaymentMethodRepository implements IPaymentMethodRepository {
     const repo = this.getRepo(transactionManager);
 
     // First, unset all other default payment methods for this user
-    await repo.update(
-      { userId, isDefault: true },
-      { isDefault: false },
-    );
+    await repo.update({ userId, isDefault: true }, { isDefault: false });
 
     // Then set this one as default
-    await repo.update(
-      { id: paymentMethodId },
-      { isDefault: true },
-    );
+    await repo.update({ id: paymentMethodId }, { isDefault: true });
 
     return this.findById(paymentMethodId, transactionManager);
   }

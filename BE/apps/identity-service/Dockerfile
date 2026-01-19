@@ -1,5 +1,5 @@
 # Base image
-FROM node:20-alpine AS base
+FROM node:20-slim AS base
 
 WORKDIR /app
 
@@ -9,29 +9,27 @@ WORKDIR /app
 FROM base AS builder
 
 COPY package.json yarn.lock ./
-COPY apps/*/package.json ./apps/
-COPY libs/*/package.json ./libs/
+COPY apps/identity-service/package.json ./apps/identity-service/package.json
+COPY libs ./libs
 RUN yarn install --frozen-lockfile
 
 COPY webpack-hmr.config.js tsconfig.json tsconfig.build.json nest-cli.json eslint.config.mjs ./
 COPY apps/identity-service/tsconfig.app.json ./apps/identity-service/tsconfig.json
 COPY apps/identity-service ./apps/identity-service
-COPY libs ./libs
 
 RUN yarn workspace @backend/identity-service build
 
 
 
 # Production stage
-FROM node:20-alpine AS production
+FROM node:20-slim AS production
 WORKDIR /app
 ENV NODE_ENV=production
 
 COPY --from=builder /app/node_modules ./node_modules
-COPY --from=builder /app/dist/apps/identity-service ./dist/
-COPY --from=builder /app/libs ./dist/libs
+COPY --from=builder /app/dist/apps/identity-service ./dist/apps/identity-service
 
 
 
 EXPOSE 3001
-CMD ["node", "dist/apps/identity-service/src/main.js"]
+CMD ["node", "dist/apps/identity-service/main.js"]

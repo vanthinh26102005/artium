@@ -1,7 +1,10 @@
 import { Args, ID, Mutation, Query, Resolver } from '@nestjs/graphql';
 import { CommandBus, QueryBus } from '@nestjs/cqrs';
 import { Logger } from '@nestjs/common';
-import { PaymentTransactionObject, PaymentMethodObject } from '../../domain/dtos/types';
+import {
+  PaymentTransactionObject,
+  PaymentMethodObject,
+} from '../../domain/dtos/types';
 import { CreatePaymentInput } from '../../domain/dtos/inputs';
 import {
   CreatePaymentCommand,
@@ -46,7 +49,7 @@ export class PaymentsResolver {
     const data = {
       ...input,
       orderId: input.orderId,
-      invoiceId: input.invoiceId
+      invoiceId: input.invoiceId,
     };
 
     return this.commandBus.execute(new CreatePaymentCommand(data));

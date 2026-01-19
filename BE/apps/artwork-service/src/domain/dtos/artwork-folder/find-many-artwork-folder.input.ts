@@ -1,25 +1,36 @@
-import { Field, InputType, Int } from '@nestjs/graphql';
+import { ApiPropertyOptional } from '@nestjs/swagger';
 import { Type } from 'class-transformer';
 import { IsOptional, IsString } from 'class-validator';
 
-@InputType()
 export class FindManyArtworkFolderInput {
-  @Field({ nullable: true })
+  @ApiPropertyOptional({
+    description: 'Filter folders by seller ID',
+    example: '123e4567-e89b-12d3-a456-426614174000',
+  })
   @IsOptional()
   @IsString()
   sellerId?: string;
 
-  @Field({ nullable: true })
+  @ApiPropertyOptional({
+    description: 'Filter folders by parent folder ID',
+    example: '123e4567-e89b-12d3-a456-426614174001',
+  })
   @IsOptional()
   @IsString()
   parentId?: string;
 
-  @Field(() => Int, { nullable: true })
+  @ApiPropertyOptional({
+    description: 'Number of records to skip for pagination',
+    example: 0,
+  })
   @IsOptional()
   @Type(() => Number)
   skip?: number;
 
-  @Field(() => Int, { nullable: true })
+  @ApiPropertyOptional({
+    description: 'Number of records to return',
+    example: 20,
+  })
   @IsOptional()
   @Type(() => Number)
   take?: number;

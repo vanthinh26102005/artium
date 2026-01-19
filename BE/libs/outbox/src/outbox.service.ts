@@ -10,7 +10,7 @@ export class OutboxService {
   constructor(
     @InjectRepository(OutboxEntity)
     private readonly outboxRepository: Repository<OutboxEntity>,
-  ) { }
+  ) {}
 
   async createOutboxMessage(
     payload: {
@@ -23,7 +23,9 @@ export class OutboxService {
     },
     manager?: EntityManager,
   ): Promise<void> {
-    const repo = manager ? manager.getRepository(OutboxEntity) : this.outboxRepository;
+    const repo = manager
+      ? manager.getRepository(OutboxEntity)
+      : this.outboxRepository;
 
     try {
       this.logger.debug({

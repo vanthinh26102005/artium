@@ -4,8 +4,10 @@ import { InvoiceItem } from '../entities';
 
 export const IInvoiceItemRepository = Symbol('IInvoiceItemRepository');
 
-export interface IInvoiceItemRepository
-  extends IRepository<InvoiceItem, string> {
+export interface IInvoiceItemRepository extends IRepository<
+  InvoiceItem,
+  string
+> {
   findByInvoiceId(
     invoiceId: string,
     transactionManager?: EntityManager,

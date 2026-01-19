@@ -6,7 +6,10 @@ import { IArtworkFolderRepository } from 'apps/artwork-service/src/domain';
 @CommandHandler(CreateDefaultRootFolderCommand)
 export class CreateDefaultRootFolderHandler implements ICommandHandler<CreateDefaultRootFolderCommand> {
   private readonly logger = new Logger(CreateDefaultRootFolderHandler.name);
-  constructor(@Inject(IArtworkFolderRepository) private readonly repo: IArtworkFolderRepository) {}
+  constructor(
+    @Inject(IArtworkFolderRepository)
+    private readonly repo: IArtworkFolderRepository,
+  ) {}
 
   async execute(command: CreateDefaultRootFolderCommand) {
     const reqId = `createDefaultFolder:${Date.now()}`;
@@ -16,7 +19,9 @@ export class CreateDefaultRootFolderHandler implements ICommandHandler<CreateDef
       // attempt to find existing
       const existing = await this.repo.findDefaultRootFolder(command.sellerId);
       if (existing) {
-        this.logger.log(`[${reqId}] default root already exists id=${existing.id}`);
+        this.logger.log(
+          `[${reqId}] default root already exists id=${existing.id}`,
+        );
         return existing;
       }
 
@@ -24,7 +29,10 @@ export class CreateDefaultRootFolderHandler implements ICommandHandler<CreateDef
       this.logger.log(`[${reqId}] created defaultRoot id=${created.id}`);
       return created;
     } catch (err) {
-      this.logger.error(`[${reqId}] failed seller=${command.sellerId}`, err.stack || err);
+      this.logger.error(
+        `[${reqId}] failed seller=${command.sellerId}`,
+        err.stack || err,
+      );
       throw err;
     }
   }

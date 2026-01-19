@@ -4,15 +4,15 @@ export const GraphQLJSONObject = new GraphQLScalarType({
   name: 'JSONObject',
   description: 'JSON custom scalar type',
   parseValue(value: any) {
-    return value; 
+    return value;
   },
   serialize(value: any) {
-    return value; 
+    return value;
   },
   parseLiteral(ast) {
     if (ast.kind === Kind.OBJECT) {
       const value = Object.create(null);
-      ast.fields.forEach(field => {
+      ast.fields.forEach((field) => {
         // @ts-ignore
         value[field.name.value] = this.parseLiteral(field.value);
       });

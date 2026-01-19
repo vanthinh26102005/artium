@@ -1,41 +1,81 @@
 import { ArtworkStatus } from '@app/common';
-import { Field, InputType, Int } from '@nestjs/graphql';
+import { ApiPropertyOptional } from '@nestjs/swagger';
 import { IsEnum, IsNumber, IsOptional, IsString, Min } from 'class-validator';
 
-@InputType()
 export class FindManyArtworkInput {
-  @Field({ nullable: true })
+  @ApiPropertyOptional({
+    description: 'Filter artworks by seller ID',
+    example: '123e4567-e89b-12d3-a456-426614174000',
+  })
   @IsOptional()
   @IsString()
   sellerId?: string;
 
-  @Field({ nullable: true })
+  @ApiPropertyOptional({
+    description: 'Search query for title or description',
+    example: 'landscape',
+  })
   @IsOptional()
   @IsString()
-  q?: string; // search by title or description
+  q?: string;
 
-  @Field(() => ArtworkStatus, { nullable: true })
+  @ApiPropertyOptional({
+    description: 'Filter by artwork status',
+    enum: ArtworkStatus,
+  })
   @IsOptional()
   @IsEnum(ArtworkStatus)
   status?: ArtworkStatus;
 
-  @Field(() => Int, { nullable: true, description: 'Minimum price' })
+  @ApiPropertyOptional({
+    description: 'Filter by folder ID (use "null" string for root inventory)',
+    example: '123e4567-e89b-12d3-a456-426614174000',
+  })
   @IsOptional()
-  @IsNumber() 
-  @Min(0)     
+  @IsString()
+  folderId?: string;
+
+  @ApiPropertyOptional({ description: 'Minimum price filter', example: 100 })
+  @IsOptional()
+  @IsNumber()
+  @Min(0)
   minPrice?: number;
 
-  @Field(() => Int, { nullable: true, description: 'Maximum price' })
+  @ApiPropertyOptional({ description: 'Maximum price filter', example: 5000 })
   @IsOptional()
-  @IsNumber() 
-  @Min(0)     
+  @IsNumber()
+  @Min(0)
   maxPrice?: number;
 
-  @Field(() => Int, { nullable: true })
+  @ApiPropertyOptional({
+    description: 'Number of records to skip for pagination',
+    example: 0,
+  })
   @IsOptional()
   skip?: number;
 
-  @Field(() => Int, { nullable: true })
+  @ApiPropertyOptional({
+    description: 'Number of records to return',
+    example: 20,
+  })
   @IsOptional()
   take?: number;
+
+  @ApiPropertyOptional({
+    description: 'Field to sort by',
+    enum: ['createdAt', 'updatedAt', 'title', 'price', 'status'],
+    example: 'createdAt',
+  })
+  @IsOptional()
+  @IsString()
+  sortBy?: string;
+
+  @ApiPropertyOptional({
+    description: 'Sort direction',
+    enum: ['ASC', 'DESC', 'asc', 'desc'],
+    example: 'DESC',
+  })
+  @IsOptional()
+  @IsString()
+  sortOrder?: string;
 }

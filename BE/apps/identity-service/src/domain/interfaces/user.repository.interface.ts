@@ -1,48 +1,48 @@
-import { IRepository } from "@app/common";
-import { EntityManager } from "typeorm";
-import { CreateUserInput, UpdateUserInput, User } from "../../domain";
+import { IRepository } from '@app/common';
+import { EntityManager } from 'typeorm';
+import { CreateUserInput, UpdateUserInput, User } from '../../domain';
 
-export const IUserRepository = Symbol("IUserRepository");
+export const IUserRepository = Symbol('IUserRepository');
 export interface IUserRepository extends IRepository<User, string> {
   updateLastLogin(
     userId: string,
     loginDate: Date,
-    transactionManager?: EntityManager
+    transactionManager?: EntityManager,
   ): Promise<void>;
 
   activate(
     userId: string,
-    transactionManager?: EntityManager
+    transactionManager?: EntityManager,
   ): Promise<User | null>;
 
   deactivate(
     userId: string,
-    transactionManager?: EntityManager
+    transactionManager?: EntityManager,
   ): Promise<User | null>;
 
   findByEmail(
     email: string,
-    transactionManager?: EntityManager
+    transactionManager?: EntityManager,
   ): Promise<User | null>;
 
   findActiveByEmail(
     email: string,
-    transactionManager?: EntityManager
+    transactionManager?: EntityManager,
   ): Promise<User | null>;
 
   findByStripeCustomerId(
     stripeCustomerId: string,
-    transactionManager?: EntityManager
+    transactionManager?: EntityManager,
   ): Promise<User | null>;
-  
+
   create(
     data: CreateUserInput,
-    transactionManager?: EntityManager
+    transactionManager?: EntityManager,
   ): Promise<User>;
 
   update(
     userId: string,
     data: UpdateUserInput,
-    transactionManager?: EntityManager
+    transactionManager?: EntityManager,
   ): Promise<User | null>;
 }

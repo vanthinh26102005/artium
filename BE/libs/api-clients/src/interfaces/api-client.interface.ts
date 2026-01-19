@@ -94,14 +94,13 @@ export enum HttpStatus {
   SERVICE_UNAVAILABLE = 503,
 }
 
-
 /**
  * Standard error response format
  */
 export interface ErrorResponse {
   StatusCode: number;
   Message: string;
-  Error?: string; 
+  Error?: string;
   Timestamp: string;
   RequestId?: string;
 }
@@ -144,7 +143,7 @@ export interface LogConfig {
 export enum HttpMethod {
   GET = 'GET',
   POST = 'POST',
-  PUT = 'PUT', 
+  PUT = 'PUT',
   DELETE = 'DELETE',
   PATCH = 'PATCH',
   HEAD = 'HEAD',

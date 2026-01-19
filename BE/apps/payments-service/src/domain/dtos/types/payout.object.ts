@@ -1,4 +1,10 @@
-import { Field, ObjectType, ID, Float, registerEnumType } from '@nestjs/graphql';
+import {
+  Field,
+  ObjectType,
+  ID,
+  Float,
+  registerEnumType,
+} from '@nestjs/graphql';
 import { PayoutStatus, PayoutProvider } from '@app/common';
 
 registerEnumType(PayoutStatus, { name: 'PayoutStatus' });

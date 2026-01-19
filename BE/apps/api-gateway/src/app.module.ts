@@ -1,0 +1,70 @@
+import { Module } from '@nestjs/common';
+import { ConfigModule } from '@nestjs/config';
+import { ClientsModule } from '@nestjs/microservices';
+import { AuthLibModule } from '@app/auth';
+import {
+  MICROSERVICES,
+  getMicroserviceConfig,
+} from './config/microservices.config';
+import { ArtworkFoldersController } from './presentation/http/controllers/artwork/artwork-folders.controller';
+import { ArtworkController } from './presentation/http/controllers/artwork/artwork.controller';
+import { SellerProfilesController } from './presentation/http/controllers/identity/seller-profiles.controller';
+import { UserController } from './presentation/http/controllers/identity/users.controller';
+import { MessagingController } from './presentation/http/controllers/messaging.controller';
+import { NotificationsController } from './presentation/http/controllers/notification/notifications.controller';
+import { OrdersController } from './presentation/http/controllers/orders.controller';
+import { PaymentsController } from './presentation/http/controllers/payment/payments.controller';
+import { InvoicesController } from './presentation/http/controllers/payment/invoices.controller';
+import { PayoutsController } from './presentation/http/controllers/payment/payouts.controller';
+
+@Module({
+  imports: [
+    ConfigModule.forRoot({
+      isGlobal: true,
+      envFilePath: '.env',
+    }),
+    AuthLibModule,
+    ClientsModule.register([
+      {
+        name: MICROSERVICES.IDENTITY_SERVICE,
+        ...getMicroserviceConfig(MICROSERVICES.IDENTITY_SERVICE),
+      },
+      {
+        name: MICROSERVICES.ARTWORK_SERVICE,
+        ...getMicroserviceConfig(MICROSERVICES.ARTWORK_SERVICE),
+      },
+      {
+        name: MICROSERVICES.PAYMENTS_SERVICE,
+        ...getMicroserviceConfig(MICROSERVICES.PAYMENTS_SERVICE),
+      },
+      {
+        name: MICROSERVICES.ORDERS_SERVICE,
+        ...getMicroserviceConfig(MICROSERVICES.ORDERS_SERVICE),
+      },
+      {
+        name: MICROSERVICES.MESSAGING_SERVICE,
+        ...getMicroserviceConfig(MICROSERVICES.MESSAGING_SERVICE),
+      },
+      {
+        name: MICROSERVICES.NOTIFICATIONS_SERVICE,
+        ...getMicroserviceConfig(MICROSERVICES.NOTIFICATIONS_SERVICE),
+      },
+    ]),
+  ],
+  controllers: [
+    UserController,
+    SellerProfilesController,
+
+    ArtworkController,
+    ArtworkFoldersController,
+
+    PaymentsController,
+    InvoicesController,
+    PayoutsController,
+
+    OrdersController,
+    MessagingController,
+    NotificationsController,
+  ],
+})
+export class ApiGatewayModule {}

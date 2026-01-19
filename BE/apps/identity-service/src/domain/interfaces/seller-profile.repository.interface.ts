@@ -1,25 +1,31 @@
-import { IRepository } from "@app/common";
-import { EntityManager } from "typeorm";
-import { SellerProfile } from "../entities/seller_profiles.entity";
-import { CreateSellerProfileInput, UpdateSellerProfileInput } from "../dtos/seller-profile.input";
+import { IRepository, ProfileType } from '@app/common';
+import { EntityManager } from 'typeorm';
+import { SellerProfile } from '../entities/seller_profiles.entity';
+import {
+  CreateSellerProfileInput,
+  UpdateSellerProfileInput,
+} from '../dtos/seller-profile.input';
 
-export const ISellerProfileRepository = Symbol("ISellerProfileRepository");
+export const ISellerProfileRepository = Symbol('ISellerProfileRepository');
 
-export interface ISellerProfileRepository extends IRepository<SellerProfile, string> {
+export interface ISellerProfileRepository extends IRepository<
+  SellerProfile,
+  string
+> {
   create(
     data: CreateSellerProfileInput,
-    transactionManager?: EntityManager
+    transactionManager?: EntityManager,
   ): Promise<SellerProfile>;
 
   update(
     profileId: string,
     data: UpdateSellerProfileInput,
-    transactionManager?: EntityManager
+    transactionManager?: EntityManager,
   ): Promise<SellerProfile | null>;
 
   softDelete(
     profileId: string,
-    transactionManager?: EntityManager
+    transactionManager?: EntityManager,
   ): Promise<SellerProfile | null>;
 
   updatePaymentOnboarding(
@@ -27,53 +33,53 @@ export interface ISellerProfileRepository extends IRepository<SellerProfile, str
     provider: 'stripe' | 'paypal',
     accountId?: string,
     onboardingComplete?: boolean,
-    transactionManager?: EntityManager
+    transactionManager?: EntityManager,
   ): Promise<SellerProfile | null>;
 
   updateVerificationStatus(
     profileId: string,
     isVerified: boolean,
     verifiedBy?: string,
-    transactionManager?: EntityManager
+    transactionManager?: EntityManager,
   ): Promise<SellerProfile | null>;
 
   updateVisibility(
     profileId: string,
     isActive: boolean,
     isFeatured?: boolean,
-    transactionManager?: EntityManager
+    transactionManager?: EntityManager,
   ): Promise<SellerProfile | null>;
 
   updateSalesStats(
     profileId: string,
     salesAmount: number,
-    transactionManager?: EntityManager
+    transactionManager?: EntityManager,
   ): Promise<void>;
 
   updateAverageRating(
     profileId: string,
     averageRating: number,
-    transactionManager?: EntityManager
+    transactionManager?: EntityManager,
   ): Promise<void>;
 
   findByUserId(
     userId: string,
-    transactionManager?: EntityManager
+    transactionManager?: EntityManager,
   ): Promise<SellerProfile | null>;
 
   findBySlug(
     slug: string,
-    transactionManager?: EntityManager
+    transactionManager?: EntityManager,
   ): Promise<SellerProfile | null>;
 
   findByStripeAccountId(
     stripeAccountId: string,
-    transactionManager?: EntityManager
+    transactionManager?: EntityManager,
   ): Promise<SellerProfile | null>;
 
   findWithFilters(
     filters: {
-      profileType?: string;
+      profileType?: ProfileType;
       isActive?: boolean;
       isVerified?: boolean;
       isFeatured?: boolean;
@@ -84,17 +90,17 @@ export interface ISellerProfileRepository extends IRepository<SellerProfile, str
     take?: number,
     sortBy?: string,
     sortOrder?: 'ASC' | 'DESC',
-    transactionManager?: EntityManager
+    transactionManager?: EntityManager,
   ): Promise<{ items: SellerProfile[]; total: number }>;
 
   isSlugTaken(
     slug: string,
     excludeProfileId?: string,
-    transactionManager?: EntityManager
+    transactionManager?: EntityManager,
   ): Promise<boolean>;
 
   getFeaturedProfiles(
     limit?: number,
-    transactionManager?: EntityManager
+    transactionManager?: EntityManager,
   ): Promise<SellerProfile[]>;
 }

@@ -3,7 +3,7 @@ import Image from "next/image";
 import Link from "next/link";
 import { useRouter } from "next/router";
 import { Bell, Camera, DollarSign, Plus, Search } from "lucide-react";
-import { useMockAuth } from "@shared/mocks/mockAuth";
+import { useAuthStore } from "@domains/auth/stores/useAuthStore";
 
 const navLinks = [
   { href: "/discover", label: "Discover" },
@@ -13,7 +13,7 @@ const navLinks = [
 
 export const SiteHeader = () => {
   const router = useRouter();
-  const { isLoggedIn, user, login } = useMockAuth();
+  const user = useAuthStore((state) => state.user);
   const [isScrolled, setIsScrolled] = useState(false);
   const [isSearchOpen, setIsSearchOpen] = useState(false);
   const desktopInputRef = useRef<HTMLInputElement>(null);
@@ -39,7 +39,10 @@ export const SiteHeader = () => {
 
   // Check if current route is a moment detail page
   const isMomentDetailPage = router.pathname === "/profile/[username]/moments/[id]";
+  const authRoutes = ["/login", "/sign-up", "/forgot-password", "/reset-password"];
   const marketingRoutes = ["/", "/discover", "/editorial", "/pricing"];
+  const isAuthRoute =
+    authRoutes.includes(router.pathname) || router.pathname.startsWith("/auth");
   const isMarketingRoute = marketingRoutes.includes(router.pathname);
   const borderedHeaderRoutes = ["/discover", "/editorial", "/pricing"];
   const shouldForceHeaderBorder = borderedHeaderRoutes.includes(router.pathname);
@@ -84,15 +87,21 @@ export const SiteHeader = () => {
   }, [isSearchOpen]);
 
   const headerClasses = [
-    "sticky top-0 z-50 transition-all duration-300 backdrop-blur-2xl backdrop-saturate-150",
-    isScrolled || isMomentDetailPage
-      ? "bg-white border-b border-slate-200 shadow-sm"
-      : isMarketingRoute
-        ? shouldForceHeaderBorder
-          ? "bg-white border-b border-slate-200 shadow-[0_4px_12px_rgba(15,23,42,0.08)]"
-          : "bg-transparent border-b border-transparent"
-        : "bg-white/70 border-b border-white/40 shadow-[0_6px_20px_rgba(15,23,42,0.06)]",
-  ].join(" ");
+    "sticky top-0 z-50 transition-all duration-300",
+    isAuthRoute
+      ? "bg-transparent border-b border-transparent shadow-none backdrop-blur-none"
+      : "backdrop-blur-2xl backdrop-saturate-150",
+    !isAuthRoute &&
+      (isScrolled || isMomentDetailPage
+        ? "bg-white border-b border-slate-200 shadow-sm"
+        : isMarketingRoute
+          ? shouldForceHeaderBorder
+            ? "bg-white border-b border-slate-200 shadow-[0_4px_12px_rgba(15,23,42,0.08)]"
+            : "bg-transparent border-b border-transparent"
+          : "bg-white/70 border-b border-white/40 shadow-[0_6px_20px_rgba(15,23,42,0.06)]"),
+  ]
+    .filter(Boolean)
+    .join(" ");
 
   const desktopSearchClasses = [
     "hidden md:flex items-center overflow-hidden transition-all duration-300",
@@ -105,6 +114,9 @@ export const SiteHeader = () => {
     "md:hidden overflow-hidden transition-all duration-300",
     isSearchVisible ? "max-h-24 opacity-100" : "max-h-0 opacity-0 pointer-events-none",
   ].join(" ");
+  const profileHandle = user?.username ?? user?.email ?? "profile";
+  const profileLabel = user?.username ?? user?.email ?? "user";
+  const avatarUrl = user?.avatarUrl ?? "/images/logo-dark-mode.png";
 
   return (
     <header
@@ -117,7 +129,11 @@ export const SiteHeader = () => {
         <div className="flex min-w-0 flex-wrap items-center gap-6">
           <Link href="/" className="flex items-center">
             <Image
-              src="/images/logo/logo-and-text-light-mode.png"
+              src={
+                isAuthRoute
+                  ? "/images/logo/logo-and-text-dark-mode.png"
+                  : "/images/logo/logo-and-text-light-mode.png"
+              }
               alt="Artium"
               width={140}
               height={36}
@@ -125,7 +141,7 @@ export const SiteHeader = () => {
               priority
             />
           </Link>
-          <nav className="flex flex-wrap items-center gap-6 text-[0.7rem] font-semibold uppercase tracking-[0.2em] text-slate-600 sm:gap-8 sm:text-xs">
+          <nav className="flex flex-wrap items-center gap-6 text-[14px]!  font-semibold uppercase tracking-[0.2em] sm:gap-8 sm:text-xs">
             {navLinks.map((link) => {
               const isActive = router.pathname === link.href;
               return (
@@ -133,9 +149,13 @@ export const SiteHeader = () => {
                   key={link.href}
                   href={link.href}
                   className={`rounded-full px-4 py-2 transition-colors ${
-                    isActive
-                      ? "bg-slate-100 text-slate-900"
-                      : "text-slate-600 hover:bg-slate-100/80 hover:text-slate-900"
+                    isAuthRoute
+                      ? isActive
+                        ? "text-white"
+                        : "text-white/70 hover:bg-white hover:text-black"
+                      : isActive
+                        ? "bg-slate-100 text-slate-900"
+                        : "text-slate-600 hover:bg-slate-100/80 hover:text-slate-900"
                   }`}
                 >
                   {link.label}
@@ -189,11 +209,11 @@ export const SiteHeader = () => {
           ) : null}
         </div>
         <div className="flex items-center gap-2 sm:gap-3">
-          {isLoggedIn ? (
+          {user ? (
             <>
               <button
                 type="button"
-                className="inline-flex items-center gap-2 rounded-full bg-blue-600 px-5 py-2.5 text-sm font-semibold text-white shadow-sm transition hover:bg-blue-700"
+                className="inline-flex items-center gap-2 rounded-full bg-blue-600 px-5 py-2.5 text-[16px] font-semibold text-white shadow-sm transition hover:bg-blue-700"
               >
                 <DollarSign className="h-4 w-4" />
                 Quick Sell
@@ -213,17 +233,17 @@ export const SiteHeader = () => {
                 <Bell className="h-4 w-4" />
               </button>
               <Link
-                href={`/profile/${user.username}`}
-                className="hidden items-center gap-2 text-sm font-semibold text-slate-700 hover:text-slate-900 sm:inline-flex"
+                href={`/profile/${profileHandle}`}
+                className="hidden items-center gap-2 text-base font-semibold text-slate-700 hover:text-slate-900 sm:inline-flex"
               >
-                <span>@{user.username}</span>
-              <Image
-                src={user.avatarUrl}
-                alt={user.username}
-                width={40}
-                height={40}
-                className="h-10 w-10 rounded-full border border-slate-200 object-cover"
-              />
+                <span>@{profileLabel}</span>
+                <Image
+                  src={avatarUrl}
+                  alt={profileLabel}
+                  width={40}
+                  height={40}
+                  className="h-10 w-10 rounded-full border border-slate-200 object-cover"
+                />
               </Link>
             </>
           ) : (
@@ -231,8 +251,7 @@ export const SiteHeader = () => {
               <button
                 type="button"
                 onClick={() => {
-                  login();
-                  router.push("/");
+                  router.push("/login");
                 }}
                 className="rounded-full border border-slate-200 bg-white px-5 py-2.5 text-sm font-semibold text-slate-800 shadow-sm transition hover:border-slate-300"
               >
@@ -241,7 +260,6 @@ export const SiteHeader = () => {
               <button
                 type="button"
                 onClick={() => {
-                  login();
                   router.push("/");
                 }}
                 className="rounded-full bg-blue-600 px-5 py-2.5 text-sm font-semibold text-white shadow-sm transition hover:bg-blue-700"

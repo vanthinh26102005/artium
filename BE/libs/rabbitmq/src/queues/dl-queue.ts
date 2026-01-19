@@ -1,3 +1,1 @@
-export const DeadLetterQueueName = {
-
-};
+export const DeadLetterQueueName = {};

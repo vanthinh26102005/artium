@@ -1,8 +1,15 @@
-
-import { Entity, PrimaryGeneratedColumn, Column, CreateDateColumn, UpdateDateColumn, ManyToOne, JoinColumn, Index } from 'typeorm';
+import {
+  Entity,
+  PrimaryGeneratedColumn,
+  Column,
+  CreateDateColumn,
+  UpdateDateColumn,
+  ManyToOne,
+  JoinColumn,
+  Index,
+} from 'typeorm';
 import { Conversation } from './conversation.entity';
 import { AbstractEntity } from '@app/common';
-
 
 export enum MessageType {
   TEXT = 'TEXT',
@@ -13,7 +20,7 @@ export enum MessageType {
   ARTWORK_SHARE = 'ARTWORK_SHARE',
   MOODBOARD_SHARE = 'MOODBOARD_SHARE',
   EVENT_INVITE = 'EVENT_INVITE',
-  SYSTEM = 'SYSTEM'
+  SYSTEM = 'SYSTEM',
 }
 
 @Entity('messages')
@@ -29,7 +36,7 @@ export class Message extends AbstractEntity {
   @Column({
     type: 'enum',
     enum: MessageType,
-    default: MessageType.TEXT
+    default: MessageType.TEXT,
   })
   type: MessageType;
 
@@ -39,7 +46,7 @@ export class Message extends AbstractEntity {
   @Column()
   senderId: string;
 
-  @ManyToOne(() => Conversation, conversation => conversation.messages)
+  @ManyToOne(() => Conversation, (conversation) => conversation.messages)
   @JoinColumn({ name: 'conversationId' })
   conversation: Conversation;
 

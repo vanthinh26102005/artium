@@ -22,6 +22,6 @@ export class UpdateSellerProfileCommand implements ICommand {
   constructor(
     public readonly profileId: string,
     public readonly userId: string,
-    public readonly input: UpdateSellerProfileInput
+    public readonly input: UpdateSellerProfileInput,
   ) {}
 }

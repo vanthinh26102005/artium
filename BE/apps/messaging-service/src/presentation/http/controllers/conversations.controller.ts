@@ -24,7 +24,9 @@ export class ConversationsController {
     @Param('conversationId') conversationId: string,
     @Query('userId') userId: string,
   ): Promise<Conversation> {
-    return this.queryBus.execute(new GetConversationByIdQuery(conversationId, userId));
+    return this.queryBus.execute(
+      new GetConversationByIdQuery(conversationId, userId),
+    );
   }
 
   @Post()
@@ -52,11 +54,15 @@ export class ConversationsController {
     @Query('limit') limit: string = '50',
     @Query('offset') offset: string = '0',
   ) {
-    const { GetMessagesInConversationQuery } = await import(
-      '../../../application/queries/GetMessagesInConversation.query'
-    );
+    const { GetMessagesInConversationQuery } =
+      await import('../../../application/queries/GetMessagesInConversation.query');
     return this.queryBus.execute(
-      new GetMessagesInConversationQuery(conversationId, userId, +limit, +offset),
+      new GetMessagesInConversationQuery(
+        conversationId,
+        userId,
+        +limit,
+        +offset,
+      ),
     );
   }
 }

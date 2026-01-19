@@ -7,7 +7,7 @@ import {
   FindOptionsOrder,
   Repository,
   FindManyOptions as TypeOrmFindManyOptions,
-  FindOneOptions as TypeOrmFindOneOptions
+  FindOneOptions as TypeOrmFindOneOptions,
 } from 'typeorm';
 import { CreateUserInput, UpdateUserInput, User } from '../../domain';
 import { IUserRepository } from '../../domain/interfaces/user.repository.interface';
@@ -19,17 +19,12 @@ export class UserRepository implements IUserRepository {
   constructor(
     @InjectRepository(User)
     private readonly ormRepository: Repository<User>,
-  ) { }
-
-  // --- Helper Methods ---
-
+  ) {}
   private getRepo(transactionManager?: EntityManager): Repository<User> {
     return transactionManager
       ? transactionManager.getRepository(User)
       : this.ormRepository;
   }
-
-  // --- Ghi đè CRUD cơ bản ---
 
   async create(
     data: CreateUserInput,
@@ -100,8 +95,6 @@ export class UserRepository implements IUserRepository {
   ): Promise<User | null> {
     return this.getRepo(transactionManager).findOneBy({ stripeCustomerId });
   }
-
-  // --- Các phương thức IRepository chung ---
 
   async delete(
     id: string,
@@ -187,9 +180,7 @@ export class UserRepository implements IUserRepository {
     transactionManager?: EntityManager,
   ): Promise<number> {
     const typeOrmWhere = mapToTypeOrmWhere(where);
-    const result = await this.getRepo(transactionManager).delete(
-      typeOrmWhere,
-    );
+    const result = await this.getRepo(transactionManager).delete(typeOrmWhere);
     return result.affected ?? 0;
   }
 }

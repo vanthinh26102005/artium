@@ -1,4 +1,4 @@
-import { registerEnumType } from "@nestjs/graphql";
+import { registerEnumType } from '@nestjs/graphql';
 
 /**
  * Query sort direction
@@ -11,7 +11,7 @@ export enum SortDirection {
   DESC = 'desc',
 }
 
-registerEnumType(SortDirection, { 
+registerEnumType(SortDirection, {
   name: 'SortDirection',
-  description: 'Sort direction for queries (ASC: ascending, DESC: descending)'
+  description: 'Sort direction for queries (ASC: ascending, DESC: descending)',
 });
