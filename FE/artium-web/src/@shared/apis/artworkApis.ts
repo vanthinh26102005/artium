@@ -78,6 +78,14 @@ const ARTWORK_BASE_URL = (
   ""
 ).replace(/\/$/, "");
 
+const normalizeArtworkPath = (path: string) => {
+  const base = ARTWORK_BASE_URL.toLowerCase();
+  if (base.endsWith("/artworks") || base.endsWith("/artwork")) {
+    return path.replace(/^\/artworks?/, "");
+  }
+  return path;
+};
+
 const buildQuery = (params?: Record<string, string | number | boolean | null | undefined>) => {
   if (!params) {
     return "";
@@ -98,12 +106,37 @@ const buildQuery = (params?: Record<string, string | number | boolean | null | u
 };
 
 const apiWithBase = async <T>(path: string, options?: Parameters<typeof apiFetch<T>>[1]) => {
-  return apiFetch<T>(path, { ...options, baseUrl: ARTWORK_BASE_URL });
+  return apiFetch<T>(normalizeArtworkPath(path), { ...options, baseUrl: ARTWORK_BASE_URL });
+};
+
+type ArtworkListResponse = {
+  data?: ArtworkApiItem[];
+};
+
+const normalizeArtworkList = (
+  response: ArtworkApiItem[] | ArtworkListResponse,
+): ArtworkApiItem[] => {
+  if (Array.isArray(response)) {
+    return response;
+  }
+
+  if (response?.data && Array.isArray(response.data)) {
+    return response.data;
+  }
+
+  return [];
 };
 
 const artworkApis = {
-  listArtworks: (params?: ListArtworksParams) =>
-    apiWithBase<ArtworkApiItem[]>(`/artworks${buildQuery(params)}`),
+  listArtworks: async (params?: ListArtworksParams) => {
+    const response = await apiWithBase<ArtworkApiItem[] | ArtworkListResponse>(
+      `/artworks${buildQuery(params)}`,
+      {
+        cache: "no-store",
+      },
+    );
+    return normalizeArtworkList(response);
+  },
   getArtworkById: (id: string) => apiWithBase<ArtworkApiItem | null>(`/artworks/${id}`),
   createArtwork: (input: CreateArtworkInput) =>
     apiWithBase<ArtworkApiItem>("/artworks", {

@@ -49,6 +49,19 @@ const ARTWORK_BASE_URL = (
   ""
 ).replace(/\/$/, "");
 
+const normalizeBaseForFolders = () => {
+  if (ARTWORK_BASE_URL === "") {
+    return "";
+  }
+  if (ARTWORK_BASE_URL.toLowerCase().endsWith("/artworks")) {
+    return ARTWORK_BASE_URL.slice(0, -"/artworks".length);
+  }
+  if (ARTWORK_BASE_URL.toLowerCase().endsWith("/artwork")) {
+    return ARTWORK_BASE_URL.slice(0, -"/artwork".length);
+  }
+  return ARTWORK_BASE_URL;
+};
+
 const buildQuery = (params?: Record<string, string | number | boolean | null | undefined>) => {
   if (!params) {
     return "";
@@ -69,12 +82,14 @@ const buildQuery = (params?: Record<string, string | number | boolean | null | u
 };
 
 const apiWithBase = async <T>(path: string, options?: Parameters<typeof apiFetch<T>>[1]) => {
-  return apiFetch<T>(path, { ...options, baseUrl: ARTWORK_BASE_URL });
+  return apiFetch<T>(path, { ...options, baseUrl: normalizeBaseForFolders() });
 };
 
 const artworkFolderApis = {
   listFolders: (params?: ListFoldersParams) =>
-    apiWithBase<ArtworkFolderApiItem[]>(`/artwork-folders${buildQuery(params)}`),
+    apiWithBase<ArtworkFolderApiItem[]>(`/artwork-folders${buildQuery(params)}`, {
+      cache: "no-store",
+    }),
   getFolderById: (id: string) =>
     apiWithBase<ArtworkFolderApiItem | null>(`/artwork-folders/${id}`),
   createFolder: (input: CreateFolderInput) =>

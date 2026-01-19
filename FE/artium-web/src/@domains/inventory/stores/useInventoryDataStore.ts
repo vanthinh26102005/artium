@@ -68,6 +68,13 @@ export const useInventoryDataStore = create<InventoryDataState>()(
     }),
     {
       name: "inventory-data-storage",
+      version: 2,
+      migrate: (state, version) => {
+        if (version < 2) {
+          return { ...state, artworks: [], folders: [] };
+        }
+        return state;
+      },
     }
   )
 );
