@@ -85,7 +85,7 @@ export const MoveArtworkModal = ({
           {/* Header */}
           <div className="border-b border-black/10 px-6 py-4">
             <DialogHeader className="px-0">
-              <DialogTitle className="text-xl font-semibold text-slate-900 lg:text-2xl">
+              <DialogTitle className="text-2xl font-semibold text-slate-900 lg:text-3xl">
                 {titleLabel}
               </DialogTitle>
             </DialogHeader>
@@ -94,7 +94,7 @@ export const MoveArtworkModal = ({
           {/* Content */}
           <div className="px-6 py-6">
             <div className="space-y-3">
-              <p className="text-xs font-bold uppercase tracking-wider text-slate-500 lg:text-sm">
+              <p className="text-sm font-bold uppercase tracking-wider text-slate-500 lg:text-base">
                 Select destination
               </p>
               <div className="overflow-hidden rounded-2xl border border-black/10 bg-white">
@@ -106,7 +106,7 @@ export const MoveArtworkModal = ({
                   >
                     <label
                       htmlFor="move-destination-inventory"
-                      className="flex cursor-pointer items-center gap-3 px-4 py-3 text-sm font-medium text-slate-900 transition hover:bg-slate-50"
+                      className="flex cursor-pointer items-center gap-3 px-4 py-3 text-base font-medium text-slate-900 transition hover:bg-slate-50"
                     >
                       <RadioGroupItem
                         id="move-destination-inventory"
@@ -119,7 +119,7 @@ export const MoveArtworkModal = ({
                       <label
                         key={folder.id}
                         htmlFor={`move-destination-${folder.id}`}
-                        className="flex cursor-pointer items-center gap-3 px-4 py-3 text-sm font-medium text-slate-900 transition hover:bg-slate-50"
+                        className="flex cursor-pointer items-center gap-3 px-4 py-3 text-base font-medium text-slate-900 transition hover:bg-slate-50"
                       >
                         <RadioGroupItem
                           id={`move-destination-${folder.id}`}
@@ -143,17 +143,17 @@ export const MoveArtworkModal = ({
             <DialogFooter className="gap-3 px-0 sm:justify-center">
               <Button
                 variant="outline"
-                size="sm"
+                size="lg"
                 onClick={onClose}
-                className="h-11 rounded-full px-8 text-sm"
+                className="h-11 rounded-full px-8 text-base"
               >
                 Cancel
               </Button>
               <Button
-                size="sm"
+                size="lg"
                 onClick={handleMove}
                 disabled={!artwork}
-                className="h-11 rounded-full px-8 text-sm font-semibold hover:shadow-lg disabled:bg-muted disabled:text-muted-foreground"
+                className="h-11 rounded-full px-8 text-base font-semibold hover:shadow-lg disabled:bg-muted disabled:text-muted-foreground"
               >
                 Move
               </Button>

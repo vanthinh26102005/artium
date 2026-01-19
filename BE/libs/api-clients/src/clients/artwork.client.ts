@@ -1,16 +1,30 @@
 import { Injectable, Logger } from '@nestjs/common';
-import axios, { AxiosInstance, AxiosResponse, InternalAxiosRequestConfig } from 'axios';
+import axios, {
+  AxiosInstance,
+  AxiosResponse,
+  InternalAxiosRequestConfig,
+} from 'axios';
 import { v4 as uuidv4 } from 'uuid';
 
-import { ArtworkObject, CreateArtworkInput, FindManyArtworkInput, UpdateArtworkInput } from '@app/common';
-import { ApiClient, Logging, Retry, Timeout } from '../decorators/api-client.decorator';
+import {
+  ArtworkObject,
+  CreateArtworkInput,
+  FindManyArtworkInput,
+  UpdateArtworkInput,
+} from '@app/common';
+import {
+  ApiClient,
+  Logging,
+  Retry,
+  Timeout,
+} from '../decorators/api-client.decorator';
 import {
   ApiClientException,
   ApiTimeoutException,
   BadRequestException,
   createApiException,
   NetworkException,
-  ServiceUnavailableException
+  ServiceUnavailableException,
 } from '../exceptions/api-client.exception';
 import {
   ApiClientOptions,
@@ -18,7 +32,7 @@ import {
   HttpMethod,
   IApiClient,
   RequestConfig,
-  ResponseMetadata
+  ResponseMetadata,
 } from '../interfaces/api-client.interface';
 
 /**
@@ -42,11 +56,15 @@ interface ExtendedAxiosRequestConfig extends InternalAxiosRequestConfig {
   defaultPort: 3003,
   version: 'v1',
   description: 'Artwork Service API Client',
-  healthEndpoint: '/health'
+  healthEndpoint: '/health',
 })
 @Retry({ maxAttempts: 3, baseDelay: 1000 })
 @Timeout({ connect: 5000, read: 30000, request: 35000 })
-@Logging({ level: 'info' as any, includePayloads: false, includeHeaders: false })
+@Logging({
+  level: 'info' as any,
+  includePayloads: false,
+  includeHeaders: false,
+})
 export class ArtworkClient implements IApiClient {
   public readonly serviceName = 'artwork-service';
   protected readonly logger = new Logger(ArtworkClient.name);
@@ -106,34 +124,45 @@ export class ArtworkClient implements IApiClient {
         config.headers['X-Request-ID'] = requestId;
         config.metadata = { requestId, startTime: Date.now() };
 
-        this.logger.debug(`[ArtworkClient] [ReqID: ${requestId}] - Request: ${config.method?.toUpperCase()} ${config.url}`, {
-          requestId,
-          url: config.url,
-          method: config.method,
-        });
+        this.logger.debug(
+          `[ArtworkClient] [ReqID: ${requestId}] - Request: ${config.method?.toUpperCase()} ${config.url}`,
+          {
+            requestId,
+            url: config.url,
+            method: config.method,
+          },
+        );
 
         return config;
       },
       async (error) => {
-        this.logger.error('[ArtworkClient] - Request interceptor error', { error: error.message });
+        this.logger.error('[ArtworkClient] - Request interceptor error', {
+          error: error.message,
+        });
         return Promise.reject(error);
-      }
+      },
     );
 
     // Response interceptor
     instance.interceptors.response.use(
       async (response) => {
         const config = response.config as ExtendedAxiosRequestConfig;
-        const metadata = (config?.metadata ?? {}) as { requestId?: string; startTime?: number };
+        const metadata = (config?.metadata ?? {}) as {
+          requestId?: string;
+          startTime?: number;
+        };
         const requestId = metadata.requestId ?? 'unknown';
         const responseTime = Date.now() - (metadata.startTime || Date.now());
 
-        this.logger.debug(`[ArtworkClient] [ReqID: ${requestId}] - Response: ${response.status} ${response.statusText}`, {
-          requestId,
-          status: response.status,
-          responseTime: `${responseTime}ms`,
-          url: response.config.url,
-        });
+        this.logger.debug(
+          `[ArtworkClient] [ReqID: ${requestId}] - Response: ${response.status} ${response.statusText}`,
+          {
+            requestId,
+            status: response.status,
+            responseTime: `${responseTime}ms`,
+            url: response.config.url,
+          },
+        );
 
         (response as any).metadata = {
           statusCode: response.status,
@@ -148,22 +177,28 @@ export class ArtworkClient implements IApiClient {
       async (error) => {
         const requestId = error.config?.metadata?.requestId || uuidv4();
 
-        this.logger.error(`[ArtworkClient] [ReqID: ${requestId}] - Response error`, {
-          requestId,
-          status: error.response?.status,
-          message: error.message,
-          url: error.config?.url,
-        });
+        this.logger.error(
+          `[ArtworkClient] [ReqID: ${requestId}] - Response error`,
+          {
+            requestId,
+            status: error.response?.status,
+            message: error.message,
+            url: error.config?.url,
+          },
+        );
 
         // Enhance error with requestId
         if (error.config) {
           const config = error.config as ExtendedAxiosRequestConfig;
-          config.metadata = config.metadata ?? { requestId, startTime: Date.now() };
+          config.metadata = config.metadata ?? {
+            requestId,
+            startTime: Date.now(),
+          };
           config.metadata.requestId = requestId;
         }
 
         return Promise.reject(this.mapAxiosErrorToApiException(error));
-      }
+      },
     );
   }
 
@@ -175,11 +210,20 @@ export class ArtworkClient implements IApiClient {
     const retries = error.config?.__retryCount || 0;
 
     if (error.code === 'ECONNABORTED' || error.message.includes('timeout')) {
-      return new ApiTimeoutException(this.serviceName, this.timeout, requestId, retries);
+      return new ApiTimeoutException(
+        this.serviceName,
+        this.timeout,
+        requestId,
+        retries,
+      );
     }
 
     if (error.code === 'ECONNRESET' || error.code === 'ECONNREFUSED') {
-      return new ServiceUnavailableException(this.serviceName, requestId, retries);
+      return new ServiceUnavailableException(
+        this.serviceName,
+        requestId,
+        retries,
+      );
     }
 
     if (error.response) {
@@ -188,7 +232,7 @@ export class ArtworkClient implements IApiClient {
         this.serviceName,
         error.response.data?.message || 'Request failed',
         requestId,
-        retries
+        retries,
       );
     }
 
@@ -211,16 +255,21 @@ export class ArtworkClient implements IApiClient {
    */
   async healthCheck(): Promise<boolean> {
     const requestId = uuidv4();
-    this.logger.debug(`[ArtworkClient] [ReqID: ${requestId}] - Health check`, { requestId });
+    this.logger.debug(`[ArtworkClient] [ReqID: ${requestId}] - Health check`, {
+      requestId,
+    });
 
     try {
       const response = await this.axiosInstance.get('/health');
       return response.status === 200;
     } catch (error) {
-      this.logger.warn(`[ArtworkClient] [ReqID: ${requestId}] - Health check failed`, {
-        requestId,
-        error: error.message,
-      });
+      this.logger.warn(
+        `[ArtworkClient] [ReqID: ${requestId}] - Health check failed`,
+        {
+          requestId,
+          error: error.message,
+        },
+      );
       return false;
     }
   }
@@ -228,12 +277,15 @@ export class ArtworkClient implements IApiClient {
   /**
    * Generic request method with retry logic
    */
-  private async makeRequest<T = any>(config: RequestConfig): Promise<ApiResponse<T>> {
+  private async makeRequest<T = any>(
+    config: RequestConfig,
+  ): Promise<ApiResponse<T>> {
     const requestId = config.requestId || uuidv4();
     const startTime = Date.now();
 
     try {
-      const response: AxiosResponse<T> & { metadata?: ResponseMetadata } = await this.axiosInstance.request(config);
+      const response: AxiosResponse<T> & { metadata?: ResponseMetadata } =
+        await this.axiosInstance.request(config);
 
       return {
         data: response.data,
@@ -242,11 +294,14 @@ export class ArtworkClient implements IApiClient {
         request_id: requestId,
       };
     } catch (error) {
-      this.logger.error(`[ArtworkClient] [ReqID: ${requestId}] - Request failed after retry`, {
-        requestId,
-        error: error.message,
-        duration: `${Date.now() - startTime}ms`,
-      });
+      this.logger.error(
+        `[ArtworkClient] [ReqID: ${requestId}] - Request failed after retry`,
+        {
+          requestId,
+          error: error.message,
+          duration: `${Date.now() - startTime}ms`,
+        },
+      );
 
       throw error;
     }
@@ -259,7 +314,9 @@ export class ArtworkClient implements IApiClient {
    */
   async getArtwork(id: string): Promise<ApiResponse<ArtworkObject | null>> {
     if (!id || id.trim() === '') {
-      throw new BadRequestException(this.serviceName, ['Artwork ID is required']);
+      throw new BadRequestException(this.serviceName, [
+        'Artwork ID is required',
+      ]);
     }
 
     this.logger.debug(`[ArtworkClient] Getting artwork by ID`, { id });
@@ -271,10 +328,15 @@ export class ArtworkClient implements IApiClient {
         requestId: uuidv4(),
       });
 
-      this.logger.debug(`[ArtworkClient] Artwork retrieved successfully`, { id });
+      this.logger.debug(`[ArtworkClient] Artwork retrieved successfully`, {
+        id,
+      });
       return response;
     } catch (error) {
-      this.logger.error(`[ArtworkClient] Failed to get artwork`, { id, error: error.message });
+      this.logger.error(`[ArtworkClient] Failed to get artwork`, {
+        id,
+        error: error.message,
+      });
       throw error;
     }
   }
@@ -284,7 +346,9 @@ export class ArtworkClient implements IApiClient {
    * @param options Query options for filtering and pagination
    * @returns Array of artwork objects
    */
-  async listArtworks(options?: FindManyArtworkInput): Promise<ApiResponse<ArtworkObject[]>> {
+  async listArtworks(
+    options?: FindManyArtworkInput,
+  ): Promise<ApiResponse<ArtworkObject[]>> {
     this.logger.debug(`[ArtworkClient] Listing artworks`, { options });
 
     try {
@@ -296,12 +360,15 @@ export class ArtworkClient implements IApiClient {
       });
 
       this.logger.debug(`[ArtworkClient] Artworks listed successfully`, {
-        count: response.data?.length || 0
+        count: response.data?.length || 0,
       });
 
       return response;
     } catch (error) {
-      this.logger.error(`[ArtworkClient] Failed to list artworks`, { options, error: error.message });
+      this.logger.error(`[ArtworkClient] Failed to list artworks`, {
+        options,
+        error: error.message,
+      });
       throw error;
     }
   }
@@ -318,22 +385,31 @@ export class ArtworkClient implements IApiClient {
     sellerId: string,
     query: string,
     skip?: number,
-    take?: number
+    take?: number,
   ): Promise<ApiResponse<ArtworkObject[]>> {
-    this.logger.debug(`[ArtworkClient] Searching artworks`, { sellerId, query });
+    this.logger.debug(`[ArtworkClient] Searching artworks`, {
+      sellerId,
+      query,
+    });
 
     try {
       // Input validation
       if (!query || query.trim().length === 0) {
-        throw new BadRequestException(this.serviceName, ['Search query cannot be empty']);
+        throw new BadRequestException(this.serviceName, [
+          'Search query cannot be empty',
+        ]);
       }
 
       if (query.length < 2) {
-        throw new BadRequestException(this.serviceName, ['Search query must be at least 2 characters long']);
+        throw new BadRequestException(this.serviceName, [
+          'Search query must be at least 2 characters long',
+        ]);
       }
 
       if (!sellerId || sellerId.trim() === '') {
-        throw new BadRequestException(this.serviceName, ['Seller ID is required']);
+        throw new BadRequestException(this.serviceName, [
+          'Seller ID is required',
+        ]);
       }
 
       const response = await this.makeRequest<ArtworkObject[]>({
@@ -346,7 +422,7 @@ export class ArtworkClient implements IApiClient {
       this.logger.debug(`[ArtworkClient] Artwork search completed`, {
         sellerId,
         query,
-        found: response.data?.length || 0
+        found: response.data?.length || 0,
       });
 
       return response;
@@ -354,7 +430,7 @@ export class ArtworkClient implements IApiClient {
       this.logger.error(`[ArtworkClient] Failed to search artworks`, {
         sellerId,
         query,
-        error: error.message
+        error: error.message,
       });
       throw error;
     }
@@ -374,18 +450,20 @@ export class ArtworkClient implements IApiClient {
     tagIds: string[],
     match: 'any' | 'all' = 'any',
     skip?: number,
-    take?: number
+    take?: number,
   ): Promise<ApiResponse<ArtworkObject[]>> {
     this.logger.debug(`[ArtworkClient] Getting artworks by tags`, {
       sellerId,
       tagCount: tagIds?.length,
-      match
+      match,
     });
 
     try {
       // Input validation
       if (!sellerId || sellerId.trim() === '') {
-        throw new BadRequestException(this.serviceName, ['Seller ID is required']);
+        throw new BadRequestException(this.serviceName, [
+          'Seller ID is required',
+        ]);
       }
 
       if (!tagIds || tagIds.length === 0) {
@@ -393,13 +471,17 @@ export class ArtworkClient implements IApiClient {
       }
 
       if (tagIds.length > 50) {
-        throw new BadRequestException(this.serviceName, ['Maximum 50 tags can be specified at once']);
+        throw new BadRequestException(this.serviceName, [
+          'Maximum 50 tags can be specified at once',
+        ]);
       }
 
       // Validate each tag ID
       for (const tagId of tagIds) {
         if (!tagId || tagId.trim() === '') {
-          throw new BadRequestException(this.serviceName, ['All tag IDs must be non-empty strings']);
+          throw new BadRequestException(this.serviceName, [
+            'All tag IDs must be non-empty strings',
+          ]);
         }
       }
 
@@ -410,12 +492,15 @@ export class ArtworkClient implements IApiClient {
         requestId: uuidv4(),
       });
 
-      this.logger.debug(`[ArtworkClient] Tag-based artwork retrieval completed`, {
-        sellerId,
-        tagCount: tagIds.length,
-        match,
-        returned: response.data?.length || 0
-      });
+      this.logger.debug(
+        `[ArtworkClient] Tag-based artwork retrieval completed`,
+        {
+          sellerId,
+          tagCount: tagIds.length,
+          match,
+          returned: response.data?.length || 0,
+        },
+      );
 
       return response;
     } catch (error) {
@@ -423,7 +508,7 @@ export class ArtworkClient implements IApiClient {
         sellerId,
         tagCount: tagIds?.length,
         match,
-        error: error.message
+        error: error.message,
       });
       throw error;
     }
@@ -436,10 +521,14 @@ export class ArtworkClient implements IApiClient {
    */
   async getCountsByStatus(sellerId: string): Promise<ApiResponse<string>> {
     if (!sellerId || sellerId.trim() === '') {
-      throw new BadRequestException(this.serviceName, ['Seller ID is required']);
+      throw new BadRequestException(this.serviceName, [
+        'Seller ID is required',
+      ]);
     }
 
-    this.logger.debug(`[ArtworkClient] Getting artwork counts by status`, { sellerId });
+    this.logger.debug(`[ArtworkClient] Getting artwork counts by status`, {
+      sellerId,
+    });
 
     try {
       const response = await this.makeRequest<string>({
@@ -450,12 +539,15 @@ export class ArtworkClient implements IApiClient {
       });
 
       this.logger.debug(`[ArtworkClient] Status count retrieval completed`, {
-        sellerId
+        sellerId,
       });
 
       return response;
     } catch (error) {
-      this.logger.error(`[ArtworkClient] Failed to get counts by status`, { sellerId, error: error.message });
+      this.logger.error(`[ArtworkClient] Failed to get counts by status`, {
+        sellerId,
+        error: error.message,
+      });
       throw error;
     }
   }
@@ -465,16 +557,20 @@ export class ArtworkClient implements IApiClient {
    * @param input Artwork creation data
    * @returns Created artwork object
    */
-  async createArtwork(input: CreateArtworkInput): Promise<ApiResponse<ArtworkObject>> {
+  async createArtwork(
+    input: CreateArtworkInput,
+  ): Promise<ApiResponse<ArtworkObject>> {
     this.logger.debug(`[ArtworkClient] Creating artwork`, {
       title: input?.title,
-      sellerId: input?.sellerId
+      sellerId: input?.sellerId,
     });
 
     try {
       // Input validation
       if (!input?.sellerId || input.sellerId.trim() === '') {
-        throw new BadRequestException(this.serviceName, ['Seller ID is required']);
+        throw new BadRequestException(this.serviceName, [
+          'Seller ID is required',
+        ]);
       }
 
       if (!input?.title || input.title.trim() === '') {
@@ -482,15 +578,24 @@ export class ArtworkClient implements IApiClient {
       }
 
       if (input.title.length > 200) {
-        throw new BadRequestException(this.serviceName, ['Title must be less than 200 characters']);
+        throw new BadRequestException(this.serviceName, [
+          'Title must be less than 200 characters',
+        ]);
       }
 
       if (input.description && input.description.length > 2000) {
-        throw new BadRequestException(this.serviceName, ['Description must be less than 2000 characters']);
+        throw new BadRequestException(this.serviceName, [
+          'Description must be less than 2000 characters',
+        ]);
       }
 
-      if (input.price !== undefined && (isNaN(Number(input.price)) || Number(input.price) < 0)) {
-        throw new BadRequestException(this.serviceName, ['Price must be a valid positive number']);
+      if (
+        input.price !== undefined &&
+        (isNaN(Number(input.price)) || Number(input.price) < 0)
+      ) {
+        throw new BadRequestException(this.serviceName, [
+          'Price must be a valid positive number',
+        ]);
       }
 
       const response = await this.makeRequest<ArtworkObject>({
@@ -502,7 +607,7 @@ export class ArtworkClient implements IApiClient {
 
       this.logger.log(`[ArtworkClient] Artwork created successfully`, {
         id: response.data?.id,
-        title: response.data?.title
+        title: response.data?.title,
       });
 
       return response;
@@ -510,7 +615,7 @@ export class ArtworkClient implements IApiClient {
       this.logger.error(`[ArtworkClient] Failed to create artwork`, {
         title: input?.title,
         sellerId: input?.sellerId,
-        error: error.message
+        error: error.message,
       });
       throw error;
     }
@@ -522,9 +627,14 @@ export class ArtworkClient implements IApiClient {
    * @param input Updated artwork data
    * @returns Updated artwork object
    */
-  async updateArtwork(id: string, input: UpdateArtworkInput): Promise<ApiResponse<ArtworkObject>> {
+  async updateArtwork(
+    id: string,
+    input: UpdateArtworkInput,
+  ): Promise<ApiResponse<ArtworkObject>> {
     if (!id || id.trim() === '') {
-      throw new BadRequestException(this.serviceName, ['Artwork ID is required']);
+      throw new BadRequestException(this.serviceName, [
+        'Artwork ID is required',
+      ]);
     }
 
     this.logger.debug(`[ArtworkClient] Updating artwork`, { id });
@@ -533,19 +643,34 @@ export class ArtworkClient implements IApiClient {
       // Input validation
       if (input.title !== undefined) {
         if (input.title.trim() === '') {
-          throw new BadRequestException(this.serviceName, ['Title cannot be empty']);
+          throw new BadRequestException(this.serviceName, [
+            'Title cannot be empty',
+          ]);
         }
         if (input.title.length > 200) {
-          throw new BadRequestException(this.serviceName, ['Title must be less than 200 characters']);
+          throw new BadRequestException(this.serviceName, [
+            'Title must be less than 200 characters',
+          ]);
         }
       }
 
-      if (input.description !== undefined && input.description && input.description.length > 2000) {
-        throw new BadRequestException(this.serviceName, ['Description must be less than 2000 characters']);
+      if (
+        input.description !== undefined &&
+        input.description &&
+        input.description.length > 2000
+      ) {
+        throw new BadRequestException(this.serviceName, [
+          'Description must be less than 2000 characters',
+        ]);
       }
 
-      if (input.price !== undefined && (isNaN(Number(input.price)) || Number(input.price) < 0)) {
-        throw new BadRequestException(this.serviceName, ['Price must be a valid positive number']);
+      if (
+        input.price !== undefined &&
+        (isNaN(Number(input.price)) || Number(input.price) < 0)
+      ) {
+        throw new BadRequestException(this.serviceName, [
+          'Price must be a valid positive number',
+        ]);
       }
 
       const response = await this.makeRequest<ArtworkObject>({
@@ -558,7 +683,10 @@ export class ArtworkClient implements IApiClient {
       this.logger.log(`[ArtworkClient] Artwork updated successfully`, { id });
       return response;
     } catch (error) {
-      this.logger.error(`[ArtworkClient] Failed to update artwork`, { id, error: error.message });
+      this.logger.error(`[ArtworkClient] Failed to update artwork`, {
+        id,
+        error: error.message,
+      });
       throw error;
     }
   }
@@ -570,7 +698,9 @@ export class ArtworkClient implements IApiClient {
    */
   async deleteArtwork(id: string): Promise<ApiResponse<boolean>> {
     if (!id || id.trim() === '') {
-      throw new BadRequestException(this.serviceName, ['Artwork ID is required']);
+      throw new BadRequestException(this.serviceName, [
+        'Artwork ID is required',
+      ]);
     }
 
     this.logger.debug(`[ArtworkClient] Deleting artwork`, { id });
@@ -585,7 +715,10 @@ export class ArtworkClient implements IApiClient {
       this.logger.log(`[ArtworkClient] Artwork deletion completed`, { id });
       return response;
     } catch (error) {
-      this.logger.error(`[ArtworkClient] Failed to delete artwork`, { id, error: error.message });
+      this.logger.error(`[ArtworkClient] Failed to delete artwork`, {
+        id,
+        error: error.message,
+      });
       throw error;
     }
   }
@@ -596,20 +729,32 @@ export class ArtworkClient implements IApiClient {
    * @param quantity Quantity sold (default: 1)
    * @returns Updated artwork object
    */
-  async markArtworkAsSold(id: string, quantity: number = 1): Promise<ApiResponse<ArtworkObject>> {
+  async markArtworkAsSold(
+    id: string,
+    quantity: number = 1,
+  ): Promise<ApiResponse<ArtworkObject>> {
     if (!id || id.trim() === '') {
-      throw new BadRequestException(this.serviceName, ['Artwork ID is required']);
+      throw new BadRequestException(this.serviceName, [
+        'Artwork ID is required',
+      ]);
     }
 
-    this.logger.debug(`[ArtworkClient] Marking artwork as sold`, { id, quantity });
+    this.logger.debug(`[ArtworkClient] Marking artwork as sold`, {
+      id,
+      quantity,
+    });
 
     try {
       if (quantity <= 0) {
-        throw new BadRequestException(this.serviceName, ['Quantity must be greater than 0']);
+        throw new BadRequestException(this.serviceName, [
+          'Quantity must be greater than 0',
+        ]);
       }
 
       if (quantity > 1000) {
-        throw new BadRequestException(this.serviceName, ['Quantity cannot exceed 1000']);
+        throw new BadRequestException(this.serviceName, [
+          'Quantity cannot exceed 1000',
+        ]);
       }
 
       const response = await this.makeRequest<ArtworkObject>({
@@ -619,10 +764,17 @@ export class ArtworkClient implements IApiClient {
         requestId: uuidv4(),
       });
 
-      this.logger.log(`[ArtworkClient] Artwork marked as sold successfully`, { id, quantity });
+      this.logger.log(`[ArtworkClient] Artwork marked as sold successfully`, {
+        id,
+        quantity,
+      });
       return response;
     } catch (error) {
-      this.logger.error(`[ArtworkClient] Failed to mark artwork as sold`, { id, quantity, error: error.message });
+      this.logger.error(`[ArtworkClient] Failed to mark artwork as sold`, {
+        id,
+        quantity,
+        error: error.message,
+      });
       throw error;
     }
   }
@@ -635,13 +787,17 @@ export class ArtworkClient implements IApiClient {
    */
   async getArtworksBySeller(
     sellerId: string,
-    options?: FindManyArtworkInput
+    options?: FindManyArtworkInput,
   ): Promise<ApiResponse<ArtworkObject[]>> {
     if (!sellerId || sellerId.trim() === '') {
-      throw new BadRequestException(this.serviceName, ['Seller ID is required']);
+      throw new BadRequestException(this.serviceName, [
+        'Seller ID is required',
+      ]);
     }
 
-    this.logger.debug(`[ArtworkClient] Getting artworks by seller`, { sellerId });
+    this.logger.debug(`[ArtworkClient] Getting artworks by seller`, {
+      sellerId,
+    });
 
     try {
       const sellerOptions = { ...options, sellerId };
@@ -652,14 +808,20 @@ export class ArtworkClient implements IApiClient {
         requestId: uuidv4(),
       });
 
-      this.logger.debug(`[ArtworkClient] Seller artworks retrieved successfully`, {
-        sellerId,
-        count: response.data?.length || 0
-      });
+      this.logger.debug(
+        `[ArtworkClient] Seller artworks retrieved successfully`,
+        {
+          sellerId,
+          count: response.data?.length || 0,
+        },
+      );
 
       return response;
     } catch (error) {
-      this.logger.error(`[ArtworkClient] Failed to get seller artworks`, { sellerId, error: error.message });
+      this.logger.error(`[ArtworkClient] Failed to get seller artworks`, {
+        sellerId,
+        error: error.message,
+      });
       throw error;
     }
   }
@@ -669,9 +831,13 @@ export class ArtworkClient implements IApiClient {
    * @param limit Maximum number of artworks to return
    * @returns Array of featured artwork objects
    */
-  async getFeaturedArtworks(limit: number = 10): Promise<ApiResponse<ArtworkObject[]>> {
+  async getFeaturedArtworks(
+    limit: number = 10,
+  ): Promise<ApiResponse<ArtworkObject[]>> {
     if (limit <= 0 || limit > 50) {
-      throw new BadRequestException(this.serviceName, ['Limit must be between 1 and 50']);
+      throw new BadRequestException(this.serviceName, [
+        'Limit must be between 1 and 50',
+      ]);
     }
 
     this.logger.debug(`[ArtworkClient] Getting featured artworks`, { limit });
@@ -684,14 +850,20 @@ export class ArtworkClient implements IApiClient {
         requestId: uuidv4(),
       });
 
-      this.logger.debug(`[ArtworkClient] Featured artworks retrieved successfully`, {
-        limit,
-        count: response.data?.length || 0
-      });
+      this.logger.debug(
+        `[ArtworkClient] Featured artworks retrieved successfully`,
+        {
+          limit,
+          count: response.data?.length || 0,
+        },
+      );
 
       return response;
     } catch (error) {
-      this.logger.error(`[ArtworkClient] Failed to get featured artworks`, { limit, error: error.message });
+      this.logger.error(`[ArtworkClient] Failed to get featured artworks`, {
+        limit,
+        error: error.message,
+      });
       throw error;
     }
   }

@@ -14,9 +14,7 @@ import {
 } from '@app/common';
 
 @Injectable()
-export class PaymentTransactionRepository
-  implements IPaymentTransactionRepository
-{
+export class PaymentTransactionRepository implements IPaymentTransactionRepository {
   constructor(
     @InjectRepository(PaymentTransaction)
     private readonly ormRepository: Repository<PaymentTransaction>,
@@ -225,6 +223,18 @@ export class PaymentTransactionRepository
     return this.findOne(
       {
         where: { stripePaymentIntentId },
+      },
+      transactionManager,
+    );
+  }
+
+  async findByStripeChargeId(
+    stripeChargeId: string,
+    transactionManager?: EntityManager,
+  ): Promise<PaymentTransaction | null> {
+    return this.findOne(
+      {
+        where: { stripeChargeId },
       },
       transactionManager,
     );

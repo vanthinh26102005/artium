@@ -2,7 +2,7 @@ export * from './CompleteUserRegistration.command.handler';
 export * from './ConfirmNewPassword.command.handler';
 export * from './CreateSellerProfile.command.handler';
 export * from './DeleteSellerProfile.command.handler';
-export * from './InitiateUserRegistration.command.handler.ts';
+export * from './InitiateUserRegistration.command.handler';
 export * from './LoginByEmail.command.handler';
 export * from './LoginByGoogle.command.handler';
 export * from './RequestPasswordReset.command.handler';

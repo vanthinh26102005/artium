@@ -27,6 +27,6 @@ export class UpdateVerificationStatusCommand implements ICommand {
   constructor(
     public readonly profileId: string,
     public readonly adminUserId: string,
-    public readonly input: UpdateVerificationStatusInput
+    public readonly input: UpdateVerificationStatusInput,
   ) {}
 }

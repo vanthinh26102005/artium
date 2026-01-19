@@ -4,6 +4,8 @@
  * This script seeds both Identity and Artwork services in the correct order,
  * ensuring all foreign key relationships are properly established.
  *
+ * Supports both ISOLATED and SHARED database strategies via DB_STRATEGY env var.
+ *
  * Usage:
  *   npm run seed
  *
@@ -29,23 +31,91 @@ import { ArtworkComment } from './apps/artwork-service/src/domain/entities/artwo
 import { ArtworkCommentLike } from './apps/artwork-service/src/domain/entities/artwork-comment-like.entity';
 import { ArtworkLike } from './apps/artwork-service/src/domain/entities/artwork-like.entity';
 
+function getDatabaseConfig(serviceName: string) {
+  const strategy = process.env.DB_STRATEGY || 'ISOLATED';
+  const isShared = strategy === 'SHARED';
+
+  if (isShared) {
+    return {
+      host: process.env.SHARED_DB_HOST || 'localhost',
+      port: parseInt(process.env.SHARED_DB_PORT || '5454'),
+      username: process.env.SHARED_DB_USERNAME || 'postgres',
+      password: process.env.SHARED_DB_PASSWORD || '1',
+      database: process.env.SHARED_DB_NAME || 'artium_global',
+      schema: serviceName,
+    };
+  }
+
+  const defaultPort = serviceName === 'identity' ? '5432' : '5434';
+
+  return {
+    host: process.env[`DB_HOST`] || 'localhost',
+    port: parseInt(process.env[`DB_PORT`] || defaultPort),
+    username: process.env[`DB_USERNAME`] || `${serviceName}_user`,
+    password: process.env[`DB_PASSWORD`] || '1',
+    database: process.env[`DB_NAME`] || `${serviceName}_db`,
+    schema: undefined,
+  };
+}
+
+async function ensureSchemaExists(serviceName: string) {
+  const strategy = process.env.DB_STRATEGY || 'ISOLATED';
+  if (strategy !== 'SHARED') {
+    return;
+  }
+
+  const config = getDatabaseConfig(serviceName);
+
+  const tempDataSource = new DataSource({
+    type: 'postgres',
+    host: config.host,
+    port: config.port,
+    username: config.username,
+    password: config.password,
+    database: config.database,
+    synchronize: false,
+    logging: false,
+  });
+
+  try {
+    await tempDataSource.initialize();
+    console.log(`🔧 Creating schema '${serviceName}' if not exists...`);
+    await tempDataSource.query(`CREATE SCHEMA IF NOT EXISTS "${serviceName}"`);
+    console.log(`✅ Schema '${serviceName}' ensured.\n`);
+  } finally {
+    if (tempDataSource.isInitialized) {
+      await tempDataSource.destroy();
+    }
+  }
+}
+
 async function main() {
   console.log('╔════════════════════════════════════════╗');
   console.log('║   ARTIUM DATABASE SEEDING MASTER       ║');
   console.log('╚════════════════════════════════════════╝\n');
+
+  const strategy = process.env.DB_STRATEGY || 'ISOLATED';
+  console.log(`📋 Database Strategy: ${strategy}\n`);
 
   // ============================================
   // 1. IDENTITY SERVICE
   // ============================================
   console.log('📋 Step 1: Initializing Identity Service Database...\n');
 
+  // Ensure schema exists for SHARED mode
+  await ensureSchemaExists('identity');
+
+  const identityConfig = getDatabaseConfig('identity');
+  console.log(`📋 Identity Database: ${identityConfig.database}${identityConfig.schema ? ` (schema: ${identityConfig.schema})` : ''}\n`);
+
   const identityDataSource = new DataSource({
     type: 'postgres',
-    host: process.env.IDENTITY_DB_HOST || 'localhost',
-    port: parseInt(process.env.IDENTITY_DB_PORT || '5432'),
-    username: process.env.IDENTITY_DB_USERNAME || 'identity_user',
-    password: process.env.IDENTITY_DB_PASSWORD || '1',
-    database: process.env.IDENTITY_DB_NAME || 'identity_db',
+    host: identityConfig.host,
+    port: identityConfig.port,
+    username: identityConfig.username,
+    password: identityConfig.password,
+    database: identityConfig.database,
+    schema: identityConfig.schema,
     entities: [User, SellerProfile, SellerWebsite],
     synchronize: false, // Use migrations in production!
     logging: false,
@@ -65,13 +135,20 @@ async function main() {
     // ============================================
     console.log('📋 Step 2: Initializing Artwork Service Database...\n');
 
+    // Ensure schema exists for SHARED mode
+    await ensureSchemaExists('artwork');
+
+    const artworkConfig = getDatabaseConfig('artwork');
+    console.log(`📋 Artwork Database: ${artworkConfig.database}${artworkConfig.schema ? ` (schema: ${artworkConfig.schema})` : ''}\n`);
+
     const artworkDataSource = new DataSource({
       type: 'postgres',
-      host: process.env.ARTWORK_DB_HOST || 'localhost',
-      port: parseInt(process.env.ARTWORK_DB_PORT || '5434'),
-      username: process.env.ARTWORK_DB_USERNAME || 'artwork_user',
-      password: process.env.ARTWORK_DB_PASSWORD || '1',
-      database: process.env.ARTWORK_DB_NAME || 'artwork_db',
+      host: artworkConfig.host,
+      port: artworkConfig.port,
+      username: artworkConfig.username,
+      password: artworkConfig.password,
+      database: artworkConfig.database,
+      schema: artworkConfig.schema,
       entities: [Artwork, ArtworkFolder, Tag, ArtworkTag, ArtworkComment, ArtworkCommentLike, ArtworkLike],
       synchronize: false, // Use migrations in production!
       logging: false,

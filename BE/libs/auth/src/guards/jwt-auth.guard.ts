@@ -1,4 +1,9 @@
-import { Injectable, ExecutionContext, Logger, UnauthorizedException } from '@nestjs/common';
+import {
+  Injectable,
+  ExecutionContext,
+  Logger,
+  UnauthorizedException,
+} from '@nestjs/common';
 import { AuthGuard } from '@nestjs/passport';
 import { GqlExecutionContext } from '@nestjs/graphql';
 
@@ -7,8 +12,13 @@ export class JwtAuthGuard extends AuthGuard('jwt') {
   private readonly logger = new Logger(JwtAuthGuard.name);
 
   getRequest(context: ExecutionContext) {
+    if (context.getType() === 'http') {
+      return context.switchToHttp().getRequest();
+    }
     const ctx = GqlExecutionContext.create(context);
-    this.logger.debug(`[Guard] Intercepting request. Auth Header: ${ctx.getContext().req.headers.authorization ? 'Present' : 'Missing'}`);
+    this.logger.debug(
+      `[Guard] Intercepting request. Auth Header: ${ctx.getContext().req.headers.authorization ? 'Present' : 'Missing'}`,
+    );
 
     return ctx.getContext().req;
   }
@@ -18,7 +28,9 @@ export class JwtAuthGuard extends AuthGuard('jwt') {
     const authHeader = request?.headers?.authorization;
 
     if (err || !user) {
-      this.logger.warn(`[Guard] Authentication failed. Error: ${err?.message || 'No user found'}, Info: ${info?.message || 'N/A'}`);
+      this.logger.warn(
+        `[Guard] Authentication failed. Error: ${err?.message || 'No user found'}, Info: ${info?.message || 'N/A'}`,
+      );
 
       if (info?.name === 'TokenExpiredError') {
         throw new UnauthorizedException('JWT token has expired');
@@ -31,7 +43,9 @@ export class JwtAuthGuard extends AuthGuard('jwt') {
       }
     }
 
-    this.logger.debug(`[Guard] Authentication successful for user: ${user?.id}`);
+    this.logger.debug(
+      `[Guard] Authentication successful for user: ${user?.id}`,
+    );
     return user;
   }
 }

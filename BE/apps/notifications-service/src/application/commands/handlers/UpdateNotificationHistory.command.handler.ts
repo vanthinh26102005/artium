@@ -1,16 +1,18 @@
-import { Inject, Logger, NotFoundException } from '@nestjs/common';
+import { Inject, Logger } from '@nestjs/common';
 import { CommandHandler, ICommandHandler } from '@nestjs/cqrs';
-import { ITransactionService } from '@app/common';
+import { RpcException } from '@nestjs/microservices';
+import { ITransactionService, RpcExceptionHelper } from '@app/common';
 import {
   INotificationHistoryRepository,
-  NotificationHistory
+  NotificationHistory,
 } from '../../../domain';
 import { UpdateNotificationHistoryCommand } from '../UpdateNotificationHistory.command';
 
 @CommandHandler(UpdateNotificationHistoryCommand)
-export class UpdateNotificationHistoryHandler
-  implements ICommandHandler<UpdateNotificationHistoryCommand, NotificationHistory>
-{
+export class UpdateNotificationHistoryHandler implements ICommandHandler<
+  UpdateNotificationHistoryCommand,
+  NotificationHistory
+> {
   private readonly logger = new Logger(UpdateNotificationHistoryHandler.name);
 
   constructor(
@@ -20,7 +22,9 @@ export class UpdateNotificationHistoryHandler
     private readonly transactionService: ITransactionService,
   ) {}
 
-  async execute(command: UpdateNotificationHistoryCommand): Promise<NotificationHistory> {
+  async execute(
+    command: UpdateNotificationHistoryCommand,
+  ): Promise<NotificationHistory> {
     const { id, payload } = command;
     this.logger.log(`Bắt đầu cập nhật NotificationHistory ID: ${id}`);
 
@@ -33,7 +37,7 @@ export class UpdateNotificationHistoryHandler
         );
 
         if (!updatedHistory) {
-          throw new NotFoundException(
+          throw RpcExceptionHelper.notFound(
             `Không tìm thấy NotificationHistory với ID: ${id} để cập nhật.`,
           );
         }
@@ -42,16 +46,16 @@ export class UpdateNotificationHistoryHandler
 
         return updatedHistory;
       } catch (error) {
-        if (!(error instanceof NotFoundException)) {
-            this.logger.error(
-              `Lỗi khi cập nhật NotificationHistory ID: ${id}. Lỗi: ${error.message}`,
-              {
-                stack: error.stack,
-                command: JSON.stringify(command), // Log cả command để dễ debug
-              },
-            );
+        if (!(error instanceof RpcException)) {
+          this.logger.error(
+            `Lỗi khi cập nhật NotificationHistory ID: ${id}. Lỗi: ${error.message}`,
+            {
+              stack: error.stack,
+              command: JSON.stringify(command),
+            },
+          );
         }
-        
+
         throw error;
       }
     });

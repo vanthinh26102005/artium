@@ -1,25 +1,37 @@
-import { Injectable, Logger, NotFoundException, ForbiddenException } from '@nestjs/common';
+import {
+  Injectable,
+  Logger,
+} from '@nestjs/common';
 import { CommandHandler, ICommandHandler } from '@nestjs/cqrs';
 import { InjectRepository } from '@nestjs/typeorm';
 import { Repository } from 'typeorm';
+import { RpcExceptionHelper } from '@app/common';
 import { Message } from '../../../domain/entities/message.entity';
 import { ConversationParticipant } from '../../../domain/entities/conversation-participant.entity';
 import { ReadReceipt } from '../../../domain/entities/read-receipt.entity';
 import { MarkMessageAsReadCommand } from '../MarkMessageAsRead.command';
 
 @CommandHandler(MarkMessageAsReadCommand)
-export class MarkMessageAsReadCommandHandler implements ICommandHandler<MarkMessageAsReadCommand, ReadReceipt> {
+export class MarkMessageAsReadCommandHandler implements ICommandHandler<
+  MarkMessageAsReadCommand,
+  ReadReceipt
+> {
   private readonly logger = new Logger(MarkMessageAsReadCommandHandler.name);
 
   constructor(
-    @InjectRepository(Message) private readonly messageRepository: Repository<Message>,
-    @InjectRepository(ConversationParticipant) private readonly participantRepository: Repository<ConversationParticipant>,
-    @InjectRepository(ReadReceipt) private readonly readReceiptRepository: Repository<ReadReceipt>,
+    @InjectRepository(Message)
+    private readonly messageRepository: Repository<Message>,
+    @InjectRepository(ConversationParticipant)
+    private readonly participantRepository: Repository<ConversationParticipant>,
+    @InjectRepository(ReadReceipt)
+    private readonly readReceiptRepository: Repository<ReadReceipt>,
   ) {}
 
   async execute(command: MarkMessageAsReadCommand): Promise<ReadReceipt> {
     const { messageId, userId } = command;
-    this.logger.log(`Attempting to mark message ${messageId} as read by user ${userId}`);
+    this.logger.log(
+      `Attempting to mark message ${messageId} as read by user ${userId}`,
+    );
 
     try {
       // Get the message first
@@ -28,8 +40,10 @@ export class MarkMessageAsReadCommandHandler implements ICommandHandler<MarkMess
       });
 
       if (!message) {
-        this.logger.warn(`Message ${messageId} not found for marking as read by user ${userId}`);
-        throw new NotFoundException('Message not found');
+        this.logger.warn(
+          `Message ${messageId} not found for marking as read by user ${userId}`,
+        );
+        throw RpcExceptionHelper.notFound('Message not found');
       }
 
       // Check if user is a participant in the conversation
@@ -38,14 +52,20 @@ export class MarkMessageAsReadCommandHandler implements ICommandHandler<MarkMess
       });
 
       if (!participant) {
-        this.logger.warn(`User ${userId} is not a participant in conversation ${message.conversationId}`);
-        throw new ForbiddenException('User is not a participant in this conversation');
+        this.logger.warn(
+          `User ${userId} is not a participant in conversation ${message.conversationId}`,
+        );
+        throw RpcExceptionHelper.forbidden(
+          'User is not a participant in this conversation',
+        );
       }
 
       // Check if user is not the sender (you don't mark your own messages as read)
       if (message.senderId === userId) {
-        this.logger.warn(`User ${userId} attempted to mark their own message ${messageId} as read`);
-        throw new ForbiddenException('Cannot mark your own message as read');
+        this.logger.warn(
+          `User ${userId} attempted to mark their own message ${messageId} as read`,
+        );
+        throw RpcExceptionHelper.forbidden('Cannot mark your own message as read');
       }
 
       // Check if read receipt already exists
@@ -57,7 +77,9 @@ export class MarkMessageAsReadCommandHandler implements ICommandHandler<MarkMess
         // Update existing read receipt
         readReceipt.readAt = new Date();
         readReceipt = await this.readReceiptRepository.save(readReceipt);
-        this.logger.log(`Updated existing read receipt for message ${messageId} by user ${userId}`);
+        this.logger.log(
+          `Updated existing read receipt for message ${messageId} by user ${userId}`,
+        );
       } else {
         // Create new read receipt
         readReceipt = this.readReceiptRepository.create({
@@ -68,13 +90,17 @@ export class MarkMessageAsReadCommandHandler implements ICommandHandler<MarkMess
           deliveredAt: new Date(),
         });
         readReceipt = await this.readReceiptRepository.save(readReceipt);
-        this.logger.log(`Created new read receipt for message ${messageId} by user ${userId}`);
+        this.logger.log(
+          `Created new read receipt for message ${messageId} by user ${userId}`,
+        );
       }
 
       return readReceipt;
-
     } catch (error) {
-      this.logger.error(`Failed to mark message ${messageId} as read by user ${userId}`, error.stack);
+      this.logger.error(
+        `Failed to mark message ${messageId} as read by user ${userId}`,
+        error.stack,
+      );
       throw error;
     }
   }

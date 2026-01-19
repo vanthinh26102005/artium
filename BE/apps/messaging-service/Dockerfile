@@ -29,7 +29,6 @@ ENV NODE_ENV=production
 
 COPY --from=builder /app/node_modules ./node_modules
 COPY --from=builder /app/dist/apps/messaging-service ./dist/apps/messaging-service
-COPY --from=builder /app/libs ./dist/libs
 
 
 

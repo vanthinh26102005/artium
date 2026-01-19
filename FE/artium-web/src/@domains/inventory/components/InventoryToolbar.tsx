@@ -118,7 +118,7 @@ export const InventoryToolbar = ({
   return (
     <div className="flex flex-wrap items-center justify-between gap-4">
       {isSelectionMode ? (
-        <div className="flex min-h-[40px] flex-wrap items-center gap-4 text-sm font-semibold text-slate-900">
+        <div className="flex min-h-[40px] flex-wrap items-center gap-4 text-base font-semibold text-slate-900">
           <button
             type="button"
             onClick={handleClearSelection}
@@ -167,7 +167,7 @@ export const InventoryToolbar = ({
           <button
             type="button"
             onClick={() => setActiveTab("artworks")}
-            className={`cursor-pointer rounded-full px-4 py-2 text-base font-semibold transition ${
+            className={`cursor-pointer rounded-full px-4 py-2 text-lg font-semibold transition ${
               activeTab === "artworks"
                 ? "bg-slate-100 text-slate-900"
                 : "text-slate-700 hover:text-slate-900"
@@ -178,7 +178,7 @@ export const InventoryToolbar = ({
           <button
             type="button"
             onClick={() => setActiveTab("artists")}
-            className={`cursor-pointer rounded-full px-4 py-2 text-base font-semibold transition ${
+            className={`cursor-pointer rounded-full px-4 py-2 text-lg font-semibold transition ${
               activeTab === "artists"
                 ? "bg-slate-100 text-slate-900"
                 : "text-slate-700 hover:text-slate-900"
@@ -230,8 +230,8 @@ export const InventoryToolbar = ({
             <PopoverTrigger asChild>
               <Button
                 variant="outline"
-                size="sm"
-                className="h-10 gap-2 rounded-xl text-[14px] font-semibold"
+                size="lg"
+                className="gap-2 rounded-xl font-semibold"
               >
                 <SlidersHorizontal className="h-4 w-4" />
                 Filter
@@ -242,13 +242,13 @@ export const InventoryToolbar = ({
               className="w-[320px] rounded-2xl border border-black/10 bg-white p-5 shadow-xl"
             >
               <div className="space-y-4">
-                <p className="text-base font-semibold text-slate-700">Filters</p>
+                <p className="text-lg font-semibold text-slate-700">Filters</p>
 
                 <DropdownMenu>
                   <DropdownMenuTrigger asChild>
                     <button
                       type="button"
-                      className="flex h-12 w-full cursor-pointer items-center justify-between rounded-xl border border-black/10 px-4 text-sm font-semibold text-slate-500"
+                      className="flex h-12 w-full cursor-pointer items-center justify-between rounded-xl border border-black/10 px-4 text-base font-semibold text-slate-500"
                     >
                       Status
                       <ChevronDown className="h-4 w-4" />
@@ -258,17 +258,17 @@ export const InventoryToolbar = ({
                     align="start"
                     className="w-64 rounded-2xl border-black/10 bg-white p-2 shadow-lg"
                   >
-                    <div className="flex items-center gap-2 rounded-xl border border-black/10 px-3 py-2 text-sm text-slate-500">
+                    <div className="flex items-center gap-2 rounded-xl border border-black/10 px-3 py-2 text-base text-slate-500">
                       <Search className="h-4 w-4 text-slate-400" />
                       <input
                         type="text"
                         placeholder="Search..."
-                        className="w-full bg-transparent text-sm text-slate-600 outline-none placeholder:text-slate-400"
+                        className="w-full bg-transparent text-base text-slate-600 outline-none placeholder:text-slate-400"
                       />
                     </div>
                     <DropdownMenuItem
                       onSelect={(event) => event.preventDefault()}
-                      className="mt-2 flex items-center gap-3 rounded-lg px-3 py-2 text-sm font-semibold text-slate-900"
+                      className="mt-2 flex items-center gap-3 rounded-lg px-3 py-2 text-base font-semibold text-slate-900"
                     >
                       <Checkbox
                         checked={selectedStatuses.includes("Published")}
@@ -280,7 +280,7 @@ export const InventoryToolbar = ({
                     </DropdownMenuItem>
                     <DropdownMenuItem
                       onSelect={(event) => event.preventDefault()}
-                      className="flex items-center gap-3 rounded-lg px-3 py-2 text-sm font-semibold text-slate-900"
+                      className="flex items-center gap-3 rounded-lg px-3 py-2 text-base font-semibold text-slate-900"
                     >
                       <Checkbox
                         checked={selectedStatuses.includes("Draft")}
@@ -295,21 +295,21 @@ export const InventoryToolbar = ({
 
                 <button
                   type="button"
-                  className="flex h-12 w-full cursor-pointer items-center justify-between rounded-xl border border-black/10 px-4 text-sm font-semibold text-slate-500"
+                  className="flex h-12 w-full cursor-pointer items-center justify-between rounded-xl border border-black/10 px-4 text-base font-semibold text-slate-500"
                 >
                   Listing Type
                   <ChevronDown className="h-4 w-4" />
                 </button>
                 <button
                   type="button"
-                  className="flex h-12 w-full cursor-pointer items-center justify-between rounded-xl border border-black/10 px-4 text-sm font-semibold text-slate-500"
+                  className="flex h-12 w-full cursor-pointer items-center justify-between rounded-xl border border-black/10 px-4 text-base font-semibold text-slate-500"
                 >
                   Location
                   <ChevronDown className="h-4 w-4" />
                 </button>
                 <button
                   type="button"
-                  className="flex h-12 w-full cursor-pointer items-center justify-between rounded-xl border border-black/10 px-4 text-sm font-semibold text-slate-500"
+                  className="flex h-12 w-full cursor-pointer items-center justify-between rounded-xl border border-black/10 px-4 text-base font-semibold text-slate-500"
                 >
                   Custom tags
                   <ChevronDown className="h-4 w-4" />
@@ -319,14 +319,14 @@ export const InventoryToolbar = ({
                   <button
                     type="button"
                     onClick={handleCloseFilter}
-                    className="h-11 min-w-[120px] rounded-full border border-black/10 bg-white text-sm font-semibold text-slate-800 transition hover:bg-slate-50"
+                    className="h-11 min-w-[120px] rounded-full border border-black/10 bg-white text-base font-semibold text-slate-800 transition hover:bg-slate-50"
                   >
                     Cancel
                   </button>
                   <button
                     type="button"
                     onClick={handleCloseFilter}
-                    className="h-11 min-w-[120px] rounded-full bg-blue-600 text-sm font-semibold text-white transition hover:bg-blue-500"
+                    className="h-11 min-w-[120px] rounded-full bg-blue-600 text-base font-semibold text-white transition hover:bg-blue-500"
                   >
                     Apply
                   </button>

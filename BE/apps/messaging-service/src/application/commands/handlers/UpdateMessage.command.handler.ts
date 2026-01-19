@@ -1,29 +1,44 @@
-import { Injectable, Logger, NotFoundException, ForbiddenException, BadRequestException } from '@nestjs/common';
+import {
+  Injectable,
+  Logger,
+} from '@nestjs/common';
 import { CommandHandler, ICommandHandler } from '@nestjs/cqrs';
 import { InjectRepository } from '@nestjs/typeorm';
 import { Repository } from 'typeorm';
+import { RpcExceptionHelper } from '@app/common';
 import { Message } from '../../../domain/entities/message.entity';
 import { ConversationParticipant } from '../../../domain/entities/conversation-participant.entity';
 import { UpdateMessageCommand } from '../UpdateMessage.command';
 
 @CommandHandler(UpdateMessageCommand)
-export class UpdateMessageCommandHandler implements ICommandHandler<UpdateMessageCommand, Message> {
+export class UpdateMessageCommandHandler implements ICommandHandler<
+  UpdateMessageCommand,
+  Message
+> {
   private readonly logger = new Logger(UpdateMessageCommandHandler.name);
 
   constructor(
-    @InjectRepository(Message) private readonly messageRepository: Repository<Message>,
-    @InjectRepository(ConversationParticipant) private readonly participantRepository: Repository<ConversationParticipant>,
+    @InjectRepository(Message)
+    private readonly messageRepository: Repository<Message>,
+    @InjectRepository(ConversationParticipant)
+    private readonly participantRepository: Repository<ConversationParticipant>,
   ) {}
 
   async execute(command: UpdateMessageCommand): Promise<Message> {
     const { messageId, userId, content, mediaUrl } = command;
-    this.logger.log(`Attempting to update message ${messageId} by user ${userId}`);
+    this.logger.log(
+      `Attempting to update message ${messageId} by user ${userId}`,
+    );
 
     try {
       // Validate that at least one field is provided
       if (!content && !mediaUrl) {
-        this.logger.warn(`Update request for message ${messageId} by user ${userId} has no content or mediaUrl`);
-        throw new BadRequestException('At least content or mediaUrl must be provided');
+        this.logger.warn(
+          `Update request for message ${messageId} by user ${userId} has no content or mediaUrl`,
+        );
+        throw RpcExceptionHelper.badRequest(
+          'At least content or mediaUrl must be provided',
+        );
       }
 
       // Get the message first
@@ -32,8 +47,10 @@ export class UpdateMessageCommandHandler implements ICommandHandler<UpdateMessag
       });
 
       if (!message) {
-        this.logger.warn(`Message ${messageId} not found for update by user ${userId}`);
-        throw new NotFoundException('Message not found');
+        this.logger.warn(
+          `Message ${messageId} not found for update by user ${userId}`,
+        );
+        throw RpcExceptionHelper.notFound('Message not found');
       }
 
       // Check if user is a participant in the conversation
@@ -42,14 +59,22 @@ export class UpdateMessageCommandHandler implements ICommandHandler<UpdateMessag
       });
 
       if (!participant) {
-        this.logger.warn(`User ${userId} is not a participant in conversation ${message.conversationId}`);
-        throw new ForbiddenException('User is not a participant in this conversation');
+        this.logger.warn(
+          `User ${userId} is not a participant in conversation ${message.conversationId}`,
+        );
+        throw RpcExceptionHelper.forbidden(
+          'User is not a participant in this conversation',
+        );
       }
 
       // Check if user owns the message (only message sender can update)
       if (message.senderId !== userId) {
-        this.logger.warn(`User ${userId} attempted to update message ${messageId} owned by user ${message.senderId}`);
-        throw new ForbiddenException('Only the message sender can update the message');
+        this.logger.warn(
+          `User ${userId} attempted to update message ${messageId} owned by user ${message.senderId}`,
+        );
+        throw RpcExceptionHelper.forbidden(
+          'Only the message sender can update the message',
+        );
       }
 
       // Update the message fields
@@ -62,12 +87,16 @@ export class UpdateMessageCommandHandler implements ICommandHandler<UpdateMessag
 
       // Save the updated message
       const updatedMessage = await this.messageRepository.save(message);
-      this.logger.log(`Successfully updated message ${messageId} by user ${userId}`);
+      this.logger.log(
+        `Successfully updated message ${messageId} by user ${userId}`,
+      );
 
       return updatedMessage;
-
     } catch (error) {
-      this.logger.error(`Failed to update message ${messageId} by user ${userId}`, error.stack);
+      this.logger.error(
+        `Failed to update message ${messageId} by user ${userId}`,
+        error.stack,
+      );
       throw error;
     }
   }

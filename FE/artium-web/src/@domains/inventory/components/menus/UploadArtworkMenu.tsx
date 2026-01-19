@@ -23,7 +23,8 @@ export const UploadArtworkMenu = ({
   return (
     <Button
       variant="outline"
-      className="border-primary font-bold text-primary hover:bg-primary/10"
+      size="lg"
+      className="border-primary! font-bold! text-primary! hover:bg-primary/10!"
       onClick={handleClick}
     >
       {triggerLabel}

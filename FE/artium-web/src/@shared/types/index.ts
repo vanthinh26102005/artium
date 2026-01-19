@@ -12,4 +12,7 @@ export interface Artwork {
   priceLabel: string;
   coverUrl: string;
   likesCount: number;
+  isSold?: boolean;
+  medium?: string;
+  dimensions?: string;
 }

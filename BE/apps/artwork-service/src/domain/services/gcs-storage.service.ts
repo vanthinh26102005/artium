@@ -1,4 +1,9 @@
-import { Injectable, Logger, BadRequestException, InternalServerErrorException } from '@nestjs/common';
+import {
+  Injectable,
+  Logger,
+  BadRequestException,
+  InternalServerErrorException,
+} from '@nestjs/common';
 import { ConfigService } from '@nestjs/config';
 import { Storage, Bucket, File } from '@google-cloud/storage';
 import { v4 as uuidv4 } from 'uuid';
@@ -48,10 +53,14 @@ export class GcsStorageService {
       });
 
       this.bucket = this.storage.bucket(this.bucketName);
-      this.logger.log(`GCS Storage initialized: project=${this.projectId}, bucket=${this.bucketName}`);
+      this.logger.log(
+        `GCS Storage initialized: project=${this.projectId}, bucket=${this.bucketName}`,
+      );
     } catch (error) {
       this.logger.error('Failed to initialize GCS Storage', error);
-      throw new InternalServerErrorException('Storage service initialization failed');
+      throw new InternalServerErrorException(
+        'Storage service initialization failed',
+      );
     }
   }
 
@@ -60,11 +69,15 @@ export class GcsStorageService {
     options: UploadOptions,
   ): Promise<UploadResult> {
     const requestId = uuidv4();
-    this.logger.log(`[${requestId}] Uploading buffer to GCS: folder=${options.folder}`);
+    this.logger.log(
+      `[${requestId}] Uploading buffer to GCS: folder=${options.folder}`,
+    );
 
     try {
       const fileId = uuidv4();
-      const extension = options.fileName ? path.extname(options.fileName) : '.webp';
+      const extension = options.fileName
+        ? path.extname(options.fileName)
+        : '.webp';
       const fileName = options.fileName || `${fileId}${extension}`;
       const filePath = `${options.folder}/${fileName}`;
 
@@ -104,7 +117,9 @@ export class GcsStorageService {
       return result;
     } catch (error) {
       this.logger.error(`[${requestId}] Upload failed`, error);
-      throw new InternalServerErrorException('Failed to upload file to storage');
+      throw new InternalServerErrorException(
+        'Failed to upload file to storage',
+      );
     }
   }
 
@@ -143,14 +158,17 @@ export class GcsStorageService {
 
   async deleteFiles(filePaths: string[]): Promise<void> {
     const requestId = uuidv4();
-    this.logger.log(`[${requestId}] Deleting ${filePaths.length} files from GCS`);
-
-    await Promise.allSettled(
-      filePaths.map(path => this.deleteFile(path))
+    this.logger.log(
+      `[${requestId}] Deleting ${filePaths.length} files from GCS`,
     );
+
+    await Promise.allSettled(filePaths.map((path) => this.deleteFile(path)));
   }
 
-  async generateSignedUrl(filePath: string, expiresInMinutes: number = 60): Promise<string> {
+  async generateSignedUrl(
+    filePath: string,
+    expiresInMinutes: number = 60,
+  ): Promise<string> {
     const requestId = uuidv4();
     this.logger.log(`[${requestId}] Generating signed URL: ${filePath}`);
 
@@ -192,19 +210,23 @@ export class GcsStorageService {
 
   private validateFile(file: Express.Multer.File): void {
     const allowedTypes = this.configService
-      .get<string>('ALLOWED_IMAGE_TYPES', 'image/jpeg,image/png,image/webp,image/jpg')
+      .get<string>(
+        'ALLOWED_IMAGE_TYPES',
+        'image/jpeg,image/png,image/webp,image/jpg',
+      )
       .split(',');
 
     if (!allowedTypes.includes(file.mimetype)) {
       throw new BadRequestException(
-        `Invalid file type. Allowed types: ${allowedTypes.join(', ')}`
+        `Invalid file type. Allowed types: ${allowedTypes.join(', ')}`,
       );
     }
 
-    const maxSize = this.configService.get<number>('MAX_FILE_SIZE_MB', 10) * 1024 * 1024;
+    const maxSize =
+      this.configService.get<number>('MAX_FILE_SIZE_MB', 10) * 1024 * 1024;
     if (file.size > maxSize) {
       throw new BadRequestException(
-        `File size exceeds maximum allowed size of ${maxSize / 1024 / 1024}MB`
+        `File size exceeds maximum allowed size of ${maxSize / 1024 / 1024}MB`,
       );
     }
   }

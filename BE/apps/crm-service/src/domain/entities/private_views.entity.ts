@@ -1,6 +1,12 @@
-import { AbstractEntity } from "@app/common";
-import { Column, Entity, Index, OneToMany, PrimaryGeneratedColumn } from "typeorm";
-import { PrivateViewArtwork } from "./private_view_artworks.entity";
+import { AbstractEntity } from '@app/common';
+import {
+  Column,
+  Entity,
+  Index,
+  OneToMany,
+  PrimaryGeneratedColumn,
+} from 'typeorm';
+import { PrivateViewArtwork } from './private_view_artworks.entity';
 
 @Entity({ name: 'private_views' })
 @Index(['sellerId', 'expiresAt'])
@@ -21,13 +27,22 @@ export class PrivateView extends AbstractEntity {
   @Column({ name: 'access_token', type: 'varchar', length: 512, unique: true })
   accessToken!: string;
 
-  @Column({ name: 'password_hash', type: 'varchar', length: 255, nullable: true })
+  @Column({
+    name: 'password_hash',
+    type: 'varchar',
+    length: 255,
+    nullable: true,
+  })
   passwordHash?: string | null;
 
   @Column({ name: 'is_password_protected', type: 'boolean', default: false })
   isPasswordProtected!: boolean;
 
-  @Column({ name: 'expires_at', type: 'timestamp with time zone', nullable: true })
+  @Column({
+    name: 'expires_at',
+    type: 'timestamp with time zone',
+    nullable: true,
+  })
   expiresAt?: Date | null;
 
   @Column({ name: 'max_views', type: 'int', nullable: true })
@@ -60,12 +75,20 @@ export class PrivateView extends AbstractEntity {
   @Column({ name: 'purchase_count', type: 'int', default: 0 })
   purchaseCount!: number;
 
-  @Column({ name: 'total_revenue', type: 'decimal', precision: 12, scale: 2, default: 0 })
+  @Column({
+    name: 'total_revenue',
+    type: 'decimal',
+    precision: 12,
+    scale: 2,
+    default: 0,
+  })
   totalRevenue!: string;
 
   @Column({ type: 'text', nullable: true })
   notes?: string | null;
 
-  @OneToMany(() => PrivateViewArtwork, (artwork) => artwork.privateView, { cascade: true })
+  @OneToMany(() => PrivateViewArtwork, (artwork) => artwork.privateView, {
+    cascade: true,
+  })
   artworks?: PrivateViewArtwork[];
 }

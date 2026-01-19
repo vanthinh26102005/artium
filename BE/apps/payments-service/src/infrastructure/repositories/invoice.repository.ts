@@ -58,7 +58,7 @@ export class InvoiceRepository implements IInvoiceRepository {
   ): Promise<Invoice | null> {
     const repo = this.getRepo(transactionManager);
     return repo.findOne({
-      where: { id: invoiceId},
+      where: { id: invoiceId },
       relations: ['items'],
     });
   }
@@ -162,7 +162,10 @@ export class InvoiceRepository implements IInvoiceRepository {
     orderId: string,
     transactionManager?: EntityManager,
   ): Promise<Invoice | null> {
-    return this.findOne({ where: { orderId: orderId.toString() } }, transactionManager);
+    return this.findOne(
+      { where: { orderId: orderId.toString() } },
+      transactionManager,
+    );
   }
 
   async findByInvoiceNumber(

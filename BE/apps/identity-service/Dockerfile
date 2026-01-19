@@ -28,7 +28,6 @@ ENV NODE_ENV=production
 
 COPY --from=builder /app/node_modules ./node_modules
 COPY --from=builder /app/dist/apps/identity-service ./dist/apps/identity-service
-COPY --from=builder /app/libs ./dist/libs
 
 
 

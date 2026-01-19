@@ -28,14 +28,14 @@ export const InventoryArtistCard = ({ artist }: InventoryArtistCardProps) => {
               className="h-full w-full object-cover"
             />
           ) : (
-            <div className="flex h-full w-full items-center justify-center bg-slate-300 text-sm font-semibold text-slate-700">
+            <div className="flex h-full w-full items-center justify-center bg-slate-300 text-base font-semibold text-slate-700">
               {artist.name.charAt(0).toUpperCase()}
             </div>
           )}
         </div>
         <div className="min-w-0">
           <div className="flex items-center gap-2">
-            <h3 className="truncate text-base font-semibold text-slate-900">
+            <h3 className="truncate text-lg font-semibold text-slate-900">
               {artist.name}
             </h3>
             {artist.isVerified ? (
@@ -46,7 +46,7 @@ export const InventoryArtistCard = ({ artist }: InventoryArtistCardProps) => {
               />
             ) : null}
           </div>
-          <p className="text-sm text-slate-500">
+          <p className="text-base text-slate-500">
             {artist.artworkCount} artwork{artist.artworkCount !== 1 ? "s" : ""}
           </p>
         </div>
@@ -62,7 +62,7 @@ export const InventoryArtistCard = ({ artist }: InventoryArtistCardProps) => {
               >
                 <img src={url} alt="" className="h-full w-full object-cover" />
                 {index === overlayIndex ? (
-                  <div className="absolute inset-0 flex items-center justify-center bg-black/50 text-xs font-semibold text-white">
+                  <div className="absolute inset-0 flex items-center justify-center bg-black/50 text-sm font-semibold text-white">
                     +{remainingCount} more
                   </div>
                 ) : null}

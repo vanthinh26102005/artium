@@ -1,5 +1,5 @@
-import { AbstractEntity } from "@app/common";
-import { CreateDateColumn, Entity, Index, PrimaryColumn } from "typeorm";
+import { AbstractEntity } from '@app/common';
+import { CreateDateColumn, Entity, Index, PrimaryColumn } from 'typeorm';
 
 @Entity({ name: 'artwork_tags' })
 @Index(['artworkId', 'tagId'], { unique: true })

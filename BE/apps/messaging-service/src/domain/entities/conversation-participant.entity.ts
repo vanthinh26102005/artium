@@ -1,5 +1,12 @@
-
-import { Entity, PrimaryGeneratedColumn, Column, CreateDateColumn, Index, ManyToOne, JoinColumn } from 'typeorm';
+import {
+  Entity,
+  PrimaryGeneratedColumn,
+  Column,
+  CreateDateColumn,
+  Index,
+  ManyToOne,
+  JoinColumn,
+} from 'typeorm';
 import { Conversation } from './conversation.entity';
 import { AbstractEntity } from '@app/common';
 
@@ -14,7 +21,7 @@ export class ConversationParticipant extends AbstractEntity {
   @Column()
   userId: string;
 
-  @ManyToOne(() => Conversation, conversation => conversation.participants)
+  @ManyToOne(() => Conversation, (conversation) => conversation.participants)
   @JoinColumn({ name: 'conversationId' })
   conversation: Conversation;
 

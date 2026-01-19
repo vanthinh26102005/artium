@@ -22,10 +22,16 @@ export class RegistrationService {
     this.logger.debug(`Email ${email} is unique.`);
   }
 
-  async createUser(createUserInput: CreateUserInput, transactionManager?: EntityManager): Promise<User> {
+  async createUser(
+    createUserInput: CreateUserInput,
+    transactionManager?: EntityManager,
+  ): Promise<User> {
     this.logger.log(`Creating new user for email: ${createUserInput.email}`);
 
-    const newUser = await this.userRepository.create(createUserInput, transactionManager);
+    const newUser = await this.userRepository.create(
+      createUserInput,
+      transactionManager,
+    );
     this.logger.log(`Successfully created user with ID: ${newUser.id}`);
     return newUser;
   }

@@ -10,7 +10,8 @@
       "entryFile": "main",
       "sourceRoot": "apps/api-gateway/src",
       "compilerOptions": {
-        "tsConfigPath": "apps/api-gateway/tsconfig.app.json"
+        "tsConfigPath": "apps/api-gateway/tsconfig.app.json",
+        "webpack": true
       }
     },
     "artwork-service": {
@@ -19,7 +20,8 @@
       "entryFile": "main",
       "sourceRoot": "apps/artwork-service/src",
       "compilerOptions": {
-        "tsConfigPath": "apps/artwork-service/tsconfig.app.json"
+        "tsConfigPath": "apps/artwork-service/tsconfig.app.json",
+        "webpack": true
       }
     },
     "api-clients": {
@@ -37,7 +39,8 @@
       "entryFile": "main",
       "sourceRoot": "apps/community-service/src",
       "compilerOptions": {
-        "tsConfigPath": "apps/community-service/tsconfig.app.json"
+        "tsConfigPath": "apps/community-service/tsconfig.app.json",
+        "webpack": true
       }
     },
     "crm-service": {
@@ -46,7 +49,8 @@
       "entryFile": "main",
       "sourceRoot": "apps/crm-service/src",
       "compilerOptions": {
-        "tsConfigPath": "apps/crm-service/tsconfig.app.json"
+        "tsConfigPath": "apps/crm-service/tsconfig.app.json",
+        "webpack": true
       }
     },
     "events-service": {
@@ -55,7 +59,8 @@
       "entryFile": "main",
       "sourceRoot": "apps/events-service/src",
       "compilerOptions": {
-        "tsConfigPath": "apps/events-service/tsconfig.app.json"
+        "tsConfigPath": "apps/events-service/tsconfig.app.json",
+        "webpack": true
       }
     },
     "identity-service": {
@@ -64,7 +69,8 @@
       "entryFile": "main",
       "sourceRoot": "apps/identity-service/src",
       "compilerOptions": {
-        "tsConfigPath": "apps/identity-service/tsconfig.app.json"
+        "tsConfigPath": "apps/identity-service/tsconfig.app.json",
+        "webpack": true
       }
     },
     "messaging-service": {
@@ -73,7 +79,8 @@
       "entryFile": "main",
       "sourceRoot": "apps/messaging-service/src",
       "compilerOptions": {
-        "tsConfigPath": "apps/messaging-service/tsconfig.app.json"
+        "tsConfigPath": "apps/messaging-service/tsconfig.app.json",
+        "webpack": true
       }
     },
     "notifications-service": {
@@ -82,7 +89,8 @@
       "entryFile": "main",
       "sourceRoot": "apps/notifications-service/src",
       "compilerOptions": {
-        "tsConfigPath": "apps/notifications-service/tsconfig.app.json"
+        "tsConfigPath": "apps/notifications-service/tsconfig.app.json",
+        "webpack": true
       }
     },
     "orders-service": {
@@ -91,7 +99,8 @@
       "entryFile": "main",
       "sourceRoot": "apps/orders-service/src",
       "compilerOptions": {
-        "tsConfigPath": "apps/orders-service/tsconfig.app.json"
+        "tsConfigPath": "apps/orders-service/tsconfig.app.json",
+        "webpack": true
       }
     },
     "payments-service": {
@@ -100,7 +109,8 @@
       "entryFile": "main",
       "sourceRoot": "apps/payments-service/src",
       "compilerOptions": {
-        "tsConfigPath": "apps/payments-service/tsconfig.app.json"
+        "tsConfigPath": "apps/payments-service/tsconfig.app.json",
+        "webpack": true
       }
     },
     "rabbitmq": {

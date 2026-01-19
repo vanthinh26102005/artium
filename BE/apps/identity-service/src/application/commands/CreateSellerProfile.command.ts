@@ -19,7 +19,5 @@ export interface CreateSellerProfileResult {
  * - User must have appropriate role/permissions
  */
 export class CreateSellerProfileCommand implements ICommand {
-  constructor(
-    public readonly input: CreateSellerProfileInput
-  ) {}
+  constructor(public readonly input: CreateSellerProfileInput) {}
 }

@@ -17,8 +17,9 @@ export const SidebarLayout = ({ children }: SidebarLayoutProps) => {
         @media (min-width: 1024px) {
           .sidebar-layout main,
           .sidebar-layout footer {
-            margin-left: 256px;
-            width: calc(100% - 256px);
+            margin-left: 300px;
+            width: calc(100% - 300px);
+            transform: translateZ(0);
           }
         }
       `}</style>

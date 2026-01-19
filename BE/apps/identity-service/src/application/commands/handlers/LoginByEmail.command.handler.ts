@@ -1,7 +1,8 @@
 import { CommandHandler, ICommandHandler } from '@nestjs/cqrs';
-import { UnauthorizedException, Logger, BadRequestException, HttpException } from '@nestjs/common';
+import { Logger, Inject } from '@nestjs/common';
+import { RpcException } from '@nestjs/microservices';
+import { RpcExceptionHelper } from '@app/common';
 import * as bcrypt from 'bcryptjs';
-import { Inject } from '@nestjs/common';
 import {
   IUserRepository,
   LoginResponse,
@@ -10,7 +11,10 @@ import {
 import { LoginByEmailCommand } from '../LoginByEmail.command';
 
 @CommandHandler(LoginByEmailCommand)
-export class LoginByEmailHandler implements ICommandHandler<LoginByEmailCommand, LoginResponse> {
+export class LoginByEmailHandler implements ICommandHandler<
+  LoginByEmailCommand,
+  LoginResponse
+> {
   private readonly logger = new Logger(LoginByEmailHandler.name);
 
   constructor(
@@ -23,21 +27,23 @@ export class LoginByEmailHandler implements ICommandHandler<LoginByEmailCommand,
       const { email, password } = command.loginInput;
 
       if (!email || !password) {
-        throw new BadRequestException('Email and password are required');
+        throw RpcExceptionHelper.badRequest('Email and password are required');
       }
 
       this.logger.debug(`Attempting login for email: ${email}`);
 
       const user = await this.userRepository.findByEmail(email);
       if (!user || !user.password) {
-        this.logger.warn(`Login failed for email: ${email} - User not found or missing password`);
-        throw new UnauthorizedException('Invalid credentials');
+        this.logger.warn(
+          `Login failed for email: ${email} - User not found or missing password`,
+        );
+        throw RpcExceptionHelper.unauthorized('Invalid credentials');
       }
 
       const isPasswordValid = await bcrypt.compare(password, user.password);
       if (!isPasswordValid) {
         this.logger.warn(`Login failed for email: ${email} - Invalid password`);
-        throw new UnauthorizedException('Invalid credentials');
+        throw RpcExceptionHelper.unauthorized('Invalid credentials');
       }
 
       const tokenPair = await this.tokenService.generateTokenPair(user);
@@ -49,11 +55,11 @@ export class LoginByEmailHandler implements ICommandHandler<LoginByEmailCommand,
     } catch (error) {
       this.logger.error(`Login failed: ${error.message}`, error.stack);
 
-      if (error instanceof HttpException) {
+      if (error instanceof RpcException) {
         throw error;
       }
 
-      throw new BadRequestException('Authentication failed');
+      throw RpcExceptionHelper.badRequest('Authentication failed');
     }
   }
 }

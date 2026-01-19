@@ -1,6 +1,14 @@
 import { CommandHandler, ICommandHandler } from '@nestjs/cqrs';
-import { Logger, BadRequestException, NotFoundException, HttpException, Inject } from '@nestjs/common';
-import { UpdatePaymentOnboardingCommand, UpdatePaymentOnboardingResult } from '../UpdatePaymentOnboarding.command';
+import {
+  Logger,
+  Inject,
+} from '@nestjs/common';
+import { RpcException } from '@nestjs/microservices';
+import { RpcExceptionHelper } from '@app/common';
+import {
+  UpdatePaymentOnboardingCommand,
+  UpdatePaymentOnboardingResult,
+} from '../UpdatePaymentOnboarding.command';
 import { ISellerProfileRepository } from '../../../domain/interfaces/seller-profile.repository.interface';
 
 /**
@@ -20,8 +28,10 @@ import { ISellerProfileRepository } from '../../../domain/interfaces/seller-prof
  * - May emit PaymentOnboardingCompletedEvent for other services
  */
 @CommandHandler(UpdatePaymentOnboardingCommand)
-export class UpdatePaymentOnboardingHandler
-  implements ICommandHandler<UpdatePaymentOnboardingCommand, UpdatePaymentOnboardingResult> {
+export class UpdatePaymentOnboardingHandler implements ICommandHandler<
+  UpdatePaymentOnboardingCommand,
+  UpdatePaymentOnboardingResult
+> {
   private readonly logger = new Logger(UpdatePaymentOnboardingHandler.name);
 
   constructor(
@@ -29,20 +39,28 @@ export class UpdatePaymentOnboardingHandler
     private readonly sellerProfileRepository: ISellerProfileRepository,
   ) {}
 
-  async execute(command: UpdatePaymentOnboardingCommand): Promise<UpdatePaymentOnboardingResult> {
+  async execute(
+    command: UpdatePaymentOnboardingCommand,
+  ): Promise<UpdatePaymentOnboardingResult> {
     try {
       const { profileId, input } = command;
 
-      this.logger.debug(`Updating payment onboarding for profile: ${profileId}`);
+      this.logger.debug(
+        `Updating payment onboarding for profile: ${profileId}`,
+      );
 
-      const existingProfile = await this.sellerProfileRepository.findById(profileId);
+      const existingProfile =
+        await this.sellerProfileRepository.findById(profileId);
       if (!existingProfile) {
         this.logger.warn(`Seller profile not found: ${profileId}`);
-        throw new NotFoundException('Seller profile not found');
+        throw RpcExceptionHelper.notFound('Seller profile not found');
       }
 
       // Update Stripe onboarding if provided
-      if (input.stripeAccountId !== undefined || input.stripeOnboardingComplete !== undefined) {
+      if (
+        input.stripeAccountId !== undefined ||
+        input.stripeOnboardingComplete !== undefined
+      ) {
         await this.sellerProfileRepository.updatePaymentOnboarding(
           profileId,
           'stripe',
@@ -53,7 +71,10 @@ export class UpdatePaymentOnboardingHandler
       }
 
       // Update PayPal onboarding if provided
-      if (input.paypalMerchantId !== undefined || input.paypalOnboardingComplete !== undefined) {
+      if (
+        input.paypalMerchantId !== undefined ||
+        input.paypalOnboardingComplete !== undefined
+      ) {
         await this.sellerProfileRepository.updatePaymentOnboarding(
           profileId,
           'paypal',
@@ -63,10 +84,13 @@ export class UpdatePaymentOnboardingHandler
         this.logger.log(`PayPal onboarding updated for profile: ${profileId}`);
       }
 
-      const updatedProfile = await this.sellerProfileRepository.findById(profileId);
+      const updatedProfile =
+        await this.sellerProfileRepository.findById(profileId);
 
       if (!updatedProfile) {
-        throw new NotFoundException('Failed to retrieve updated seller profile');
+        throw RpcExceptionHelper.notFound(
+          'Failed to retrieve updated seller profile',
+        );
       }
 
       // TODO: Emit PaymentOnboardingCompletedEvent if onboarding is now complete
@@ -76,13 +100,16 @@ export class UpdatePaymentOnboardingHandler
 
       return { sellerProfile: updatedProfile };
     } catch (error) {
-      this.logger.error(`Failed to update payment onboarding: ${error.message}`, error.stack);
+      this.logger.error(
+        `Failed to update payment onboarding: ${error.message}`,
+        error.stack,
+      );
 
-      if (error instanceof HttpException) {
+      if (error instanceof RpcException) {
         throw error;
       }
 
-      throw new BadRequestException('Failed to update payment onboarding');
+      throw RpcExceptionHelper.badRequest('Failed to update payment onboarding');
     }
   }
 }

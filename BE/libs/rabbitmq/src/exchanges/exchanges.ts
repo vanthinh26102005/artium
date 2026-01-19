@@ -3,6 +3,7 @@ import { RabbitMQExchangeConfig } from '@golevelup/nestjs-rabbitmq';
 export const ExchangeName = {
   USER_EVENTS: 'user.events.exchange',
   NOTIFICATION_EVENTS: 'notification.events.exchange',
+  PAYMENT_EVENTS: 'payment.events.exchange',
 };
 
 export const Exchanges: RabbitMQExchangeConfig[] = [
@@ -18,5 +19,10 @@ export const Exchanges: RabbitMQExchangeConfig[] = [
       durable: true,
       arguments: { 'x-delayed-type': 'topic' },
     },
+  },
+  {
+    name: ExchangeName.PAYMENT_EVENTS,
+    type: 'topic',
+    options: { durable: true },
   },
 ];

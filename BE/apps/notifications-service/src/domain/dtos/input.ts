@@ -6,7 +6,7 @@ import {
   IsObject,
   IsOptional,
   IsString,
-  IsUUID
+  IsUUID,
 } from 'class-validator';
 import {
   NotificationChannel,

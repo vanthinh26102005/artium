@@ -1,5 +1,12 @@
 import { AbstractEntity } from '@app/common';
-import { Entity, PrimaryGeneratedColumn, Column, CreateDateColumn, UpdateDateColumn, Index } from 'typeorm';
+import {
+  Entity,
+  PrimaryGeneratedColumn,
+  Column,
+  CreateDateColumn,
+  UpdateDateColumn,
+  Index,
+} from 'typeorm';
 
 @Entity('typing_indicators')
 @Index(['conversationId', 'userId'], { unique: true })

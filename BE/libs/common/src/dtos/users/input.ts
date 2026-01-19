@@ -1,101 +1,125 @@
-import { Field, InputType } from '@nestjs/graphql';
-import { IsEmail, IsNotEmpty, IsString, Length, MinLength, Matches } from 'class-validator';
+import { ApiProperty } from '@nestjs/swagger';
+import {
+  IsEmail,
+  IsNotEmpty,
+  IsString,
+  Length,
+  MinLength,
+  IsOptional,
+} from 'class-validator';
 
-@InputType()
 export class UserRegisterInput {
-  @Field()
+  @ApiProperty({ example: 'Thinh' })
   @IsString()
   firstName: string;
 
-  @Field()
+  @ApiProperty({ example: 'dg.pthinh@gmail.com' })
   @IsEmail()
   email: string;
 
-  @Field()
+  @ApiProperty({ minLength: 6, example: 'Thinh123$' })
   @IsString()
   @MinLength(6, { message: 'Mật khẩu phải có ít nhất 6 ký tự' })
   password: string;
 }
 
-@InputType()
 export class CompleteUserRegisterInput {
-  @Field()
+  @ApiProperty({ example: 'dg.pthinh@gmail.com' })
   @IsEmail()
   email: string;
 
-  @Field()
+  @ApiProperty({ example: '123456', description: 'OTP 6 chữ số' })
   @IsString()
-  @Length(4, 4, { message: 'OTP phải có 4 chữ số' })
+  @Length(6, 6, { message: 'OTP phải có 6 chữ số' })
   otp: string;
 }
 
-@InputType()
 export class RequestPasswordResetInput {
-  @Field()
+  @ApiProperty({ example: 'dg.pthinh@gmail.com' })
   @IsEmail()
   @IsNotEmpty()
   email: string;
 }
 
-@InputType()
 export class VerifyPasswordResetInput {
-  @Field()
+  @ApiProperty({ example: 'dg.pthinh@gmail.com' })
   @IsEmail()
   @IsNotEmpty()
   email: string;
 
-  @Field()
+  @ApiProperty({ example: '123456' })
   @IsString()
   @IsNotEmpty()
   otp: string;
 }
 
-@InputType()
 export class ConfirmPasswordResetInput {
-  @Field()
+  @ApiProperty({ example: 'dg.pthinh@gmail.com' })
   @IsEmail()
   @IsNotEmpty()
   email: string;
 
-  /**
-   * Token này sẽ được trả về từ bước xác thực thành công,
-   * để đảm bảo chỉ user đã xác thực mới có thể đổi mật khẩu.
-   */
-  @Field()
+  @ApiProperty({ example: 'reset-token-abc123' })
   @IsString()
   @IsNotEmpty()
   resetToken: string;
 
-  @Field()
+  @ApiProperty({ minLength: 8, example: 'Thinh234%' })
   @IsString()
   @MinLength(8, { message: 'Mật khẩu phải có ít nhất 8 ký tự' })
-  @Matches(/^(?=.*[a-z])(?=.*[A-Z])(?=.*\d)(?=.*[@$!%*?&])[A-Za-z\d@$!%*?&]/, {
-    message: 'Mật khẩu phải chứa ít nhất 1 chữ hoa, 1 chữ thường, 1 số và 1 ký tự đặc biệt'
-  })
   newPassword: string;
 
-  @Field()
+  @ApiProperty({ minLength: 8, example: 'Thinh234$' })
   @IsString()
-  @IsNotEmpty({ message: 'Xác nhận mật khẩu không được để trống' })
+  @MinLength(8, { message: 'Mật khẩu phải có ít nhất 8 ký tự' })
   confirmPassword: string;
 }
 
-@InputType()
 export class GoogleLoginInput {
-  @Field()
+  @ApiProperty({ description: 'Google ID Token' })
   @IsString()
   @IsNotEmpty()
   idToken: string;
 }
 
-@InputType()
 export class EmailLoginInput {
-  @Field()
+  @ApiProperty({ example: 'dg.pthinh@gmail.com' })
   @IsString()
-  email: string; 
-  
-  @Field()
+  email: string;
+
+  @ApiProperty({ minLength: 6, example: 'Thinh123$' })
   @IsString()
   @MinLength(6)
   password: string;
+}
+export class BusinessAddressInput {
+  @ApiProperty({ required: false })
+  @IsOptional()
+  @IsString()
+  line1: string | null;
+
+  @ApiProperty({ required: false })
+  @IsOptional()
+  @IsString()
+  line2: string | null;
+
+  @ApiProperty({ required: false })
+  @IsOptional()
+  @IsString()
+  city: string | null;
+
+  @ApiProperty({ required: false })
+  @IsOptional()
+  @IsString()
+  state: string | null;
+
+  @ApiProperty({ required: false })
+  @IsOptional()
+  @IsString()
+  postalCode: string | null;
+
+  @ApiProperty({ required: false })
+  @IsOptional()
+  @IsString()
+  country: string | null;
 }

@@ -1,16 +1,21 @@
-import { FindManyOptions, IRepository } from "@app/common";
-import { EntityManager } from "typeorm";
+import { FindManyOptions, IRepository } from '@app/common';
+import { EntityManager } from 'typeorm';
 import {
   CreateNotificationHistoryInput,
   NotificationHistory,
   NotificationStatus,
   NotificationTriggerEvent,
   UpdateNotificationHistoryInput,
-} from "../../domain";
+} from '../../domain';
 
-export const INotificationHistoryRepository = Symbol("INotificationHistoryRepository");
+export const INotificationHistoryRepository = Symbol(
+  'INotificationHistoryRepository',
+);
 
-export interface INotificationHistoryRepository extends IRepository<NotificationHistory, string> {
+export interface INotificationHistoryRepository extends IRepository<
+  NotificationHistory,
+  string
+> {
   create(
     data: CreateNotificationHistoryInput,
     transactionManager?: EntityManager,
@@ -52,7 +57,10 @@ export interface INotificationHistoryRepository extends IRepository<Notification
     transactionManager?: EntityManager,
   ): Promise<NotificationHistory[]>;
 
-  findByIdForUpdate(id: string, transactionManager: EntityManager): Promise<NotificationHistory | null>;
+  findByIdForUpdate(
+    id: string,
+    transactionManager: EntityManager,
+  ): Promise<NotificationHistory | null>;
 
   findOneByTriggerAndMetadata(
     triggerEvent: NotificationTriggerEvent | string,

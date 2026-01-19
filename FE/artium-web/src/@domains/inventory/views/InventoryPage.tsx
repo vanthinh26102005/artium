@@ -318,17 +318,18 @@ export const InventoryPage = () => {
     <>
       <Metadata title="Inventory | Artium" />
 
-      <div className="min-h-screen -mx-6 -my-4 sm:-mx-8 lg:-mx-12">
+      <div className="min-h-screen -mx-6 -my-1 sm:-mx-8 lg:-mx-12">
         {/* header */}
         <div className="flex items-center justify-between gap-4 px-4 pb-4 pt-4 sm:px-6 lg:px-8">
-          <h1 className="text-2xl font-semibold leading-[120%] text-slate-900">
+          <h1 className="text-3xl font-semibold leading-[120%] text-slate-900">
             Inventory
           </h1>
 
           <div className="flex items-center gap-2">
             <Button
               variant="outline"
-              className="border-primary font-bold text-primary hover:bg-primary/10"
+              size="lg"
+              className="border-primary! font-bold! border text-primary! hover:bg-primary/10!"
               onClick={handleOpenCreateFolder}
             >
               <Plus className="h-4 w-4" />
@@ -359,7 +360,7 @@ export const InventoryPage = () => {
               <>
                 {/* artists view */}
                 {isLoading ? (
-                  <div className="mt-4 rounded-2xl border border-black/10 bg-white py-10 text-center text-sm text-slate-500">
+                  <div className="mt-4 rounded-2xl border border-black/10 bg-white py-10 text-center text-base text-slate-500">
                     Loading...
                   </div>
                 ) : viewMode === "list" ? (
@@ -396,7 +397,7 @@ export const InventoryPage = () => {
                 ) : null}
 
                 {isLoading ? (
-                  <div className="rounded-2xl border border-black/10 bg-white py-10 text-center text-sm text-slate-500">
+                  <div className="rounded-2xl border border-black/10 bg-white py-10 text-center text-base text-slate-500">
                     Loading...
                   </div>
                 ) : viewMode === "grid" ? (

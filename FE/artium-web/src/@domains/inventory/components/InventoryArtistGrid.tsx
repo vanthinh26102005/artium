@@ -9,7 +9,7 @@ type InventoryArtistGridProps = {
 export const InventoryArtistGrid = ({ artists }: InventoryArtistGridProps) => {
   if (artists.length === 0) {
     return (
-      <div className="rounded-2xl border border-black/10 bg-white py-10 text-center text-sm text-slate-500">
+      <div className="rounded-2xl border border-black/10 bg-white py-10 text-center text-base text-slate-500">
         No artists found.
       </div>
     );

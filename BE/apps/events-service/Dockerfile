@@ -26,7 +26,6 @@ ENV NODE_ENV=production
 
 COPY --from=builder /app/node_modules ./node_modules
 COPY --from=builder /app/dist/apps/events-service ./dist/apps/events-service
-COPY --from=builder /app/libs ./dist/libs
 
 
 

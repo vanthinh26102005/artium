@@ -1,6 +1,6 @@
 import { CommandHandler, ICommandHandler } from '@nestjs/cqrs';
-import { Inject, Logger, NotFoundException, BadRequestException } from '@nestjs/common';
-import { ArtworkStatus } from '@app/common';
+import { Inject, Logger } from '@nestjs/common';
+import { RpcExceptionHelper, ArtworkStatus } from '@app/common';
 import { DuplicateArtworkCommand } from '../DuplicateArtwork.command';
 import { IArtworkRepository } from 'apps/artwork-service/src/domain';
 
@@ -9,7 +9,8 @@ export class DuplicateArtworkHandler implements ICommandHandler<DuplicateArtwork
   private readonly logger = new Logger(DuplicateArtworkHandler.name);
 
   constructor(
-    @Inject(IArtworkRepository) private readonly artworkRepo: IArtworkRepository,
+    @Inject(IArtworkRepository)
+    private readonly artworkRepo: IArtworkRepository,
   ) {}
 
   async execute(command: DuplicateArtworkCommand) {
@@ -20,12 +21,16 @@ export class DuplicateArtworkHandler implements ICommandHandler<DuplicateArtwork
       const original = await this.artworkRepo.findById(command.artworkId);
 
       if (!original) {
-        this.logger.warn(`[${reqId}] artwork not found id=${command.artworkId}`);
-        throw new NotFoundException(`Artwork ${command.artworkId} not found`);
+        this.logger.warn(
+          `[${reqId}] artwork not found id=${command.artworkId}`,
+        );
+        throw RpcExceptionHelper.notFound(`Artwork ${command.artworkId} not found`);
       }
 
       if (original.sellerId !== command.sellerId) {
-        throw new BadRequestException('Artwork does not belong to the specified seller');
+        throw RpcExceptionHelper.badRequest(
+          'Artwork does not belong to the specified seller',
+        );
       }
 
       const duplicateTitle = command.title || `${original.title} (Copy)`;

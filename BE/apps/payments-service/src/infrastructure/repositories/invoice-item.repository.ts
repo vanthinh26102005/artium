@@ -17,9 +17,7 @@ export class InvoiceItemRepository implements IInvoiceItemRepository {
     private readonly ormRepository: Repository<InvoiceItem>,
   ) {}
 
-  private getRepo(
-    transactionManager?: EntityManager,
-  ): Repository<InvoiceItem> {
+  private getRepo(transactionManager?: EntityManager): Repository<InvoiceItem> {
     return transactionManager
       ? transactionManager.getRepository(InvoiceItem)
       : this.ormRepository;
@@ -140,7 +138,10 @@ export class InvoiceItemRepository implements IInvoiceItemRepository {
     invoiceId: string,
     transactionManager?: EntityManager,
   ): Promise<InvoiceItem[]> {
-    return this.find({ where: { invoiceId: invoiceId.toString() } }, transactionManager);
+    return this.find(
+      { where: { invoiceId: invoiceId.toString() } },
+      transactionManager,
+    );
   }
 
   async findByArtworkId(
@@ -154,6 +155,9 @@ export class InvoiceItemRepository implements IInvoiceItemRepository {
     invoiceId: string,
     transactionManager?: EntityManager,
   ): Promise<number> {
-    return this.deleteMany({ invoiceId: invoiceId.toString() }, transactionManager);
+    return this.deleteMany(
+      { invoiceId: invoiceId.toString() },
+      transactionManager,
+    );
   }
 }

@@ -1,13 +1,12 @@
 import { CommandHandler, ICommandHandler } from '@nestjs/cqrs';
-import {
-  Inject,
-  Logger,
-  NotFoundException,
-  BadRequestException,
-  InternalServerErrorException,
-} from '@nestjs/common';
+import { Inject, Logger } from '@nestjs/common';
+import { RpcException } from '@nestjs/microservices';
+import { RpcExceptionHelper } from '@app/common';
 import { UpdateArtworkFolderCommand } from '../UpdateArtworkFolder.command';
-import { ArtworkFolder, IArtworkFolderRepository } from 'apps/artwork-service/src/domain';
+import {
+  ArtworkFolder,
+  IArtworkFolderRepository,
+} from 'apps/artwork-service/src/domain';
 
 @CommandHandler(UpdateArtworkFolderCommand)
 export class UpdateArtworkFolderHandler implements ICommandHandler<UpdateArtworkFolderCommand> {
@@ -25,17 +24,17 @@ export class UpdateArtworkFolderHandler implements ICommandHandler<UpdateArtwork
     this.logger.log(`[${reqId}] Start updating folder id=${id}`, { input });
 
     if (!id) {
-      throw new BadRequestException('Folder ID is required.');
+      throw RpcExceptionHelper.badRequest('Folder ID is required.');
     }
     if (!input || Object.keys(input).length === 0) {
-      throw new BadRequestException('No fields provided for update.');
+      throw RpcExceptionHelper.badRequest('No fields provided for update.');
     }
 
     try {
       const existing = await this.repo.findById(id);
       if (!existing) {
         this.logger.warn(`[${reqId}] Folder not found id=${id}`);
-        throw new NotFoundException(`Folder with id=${id} not found.`);
+        throw RpcExceptionHelper.notFound(`Folder with id=${id} not found.`);
       }
 
       const updateData: Partial<ArtworkFolder> = {
@@ -48,16 +47,23 @@ export class UpdateArtworkFolderHandler implements ICommandHandler<UpdateArtwork
 
       if (!updated) {
         this.logger.error(`[${reqId}] Update returned null for id=${id}`);
-        throw new InternalServerErrorException('Failed to update artwork folder.');
+        throw RpcExceptionHelper.internalError(
+          'Failed to update artwork folder.',
+        );
       }
 
       this.logger.log(`[${reqId}] Successfully updated folder id=${id}`);
       return updated;
     } catch (err) {
-      this.logger.error(`[${reqId}] Failed to update folder id=${id}`, err.stack || err);
+      this.logger.error(
+        `[${reqId}] Failed to update folder id=${id}`,
+        err.stack || err,
+      );
 
-      if (err instanceof NotFoundException || err instanceof BadRequestException) throw err;
-      throw new InternalServerErrorException('Unexpected error while updating artwork folder.');
+      if (err instanceof RpcException) throw err;
+      throw RpcExceptionHelper.internalError(
+        'Unexpected error while updating artwork folder.',
+      );
     }
   }
 }

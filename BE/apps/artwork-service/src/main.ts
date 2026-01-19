@@ -4,14 +4,13 @@ import { ArtworkServiceModule } from './app.module';
 import { DocumentBuilder, SwaggerModule } from '@nestjs/swagger';
 import { AllExceptionsFilter } from './presentation/http/filters';
 import { LoggingInterceptor } from './presentation/http/interceptors';
+import { Transport, MicroserviceOptions } from '@nestjs/microservices';
+import { AllRpcExceptionsFilter } from '@app/common';
 
 async function bootstrap() {
-  const app = await NestFactory.create(ArtworkServiceModule);
+  const logger = new Logger('ArtworkService');
 
-  app.enableCors({
-    origin: process.env.CORS_ORIGIN || '*',
-    credentials: true,
-  });
+  const app = await NestFactory.create(ArtworkServiceModule);
 
   app.useGlobalFilters(new AllExceptionsFilter());
 
@@ -25,26 +24,52 @@ async function bootstrap() {
       transformOptions: {
         enableImplicitConversion: true,
       },
-    })
+    }),
   );
 
   const config = new DocumentBuilder()
     .setTitle('Artwork Service API')
-    .setDescription('API documentation for Artwork Service with standardized error handling')
+    .setDescription(
+      'API documentation for Artwork Service with standardized error handling',
+    )
     .setVersion('1.0')
     .addBearerAuth()
-    .addServer(`http://localhost:${process.env.PORT ?? 3003}`, 'Local Development')
+    .addServer(
+      `http://localhost:${process.env.PORT ?? 3003}`,
+      'Local Development',
+    )
     .build();
 
   const document = SwaggerModule.createDocument(app, config);
   SwaggerModule.setup('api', app, document);
 
+  // Connect microservice (TCP transport for communication with API Gateway)
+  const microservicePort = parseInt(
+    process.env.MICROSERVICE_PORT || '3102',
+    10,
+  );
+  app.connectMicroservice<MicroserviceOptions>({
+    transport: Transport.TCP,
+    options: {
+      host: process.env.MICROSERVICE_HOST || 'localhost',
+      port: microservicePort,
+    },
+  });
+
+  // Apply RPC exception filter for microservice communication
+  app.useGlobalFilters(new AllRpcExceptionsFilter());
+
+  await app.startAllMicroservices();
+
   const port = process.env.PORT ?? 3003;
   await app.listen(port);
 
-  Logger.log(`🚀 Artwork Service running on: http://localhost:${port}`, 'Bootstrap');
-  Logger.log(`📝 Swagger UI: http://localhost:${port}/api`, 'Bootstrap');
-  Logger.log(`🛡️ Global exception filter and validation enabled`, 'Bootstrap');
+  logger.log(`🚀 Artwork Service (HTTP) running on: http://localhost:${port}`);
+  logger.log(`📝 Swagger UI: http://localhost:${port}/api`);
+  logger.log(
+    `🔌 Artwork Service (Microservice) running on: TCP localhost:${microservicePort}`,
+  );
+  logger.log(`🛡️ Global exception filter and validation enabled`);
 }
 
 bootstrap();

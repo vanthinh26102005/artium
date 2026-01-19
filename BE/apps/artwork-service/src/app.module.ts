@@ -1,9 +1,9 @@
-import { ITransactionService, TransactionService } from '@app/common';
+import { ITransactionService, TransactionService, DynamicDatabaseModule } from '@app/common';
 import { Module, OnApplicationBootstrap } from '@nestjs/common';
 import { ConfigModule, ConfigService } from '@nestjs/config';
 import { CqrsModule } from '@nestjs/cqrs';
 import { TypeOrmModule } from '@nestjs/typeorm';
-import { OutboxEntity, OutboxModule } from 'libs/outbox';
+import { OutboxEntity, OutboxModule } from '@app/outbox';
 
 import {
   Artwork,
@@ -12,7 +12,7 @@ import {
   IArtworkFolderRepository,
   IArtworkRepository,
   ITagRepository,
-  Tag
+  Tag,
 } from './domain';
 
 import {
@@ -21,7 +21,19 @@ import {
   TagRepository,
 } from './infrastructure';
 
-import { ArtworkFoldersController, ArtworksController, HealthController, TagsController, UploadController } from './presentation';
+import {
+  ArtworkFoldersController,
+  ArtworksController,
+  HealthController,
+  TagsController,
+  UploadController,
+} from './presentation';
+import {
+  ArtworkFoldersMicroserviceController,
+  ArtworkMicroserviceController,
+  TagsMicroserviceController,
+  UploadMicroserviceController,
+} from './presentation/microservice';
 
 import {
   AddImagesToArtworkHandler,
@@ -117,13 +129,16 @@ export const Services = [
   GcsStorageService,
 ];
 
-
 export const Controllers = [
   HealthController,
   ArtworksController,
   ArtworkFoldersController,
   TagsController,
   UploadController,
+  ArtworkMicroserviceController,
+  TagsMicroserviceController,
+  ArtworkFoldersMicroserviceController,
+  UploadMicroserviceController,
 ];
 
 @Module({
@@ -133,29 +148,14 @@ export const Controllers = [
       envFilePath: './apps/artwork-service/.env.local',
     }),
 
-    TypeOrmModule.forRootAsync({
-      imports: [ConfigModule],
-      inject: [ConfigService],
-      useFactory: (configService: ConfigService) => ({
-        type: 'postgres',
-        host: configService.get<string>('DB_HOST'),
-        port: +(configService.get<number>('DB_PORT') as number),
-        username: configService.get<string>('DB_USER'),
-        password: configService.get<string>('DB_PASS'),
-        database: configService.get<string>('DB_NAME'),
-        entities: [Artwork, ArtworkFolder, Tag, OutboxEntity],
-        synchronize: true,
-      }),
-    }),
+    DynamicDatabaseModule.forRoot('artwork'),
     TypeOrmModule.forFeature([Artwork, ArtworkFolder, Tag, OutboxEntity]),
 
     OutboxModule,
     CqrsModule,
     SeederModule,
   ],
-  controllers: [
-    ...Controllers,
-  ],
+  controllers: [...Controllers],
   providers: [
     ...CommandHandlers,
     ...QueryHandlers,
