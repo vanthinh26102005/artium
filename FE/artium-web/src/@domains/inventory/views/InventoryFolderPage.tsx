@@ -117,33 +117,7 @@ export const InventoryFolderPage = () => {
         (artwork) => (artwork.price ?? 0) <= filters.maxPrice!,
       );
     }
-
-    const sortBy = filters.sortBy ?? "createdAt";
-    const sortOrder = filters.sortOrder === "ASC" ? 1 : -1;
-
-    const compare = (a: InventoryArtwork, b: InventoryArtwork) => {
-      switch (sortBy) {
-        case "title":
-          return a.title.localeCompare(b.title);
-        case "price":
-          return (a.price ?? 0) - (b.price ?? 0);
-        case "status":
-          return (a.backendStatus ?? "").localeCompare(b.backendStatus ?? "");
-        case "updatedAt":
-          return (
-            new Date(a.updatedAt ?? 0).getTime() -
-            new Date(b.updatedAt ?? 0).getTime()
-          );
-        case "createdAt":
-        default:
-          return (
-            new Date(a.createdAt ?? 0).getTime() -
-            new Date(b.createdAt ?? 0).getTime()
-          );
-      }
-    };
-
-    return [...results].sort((a, b) => compare(a, b) * sortOrder);
+    return results;
   }, [filters, folderArtworks, normalizedSearchName]);
 
   const {

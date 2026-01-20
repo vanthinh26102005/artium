@@ -48,8 +48,6 @@ type DraftFilters = {
   status: string;
   minPrice: string;
   maxPrice: string;
-  sortBy: string;
-  sortOrder: string;
 };
 
 const STATUS_OPTIONS = [
@@ -63,25 +61,10 @@ const STATUS_OPTIONS = [
   { value: "DELETED", label: "Deleted" },
 ];
 
-const SORT_BY_OPTIONS = [
-  { value: "createdAt", label: "Created date" },
-  { value: "updatedAt", label: "Updated date" },
-  { value: "title", label: "Title" },
-  { value: "price", label: "Price" },
-  { value: "status", label: "Status" },
-];
-
-const SORT_ORDER_OPTIONS = [
-  { value: "DESC", label: "Descending" },
-  { value: "ASC", label: "Ascending" },
-];
-
 const buildDraftFilters = (filters: InventoryFilters): DraftFilters => ({
   status: filters.status ?? "",
   minPrice: filters.minPrice !== undefined ? String(filters.minPrice) : "",
   maxPrice: filters.maxPrice !== undefined ? String(filters.maxPrice) : "",
-  sortBy: filters.sortBy ?? DEFAULT_INVENTORY_FILTERS.sortBy ?? "createdAt",
-  sortOrder: filters.sortOrder ?? DEFAULT_INVENTORY_FILTERS.sortOrder ?? "DESC",
 });
 
 const parseNumeric = (value: string) => {
@@ -171,8 +154,6 @@ export const InventoryToolbar = ({
       status: draftFilters.status || undefined,
       minPrice: parseNumeric(draftFilters.minPrice),
       maxPrice: parseNumeric(draftFilters.maxPrice),
-      sortBy: draftFilters.sortBy as InventoryFilters["sortBy"],
-      sortOrder: draftFilters.sortOrder as InventoryFilters["sortOrder"],
     });
     setIsFilterOpen(false);
   };
@@ -369,40 +350,6 @@ export const InventoryToolbar = ({
                     />
                   </div>
                 </div>
-
-                <label className="text-sm font-semibold text-slate-600">
-                  Sort by
-                  <select
-                    value={draftFilters.sortBy}
-                    onChange={(event) =>
-                      handleDraftChange("sortBy", event.target.value)
-                    }
-                    className="mt-2 h-11 w-full rounded-xl border border-black/10 bg-white px-3 text-base text-slate-700"
-                  >
-                    {SORT_BY_OPTIONS.map((option) => (
-                      <option key={option.value} value={option.value}>
-                        {option.label}
-                      </option>
-                    ))}
-                  </select>
-                </label>
-
-                <label className="text-sm font-semibold text-slate-600">
-                  Sort order
-                  <select
-                    value={draftFilters.sortOrder}
-                    onChange={(event) =>
-                      handleDraftChange("sortOrder", event.target.value)
-                    }
-                    className="mt-2 h-11 w-full rounded-xl border border-black/10 bg-white px-3 text-base text-slate-700"
-                  >
-                    {SORT_ORDER_OPTIONS.map((option) => (
-                      <option key={option.value} value={option.value}>
-                        {option.label}
-                      </option>
-                    ))}
-                  </select>
-                </label>
 
                 <div className="flex items-center justify-end gap-3 pt-2">
                   <button

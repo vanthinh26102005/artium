@@ -164,8 +164,6 @@ export const InventoryPage = () => {
           status: filters.status,
           minPrice: filters.minPrice,
           maxPrice: filters.maxPrice,
-          sortBy: filters.sortBy,
-          sortOrder: filters.sortOrder,
           skip: (page - 1) * pageSize,
           take: pageSize,
         });

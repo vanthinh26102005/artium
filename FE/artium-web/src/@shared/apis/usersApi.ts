@@ -59,7 +59,8 @@ const usersApi = {
       method: "PUT",
       body: JSON.stringify(input),
     }),
-  getMe: () => apiFetch<UserPayload>("/identity/users/me", { auth: true }),
+  getMe: () =>
+    apiFetch<UserPayload>("/identity/users/me", { auth: true, cache: "no-store" }),
 };
 
 export default usersApi;
