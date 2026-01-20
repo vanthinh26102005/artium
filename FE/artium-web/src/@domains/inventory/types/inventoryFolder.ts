@@ -3,4 +3,5 @@ export type InventoryFolder = {
   name: string;
   description?: string;
   isHidden?: boolean;
+  itemCount?: number;
 };

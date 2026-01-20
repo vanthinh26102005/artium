@@ -33,8 +33,8 @@ export const useInventoryBootstrap = (): InventoryBootstrapState => {
     const loadInventory = async () => {
       try {
         const [artworks, folders] = await Promise.all([
-          artworkApis.listArtworks({ sellerId: user.id }),
-          artworkFolderApis.listFolders({ sellerId: user.id }),
+          artworkApis.listArtworks({ sellerId: user.id, folderId: "null", take: 200 }),
+          artworkFolderApis.listFolders({ sellerId: user.id, includeCounts: true }),
         ]);
 
         if (!isActive) {

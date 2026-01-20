@@ -106,7 +106,7 @@ const buildQuery = (params?: Record<string, string | number | boolean | null | u
 };
 
 const apiWithBase = async <T>(path: string, options?: Parameters<typeof apiFetch<T>>[1]) => {
-  return apiFetch<T>(normalizeArtworkPath(path), { ...options, baseUrl: ARTWORK_BASE_URL });
+       return apiFetch<T>(normalizeArtworkPath(path), { ...options, baseUrl: ARTWORK_BASE_URL });
 };
 
 type ArtworkListResponse = {

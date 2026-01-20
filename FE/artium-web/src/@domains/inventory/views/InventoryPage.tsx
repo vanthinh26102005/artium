@@ -100,7 +100,7 @@ export const InventoryPage = () => {
     () =>
       folders.map((folder) => ({
         ...folder,
-        itemCount: folderCounts.get(folder.id) ?? 0,
+        itemCount: folder.itemCount ?? folderCounts.get(folder.id) ?? 0,
       })),
     [folders, folderCounts],
   );

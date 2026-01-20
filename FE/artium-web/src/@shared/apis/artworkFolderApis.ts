@@ -85,11 +85,33 @@ const apiWithBase = async <T>(path: string, options?: Parameters<typeof apiFetch
   return apiFetch<T>(path, { ...options, baseUrl: normalizeBaseForFolders() });
 };
 
+type ArtworkFolderListResponse = {
+  data?: ArtworkFolderApiItem[];
+};
+
+const normalizeFolderList = (
+  response: ArtworkFolderApiItem[] | ArtworkFolderListResponse,
+): ArtworkFolderApiItem[] => {
+  if (Array.isArray(response)) {
+    return response;
+  }
+
+  if (response?.data && Array.isArray(response.data)) {
+    return response.data;
+  }
+
+  return [];
+};
+
 const artworkFolderApis = {
-  listFolders: (params?: ListFoldersParams) =>
-    apiWithBase<ArtworkFolderApiItem[]>(`/artwork-folders${buildQuery(params)}`, {
+  listFolders: async (params?: ListFoldersParams) => {
+    const response = await apiWithBase<
+      ArtworkFolderApiItem[] | ArtworkFolderListResponse
+    >(`/artwork-folders${buildQuery(params)}`, {
       cache: "no-store",
-    }),
+    });
+    return normalizeFolderList(response);
+  },
   getFolderById: (id: string) =>
     apiWithBase<ArtworkFolderApiItem | null>(`/artwork-folders/${id}`),
   createFolder: (input: CreateFolderInput) =>
