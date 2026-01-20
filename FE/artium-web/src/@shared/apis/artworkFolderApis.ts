@@ -1,4 +1,5 @@
 import { apiFetch } from "@shared/services/apiClient";
+import type { ArtworkApiItem } from "@shared/apis/artworkApis";
 
 export type ArtworkFolderApiItem = {
   id: string;
@@ -103,6 +104,24 @@ const normalizeFolderList = (
   return [];
 };
 
+type ArtworkFolderArtworksResponse = {
+  data?: ArtworkApiItem[];
+};
+
+const normalizeFolderArtworks = (
+  response: ArtworkApiItem[] | ArtworkFolderArtworksResponse,
+): ArtworkApiItem[] => {
+  if (Array.isArray(response)) {
+    return response;
+  }
+
+  if (response?.data && Array.isArray(response.data)) {
+    return response.data;
+  }
+
+  return [];
+};
+
 const artworkFolderApis = {
   listFolders: async (params?: ListFoldersParams) => {
     const response = await apiWithBase<
@@ -130,8 +149,14 @@ const artworkFolderApis = {
     }),
   getFolderTree: (sellerId: string) =>
     apiWithBase<ArtworkFolderApiItem[]>(`/artwork-folders/tree/${sellerId}`),
-  getArtworksInFolder: (folderId: string) =>
-    apiWithBase<unknown[]>(`/artwork-folders/${folderId}/artworks`),
+  getArtworksInFolder: async (folderId: string) => {
+    const response = await apiWithBase<
+      ArtworkApiItem[] | ArtworkFolderArtworksResponse
+    >(`/artwork-folders/${folderId}/artworks`, {
+      cache: "no-store",
+    });
+    return normalizeFolderArtworks(response);
+  },
   getArtworksCountInFolder: (folderId: string) =>
     apiWithBase<number>(`/artwork-folders/${folderId}/artworks/count`),
   moveFolder: (id: string, input: MoveFolderInput) =>

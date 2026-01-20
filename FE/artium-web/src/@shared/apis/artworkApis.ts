@@ -16,6 +16,8 @@ export type ArtworkApiItem = {
   creatorName?: string | null;
   displayStatus?: "Draft" | "Hidden";
   status?: string;
+  createdAt?: string;
+  updatedAt?: string;
   price?: number | string | null;
   thumbnailUrl?: string | null;
   images?: ArtworkImage[];
@@ -109,8 +111,19 @@ const apiWithBase = async <T>(path: string, options?: Parameters<typeof apiFetch
        return apiFetch<T>(normalizeArtworkPath(path), { ...options, baseUrl: ARTWORK_BASE_URL });
 };
 
+type ArtworkPagination = {
+  total: number;
+  skip: number;
+  take: number;
+  totalPages: number;
+  currentPage: number;
+  hasNext: boolean;
+  hasPrev: boolean;
+};
+
 type ArtworkListResponse = {
   data?: ArtworkApiItem[];
+  pagination?: ArtworkPagination;
 };
 
 const normalizeArtworkList = (
@@ -127,6 +140,32 @@ const normalizeArtworkList = (
   return [];
 };
 
+const normalizeArtworkPage = (
+  response: ArtworkApiItem[] | ArtworkListResponse,
+): { data: ArtworkApiItem[]; pagination: ArtworkPagination } => {
+  if (!Array.isArray(response) && response?.data && response.pagination) {
+    return {
+      data: response.data,
+      pagination: response.pagination,
+    };
+  }
+
+  const data = normalizeArtworkList(response);
+  const take = data.length;
+  return {
+    data,
+    pagination: {
+      total: take,
+      skip: 0,
+      take,
+      totalPages: take > 0 ? 1 : 0,
+      currentPage: take > 0 ? 1 : 0,
+      hasNext: false,
+      hasPrev: false,
+    },
+  };
+};
+
 const artworkApis = {
   listArtworks: async (params?: ListArtworksParams) => {
     const response = await apiWithBase<ArtworkApiItem[] | ArtworkListResponse>(
@@ -136,6 +175,15 @@ const artworkApis = {
       },
     );
     return normalizeArtworkList(response);
+  },
+  listArtworksPaginated: async (params?: ListArtworksParams) => {
+    const response = await apiWithBase<ArtworkApiItem[] | ArtworkListResponse>(
+      `/artworks${buildQuery(params)}`,
+      {
+        cache: "no-store",
+      },
+    );
+    return normalizeArtworkPage(response);
   },
   getArtworkById: (id: string) => apiWithBase<ArtworkApiItem | null>(`/artworks/${id}`),
   createArtwork: (input: CreateArtworkInput) =>

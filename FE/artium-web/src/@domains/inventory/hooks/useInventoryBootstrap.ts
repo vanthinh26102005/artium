@@ -1,4 +1,4 @@
-import { useEffect, useState } from "react";
+import { useEffect, useRef, useState } from "react";
 
 import artworkApis from "@shared/apis/artworkApis";
 import artworkFolderApis from "@shared/apis/artworkFolderApis";
@@ -14,17 +14,37 @@ type InventoryBootstrapState = {
   error: string | null;
 };
 
-export const useInventoryBootstrap = (): InventoryBootstrapState => {
+type InventoryBootstrapOptions = {
+  includeArtworks?: boolean;
+};
+
+export const useInventoryBootstrap = (
+  options?: InventoryBootstrapOptions,
+): InventoryBootstrapState => {
   const user = useAuthStore((state) => state.user);
   const setArtworks = useInventoryDataStore((state) => state.setArtworks);
   const setFolders = useInventoryDataStore((state) => state.setFolders);
   const [isLoading, setIsLoading] = useState(false);
   const [error, setError] = useState<string | null>(null);
+  const lastUserIdRef = useRef<string | null>(null);
+  const includeArtworks = options?.includeArtworks ?? true;
 
   useEffect(() => {
     if (!user?.id) {
+      if (lastUserIdRef.current) {
+        setArtworks([]);
+        setFolders([]);
+        lastUserIdRef.current = null;
+      }
       return;
     }
+
+    if (lastUserIdRef.current && lastUserIdRef.current !== user.id) {
+      setArtworks([]);
+      setFolders([]);
+    }
+
+    lastUserIdRef.current = user.id;
 
     let isActive = true;
     setIsLoading(true);
@@ -32,16 +52,35 @@ export const useInventoryBootstrap = (): InventoryBootstrapState => {
 
     const loadInventory = async () => {
       try {
-        const [artworks, folders] = await Promise.all([
-          artworkApis.listArtworks({ sellerId: user.id, folderId: "null", take: 200 }),
-          artworkFolderApis.listFolders({ sellerId: user.id, includeCounts: true }),
-        ]);
+        const requests: Array<Promise<unknown>> = [
+          artworkFolderApis.listFolders({
+            sellerId: user.id,
+            includeCounts: true,
+          }),
+        ];
+
+        if (includeArtworks) {
+          requests.unshift(
+            artworkApis.listArtworks({ sellerId: user.id, take: 200 }),
+          );
+        }
+
+        const results = await Promise.all(requests);
+
+        const folders = results[includeArtworks ? 1 : 0] as Awaited<
+          ReturnType<typeof artworkFolderApis.listFolders>
+        >;
+        const artworks = includeArtworks
+          ? (results[0] as Awaited<ReturnType<typeof artworkApis.listArtworks>>)
+          : [];
 
         if (!isActive) {
           return;
         }
 
-        setArtworks(artworks.map(mapArtworkToInventory));
+        if (includeArtworks) {
+          setArtworks(artworks.map(mapArtworkToInventory));
+        }
         setFolders(folders.map(mapFolderToInventory));
       } catch (err) {
         if (!isActive) {
@@ -62,7 +101,7 @@ export const useInventoryBootstrap = (): InventoryBootstrapState => {
     return () => {
       isActive = false;
     };
-  }, [setArtworks, setFolders, user?.id]);
+  }, [includeArtworks, setArtworks, setFolders, user?.id]);
 
   return { isLoading, error };
 };

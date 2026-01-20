@@ -25,14 +25,18 @@ import { InventoryToolbar } from "@domains/inventory/components/InventoryToolbar
 import { UploadArtworkMenu } from "@domains/inventory/components/menus/UploadArtworkMenu";
 import { useDebounce } from "@domains/inventory/hooks/useDebounce";
 import { useInventoryBootstrap } from "@domains/inventory/hooks/useInventoryBootstrap";
-import { useInventoryPagination } from "@domains/inventory/hooks/useInventoryPagination";
 import { mockInventoryArtists } from "@domains/inventory/mock/mockInventoryArtists";
 import { useInventoryDataStore } from "@domains/inventory/stores/useInventoryDataStore";
 import { useInventorySelectionStore } from "@domains/inventory/stores/useInventorySelectionStore";
 import { useInventoryUiStore } from "@domains/inventory/stores/useInventoryUiStore";
+import {
+  DEFAULT_INVENTORY_FILTERS,
+  type InventoryFilters,
+} from "@domains/inventory/types/inventoryFilters";
 import { type InventoryArtwork } from "@domains/inventory/types/inventoryArtwork";
 import { type InventoryFolder } from "@domains/inventory/types/inventoryFolder";
 import { type InventoryViewMode } from "@domains/inventory/types/inventoryUi";
+import { mapArtworkToInventory } from "@domains/inventory/utils/inventoryApiMapper";
 import { useAuthStore } from "@domains/auth/stores/useAuthStore";
 
 type FolderWithCount = InventoryFolder & { itemCount: number };
@@ -56,6 +60,15 @@ export const InventoryPage = () => {
     null,
   );
   const [toastMessage, setToastMessage] = useState<string | null>(null);
+  const [filters, setFilters] = useState<InventoryFilters>(
+    DEFAULT_INVENTORY_FILTERS,
+  );
+  const [page, setPage] = useState(1);
+  const [pageSize, setPageSize] = useState(20);
+  const [total, setTotal] = useState(0);
+  const [totalPages, setTotalPages] = useState(1);
+  const [isLoading, setIsLoading] = useState(false);
+  const [refreshToken, setRefreshToken] = useState(0);
 
   const viewMode = useInventoryUiStore((state) => state.viewMode);
   const setViewMode = useInventoryUiStore((state) => state.setViewMode);
@@ -63,6 +76,7 @@ export const InventoryPage = () => {
   const setActiveTab = useInventoryUiStore((state) => state.setActiveTab);
   const user = useAuthStore((state) => state.user);
   const artworks = useInventoryDataStore((state) => state.artworks);
+  const setArtworks = useInventoryDataStore((state) => state.setArtworks);
   const folders = useInventoryDataStore((state) => state.folders);
   const addFolder = useInventoryDataStore((state) => state.addFolder);
   const removeArtwork = useInventoryDataStore((state) => state.removeArtwork);
@@ -74,7 +88,9 @@ export const InventoryPage = () => {
   );
   const selectedIds = useInventorySelectionStore((state) => state.selectedIds);
   const setMany = useInventorySelectionStore((state) => state.setMany);
-  const { error: bootstrapError } = useInventoryBootstrap();
+  const { error: bootstrapError } = useInventoryBootstrap({
+    includeArtworks: false,
+  });
 
   // -- derived --
   const folderCounts = useMemo(() => {
@@ -91,11 +107,6 @@ export const InventoryPage = () => {
     return counts;
   }, [artworks]);
 
-  const rootArtworks = useMemo(
-    () => artworks.filter((artwork) => !artwork.folderId),
-    [artworks],
-  );
-
   const foldersWithCounts = useMemo<FolderWithCount[]>(
     () =>
       folders.map((folder) => ({
@@ -108,18 +119,6 @@ export const InventoryPage = () => {
   const debouncedSearchName = useDebounce(searchName, 400);
   const normalizedSearchName = debouncedSearchName.trim().toLowerCase();
 
-  const filteredArtworks = useMemo(() => {
-    if (!normalizedSearchName) {
-      return rootArtworks;
-    }
-
-    return rootArtworks.filter(
-      (artwork) =>
-        artwork.title.toLowerCase().includes(normalizedSearchName) ||
-        artwork.creatorName.toLowerCase().includes(normalizedSearchName),
-    );
-  }, [normalizedSearchName, rootArtworks]);
-
   const filteredArtists = useMemo(() => {
     if (!normalizedSearchName) {
       return mockInventoryArtists;
@@ -130,25 +129,102 @@ export const InventoryPage = () => {
     );
   }, [normalizedSearchName]);
 
-  const {
+  const idsOnPage = useMemo(
+    () => artworks.map((artwork) => artwork.id),
+    [artworks],
+  );
+
+  useEffect(() => {
+    setPage(1);
+  }, [debouncedSearchName, filters, activeTab]);
+
+  useEffect(() => {
+    if (!user?.id) {
+      setArtworks([]);
+      setTotal(0);
+      setTotalPages(1);
+      setMany([]);
+      setIsLoading(false);
+      return;
+    }
+
+    if (activeTab !== "artworks") {
+      setIsLoading(false);
+      return;
+    }
+
+    let isActive = true;
+    setIsLoading(true);
+
+    const loadArtworks = async () => {
+      try {
+        const response = await artworkApis.listArtworksPaginated({
+          sellerId: user.id,
+          q: debouncedSearchName || undefined,
+          status: filters.status,
+          minPrice: filters.minPrice,
+          maxPrice: filters.maxPrice,
+          sortBy: filters.sortBy,
+          sortOrder: filters.sortOrder,
+          skip: (page - 1) * pageSize,
+          take: pageSize,
+        });
+
+        if (!isActive) {
+          return;
+        }
+
+        const mappedArtworks = response.data.map(mapArtworkToInventory);
+        setArtworks(mappedArtworks);
+        setTotal(response.pagination.total);
+        const nextTotalPages = Math.max(1, response.pagination.totalPages);
+        setTotalPages(nextTotalPages);
+        if (page > nextTotalPages) {
+          setPage(nextTotalPages);
+        }
+        setMany([]);
+      } catch (error) {
+        if (!isActive) {
+          return;
+        }
+
+        setArtworks([]);
+        setTotal(0);
+        setTotalPages(1);
+        setToastMessage(
+          error instanceof Error ? error.message : "Failed to load artworks.",
+        );
+      } finally {
+        if (isActive) {
+          setIsLoading(false);
+        }
+      }
+    };
+
+    void loadArtworks();
+
+    return () => {
+      isActive = false;
+    };
+  }, [
+    activeTab,
+    debouncedSearchName,
+    filters,
     page,
     pageSize,
-    total,
-    totalPages,
-    pageItems,
-    isLoading,
-    setPage,
-    setPageSize,
-  } = useInventoryPagination(filteredArtworks, 20, 1);
-
-  const idsOnPage = useMemo(
-    () => pageItems.map((artwork) => artwork.id),
-    [pageItems],
-  );
+    refreshToken,
+    setArtworks,
+    setMany,
+    user?.id,
+  ]);
 
   // -- handlers --
   const handleSearchChange = (value: string) => {
     setSearchName(value);
+  };
+
+  const handleApplyFilters = (nextFilters: InventoryFilters) => {
+    setFilters(nextFilters);
   };
 
   const handleViewModeChange = (nextViewMode: InventoryViewMode) => {
@@ -169,6 +245,15 @@ export const InventoryPage = () => {
 
   const handleCloseCreateFolder = () => {
     setIsCreateFolderOpen(false);
+  };
+
+  const handlePageChange = (nextPage: number) => {
+    setPage(nextPage);
+  };
+
+  const handlePageSizeChange = (nextSize: number) => {
+    setPageSize(nextSize);
+    setPage(1);
   };
 
   const handleUploadArtwork = () => {};
@@ -228,6 +313,7 @@ export const InventoryPage = () => {
       await artworkApis.deleteArtwork(deletedId);
       removeArtwork(deletedId);
       setMany(selectedIds.filter((id) => id !== deletedId));
+      setRefreshToken((value) => value + 1);
       setToastMessage("Artwork deleted successfully.");
     } catch (error) {
       const message =
@@ -431,11 +517,13 @@ export const InventoryPage = () => {
                 onSearchChange={handleSearchChange}
                 viewMode={viewMode}
                 onViewModeChange={handleViewModeChange}
-                filteredCount={filteredArtworks.length}
-                totalCount={rootArtworks.length}
+                filteredCount={total}
+                totalCount={total}
                 idsOnPage={idsOnPage}
                 onMoveSelected={handleMoveSelected}
                 onOpenExport={handleOpenExportModal}
+                filters={filters}
+                onApplyFilters={handleApplyFilters}
               />
           </div>
 
@@ -486,7 +574,7 @@ export const InventoryPage = () => {
                   </div>
                 ) : viewMode === "grid" ? (
                   <InventoryArtworkGrid
-                    artworks={pageItems}
+                    artworks={artworks}
                     onEdit={handleEditArtwork}
                     onMove={handleMoveArtwork}
                     onDelete={handleOpenDeleteModal}
@@ -495,7 +583,7 @@ export const InventoryPage = () => {
                 ) : (
                   <div className="mt-4">
                     <InventoryArtworkList
-                      artworks={pageItems}
+                      artworks={artworks}
                       folders={foldersWithCounts}
                       onEdit={handleEditArtwork}
                       onMove={handleMoveArtwork}
@@ -514,8 +602,8 @@ export const InventoryPage = () => {
                     totalPages={totalPages}
                     total={total}
                     pageSize={pageSize}
-                    onPageChange={setPage}
-                    onPageSizeChange={setPageSize}
+                    onPageChange={handlePageChange}
+                    onPageSizeChange={handlePageSizeChange}
                   />
                 </div>
               </>
