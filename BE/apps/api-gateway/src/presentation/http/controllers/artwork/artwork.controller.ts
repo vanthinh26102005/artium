@@ -231,4 +231,53 @@ export class ArtworkController {
       { id, user: req.user },
     );
   }
+
+  @Post('bulk/move')
+  @HttpCode(HttpStatus.OK)
+  @UseGuards(JwtAuthGuard)
+  @ApiBearerAuth()
+  @ApiOperation({
+    summary: 'Bulk move artworks to folder',
+    description: 'Moves multiple artworks to a folder (or root when folderId is null).',
+  })
+  @ApiBody({
+    schema: {
+      type: 'object',
+      required: ['artworkIds'],
+      properties: {
+        artworkIds: {
+          type: 'array',
+          items: { type: 'string' },
+        },
+        folderId: {
+          type: 'string',
+          nullable: true,
+        },
+        sellerId: {
+          type: 'string',
+          nullable: true,
+        },
+      },
+    },
+  })
+  @ApiResponse({
+    status: 200,
+    description: 'Artworks moved successfully',
+  })
+  async bulkMoveArtworks(
+    @Request() req: { user: UserPayload },
+    @Body()
+    body: { artworkIds: string[]; folderId?: string | null; sellerId?: string },
+  ) {
+    const sellerId = req.user?.id ?? body.sellerId;
+    return sendRpc<{ movedCount: number }>(
+      this.artworkClient,
+      { cmd: 'bulk_move_artworks' },
+      {
+        artworkIds: body.artworkIds,
+        folderId: body.folderId ?? null,
+        sellerId,
+      },
+    );
+  }
 }
