@@ -13,6 +13,7 @@ const Banner = ({ className }: BannerProps) => {
       <div className="flex flex-col gap-10 lg:flex-row lg:items-center lg:justify-between">
         <Heading
           size="h1"
+          tone="light"
           className="text-[40px] leading-none lg:w-[60%] lg:text-[72px] xl:text-[92px]"
         >
           Discover art.

@@ -9,9 +9,18 @@ const headingSizeClass: Record<HeadingSize, string> = {
   h3: "text-[20px] leading-[1.15] lg:text-[28px] xl:text-[34px]",
 };
 
+type HeadingTone = "default" | "light" | "inherit";
+
+const headingToneClass: Record<HeadingTone, string> = {
+  default: "text-black",
+  light: "text-white",
+  inherit: "text-inherit",
+};
+
 type HeadingProps<T extends ElementType = "h2"> = {
   as?: T;
   size?: HeadingSize;
+  tone?: HeadingTone;
   className?: string;
   children: ReactNode;
 } & ComponentPropsWithoutRef<T>;
@@ -19,6 +28,7 @@ type HeadingProps<T extends ElementType = "h2"> = {
 export const Heading = <T extends ElementType = "h2">({
   as,
   size = "h2",
+  tone = "default",
   className,
   children,
   ...props
@@ -27,8 +37,9 @@ export const Heading = <T extends ElementType = "h2">({
   return (
     <Component
       className={cn(
-        "font-monument-grotes font-semibold tracking-tight text-white",
+        "font-monument-grotes font-semibold tracking-tight",
         headingSizeClass[size],
+        headingToneClass[tone],
         className,
       )}
       {...props}
@@ -45,7 +56,7 @@ type TextProps = {
 
 export const Text = ({ className, children, ...props }: TextProps) => (
   <p
-    className={cn("text-base leading-relaxed text-white/85 lg:text-lg", className)}
+    className={cn("text-base leading-relaxed text-black/85 lg:text-lg", className)}
     {...props}
   >
     {children}

@@ -38,6 +38,7 @@ const JourneySection = ({ className }: JourneySectionProps) => {
       <Heading
         as="h2"
         size="h2"
+        tone="light"
         className="text-center text-[28px] font-semibold leading-[1.1] lg:text-[56px]"
       >
         Designed for Every Stage of the Art Journey

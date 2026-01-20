@@ -1,12 +1,9 @@
-import { Card, CardContent } from "@shared/components/ui/card";
-import {
-  Carousel,
-  CarouselContent,
-  CarouselItem,
-  CarouselNext,
-  CarouselPrevious,
-} from "@shared/components/ui/carousel";
+"use client";
+
+import { useMemo, useState } from "react";
+import Image from "next/image";
 import { cn } from "@shared/lib/utils";
+import { Button } from "@shared/components/ui/button";
 import LandingPageSection from "./LandingPageSection";
 import { Heading, Text } from "./typography";
 
@@ -14,18 +11,21 @@ const FEATURES = [
   {
     title: "Portfolio",
     description:
-      "Create a professional portfolio, display your artwork for sale, and collect subscribers for newsletters.",
-    bullets: ["Custom domains and landing pages", "Collections, tags, and inventory control", "SEO-ready pages"],
+      "Create a professional portfolio, display your artworks for sale, and collect subscribers for your newsletters.",
+    bullets: ["Custom domains & landing pages", "Collections, tags, and inventory control", "SEO-ready pages"],
+    image: "/images/homepage-v2/features/portfolio-workspace.png",
+  },
+  {
+    title: "Send Newsletters",
+    description: "Send branded updates to collectors with one click, segment your audience, and track engagement.",
+    bullets: ["Beautiful templates", "Audience segments", "Open & click tracking"],
+    image: "/images/homepage-v2/features/newsletter-workspace.png",
   },
   {
     title: "Sell Anywhere",
     description: "Invoices, Tap-to-Pay, and certificates of authenticity built into one workflow.",
     bullets: ["Send invoices in seconds", "Collect payments securely", "Track payouts and receipts"],
-  },
-  {
-    title: "Operate Smoothly",
-    description: "Manage your pipeline across fairs, studios, and online channels without the busywork.",
-    bullets: ["Smart lead capture", "Client notes and follow-ups", "Shipping + fulfillment helpers"],
+    image: "/images/homepage-v2/features/sell-anywhere-workspace.png",
   },
 ];
 
@@ -34,82 +34,136 @@ type FeaturesSectionProps = {
 };
 
 const FeaturesSection = ({ className }: FeaturesSectionProps) => {
+  const [activeIndex, setActiveIndex] = useState(0);
+  const activeFeature = useMemo(() => FEATURES[activeIndex] ?? FEATURES[0], [activeIndex]);
+
   return (
-    <LandingPageSection
-      className={cn(
-        "rounded-[32px] bg-gradient-to-br from-[#f5d7ff] via-[#ffe6f3] to-[#d8e9ff] text-black shadow-[0_40px_120px_-60px_rgba(255,255,255,0.8)]",
-        className,
-      )}
-    >
-      <div className="flex flex-col gap-6 text-center">
-        <Heading
-          size="h1"
-          className="mx-auto text-[28px] leading-tight text-black lg:max-w-3xl lg:text-[56px]"
+    <>
+      <div className="relative w-full overflow-hidden bg-gradient-to-b from-[#f7c6ff] to-[#b9d9ff] text-black lg:h-[750px] xl:h-[900px] 2xl:h-[900px]">
+        <LandingPageSection
+          className={cn(
+            "relative z-10 !max-w-none !px-6 !pt-10 !pb-6 lg:!pl-10 lg:!pr-0 lg:!pt-12 lg:!pb-6 h-full",
+            className,
+          )}
         >
-          The Only Art Tools You'll Need
-        </Heading>
-        <Text className="mx-auto max-w-3xl text-base text-black/80 lg:text-xl">
-          <span className="font-semibold text-black">You don't have to do it alone</span> — we help you showcase, sell,
-          and grow your audience effortlessly.
-        </Text>
-      </div>
+          <div className="relative z-10 flex flex-col items-center text-center">
+            <Heading size="h1" className="text-[32px] leading-tight text-black lg:text-[56px]">
+              <span className="block">The Only Art</span>
+              <span className="block">Tools You&apos;ll Need</span>
+            </Heading>
+            <Text className="mt-3 max-w-3xl text-base text-black/80 lg:text-xl">
+              <span className="font-semibold text-black">You don&apos;t have to do it alone</span>
+              &mdash; we help you showcase, sell, and grow your audience effortlessly.
+            </Text>
+          </div>
 
-      <div className="mt-10 grid gap-8 lg:grid-cols-[1.1fr_1fr] lg:items-start">
-        <div className="space-y-5">
-          {FEATURES.map((feature) => (
-            <Card
-              key={feature.title}
-              className="border border-black/5 bg-white/70 text-left shadow-lg backdrop-blur"
-            >
-              <CardContent className="space-y-3 p-5 lg:p-6">
-                <Heading as="h3" size="h3" className="text-black">
-                  {feature.title}
-                </Heading>
-                <Text className="text-sm text-black/80 lg:text-base">{feature.description}</Text>
-                <ul className="space-y-2 text-sm text-black/75 lg:text-base">
-                  {feature.bullets.map((item) => (
-                    <li key={item} className="flex items-start gap-2">
-                      <span className="mt-1 h-2 w-2 rounded-full bg-black" aria-hidden />
-                      <span>{item}</span>
-                    </li>
-                  ))}
-                </ul>
-              </CardContent>
-            </Card>
-          ))}
-        </div>
-
-        <div className="relative">
-          <Carousel
-            opts={{
-              loop: true,
-              align: "start",
-            }}
-            className="w-full"
-          >
-            <CarouselContent className="-ml-3">
-              {FEATURES.map((feature, index) => (
-                <CarouselItem key={feature.title} className="pl-3">
-                  <Card className="overflow-hidden border border-black/5 bg-white/80 shadow-2xl backdrop-blur">
-                    <CardContent className="space-y-4 p-6">
-                      <div className="h-[220px] rounded-2xl bg-gradient-to-br from-slate-900 via-slate-700 to-slate-900 text-white lg:h-[320px]">
-                        <div className="flex h-full items-center justify-center text-center text-lg font-semibold lg:text-2xl">
-                          {feature.title} Preview {index + 1}
+          <div className="relative z-10 mt-12 grid gap-10 lg:h-[500px] lg:grid-cols-[0.4fr_0.6fr] lg:items-stretch lg:gap-12 lg:justify-items-end xl:h-[650px] 2xl:h-[700px] xl:gap-16">
+            <div className="relative flex flex-col gap-6 lg:max-w-[540px]">
+              <div className="flex flex-col gap-4">
+                {FEATURES.map((feature, idx) => {
+                  const isActive = idx === activeIndex;
+                  return (
+                    <button
+                      key={feature.title}
+                      onClick={() => setActiveIndex(idx)}
+                      className="group relative flex w-full items-start gap-4 rounded-2xl px-2 py-1 text-left transition"
+                    >
+                      <div className="relative w-[3px] self-stretch flex">
+                        <span
+                          className={cn(
+                            "block w-[3px] rounded-full transition-all duration-300",
+                            isActive ? "h-full bg-black" : "h-10 bg-gray-400 mt-0.5",
+                          )}
+                        />
+                      </div>
+                      <div className="space-y-2">
+                        <Heading
+                          as="h3"
+                          size="h3"
+                          className="text-lg font-semibold leading-tight text-black lg:text-xl"
+                        >
+                          {feature.title}
+                        </Heading>
+                        <div
+                          className={cn(
+                            "grid transition-all duration-300 ease-in-out",
+                            isActive ? "grid-rows-[1fr] opacity-100" : "grid-rows-[0fr] opacity-0",
+                          )}
+                        >
+                          <div className="overflow-hidden">
+                            <Text className="text-sm text-black/80 lg:text-base">{feature.description}</Text>
+                          </div>
                         </div>
                       </div>
-                      <Text className="text-sm text-black/80 lg:text-base">{feature.description}</Text>
-                    </CardContent>
-                  </Card>
-                </CarouselItem>
-              ))}
-            </CarouselContent>
+                    </button>
+                  );
+                })}
+              </div>
 
-            <CarouselPrevious className="text-black hover:bg-white" />
-            <CarouselNext className="text-black hover:bg-white" />
-          </Carousel>
-        </div>
+              <Button
+                size="lg"
+                className="mt-2 w-fit rounded-full bg-white px-6 py-3 text-base font-semibold !text-black shadow hover:bg-white hover:!text-black cursor-pointer"
+              >
+                Sign Up
+              </Button>
+            </div>
+
+            <div className="hidden lg:block" />
+
+            {/* Image pinned to right/bottom for desktop */}
+            <div
+              className="pointer-events-none absolute right-0 bottom-0 hidden lg:flex lg:top-[20px] xl:top-[10px] 2xl:top-0"
+              style={{
+                animation: "featuresFade 0.75s cubic-bezier(0.33, 1, 0.68, 1) forwards",
+                willChange: "opacity, transform",
+              }}
+            >
+              <div
+                key={activeFeature.title}
+                className="relative h-full w-[50vw] max-w-[1000px] xl:w-[52vw] xl:max-w-[1100px]"
+              >
+                <Image
+                  src={activeFeature.image}
+                  alt={activeFeature.title}
+                  fill
+                  sizes="(min-width: 1280px) 52vw, (min-width: 1024px) 50vw, 100vw"
+                  className="object-contain object-right-bottom"
+                  priority={false}
+                />
+              </div>
+            </div>
+          </div>
+
+          {/* Mobile/tablet image */}
+          <div className="mt-8 flex w-full justify-center lg:hidden">
+            <div className="relative w-full max-w-[620px]">
+              <Image
+                src={activeFeature.image}
+                alt={activeFeature.title}
+                width={1240}
+                height={800}
+                sizes="100vw"
+                className="w-full object-contain"
+              />
+            </div>
+          </div>
+        </LandingPageSection>
       </div>
-    </LandingPageSection>
+      <style jsx>{`
+        @keyframes featuresFade {
+          from {
+            opacity: 0;
+            transform: translate3d(0, 6px, 0);
+            filter: blur(1px);
+          }
+          to {
+            opacity: 1;
+            transform: translate3d(0, 0, 0);
+            filter: blur(0);
+          }
+        }
+      `}</style>
+    </>
   );
 };
 

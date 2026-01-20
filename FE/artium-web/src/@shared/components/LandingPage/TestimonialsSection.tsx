@@ -111,6 +111,7 @@ const TestimonialsSection = ({ className }: ListArtistsSectionProps) => {
         <Heading
           as="h2"
           size="h2"
+          tone="light"
           className="mx-auto text-center text-[28px] font-medium leading-[1.2] lg:max-w-3xl lg:text-[48px]"
         >
           Meet the Community Using Cohart to Scale Their Success

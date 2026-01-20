@@ -243,7 +243,7 @@ const CommunitySpotlight = ({ className }: CommunitySpotlightSectionProps) => {
           onMouseEnter={() => setPaused(true)}
           onMouseLeave={() => setPaused(false)}
         >
-          <Marquee className="!p-0 [--gap:18px]" pauseOnHover repeat={3} style={style}>
+          <Marquee className="landing-marquee !p-0 [--gap:18px]" pauseOnHover repeat={3} style={style}>
             {SPOTLIGHT_ARTISTS.map((artist, idx) => (
               <SpotlightCard key={idx} artist={artist} />
             ))}
@@ -252,6 +252,42 @@ const CommunitySpotlight = ({ className }: CommunitySpotlightSectionProps) => {
           <div className="pointer-events-none absolute inset-y-0 right-0 w-12 bg-gradient-to-l from-black to-transparent" />
         </div>
       </LandingPageSection>
+      <style jsx>{`
+        :global(.landing-marquee) {
+          --duration: 40s;
+          --gap: 18px;
+        }
+        :global(.landing-marquee .animate-marquee) {
+          animation: landing-marquee-horizontal var(--duration) linear infinite;
+          animation-play-state: var(--marquee-play, running);
+          will-change: transform;
+        }
+        :global(.landing-marquee .animate-marquee-vertical) {
+          animation: landing-marquee-vertical var(--duration) linear infinite;
+          animation-play-state: var(--marquee-play, running);
+          will-change: transform;
+        }
+        :global(.landing-marquee:hover .animate-marquee),
+        :global(.landing-marquee:hover .animate-marquee-vertical) {
+          animation-play-state: var(--marquee-play, paused);
+        }
+        @keyframes landing-marquee-horizontal {
+          0% {
+            transform: translateX(0);
+          }
+          100% {
+            transform: translateX(calc(-100% - var(--gap)));
+          }
+        }
+        @keyframes landing-marquee-vertical {
+          0% {
+            transform: translateY(0);
+          }
+          100% {
+            transform: translateY(calc(-100% - var(--gap)));
+          }
+        }
+      `}</style>
     </div>
   );
 };
