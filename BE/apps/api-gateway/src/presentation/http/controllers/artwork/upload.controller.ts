@@ -3,6 +3,7 @@ import {
   Body,
   Controller,
   Inject,
+  Logger,
   Post,
   UploadedFile,
   UploadedFiles,
@@ -17,22 +18,48 @@ import {
   ApiResponse,
   ApiTags,
 } from '@nestjs/swagger';
+import { Type } from 'class-transformer';
+import {
+  IsBoolean,
+  IsNotEmpty,
+  IsNumber,
+  IsOptional,
+  IsString,
+} from 'class-validator';
 import { MICROSERVICES } from 'apps/api-gateway/src/config';
 import { sendRpc } from '../../utils';
 
 class UploadArtworkImageDto {
+  @IsString()
+  @IsNotEmpty()
   sellerId: string;
+
+  @IsString()
+  @IsNotEmpty()
   artworkId: string;
+
+  @IsString()
+  @IsOptional()
   altText?: string;
+
+  @IsBoolean()
+  @IsOptional()
+  @Type(() => Boolean)
   isPrimary?: boolean;
+
+  @IsNumber()
+  @IsOptional()
+  @Type(() => Number)
   order?: number;
 }
 
 class UploadAvatarDto {
+  @IsString()
+  @IsNotEmpty()
   userId: string;
 }
 
-@ApiTags('Artwork')
+@ApiTags('Upload')
 @Controller('artwork/uploads')
 export class UploadController {
   constructor(
@@ -44,7 +71,7 @@ export class UploadController {
   @UseInterceptors(FileInterceptor('file'))
   @ApiConsumes('multipart/form-data')
   @ApiOperation({
-    summary: 'Upload artwork image',
+    summary: 'Upload artwork image',  
     description:
       'Uploads an artwork image to Google Cloud Storage with optimization',
   })
@@ -102,6 +129,19 @@ export class UploadController {
     @UploadedFile() file: Express.Multer.File,
     @Body() dto: UploadArtworkImageDto,
   ): Promise<ArtworkImageInput> {
+    const logger = new Logger('ApiGatewayUpload');
+    logger.log('Received uploadArtworkImage request', {
+      sellerId: dto.sellerId,
+      artworkId: dto.artworkId,
+      fileOriginalName: file?.originalname,
+      fileSize: file?.size,
+      dto: JSON.stringify(dto),
+    });
+
+    if (dto.sellerId === 'undefined' || dto.artworkId === 'undefined') {
+       throw new Error('sellerId or artworkId is "undefined" string');
+    }
+
     return sendRpc<ArtworkImageInput>(
       this.artworkClient,
       { cmd: 'upload_artwork_image' },
@@ -165,6 +205,18 @@ export class UploadController {
     @UploadedFiles() files: Express.Multer.File[],
     @Body() dto: UploadArtworkImageDto,
   ): Promise<ArtworkImageInput[]> {
+    const logger = new Logger('ApiGatewayUpload');
+    logger.log('Received uploadArtworkImages request', {
+      sellerId: dto.sellerId,
+      artworkId: dto.artworkId,
+      filesCount: files?.length,
+      dto: JSON.stringify(dto),
+    });
+
+     if (dto.sellerId === 'undefined' || dto.artworkId === 'undefined') {
+       throw new Error('sellerId or artworkId is "undefined" string');
+    }
+
     return sendRpc<ArtworkImageInput[]>(
       this.artworkClient,
       { cmd: 'upload_artwork_images' },

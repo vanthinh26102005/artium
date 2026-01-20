@@ -43,7 +43,7 @@ import { ClientProxy } from '@nestjs/microservices';
 import { MICROSERVICES } from 'apps/api-gateway/src/config';
 import { sendRpc } from '../../utils';
 
-@ApiTags('Identity')
+@ApiTags('Seller-profiles')
 @Controller('identity/seller-profiles')
 export class SellerProfilesController {
   constructor(

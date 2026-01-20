@@ -16,6 +16,8 @@ import { OrdersController } from './presentation/http/controllers/orders.control
 import { PaymentsController } from './presentation/http/controllers/payment/payments.controller';
 import { InvoicesController } from './presentation/http/controllers/payment/invoices.controller';
 import { PayoutsController } from './presentation/http/controllers/payment/payouts.controller';
+import { TagsController } from './presentation/http/controllers/artwork/tags.controller';
+import { UploadController } from './presentation/http/controllers/artwork/upload.controller';
 
 @Module({
   imports: [
@@ -57,6 +59,8 @@ import { PayoutsController } from './presentation/http/controllers/payment/payou
 
     ArtworkController,
     ArtworkFoldersController,
+    TagsController,
+    UploadController,
 
     PaymentsController,
     InvoicesController,

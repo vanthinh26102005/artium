@@ -4,9 +4,14 @@ import {
   CreateDateColumn,
   Entity,
   Index,
+  JoinColumn,
+  ManyToOne,
+  OneToMany,
   PrimaryGeneratedColumn,
   UpdateDateColumn,
 } from 'typeorm';
+import { Artwork } from './artworks.entity';
+import { ArtworkCommentLike } from './artwork-comment-like.entity';
 
 @Entity({ name: 'artwork_comments' })
 @Index(['artworkId', 'createdAt'])
@@ -59,4 +64,21 @@ export class ArtworkComment extends AbstractEntity {
 
   @Column({ name: 'is_flagged', type: 'boolean', default: false })
   isFlagged!: boolean;
+
+  @ManyToOne(() => Artwork, (artwork) => artwork.comments, { onDelete: 'CASCADE' })
+  @JoinColumn({ name: 'artwork_id' })
+  artwork!: Artwork;
+
+  @ManyToOne(() => ArtworkComment, (comment) => comment.replies, {
+    onDelete: 'CASCADE',
+    nullable: true,
+  })
+  @JoinColumn({ name: 'parent_comment_id' })
+  parent: ArtworkComment | null;
+
+  @OneToMany(() => ArtworkComment, (comment) => comment.parent)
+  replies: ArtworkComment[];
+
+  @OneToMany(() => ArtworkCommentLike, (like) => like.comment)
+  likes: ArtworkCommentLike[];
 }

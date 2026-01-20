@@ -10,9 +10,13 @@ import {
   Entity,
   Index,
   ManyToOne,
+  OneToMany,
   PrimaryGeneratedColumn,
 } from 'typeorm';
 import { ArtworkFolder } from './artwork-folder.entity';
+import { ArtworkTag } from './artwork-tag.entity';
+import { ArtworkComment } from './artwork-comment.entity';
+import { ArtworkLike } from './artwork-like.entity';
 
 @Entity({ name: 'artworks' })
 @Index(['sellerId', 'status'])
@@ -83,7 +87,16 @@ export class Artwork extends AbstractEntity {
     onDelete: 'SET NULL',
     nullable: true,
   })
-  folder?: ArtworkFolder;
+  folder: ArtworkFolder | null;
+
+  @OneToMany(() => ArtworkTag, (artworkTag) => artworkTag.artwork)
+  tags: ArtworkTag[];
+
+  @OneToMany(() => ArtworkComment, (comment) => comment.artwork)
+  comments: ArtworkComment[];
+
+  @OneToMany(() => ArtworkLike, (like) => like.artwork)
+  likes: ArtworkLike[];
 
   @Column({ name: 'view_count', type: 'int', default: 0 })
   viewCount!: number;
