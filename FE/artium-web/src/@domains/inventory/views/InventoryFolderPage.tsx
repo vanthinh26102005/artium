@@ -13,6 +13,8 @@ import { Metadata } from "@/components/SEO/Metadata";
 
 // @shared - components
 import { Button } from "@shared/components/ui/button";
+import artworkApis from "@shared/apis/artworkApis";
+import artworkFolderApis from "@shared/apis/artworkFolderApis";
 
 // @domains - inventory
 import { InventoryArtworkGrid } from "@domains/inventory/components/InventoryArtworkGrid";
@@ -22,13 +24,20 @@ import { Pagination } from "@domains/inventory/components/Pagination";
 import { InventoryArtworkDetailsPanel } from "@domains/inventory/components/modals/InventoryArtworkDetailsPanel";
 import { InventoryToolbar } from "@domains/inventory/components/InventoryToolbar";
 import { useDebounce } from "@domains/inventory/hooks/useDebounce";
+import { useInventoryBootstrap } from "@domains/inventory/hooks/useInventoryBootstrap";
 import { useInventoryPagination } from "@domains/inventory/hooks/useInventoryPagination";
 import { useInventoryDataStore } from "@domains/inventory/stores/useInventoryDataStore";
 import { useInventorySelectionStore } from "@domains/inventory/stores/useInventorySelectionStore";
 import { useInventoryUiStore } from "@domains/inventory/stores/useInventoryUiStore";
 import { type InventoryArtwork } from "@domains/inventory/types/inventoryArtwork";
+import {
+  DEFAULT_INVENTORY_FILTERS,
+  type InventoryFilters,
+} from "@domains/inventory/types/inventoryFilters";
 import { type InventoryFolder } from "@domains/inventory/types/inventoryFolder";
 import { type InventoryViewMode } from "@domains/inventory/types/inventoryUi";
+import { mapArtworkToInventory } from "@domains/inventory/utils/inventoryApiMapper";
+import { useAuthStore } from "@domains/auth/stores/useAuthStore";
 
 type FolderWithCount = InventoryFolder & { itemCount: number };
 
@@ -45,26 +54,28 @@ export const InventoryFolderPage = () => {
     null,
   );
   const [toastMessage, setToastMessage] = useState<string | null>(null);
+  const [filters, setFilters] = useState<InventoryFilters>(
+    DEFAULT_INVENTORY_FILTERS,
+  );
+  const [folderArtworks, setFolderArtworks] = useState<InventoryArtwork[]>([]);
+  const [isFetching, setIsFetching] = useState(false);
+  const [fetchError, setFetchError] = useState<string | null>(null);
 
   const viewMode = useInventoryUiStore((state) => state.viewMode);
   const setViewMode = useInventoryUiStore((state) => state.setViewMode);
-  const artworks = useInventoryDataStore((state) => state.artworks);
+  const user = useAuthStore((state) => state.user);
   const folders = useInventoryDataStore((state) => state.folders);
-  const removeArtwork = useInventoryDataStore((state) => state.removeArtwork);
-  const moveArtwork = useInventoryDataStore((state) => state.moveArtwork);
   const selectedIds = useInventorySelectionStore((state) => state.selectedIds);
   const setMany = useInventorySelectionStore((state) => state.setMany);
+  const { error: bootstrapError } = useInventoryBootstrap({
+    includeArtworks: false,
+  });
 
   // -- derived --
   const folderId =
     typeof router.query.folderId === "string" ? router.query.folderId : "";
   const activeFolder = folders.find((folder) => folder.id === folderId);
   const folderName = activeFolder?.name ?? "Folder";
-
-  const folderArtworks = useMemo(
-    () => artworks.filter((artwork) => artwork.folderId === folderId),
-    [artworks, folderId],
-  );
 
   const folderCount = useMemo<FolderWithCount>(() => {
     return {
@@ -79,16 +90,35 @@ export const InventoryFolderPage = () => {
   const normalizedSearchName = debouncedSearchName.trim().toLowerCase();
 
   const filteredArtworks = useMemo(() => {
-    if (!normalizedSearchName) {
-      return folderArtworks;
+    let results = folderArtworks;
+
+    if (normalizedSearchName) {
+      results = results.filter(
+        (artwork) =>
+          artwork.title.toLowerCase().includes(normalizedSearchName) ||
+          artwork.creatorName.toLowerCase().includes(normalizedSearchName),
+      );
     }
 
-    return folderArtworks.filter(
-      (artwork) =>
-        artwork.title.toLowerCase().includes(normalizedSearchName) ||
-        artwork.creatorName.toLowerCase().includes(normalizedSearchName),
-    );
-  }, [folderArtworks, normalizedSearchName]);
+    if (filters.status) {
+      results = results.filter(
+        (artwork) => artwork.backendStatus === filters.status,
+      );
+    }
+
+    if (filters.minPrice !== undefined) {
+      results = results.filter(
+        (artwork) => (artwork.price ?? 0) >= filters.minPrice!,
+      );
+    }
+
+    if (filters.maxPrice !== undefined) {
+      results = results.filter(
+        (artwork) => (artwork.price ?? 0) <= filters.maxPrice!,
+      );
+    }
+    return results;
+  }, [filters, folderArtworks, normalizedSearchName]);
 
   const {
     page,
@@ -96,19 +126,71 @@ export const InventoryFolderPage = () => {
     total,
     totalPages,
     pageItems,
-    isLoading,
+    isLoading: isPaging,
     setPage,
     setPageSize,
   } = useInventoryPagination(filteredArtworks, 20, 1);
+
+  const isLoading = isFetching || isPaging;
 
   const idsOnPage = useMemo(
     () => pageItems.map((artwork) => artwork.id),
     [pageItems],
   );
 
+  useEffect(() => {
+    if (!folderId || !user?.id) {
+      setFolderArtworks([]);
+      setIsFetching(false);
+      return;
+    }
+
+    let isActive = true;
+    setIsFetching(true);
+    setFetchError(null);
+    setFolderArtworks([]);
+
+    const loadFolderArtworks = async () => {
+      try {
+        const response = await artworkFolderApis.getArtworksInFolder(folderId);
+        const mapped = response.map(mapArtworkToInventory);
+
+        if (!isActive) {
+          return;
+        }
+
+        setFolderArtworks(mapped);
+        setMany([]);
+      } catch (error) {
+        if (!isActive) {
+          return;
+        }
+
+        setFolderArtworks([]);
+        setFetchError(
+          error instanceof Error ? error.message : "Failed to load artworks.",
+        );
+      } finally {
+        if (isActive) {
+          setIsFetching(false);
+        }
+      }
+    };
+
+    void loadFolderArtworks();
+
+    return () => {
+      isActive = false;
+    };
+  }, [folderId, setMany, user?.id]);
+
   // -- handlers --
   const handleSearchChange = (value: string) => {
     setSearchName(value);
+  };
+
+  const handleApplyFilters = (nextFilters: InventoryFilters) => {
+    setFilters(nextFilters);
   };
 
   const handleViewModeChange = (nextViewMode: InventoryViewMode) => {
@@ -141,36 +223,67 @@ export const InventoryFolderPage = () => {
     setDeleteTarget(null);
   };
 
-  const handleConfirmDelete = () => {
+  const handleConfirmDelete = async () => {
     if (!deleteTarget) {
       return;
     }
 
     const deletedId = deleteTarget.id;
-    removeArtwork(deletedId);
-    setMany(selectedIds.filter((id) => id !== deletedId));
-    setDeleteTarget(null);
-    setToastMessage("Artwork deleted successfully.");
+    try {
+      await artworkApis.deleteArtwork(deletedId);
+      setFolderArtworks((items) =>
+        items.filter((artwork) => artwork.id !== deletedId),
+      );
+      setMany(selectedIds.filter((id) => id !== deletedId));
+      setToastMessage("Artwork deleted successfully.");
+    } catch (error) {
+      const message =
+        error instanceof Error ? error.message : "Failed to delete artwork.";
+      setToastMessage(message);
+    } finally {
+      setDeleteTarget(null);
+    }
   };
 
   const handleCloseMoveModal = () => {
     setMoveTarget(null);
   };
 
-  const handleConfirmMove = (folderId?: string) => {
+  const handleConfirmMove = async (nextFolderId?: string) => {
     if (!moveTarget) {
       return;
     }
 
+    if (!user?.id) {
+      setToastMessage("Please log in to move artwork.");
+      return;
+    }
+
     const targetId = moveTarget.id;
-    moveArtwork(targetId, folderId);
-    setMany(selectedIds.filter((id) => id !== targetId));
-    setMoveTarget(null);
-    setToastMessage("Artwork moved successfully.");
+    try {
+      await artworkApis.bulkMoveArtworks({
+        artworkIds: [targetId],
+        folderId: nextFolderId ?? null,
+        sellerId: user.id,
+      });
+      if ((nextFolderId ?? null) !== (folderId || null)) {
+        setFolderArtworks((items) =>
+          items.filter((artwork) => artwork.id !== targetId),
+        );
+      }
+      setMany(selectedIds.filter((id) => id !== targetId));
+      setToastMessage("Artwork moved successfully.");
+    } catch (error) {
+      const message =
+        error instanceof Error ? error.message : "Failed to move artwork.";
+      setToastMessage(message);
+    } finally {
+      setMoveTarget(null);
+    }
   };
 
   const handleMoveSelected = () => {
-    const target = artworks.find((artwork) =>
+    const target = folderArtworks.find((artwork) =>
       selectedIds.includes(artwork.id),
     );
 
@@ -189,7 +302,7 @@ export const InventoryFolderPage = () => {
 
   useEffect(() => {
     setPage(1);
-  }, [debouncedSearchName, folderId, setPage]);
+  }, [debouncedSearchName, filters, folderId, setPage]);
 
   useEffect(() => {
     if (!toastMessage) {
@@ -202,6 +315,18 @@ export const InventoryFolderPage = () => {
 
     return () => window.clearTimeout(timeout);
   }, [toastMessage]);
+
+  useEffect(() => {
+    if (bootstrapError) {
+      setToastMessage(bootstrapError);
+    }
+  }, [bootstrapError]);
+
+  useEffect(() => {
+    if (fetchError) {
+      setToastMessage(fetchError);
+    }
+  }, [fetchError]);
 
   // -- render --
   return (
@@ -245,6 +370,8 @@ export const InventoryFolderPage = () => {
               idsOnPage={idsOnPage}
               onMoveSelected={handleMoveSelected}
               onOpenExport={handleOpenExportModal}
+              filters={filters}
+              onApplyFilters={handleApplyFilters}
             />
           </div>
 

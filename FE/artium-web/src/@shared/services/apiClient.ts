@@ -3,6 +3,7 @@ import { useAuthStore } from "@domains/auth/stores/useAuthStore";
 
 type ApiFetchOptions = RequestInit & {
   auth?: boolean;
+  baseUrl?: string;
 };
 
 type ApiError = Error & {
@@ -11,13 +12,14 @@ type ApiError = Error & {
 
 const API_BASE_URL = (process.env.NEXT_PUBLIC_API_URL ?? "").replace(/\/$/, "");
 
-const buildUrl = (path: string) => {
-  if (!API_BASE_URL) {
+const buildUrl = (path: string, baseUrl?: string) => {
+  const resolvedBaseUrl = (baseUrl ?? API_BASE_URL).replace(/\/$/, "");
+  if (!resolvedBaseUrl) {
     return path;
   }
 
   const normalizedPath = path.startsWith("/") ? path : `/${path}`;
-  return `${API_BASE_URL}${normalizedPath}`;
+  return `${resolvedBaseUrl}${normalizedPath}`;
 };
 
 const resolveHeaders = (headers?: HeadersInit) => new Headers(headers);
@@ -52,7 +54,7 @@ const getErrorMessage = (data: unknown, fallback: string) => {
 };
 
 export const apiFetch = async <T>(path: string, options?: ApiFetchOptions): Promise<T> => {
-  const { auth = true, ...init } = options ?? {};
+  const { auth = true, baseUrl, ...init } = options ?? {};
   const headers = resolveHeaders(init.headers);
 
   if (isJsonBody(init.body) && !headers.has("Content-Type")) {
@@ -66,7 +68,7 @@ export const apiFetch = async <T>(path: string, options?: ApiFetchOptions): Prom
     }
   }
 
-  const response = await fetch(buildUrl(path), {
+  const response = await fetch(buildUrl(path, baseUrl), {
     ...init,
     headers,
   });

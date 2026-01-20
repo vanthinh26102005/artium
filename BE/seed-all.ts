@@ -21,6 +21,7 @@ import { runArtworkSeeds } from './apps/artwork-service/src/db/seeds/run-seeds';
 import { User } from './apps/identity-service/src/domain/entities/user.entity';
 import { SellerProfile } from './apps/identity-service/src/domain/entities/seller_profiles.entity';
 import { SellerWebsite } from './apps/identity-service/src/domain/entities/seller_websites.entity';
+import { RefreshToken } from './apps/identity-service/src/domain/entities/refresh-token.entity';
 
 // Import entities for Artwork Service
 import { Artwork } from './apps/artwork-service/src/domain/entities/artworks.entity';
@@ -116,8 +117,8 @@ async function main() {
     password: identityConfig.password,
     database: identityConfig.database,
     schema: identityConfig.schema,
-    entities: [User, SellerProfile, SellerWebsite],
-    synchronize: false, // Use migrations in production!
+    entities: [User, SellerProfile, SellerWebsite, RefreshToken],
+    synchronize: true, // Seed script expects tables to exist in dev.
     logging: false,
   });
 
@@ -150,7 +151,7 @@ async function main() {
       database: artworkConfig.database,
       schema: artworkConfig.schema,
       entities: [Artwork, ArtworkFolder, Tag, ArtworkTag, ArtworkComment, ArtworkCommentLike, ArtworkLike],
-      synchronize: false, // Use migrations in production!
+      synchronize: true, // Seed script expects tables to exist in dev.
       logging: false,
     });
 

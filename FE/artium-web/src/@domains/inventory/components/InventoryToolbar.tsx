@@ -1,28 +1,19 @@
 // react
-import { useState } from "react";
+import { useEffect, useState } from "react";
 
 // third-party
 import {
-  ChevronDown,
   FileDown,
   Folder,
   LayoutGrid,
   List,
   Lock,
-  Search,
   SlidersHorizontal,
   X,
 } from "lucide-react";
 
 // @shared - components
 import { Button } from "@shared/components/ui/button";
-import { Checkbox } from "@shared/components/ui/checkbox";
-import {
-  DropdownMenu,
-  DropdownMenuContent,
-  DropdownMenuItem,
-  DropdownMenuTrigger,
-} from "@shared/components/ui/dropdown-menu";
 import {
   Popover,
   PopoverContent,
@@ -33,6 +24,10 @@ import {
 import { InventorySearchBox } from "@domains/inventory/components/InventorySearchBox";
 import { useInventorySelectionStore } from "@domains/inventory/stores/useInventorySelectionStore";
 import { useInventoryUiStore } from "@domains/inventory/stores/useInventoryUiStore";
+import {
+  DEFAULT_INVENTORY_FILTERS,
+  type InventoryFilters,
+} from "@domains/inventory/types/inventoryFilters";
 import { type InventoryViewMode } from "@domains/inventory/types/inventoryUi";
 
 type InventoryToolbarProps = {
@@ -45,6 +40,39 @@ type InventoryToolbarProps = {
   idsOnPage: string[];
   onMoveSelected: () => void;
   onOpenExport: () => void;
+  filters: InventoryFilters;
+  onApplyFilters: (filters: InventoryFilters) => void;
+};
+
+type DraftFilters = {
+  status: string;
+  minPrice: string;
+  maxPrice: string;
+};
+
+const STATUS_OPTIONS = [
+  { value: "", label: "All statuses" },
+  { value: "ACTIVE", label: "Active" },
+  { value: "DRAFT", label: "Draft" },
+  { value: "SOLD", label: "Sold" },
+  { value: "RESERVED", label: "Reserved" },
+  { value: "INACTIVE", label: "Inactive" },
+  { value: "PENDING_REVIEW", label: "Pending review" },
+  { value: "DELETED", label: "Deleted" },
+];
+
+const buildDraftFilters = (filters: InventoryFilters): DraftFilters => ({
+  status: filters.status ?? "",
+  minPrice: filters.minPrice !== undefined ? String(filters.minPrice) : "",
+  maxPrice: filters.maxPrice !== undefined ? String(filters.maxPrice) : "",
+});
+
+const parseNumeric = (value: string) => {
+  if (!value) {
+    return undefined;
+  }
+  const parsed = Number(value);
+  return Number.isFinite(parsed) ? parsed : undefined;
 };
 
 export const InventoryToolbar = ({
@@ -57,6 +85,8 @@ export const InventoryToolbar = ({
   idsOnPage,
   onMoveSelected,
   onOpenExport,
+  filters,
+  onApplyFilters,
 }: InventoryToolbarProps) => {
   // -- state --
   const activeTab = useInventoryUiStore((state) => state.activeTab);
@@ -65,7 +95,9 @@ export const InventoryToolbar = ({
   const clear = useInventorySelectionStore((state) => state.clear);
   const selectAll = useInventorySelectionStore((state) => state.selectAll);
   const [isFilterOpen, setIsFilterOpen] = useState(false);
-  const [selectedStatuses, setSelectedStatuses] = useState<string[]>([]);
+  const [draftFilters, setDraftFilters] = useState<DraftFilters>(() =>
+    buildDraftFilters(filters),
+  );
 
   // -- derived --
   const selectedCount = selectedIds.length;
@@ -74,6 +106,12 @@ export const InventoryToolbar = ({
   const searchPlaceholder =
     activeTab === "artists" ? "Search by artist name" : "Search by artwork title";
   const showFilterButton = activeTab !== "artists";
+
+  useEffect(() => {
+    if (isFilterOpen) {
+      setDraftFilters(buildDraftFilters(filters));
+    }
+  }, [filters, isFilterOpen]);
 
   // -- handlers --
   const handleClearSelection = () => {
@@ -102,15 +140,28 @@ export const InventoryToolbar = ({
     }
   };
 
-  const handleToggleStatus = (status: string) => {
-    setSelectedStatuses((prev) =>
-      prev.includes(status)
-        ? prev.filter((item) => item !== status)
-        : [...prev, status]
-    );
+  const handleDraftChange = (key: keyof DraftFilters, value: string) => {
+    setDraftFilters((prev) => ({ ...prev, [key]: value }));
   };
 
   const handleCloseFilter = () => {
+    setIsFilterOpen(false);
+    setDraftFilters(buildDraftFilters(filters));
+  };
+
+  const handleApplyFilter = () => {
+    onApplyFilters({
+      status: draftFilters.status || undefined,
+      minPrice: parseNumeric(draftFilters.minPrice),
+      maxPrice: parseNumeric(draftFilters.maxPrice),
+    });
+    setIsFilterOpen(false);
+  };
+
+  const handleResetFilters = () => {
+    const resetDraft = buildDraftFilters(DEFAULT_INVENTORY_FILTERS);
+    setDraftFilters(resetDraft);
+    onApplyFilters(DEFAULT_INVENTORY_FILTERS);
     setIsFilterOpen(false);
   };
 
@@ -239,81 +290,66 @@ export const InventoryToolbar = ({
             </PopoverTrigger>
             <PopoverContent
               align="end"
-              className="w-[320px] rounded-2xl border border-black/10 bg-white p-5 shadow-xl"
+              className="w-[340px] rounded-2xl border border-black/10 bg-white p-5 shadow-xl"
             >
               <div className="space-y-4">
-                <p className="text-lg font-semibold text-slate-700">Filters</p>
-
-                <DropdownMenu>
-                  <DropdownMenuTrigger asChild>
-                    <button
-                      type="button"
-                      className="flex h-12 w-full cursor-pointer items-center justify-between rounded-xl border border-black/10 px-4 text-base font-semibold text-slate-500"
-                    >
-                      Status
-                      <ChevronDown className="h-4 w-4" />
-                    </button>
-                  </DropdownMenuTrigger>
-                  <DropdownMenuContent
-                    align="start"
-                    className="w-64 rounded-2xl border-black/10 bg-white p-2 shadow-lg"
+                <div className="flex items-center justify-between">
+                  <p className="text-lg font-semibold text-slate-700">Filters</p>
+                  <button
+                    type="button"
+                    onClick={handleResetFilters}
+                    className="text-sm font-semibold text-slate-500 transition hover:text-slate-700"
                   >
-                    <div className="flex items-center gap-2 rounded-xl border border-black/10 px-3 py-2 text-base text-slate-500">
-                      <Search className="h-4 w-4 text-slate-400" />
-                      <input
-                        type="text"
-                        placeholder="Search..."
-                        className="w-full bg-transparent text-base text-slate-600 outline-none placeholder:text-slate-400"
-                      />
-                    </div>
-                    <DropdownMenuItem
-                      onSelect={(event) => event.preventDefault()}
-                      className="mt-2 flex items-center gap-3 rounded-lg px-3 py-2 text-base font-semibold text-slate-900"
-                    >
-                      <Checkbox
-                        checked={selectedStatuses.includes("Published")}
-                        onCheckedChange={() => handleToggleStatus("Published")}
-                        aria-label="Published status"
-                        className="border-black/30 bg-white data-[state=checked]:bg-blue-600 data-[state=checked]:text-white"
-                      />
-                      Published
-                    </DropdownMenuItem>
-                    <DropdownMenuItem
-                      onSelect={(event) => event.preventDefault()}
-                      className="flex items-center gap-3 rounded-lg px-3 py-2 text-base font-semibold text-slate-900"
-                    >
-                      <Checkbox
-                        checked={selectedStatuses.includes("Draft")}
-                        onCheckedChange={() => handleToggleStatus("Draft")}
-                        aria-label="Draft status"
-                        className="border-black/30 bg-white data-[state=checked]:bg-blue-600 data-[state=checked]:text-white"
-                      />
-                      Draft
-                    </DropdownMenuItem>
-                  </DropdownMenuContent>
-                </DropdownMenu>
+                    Reset
+                  </button>
+                </div>
 
-                <button
-                  type="button"
-                  className="flex h-12 w-full cursor-pointer items-center justify-between rounded-xl border border-black/10 px-4 text-base font-semibold text-slate-500"
-                >
-                  Listing Type
-                  <ChevronDown className="h-4 w-4" />
-                </button>
-                <button
-                  type="button"
-                  className="flex h-12 w-full cursor-pointer items-center justify-between rounded-xl border border-black/10 px-4 text-base font-semibold text-slate-500"
-                >
-                  Location
-                  <ChevronDown className="h-4 w-4" />
-                </button>
-                <button
-                  type="button"
-                  className="flex h-12 w-full cursor-pointer items-center justify-between rounded-xl border border-black/10 px-4 text-base font-semibold text-slate-500"
-                >
-                  Custom tags
-                  <ChevronDown className="h-4 w-4" />
-                </button>
+                <label className="text-sm font-semibold text-slate-600">
+                  Status
+                  <select
+                    value={draftFilters.status}
+                    onChange={(event) =>
+                      handleDraftChange("status", event.target.value)
+                    }
+                    className="mt-2 h-11 w-full rounded-xl border border-black/10 bg-white px-3 text-base text-slate-700"
+                  >
+                    {STATUS_OPTIONS.map((option) => (
+                      <option key={option.value} value={option.value}>
+                        {option.label}
+                      </option>
+                    ))}
+                  </select>
+                </label>
+
+                <div>
+                  <p className="text-sm font-semibold text-slate-600">
+                    Price range
+                  </p>
+                  <div className="mt-2 grid grid-cols-2 gap-3">
+                    <input
+                      type="number"
+                      min="0"
+                      inputMode="decimal"
+                      placeholder="Min"
+                      value={draftFilters.minPrice}
+                      onChange={(event) =>
+                        handleDraftChange("minPrice", event.target.value)
+                      }
+                      className="h-11 rounded-xl border border-black/10 px-3 text-base text-slate-700"
+                    />
+                    <input
+                      type="number"
+                      min="0"
+                      inputMode="decimal"
+                      placeholder="Max"
+                      value={draftFilters.maxPrice}
+                      onChange={(event) =>
+                        handleDraftChange("maxPrice", event.target.value)
+                      }
+                      className="h-11 rounded-xl border border-black/10 px-3 text-base text-slate-700"
+                    />
+                  </div>
+                </div>
 
                 <div className="flex items-center justify-end gap-3 pt-2">
                   <button
@@ -325,7 +361,7 @@ export const InventoryToolbar = ({
                   </button>
                   <button
                     type="button"
-                    onClick={handleCloseFilter}
+                    onClick={handleApplyFilter}
                     className="h-11 min-w-[120px] rounded-full bg-blue-600 text-base font-semibold text-white transition hover:bg-blue-500"
                   >
                     Apply
