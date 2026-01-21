@@ -5,6 +5,7 @@ import { RpcExceptionHelper } from '@app/common';
 import { ConfirmStripePaymentIntentCommand } from '../ConfirmStripePaymentIntent.command';
 import { StripeService } from '../../../../infrastructure/services/stripe.service';
 import { IPaymentTransactionRepository } from '../../../../domain/interfaces/payment-transaction.repository.interface';
+import { IStripeCustomerRepository } from '../../../../domain/interfaces/stripe-customer.repository.interface';
 import { PaymentTransaction } from '../../../../domain/entities/payment-transaction.entity';
 import { TransactionStatus } from '@app/common';
 import { OutboxService } from '@app/outbox';
@@ -19,6 +20,8 @@ export class ConfirmStripePaymentIntentHandler implements ICommandHandler<Confir
     private readonly stripeService: StripeService,
     @Inject(IPaymentTransactionRepository)
     private readonly transactionRepo: IPaymentTransactionRepository,
+    @Inject(IStripeCustomerRepository)
+    private readonly stripeCustomerRepo: IStripeCustomerRepository,
     private readonly outboxService: OutboxService,
   ) {}
 
@@ -35,6 +38,7 @@ export class ConfirmStripePaymentIntentHandler implements ICommandHandler<Confir
       const paymentIntent = await this.stripeService.confirmPaymentIntent(
         data.paymentIntentId,
         data.stripePaymentMethodId,
+        data.returnUrl,
       );
 
       const transaction =
@@ -45,6 +49,16 @@ export class ConfirmStripePaymentIntentHandler implements ICommandHandler<Confir
       if (!transaction) {
         throw RpcExceptionHelper.notFound(
           `Transaction not found for payment intent: ${data.paymentIntentId}`,
+        );
+      }
+
+      // Verify the payer has a Stripe customer record
+      const stripeCustomer = await this.stripeCustomerRepo.findByUserId(
+        transaction.userId,
+      );
+      if (!stripeCustomer) {
+        throw RpcExceptionHelper.badRequest(
+          'Cannot confirm payment: payer does not have a valid Stripe customer record.',
         );
       }
 
