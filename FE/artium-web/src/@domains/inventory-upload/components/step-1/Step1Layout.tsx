@@ -1,5 +1,5 @@
 // react
-import React, { useRef, useState } from "react";
+import React, { useRef } from "react";
 
 // third-party
 import { ChevronDownIcon, XMarkIcon } from "@heroicons/react/24/outline";
@@ -16,8 +16,8 @@ import { cn } from "@shared/lib/utils";
 // @domains - inventory upload
 import {
   UPLOAD_MEDIA_RULES,
-  useInventoryUploadStore,
-} from "@domains/inventory-upload/stores/useInventoryUploadStore";
+  useUploadArtworkStore,
+} from "@domains/inventory-upload/stores/useUploadArtworkStore";
 
 type Step1LayoutProps = {
   className?: string;
@@ -29,12 +29,11 @@ type Step1ColumnProps = {
 
 const Step1LeftColumn = ({ className }: Step1ColumnProps) => {
   // -- state --
-  const coverImage = useInventoryUploadStore((state) => state.coverImage);
-  const images = useInventoryUploadStore((state) => state.images);
-  const errors = useInventoryUploadStore((state) => state.errors);
-  const setCoverImage = useInventoryUploadStore((state) => state.setCoverImage);
-  const addImages = useInventoryUploadStore((state) => state.addImages);
-  const removeImage = useInventoryUploadStore((state) => state.removeImage);
+  const media = useUploadArtworkStore((state) => state.media);
+  const errors = useUploadArtworkStore((state) => state.errors);
+  const setCoverImage = useUploadArtworkStore((state) => state.setCoverImage);
+  const addImages = useUploadArtworkStore((state) => state.addAdditionalImages);
+  const removeImage = useUploadArtworkStore((state) => state.removeAdditionalImage);
 
   // -- refs --
   const coverInputRef = useRef<HTMLInputElement>(null);
@@ -80,8 +79,9 @@ const Step1LeftColumn = ({ className }: Step1ColumnProps) => {
     }
   };
 
-  const canAddMore = images.length < UPLOAD_MEDIA_RULES.MAX_ADDITIONAL_IMAGES;
-  const isEmptyState = !coverImage.previewUrl && images.length === 0;
+  const canAddMore =
+    media.additionalImages.length < UPLOAD_MEDIA_RULES.MAX_ADDITIONAL_IMAGES;
+  const isEmptyState = !media.coverImage && media.additionalImages.length === 0;
 
   return (
     <div className={cn("space-y-4 lg:space-y-8", className)}>
@@ -96,7 +96,7 @@ const Step1LeftColumn = ({ className }: Step1ColumnProps) => {
               <p className="text-sm font-semibold text-[#191414] lg:text-base">
                 Thinh Van
               </p>
-              <p className="text-sm text-[#898788]">That's you!</p>
+              <p className="text-sm text-[#898788]">That&apos;s you!</p>
             </div>
           </div>
           <Button type="button" variant="ghost" size="sm" className="text-[#0F6BFF]">
@@ -172,24 +172,24 @@ const Step1LeftColumn = ({ className }: Step1ColumnProps) => {
                 onClick={() => coverInputRef.current?.click()}
                 className={cn(
                   "relative flex aspect-[3/4] w-full items-center justify-center overflow-hidden rounded-2xl border border-black/10 bg-[#F5F5F5]",
-                  coverImage.previewUrl ? "border-solid" : "border-dashed",
+                  media.coverImage ? "border-solid" : "border-dashed",
                 )}
               >
-                {coverImage.previewUrl ? (
+                {media.coverImage?.previewUrl ? (
                   <img
-                    src={coverImage.previewUrl}
-                    alt={coverImage.name ?? "Cover image"}
+                    src={media.coverImage.previewUrl}
+                    alt={media.coverImage.name ?? "Cover image"}
                     className="h-full w-full object-cover"
                   />
                 ) : (
-                <span className="text-sm font-semibold text-[#191414] lg:text-base">
-                  Main image
-                </span>
+                  <span className="text-sm font-semibold text-[#191414] lg:text-base">
+                    Main image
+                  </span>
                 )}
                 <span className="absolute left-2 top-2 rounded-full bg-white/90 px-2 py-0.5 text-[10px] font-semibold uppercase text-black/60">
                   Main image
                 </span>
-                {coverImage.previewUrl ? (
+                {media.coverImage ? (
                   <button
                     type="button"
                     onClick={(event) => {
@@ -202,7 +202,7 @@ const Step1LeftColumn = ({ className }: Step1ColumnProps) => {
                   </button>
                 ) : null}
               </button>
-              {images.map((image) => (
+              {media.additionalImages.map((image) => (
                 <div
                   key={image.id}
                   className="relative flex aspect-[3/4] w-full items-center justify-center overflow-hidden rounded-2xl border border-black/10 bg-[#F5F5F5]"
@@ -214,8 +214,8 @@ const Step1LeftColumn = ({ className }: Step1ColumnProps) => {
                       className="h-full w-full object-cover"
                     />
                   ) : (
-                  <span className="text-sm text-[#898788]">Preview</span>
-                )}
+                    <span className="text-sm text-[#898788]">Preview</span>
+                  )}
                   <button
                     type="button"
                     onClick={() => removeImage(image.id)}
@@ -229,20 +229,22 @@ const Step1LeftColumn = ({ className }: Step1ColumnProps) => {
                 <button
                   type="button"
                   onClick={() => additionalInputRef.current?.click()}
-                className="flex aspect-[3/4] w-full flex-col items-center justify-center rounded-2xl border border-dashed border-black/10 bg-white text-sm font-semibold text-[#191414]"
-              >
-                <span className="text-lg font-semibold">+</span>
-                Add image
-              </button>
+                  className="flex aspect-[3/4] w-full flex-col items-center justify-center rounded-2xl border border-dashed border-black/10 bg-white text-sm font-semibold text-[#191414]"
+                >
+                  <span className="text-lg font-semibold">+</span>
+                  Add image
+                </button>
               ) : null}
             </div>
           </div>
         )}
-        {errors.coverImage ? (
-          <p className="mt-3 text-sm text-red-600">{errors.coverImage}</p>
+        {errors["media.coverImage"] ? (
+          <p className="mt-3 text-sm text-red-600">{errors["media.coverImage"]}</p>
         ) : null}
-        {errors.images ? (
-          <p className="mt-2 text-sm text-red-600">{errors.images}</p>
+        {errors["media.additionalImages"] ? (
+          <p className="mt-2 text-sm text-red-600">
+            {errors["media.additionalImages"]}
+          </p>
         ) : null}
         <p className="mt-3 text-sm text-[#898788]">
           Additional images will maintain their original aspect ratio.
@@ -277,13 +279,10 @@ const Step1LeftColumn = ({ className }: Step1ColumnProps) => {
 
 const Step1RightColumn = ({ className }: Step1ColumnProps) => {
   // -- state --
-  const [dimensionUnit, setDimensionUnit] = useState("in");
-  const [weightUnit, setWeightUnit] = useState("lbs");
-  const [listingStatus, setListingStatus] = useState<"sale" | "inquire" | "sold">(
-    "sale",
-  );
-  const [allowOffers, setAllowOffers] = useState(true);
-  const [hidePrice, setHidePrice] = useState(false);
+  const details = useUploadArtworkStore((state) => state.details);
+  const listing = useUploadArtworkStore((state) => state.listing);
+  const errors = useUploadArtworkStore((state) => state.errors);
+  const setField = useUploadArtworkStore((state) => state.setField);
   const inputBaseClassName = "h-[52px] text-[15px] lg:h-[56px] lg:text-[16px]";
   const textareaBaseClassName =
     "min-h-[140px] text-[15px] lg:min-h-[160px] lg:text-[16px]";
@@ -303,18 +302,30 @@ const Step1RightColumn = ({ className }: Step1ColumnProps) => {
             <label className={labelClassName}>
               Artwork title <span className="text-red-500">*</span>
             </label>
-            <Input placeholder="Enter a title" className={cn("mt-2", inputBaseClassName)} />
+            <Input
+              value={details.title}
+              onChange={(event) => setField("details.title", event.target.value)}
+              placeholder="Enter a title"
+              className={cn("mt-2", inputBaseClassName)}
+            />
+            {errors["details.title"] ? (
+              <p className="mt-2 text-sm text-red-600">{errors["details.title"]}</p>
+            ) : null}
           </div>
           <div>
             <label className={labelClassName}>
               Description
             </label>
             <Textarea
+              value={details.description}
+              onChange={(event) =>
+                setField("details.description", event.target.value)
+              }
               placeholder="Share a brief description"
               className={cn("mt-2", textareaBaseClassName)}
             />
             <p className="mt-1 text-right text-[11px] uppercase tracking-[0.2em] text-black/30">
-              0/5000 characters
+              {details.description.length}/5000 characters
             </p>
           </div>
           <div className="grid gap-4 lg:grid-cols-2">
@@ -322,13 +333,28 @@ const Step1RightColumn = ({ className }: Step1ColumnProps) => {
               <label className={labelClassName}>
                 Year <span className="text-red-500">*</span>
               </label>
-              <Input placeholder="2024" className={cn("mt-2", inputBaseClassName)} />
+              <Input
+                value={details.year}
+                onChange={(event) => setField("details.year", event.target.value)}
+                placeholder="2024"
+                className={cn("mt-2", inputBaseClassName)}
+              />
+              {errors["details.year"] ? (
+                <p className="mt-2 text-sm text-red-600">{errors["details.year"]}</p>
+              ) : null}
             </div>
             <div>
               <label className={labelClassName}>
                 Total edition run
               </label>
-              <Input placeholder="1 of 12" className={cn("mt-2", inputBaseClassName)} />
+              <Input
+                value={details.editionRun}
+                onChange={(event) =>
+                  setField("details.editionRun", event.target.value)
+                }
+                placeholder="1 of 12"
+                className={cn("mt-2", inputBaseClassName)}
+              />
             </div>
           </div>
           <div className="grid gap-4 lg:grid-cols-[1.3fr_0.7fr]">
@@ -343,10 +369,10 @@ const Step1RightColumn = ({ className }: Step1ColumnProps) => {
                     type="button"
                     variant="outline"
                     size="xs"
-                    onClick={() => setDimensionUnit(unit)}
+                    onClick={() => setField("details.dimensions.unit", unit)}
                     className={cn(
                       "flex items-center gap-2 rounded-full border px-3 py-1 text-xs font-semibold uppercase",
-                      dimensionUnit === unit
+                      details.dimensions.unit === unit
                         ? "border-[#0F6BFF] text-[#0F6BFF]"
                         : "border-black/10 text-black/60",
                     )}
@@ -356,12 +382,42 @@ const Step1RightColumn = ({ className }: Step1ColumnProps) => {
                 ))}
               </div>
               <div className="mt-3 grid grid-cols-[1fr_auto_1fr_auto_1fr] items-center gap-2">
-                <Input placeholder="Height" className={inputBaseClassName} />
+                <Input
+                  value={details.dimensions.height}
+                  onChange={(event) =>
+                    setField("details.dimensions.height", event.target.value)
+                  }
+                  placeholder="Height"
+                  className={inputBaseClassName}
+                />
                 <span className="text-xs text-black/40">x</span>
-                <Input placeholder="Width" className={inputBaseClassName} />
+                <Input
+                  value={details.dimensions.width}
+                  onChange={(event) =>
+                    setField("details.dimensions.width", event.target.value)
+                  }
+                  placeholder="Width"
+                  className={inputBaseClassName}
+                />
                 <span className="text-xs text-black/40">x</span>
-                <Input placeholder="Depth" className={inputBaseClassName} />
+                <Input
+                  value={details.dimensions.depth}
+                  onChange={(event) =>
+                    setField("details.dimensions.depth", event.target.value)
+                  }
+                  placeholder="Depth"
+                  className={inputBaseClassName}
+                />
               </div>
+              {errors["details.dimensions.height"] ||
+              errors["details.dimensions.width"] ||
+              errors["details.dimensions.depth"] ? (
+                <p className="mt-2 text-sm text-red-600">
+                  {errors["details.dimensions.height"] ||
+                    errors["details.dimensions.width"] ||
+                    errors["details.dimensions.depth"]}
+                </p>
+              ) : null}
             </div>
             <div>
               <label className={labelClassName}>
@@ -374,10 +430,10 @@ const Step1RightColumn = ({ className }: Step1ColumnProps) => {
                     type="button"
                     variant="outline"
                     size="xs"
-                    onClick={() => setWeightUnit(unit)}
+                    onClick={() => setField("details.weight.unit", unit)}
                     className={cn(
                       "flex items-center gap-2 rounded-full border px-3 py-1 text-xs font-semibold uppercase",
-                      weightUnit === unit
+                      details.weight.unit === unit
                         ? "border-[#0F6BFF] text-[#0F6BFF]"
                         : "border-black/10 text-black/60",
                     )}
@@ -387,23 +443,43 @@ const Step1RightColumn = ({ className }: Step1ColumnProps) => {
                 ))}
               </div>
               <Input
-                placeholder={`Weight (${weightUnit})`}
+                value={details.weight.value}
+                onChange={(event) =>
+                  setField("details.weight.value", event.target.value)
+                }
+                placeholder={`Weight (${details.weight.unit})`}
                 className={cn("mt-3", inputBaseClassName)}
               />
+              {errors["details.weight.value"] ? (
+                <p className="mt-2 text-sm text-red-600">
+                  {errors["details.weight.value"]}
+                </p>
+              ) : null}
             </div>
           </div>
           <div>
             <label className={labelClassName}>
               Materials
             </label>
-            <Input placeholder="Oil on canvas" className={cn("mt-2", inputBaseClassName)} />
+            <Input
+              value={details.materials}
+              onChange={(event) =>
+                setField("details.materials", event.target.value)
+              }
+              placeholder="Oil on canvas"
+              className={cn("mt-2", inputBaseClassName)}
+            />
           </div>
           <div>
             <label className={labelClassName}>
               Artwork location
             </label>
-            <select className="mt-2 h-[52px] w-full rounded-[8px] border border-input bg-background px-[16px] text-[15px] text-foreground lg:h-[56px] lg:text-[16px]">
-              <option>Select artwork location</option>
+            <select
+              value={details.location}
+              onChange={(event) => setField("details.location", event.target.value)}
+              className="mt-2 h-[52px] w-full rounded-[8px] border border-input bg-background px-[16px] text-[15px] text-foreground lg:h-[56px] lg:text-[16px]"
+            >
+              <option value="">Select artwork location</option>
               <option>Studio</option>
               <option>Gallery</option>
               <option>Warehouse</option>
@@ -426,14 +502,12 @@ const Step1RightColumn = ({ className }: Step1ColumnProps) => {
             { id: "inquire", label: "Inquire to Purchase" },
             { id: "sold", label: "Sold" },
           ].map((option) => {
-            const isActive = listingStatus === option.id;
+            const isActive = listing.status === option.id;
             return (
               <button
                 key={option.id}
                 type="button"
-                onClick={() =>
-                  setListingStatus(option.id as "sale" | "inquire" | "sold")
-                }
+                onClick={() => setField("listing.status", option.id)}
                 className={cn(
                   "flex items-center gap-3 rounded-2xl border px-4 py-3 text-[15px] font-semibold transition",
                   isActive
@@ -464,13 +538,35 @@ const Step1RightColumn = ({ className }: Step1ColumnProps) => {
               <label className={labelClassName}>
                 Artwork price <span className="text-red-500">*</span>
               </label>
-              <Input placeholder="US$" className={cn("mt-2", inputBaseClassName)} />
+              <Input
+                value={listing.price}
+                onChange={(event) => setField("listing.price", event.target.value)}
+                placeholder="US$"
+                className={cn("mt-2", inputBaseClassName)}
+              />
+              {errors["listing.price"] ? (
+                <p className="mt-2 text-sm text-red-600">
+                  {errors["listing.price"]}
+                </p>
+              ) : null}
             </div>
             <div>
               <label className={labelClassName}>
                 Quantity available <span className="text-red-500">*</span>
               </label>
-              <Input placeholder="1" className={cn("mt-2", inputBaseClassName)} />
+              <Input
+                value={listing.quantity}
+                onChange={(event) =>
+                  setField("listing.quantity", event.target.value)
+                }
+                placeholder="1"
+                className={cn("mt-2", inputBaseClassName)}
+              />
+              {errors["listing.quantity"] ? (
+                <p className="mt-2 text-sm text-red-600">
+                  {errors["listing.quantity"]}
+                </p>
+              ) : null}
             </div>
           </div>
           <p className="mt-3 text-sm text-[#898788]">
@@ -480,9 +576,9 @@ const Step1RightColumn = ({ className }: Step1ColumnProps) => {
           <div className="mt-4 space-y-3">
             <label className="flex items-start gap-3 text-[15px] text-[#191414]">
               <Checkbox
-                checked={allowOffers}
+                checked={listing.allowOffers}
                 onCheckedChange={(checked) =>
-                  setAllowOffers(Boolean(checked))
+                  setField("listing.allowOffers", Boolean(checked))
                 }
               />
               <span>
@@ -494,9 +590,9 @@ const Step1RightColumn = ({ className }: Step1ColumnProps) => {
             </label>
             <label className="flex items-start gap-3 text-[15px] text-[#191414]">
               <Checkbox
-                checked={hidePrice}
+                checked={listing.hidePricePublic}
                 onCheckedChange={(checked) =>
-                  setHidePrice(Boolean(checked))
+                  setField("listing.hidePricePublic", Boolean(checked))
                 }
               />
               <span>
@@ -544,11 +640,13 @@ const Step1RightColumn = ({ className }: Step1ColumnProps) => {
           note is for buyers and does not affect pricing or checkout.
         </p>
         <Textarea
+          value={details.deliveryNote}
+          onChange={(event) => setField("details.deliveryNote", event.target.value)}
           placeholder="Share a note..."
           className={cn("mt-4", textareaBaseClassName)}
         />
         <p className="mt-2 text-right text-[11px] uppercase tracking-[0.2em] text-black/30">
-          0/5000 characters
+          {details.deliveryNote.length}/5000 characters
         </p>
       </div>
     </div>

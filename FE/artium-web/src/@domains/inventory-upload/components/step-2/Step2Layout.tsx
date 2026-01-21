@@ -18,8 +18,8 @@ import { UPLOAD_TRIVIA_QUESTIONS } from "@domains/inventory-upload/constants/upl
 import { VideoPicker } from "@domains/inventory-upload/components/step-1/VideoPicker";
 import {
   UPLOAD_MEDIA_RULES,
-  useInventoryUploadStore,
-} from "@domains/inventory-upload/stores/useInventoryUploadStore";
+  useUploadArtworkStore,
+} from "@domains/inventory-upload/stores/useUploadArtworkStore";
 
 const SECTION_TITLE_CLASSNAME =
   "text-[13px] font-extrabold uppercase tracking-[0.05em] text-black/50 lg:text-[17px]";
@@ -51,7 +51,7 @@ const TagGroup = ({ label, options, selected, onToggle }: TagGroupProps) => {
       <p className={LABEL_CLASSNAME}>
         {label}
       </p>
-      <div className=" flex flex-wrap gap-2">
+      <div className="flex flex-wrap gap-2">
         {options.map((option) => {
           const isSelected = selected.includes(option);
           return (
@@ -79,17 +79,8 @@ const TagGroup = ({ label, options, selected, onToggle }: TagGroupProps) => {
 
 const Step2LeftColumn = ({ className }: Step2ColumnProps) => {
   // -- state --
-  const tags = useInventoryUploadStore((state) => state.detailsDraft.tags);
-  const addTag = useInventoryUploadStore((state) => state.addTag);
-  const removeTag = useInventoryUploadStore((state) => state.removeTag);
-
-  const handleToggle = (group: "vibes" | "values" | "mediums", value: string) => {
-    if (tags[group].includes(value)) {
-      removeTag(group, value);
-      return;
-    }
-    addTag(group, value);
-  };
+  const tags = useUploadArtworkStore((state) => state.story.tags);
+  const toggleTag = useUploadArtworkStore((state) => state.toggleTag);
 
   return (
     <div className={cn("space-y-4 lg:space-y-8", className)}>
@@ -102,19 +93,19 @@ const Step2LeftColumn = ({ className }: Step2ColumnProps) => {
             label="Vibes"
             options={UPLOAD_TAG_OPTIONS.vibes}
             selected={tags.vibes}
-            onToggle={(value) => handleToggle("vibes", value)}
+            onToggle={(value) => toggleTag("vibes", value)}
           />
           <TagGroup
             label="Values"
             options={UPLOAD_TAG_OPTIONS.values}
             selected={tags.values}
-            onToggle={(value) => handleToggle("values", value)}
+            onToggle={(value) => toggleTag("values", value)}
           />
           <TagGroup
             label="Mediums"
             options={UPLOAD_TAG_OPTIONS.mediums}
             selected={tags.mediums}
-            onToggle={(value) => handleToggle("mediums", value)}
+            onToggle={(value) => toggleTag("mediums", value)}
           />
         </div>
       </div>
@@ -124,27 +115,33 @@ const Step2LeftColumn = ({ className }: Step2ColumnProps) => {
 
 const Step2RightColumn = ({ className }: Step2ColumnProps) => {
   // -- state --
-  const video = useInventoryUploadStore((state) => state.video);
-  const errors = useInventoryUploadStore((state) => state.errors);
-  const setVideo = useInventoryUploadStore((state) => state.setVideo);
-  const trivias = useInventoryUploadStore((state) => state.detailsDraft.trivias);
-  const addTrivia = useInventoryUploadStore((state) => state.addTrivia);
-  const updateTrivia = useInventoryUploadStore((state) => state.updateTrivia);
-  const removeTrivia = useInventoryUploadStore((state) => state.removeTrivia);
+  const media = useUploadArtworkStore((state) => state.media);
+  const story = useUploadArtworkStore((state) => state.story);
+  const errors = useUploadArtworkStore((state) => state.errors);
+  const setMomentVideo = useUploadArtworkStore((state) => state.setMomentVideo);
+  const setField = useUploadArtworkStore((state) => state.setField);
+  const trivias = useUploadArtworkStore((state) => state.story.trivia);
+  const addTrivia = useUploadArtworkStore((state) => state.addTrivia);
+  const updateTrivia = useUploadArtworkStore((state) => state.updateTrivia);
+  const removeTrivia = useUploadArtworkStore((state) => state.removeTrivia);
 
   return (
     <div className={cn("space-y-4 lg:space-y-8", className)}>
       <VideoPicker
-        video={video}
-        error={errors.video}
+        video={media.momentVideo ?? undefined}
+        error={errors["media.momentVideo"]}
         accept={UPLOAD_MEDIA_RULES.VIDEO_ACCEPT}
         maxSizeLabel={`${UPLOAD_MEDIA_RULES.MAX_VIDEO_SIZE_MB}MB`}
         title="Artwork moments"
         description="Upload moments of your artwork."
         helperText="Supported formats: MOV, MP4, WEBM. Maximum duration: 60 seconds."
         mode="moments"
-        onSelect={setVideo}
-        onRemove={() => setVideo(null)}
+        caption={story.moment.caption}
+        videoType={story.moment.type}
+        onCaptionChange={(value) => setField("story.moment.caption", value)}
+        onVideoTypeChange={(value) => setField("story.moment.type", value)}
+        onSelect={setMomentVideo}
+        onRemove={() => setMomentVideo(null)}
       />
 
       <div className="rounded-[32px] border border-black/10 bg-white p-4 lg:p-6">
@@ -153,7 +150,7 @@ const Step2RightColumn = ({ className }: Step2ColumnProps) => {
         </p>
         <div className="mt-4 space-y-4">
           {trivias.map((trivia, index) => {
-            const answerError = errors[`trivia-${trivia.id}-answer`];
+            const answerError = errors[`story.trivia.${trivia.id}.answer`];
             const isQuestionPlaceholder = !trivia.question;
             return (
               <div
