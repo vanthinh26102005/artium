@@ -50,7 +50,7 @@ export const UploadStickyFooter = ({
             />
           </div>
         </div>
-        <div className="relative flex items-center gap-5">
+        <div className="relative flex flex-1 items-center justify-end gap-5">
           <Button
             type="button"
             onClick={onNext}

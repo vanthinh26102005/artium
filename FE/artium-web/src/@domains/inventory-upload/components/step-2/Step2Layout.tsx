@@ -1,5 +1,12 @@
 // @shared - components
 import { Button } from "@shared/components/ui/button";
+import {
+  Select,
+  SelectContent,
+  SelectItem,
+  SelectTrigger,
+  SelectValue,
+} from "@shared/components/ui/select";
 import { Textarea } from "@shared/components/ui/textarea";
 
 // @shared - utils
@@ -20,6 +27,8 @@ const LABEL_CLASSNAME =
   "text-[11px] font-semibold uppercase tracking-[0.2em] text-black/50 lg:text-[12px]";
 const TEXTAREA_BASE_CLASSNAME =
   "min-h-[140px] text-[15px] lg:min-h-[160px] lg:text-[16px]";
+const QUICK_FACT_PLACEHOLDER_VALUE = "__placeholder__";
+const QUICK_FACT_PLACEHOLDER_LABEL = "Select a question";
 
 type Step2LayoutProps = {
   className?: string;
@@ -42,7 +51,7 @@ const TagGroup = ({ label, options, selected, onToggle }: TagGroupProps) => {
       <p className={LABEL_CLASSNAME}>
         {label}
       </p>
-      <div className="mt-3 flex flex-wrap gap-2">
+      <div className=" flex flex-wrap gap-2">
         {options.map((option) => {
           const isSelected = selected.includes(option);
           return (
@@ -53,10 +62,10 @@ const TagGroup = ({ label, options, selected, onToggle }: TagGroupProps) => {
               size="xs"
               onClick={() => onToggle(option)}
               className={cn(
-                "h-[26px] rounded-full border px-3 py-1 text-[11px] font-semibold uppercase tracking-[0.2em] transition lg:h-[28px] lg:text-[12px]",
+                "h-[36px] rounded-full border px-4! py-4! text-[10px] font-semibold uppercase tracking-[0.18em] transition lg:h-[38px] lg:text-[12px]",
                 isSelected
-                  ? "border-[#0F6BFF] bg-[#0F6BFF] text-white"
-                  : "border-black/20 text-black/60 hover:border-[#0F6BFF] hover:text-[#0F6BFF]",
+                  ? "!border-[#0F6BFF] !bg-[#0F6BFF] !text-white"
+                  : "border-black! text-black/60 hover:border-[#0F6BFF] hover:text-[#0F6BFF]",
               )}
             >
               {option}
@@ -129,12 +138,11 @@ const Step2RightColumn = ({ className }: Step2ColumnProps) => {
         video={video}
         error={errors.video}
         accept={UPLOAD_MEDIA_RULES.VIDEO_ACCEPT}
-        maxSizeLabel={`Max ${UPLOAD_MEDIA_RULES.MAX_VIDEO_SIZE_MB}MB`}
+        maxSizeLabel={`${UPLOAD_MEDIA_RULES.MAX_VIDEO_SIZE_MB}MB`}
         title="Artwork moments"
         description="Upload moments of your artwork."
         helperText="Supported formats: MOV, MP4, WEBM. Maximum duration: 60 seconds."
-        variant="card"
-        dropzoneClassName="min-h-[240px] lg:min-h-[280px]"
+        mode="moments"
         onSelect={setVideo}
         onRemove={() => setVideo(null)}
       />
@@ -146,6 +154,7 @@ const Step2RightColumn = ({ className }: Step2ColumnProps) => {
         <div className="mt-4 space-y-4">
           {trivias.map((trivia, index) => {
             const answerError = errors[`trivia-${trivia.id}-answer`];
+            const isQuestionPlaceholder = !trivia.question;
             return (
               <div
                 key={trivia.id}
@@ -164,20 +173,42 @@ const Step2RightColumn = ({ className }: Step2ColumnProps) => {
                     Remove
                   </Button>
                 </div>
-                <select
-                  className="mt-3 h-[52px] w-full rounded-[8px] border border-input bg-white px-[16px] text-[15px] text-foreground lg:h-[56px] lg:text-[16px]"
-                  value={trivia.question}
-                  onChange={(event) =>
-                    updateTrivia(trivia.id, "question", event.target.value)
+                <Select
+                  value={trivia.question || QUICK_FACT_PLACEHOLDER_VALUE}
+                  onValueChange={(value) =>
+                    updateTrivia(
+                      trivia.id,
+                      "question",
+                      value === QUICK_FACT_PLACEHOLDER_VALUE ? "" : value,
+                    )
                   }
                 >
-                  <option value="">Select a question</option>
-                  {UPLOAD_TRIVIA_QUESTIONS.map((question) => (
-                    <option key={question} value={question}>
-                      {question}
-                    </option>
-                  ))}
-                </select>
+                  <SelectTrigger
+                    className={cn(
+                      "mt-3 h-[56px] rounded-[18px] border-black/10 px-5 text-[16px] !text-[#191414] data-[placeholder]:text-[#9A9A9A]",
+                      isQuestionPlaceholder && "!text-[#9A9A9A]",
+                    )}
+                  >
+                    <SelectValue />
+                  </SelectTrigger>
+                  <SelectContent className="z-[220] rounded-[18px] border border-black/10 bg-white p-0 text-[#191414] shadow-[0_16px_40px_rgba(0,0,0,0.08)] [&_[data-radix-select-viewport]]:h-auto [&_[data-radix-select-viewport]]:max-h-[320px] [&_[data-radix-select-viewport]]:overflow-y-auto [&_[data-radix-select-viewport]]:p-0">
+                    <SelectItem
+                      value={QUICK_FACT_PLACEHOLDER_VALUE}
+                      className="rounded-none border-b border-black/10 px-5 py-4 text-[16px] !text-[#9A9A9A] focus:bg-[#F5F5F5] focus:!text-[#9A9A9A] data-[state=checked]:!text-[#9A9A9A] [&>span:first-child]:hidden"
+                    >
+                      {QUICK_FACT_PLACEHOLDER_LABEL}
+                    </SelectItem>
+                    {UPLOAD_TRIVIA_QUESTIONS.map((question) => (
+                      <SelectItem
+                        key={question}
+                        value={question}
+                        className="rounded-none border-b border-black/10 px-5 py-4 text-[16px] !text-[#191414] focus:bg-[#F5F5F5] focus:!text-[#191414] data-[state=checked]:!text-[#191414] [&>span:first-child]:hidden last:border-b-0"
+                      >
+                        {question}
+                      </SelectItem>
+                    ))}
+                  </SelectContent>
+                </Select>
                 <p className="mt-2 text-sm text-[#898788]">
                   Select a question from the dropdown to share more insights.
                 </p>
@@ -213,7 +244,7 @@ const Step2RightColumn = ({ className }: Step2ColumnProps) => {
 
 export const Step2Layout = ({ className }: Step2LayoutProps) => {
   return (
-    <section className={cn("grid grid-cols-1 gap-4 lg:grid-cols-2 lg:gap-8", className)}>
+    <section className={cn("grid grid-cols-1 gap-4 lg:grid-cols-2 lg:gap-8 mt-4", className)}>
       <Step2LeftColumn />
       <Step2RightColumn />
     </section>

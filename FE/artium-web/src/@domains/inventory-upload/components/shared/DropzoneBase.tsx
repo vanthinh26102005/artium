@@ -13,8 +13,10 @@ type DropzoneBaseProps = {
   disabled?: boolean;
   error?: string;
   variant?: "card" | "inline";
+  hideHeader?: boolean;
   containerClassName?: string;
   dropzoneClassName?: string;
+  renderDropzoneContent?: (openFileDialog: () => void) => React.ReactNode;
   onFiles: (files: File[]) => void;
   children?: React.ReactNode;
 };
@@ -28,8 +30,10 @@ export const DropzoneBase = ({
   disabled = false,
   error,
   variant = "card",
+  hideHeader = false,
   containerClassName,
   dropzoneClassName,
+  renderDropzoneContent,
   onFiles,
   children,
 }: DropzoneBaseProps) => {
@@ -78,23 +82,38 @@ export const DropzoneBase = ({
     containerClassName,
   );
 
+  const dropzoneContent = renderDropzoneContent
+    ? renderDropzoneContent(handleClick)
+    : (
+        <>
+          <span className="text-[15px] font-semibold text-[#191414] lg:text-[16px]">
+            {disabled ? "Uploads disabled" : "Drag & drop or click to upload"}
+          </span>
+          <span className="mt-1 text-sm text-[#898788]">
+            {multiple ? "Select multiple files if needed." : "Single file only."}
+          </span>
+        </>
+      );
+
   return (
     <section className={wrapperClassName}>
-      <div className="flex flex-wrap items-start justify-between gap-3">
-        <div>
-          <p className="text-[13px] font-extrabold uppercase tracking-[0.05em] text-black/50 lg:text-[17px]">
-            {title}
-          </p>
-          {description ? (
-            <p className="mt-2 text-[15px] font-semibold text-[#191414] lg:text-[16px]">
-              {description}
+      {hideHeader ? null : (
+        <div className="flex flex-wrap items-start justify-between gap-3">
+          <div>
+            <p className="text-[13px] font-extrabold uppercase tracking-[0.05em] text-black/50 lg:text-[17px]">
+              {title}
             </p>
-          ) : null}
-          {helperText ? (
-            <p className="mt-1 text-sm text-[#898788]">{helperText}</p>
-          ) : null}
+            {description ? (
+              <p className="mt-2 text-[15px] font-semibold text-[#191414] lg:text-[16px]">
+                {description}
+              </p>
+            ) : null}
+            {helperText ? (
+              <p className="mt-1 text-sm text-[#898788]">{helperText}</p>
+            ) : null}
+          </div>
         </div>
-      </div>
+      )}
 
       <div
         role="button"
@@ -128,12 +147,7 @@ export const DropzoneBase = ({
             event.target.value = "";
           }}
         />
-        <span className="text-[15px] font-semibold text-[#191414] lg:text-[16px]">
-          {disabled ? "Uploads disabled" : "Drag & drop or click to upload"}
-        </span>
-        <span className="mt-1 text-sm text-[#898788]">
-          {multiple ? "Select multiple files if needed." : "Single file only."}
-        </span>
+        {dropzoneContent}
       </div>
 
       {children ? <div className="mt-4">{children}</div> : null}
