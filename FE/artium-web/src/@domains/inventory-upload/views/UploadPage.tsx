@@ -210,22 +210,6 @@ export const UploadPage = () => {
           </div>
         </DialogContent>
       </Dialog>
-      {process.env.NODE_ENV !== "production" ? (
-        <div className="fixed bottom-[96px] right-4 z-30 rounded-2xl border border-black/10 bg-white/95 px-3 py-2 text-xs text-[#191414] shadow-sm">
-          <p className="font-semibold">Upload debug</p>
-          <p>Step: {step}</p>
-          <p>Cover: {media.coverImage?.file ? "1" : "0"}</p>
-          <p>Images: {media.additionalImages.length}</p>
-          <p>Video: {media.momentVideo?.file ? "1" : "0"}</p>
-          <p>Vibes: {story.tags.vibes.length}</p>
-          <p>Values: {story.tags.values.length}</p>
-          <p>Mediums: {story.tags.mediums.length}</p>
-          <p>Trivias: {story.trivia.length}</p>
-          <p>Draft: {draftId ? "yes" : "no"}</p>
-          <p>Dirty: {isDirty ? "yes" : "no"}</p>
-          <p>Hydrated: {isHydrated ? "yes" : "no"}</p>
-        </div>
-      ) : null}
     </>
   );
 };
