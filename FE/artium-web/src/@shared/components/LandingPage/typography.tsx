@@ -1,5 +1,5 @@
-import { cn } from "@shared/lib/utils";
 import type { ComponentPropsWithoutRef, ElementType, ReactNode } from "react";
+import { cn } from "@shared/lib/utils";
 
 type HeadingSize = "h1" | "h2" | "h3";
 

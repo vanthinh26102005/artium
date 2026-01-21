@@ -3,6 +3,8 @@ import Image from "next/image";
 import Link from "next/link";
 import { useRouter } from "next/router";
 import { Bell, DollarSign, Plus } from "lucide-react";
+
+import { cn } from "@shared/lib/utils";
 import { useAuthStore } from "@domains/auth/stores/useAuthStore";
 
 const navLinks = [
@@ -27,14 +29,11 @@ const LandingHeader = ({ className }: LandingHeaderProps) => {
     return () => window.removeEventListener("scroll", handleScroll);
   }, []);
 
-  const headerClasses = [
-    "sticky top-0 z-50 transition-all duration-300",
-    "bg-black border-b border-white/10 text-white shadow-[0_8px_30px_rgba(0,0,0,0.45)]",
-    isScrolled ? "backdrop-saturate-150" : "",
-    className || "",
-  ]
-    .filter(Boolean)
-    .join(" ");
+  const headerClasses = cn(
+    "sticky top-0 z-50 border-b border-white/10 bg-black text-white shadow-[0_8px_30px_rgba(0,0,0,0.45)] transition-all duration-300",
+    isScrolled && "backdrop-saturate-150",
+    className,
+  );
 
   const profileHandle = user?.username ?? user?.email ?? "profile";
   const profileLabel = user?.username ?? user?.email ?? "user";
@@ -66,11 +65,10 @@ const LandingHeader = ({ className }: LandingHeaderProps) => {
                 <Link
                   key={link.href}
                   href={link.href}
-                  className={`rounded-full px-4 py-2 transition-colors ${
-                    isActive
-                      ? "bg-white text-black"
-                      : "text-white/85 hover:bg-white/10 hover:text-white"
-                  }`}
+                  className={cn(
+                    "rounded-full px-4 py-2 transition-colors",
+                    isActive ? "bg-white text-black" : "text-white/85 hover:bg-white/10 hover:text-white",
+                  )}
                 >
                   {link.label}
                 </Link>

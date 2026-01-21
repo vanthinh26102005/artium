@@ -1,10 +1,11 @@
+import { useMemo, useState, type CSSProperties } from "react";
 import Image from "next/image";
 import { Card, CardContent } from "@shared/components/ui/card";
 import Marquee from "@shared/components/ui/marquee";
 import { cn } from "@shared/lib/utils";
+
 import LandingPageSection from "./LandingPageSection";
 import { Heading, Text } from "./typography";
-import { useMemo, useState, type CSSProperties } from "react";
 
 type CommunitySpotlightSectionProps = {
   className?: string;
@@ -107,11 +108,72 @@ const SPLIT_TOP_LARGE = "70%";
 const SPLIT_TOP_SMALL = "30%";
 const SPLIT_BOTTOM_LARGE = "70%";
 const SPLIT_BOTTOM_SMALL = "30%";
+const MARQUEE_DURATION_SECONDS = 40;
+
+const SpotlightBlockCard = ({
+  block,
+  height,
+  className,
+}: {
+  block: SpotlightBlock;
+  height: string;
+  className?: string;
+}) => {
+  if (!block.highlightNumber && !block.image) return null;
+
+  if (block.highlightNumber) {
+    return (
+      <Card
+        className={cn("border-none bg-transparent shadow-none", className)}
+        style={{ height }}
+      >
+        <div
+          className="flex h-full w-full flex-col justify-between rounded-[12px] p-3"
+          style={{ backgroundColor: block.highlightBackgroundColor }}
+        >
+          <Heading size="h3" className="text-[28px] font-semibold leading-tight lg:text-[40px]">
+            {block.highlightNumber}
+          </Heading>
+          <Text className="text-sm font-medium leading-tight text-black lg:text-[18px] lg:font-normal">
+            {block.highlightText}
+          </Text>
+        </div>
+      </Card>
+    );
+  }
+
+  const imageSrc = block.image;
+  if (!imageSrc) return null;
+
+  return (
+    <Card
+      className={cn("border-none bg-transparent shadow-none", className)}
+      style={{ height }}
+    >
+      <CardContent className="relative h-full w-full overflow-hidden rounded-[12px] p-0">
+        <Image
+          src={imageSrc}
+          alt={block.name || "Spotlight Artist"}
+          fill
+          className="object-cover object-center"
+          sizes="200px"
+        />
+        {block.name && (
+          <Text className="absolute bottom-2 left-2 z-10 whitespace-pre-line text-[16px] font-semibold leading-5 text-white drop-shadow">
+            {block.name}
+          </Text>
+        )}
+      </CardContent>
+    </Card>
+  );
+};
 
 const SpotlightCard = ({ artist, className }: { className?: string; artist: SpotlightItem }) => {
   if (artist.layout === "full") {
     const full = artist.full;
-    if (!full.image) return null;
+
+    if (!full?.image) return null;
+
     return (
       <Card
         className={cn(
@@ -142,6 +204,8 @@ const SpotlightCard = ({ artist, className }: { className?: string; artist: Spot
   const bottom = artist.bottom;
   const isLargeTop = artist.layout === "split-large-top";
 
+  if (!top || !bottom) return null;
+
   return (
     <div
       className={cn(
@@ -151,86 +215,24 @@ const SpotlightCard = ({ artist, className }: { className?: string; artist: Spot
       )}
       style={{ height: CARD_HEIGHT, minWidth: SPLIT_WIDTH, maxWidth: SPLIT_WIDTH }}
     >
-      <Card
-        className={cn(
-          "border-none bg-transparent shadow-none",
-          artist.top?.className,
-        )}
-        style={{ height: isLargeTop ? SPLIT_TOP_LARGE : SPLIT_TOP_SMALL }}
-      >
-        {top.highlightNumber ? (
-          <div
-            className="flex h-full w-full flex-col justify-between rounded-[12px] p-3"
-            style={{ backgroundColor: top.highlightBackgroundColor }}
-          >
-            <Heading size="h3" className="text-[28px] font-semibold leading-tight lg:text-[40px]">
-              {top.highlightNumber}
-            </Heading>
-            <Text className="text-sm font-medium leading-tight text-black lg:text-[18px] lg:font-normal">
-              {top.highlightText}
-            </Text>
-          </div>
-        ) : top.image ? (
-          <CardContent className="relative h-full w-full overflow-hidden rounded-[12px] p-0">
-            <Image
-              src={top.image}
-              alt={top.name || "Spotlight Artist"}
-              fill
-              className="object-cover object-center"
-              sizes="200px"
-            />
-            {top.name && (
-              <Text className="absolute bottom-2 left-2 z-10 whitespace-pre-line text-[16px] font-semibold leading-5 text-white drop-shadow">
-                {top.name}
-              </Text>
-            )}
-          </CardContent>
-        ) : null}
-      </Card>
+      <SpotlightBlockCard
+        block={top}
+        className={artist.top?.className}
+        height={isLargeTop ? SPLIT_TOP_LARGE : SPLIT_TOP_SMALL}
+      />
 
-      <Card
-        className={cn(
-          "border-none bg-transparent shadow-none",
-          artist.bottom?.className,
-        )}
-        style={{ height: isLargeTop ? SPLIT_BOTTOM_SMALL : SPLIT_BOTTOM_LARGE }}
-      >
-        {bottom.highlightNumber ? (
-          <div
-            className="flex h-full w-full flex-col justify-between rounded-[12px] p-3"
-            style={{ backgroundColor: bottom.highlightBackgroundColor }}
-          >
-            <Heading size="h3" className="text-[28px] font-semibold leading-tight lg:text-[40px]">
-              {bottom.highlightNumber}
-            </Heading>
-            <Text className="text-sm font-medium leading-tight text-black lg:text-[18px] lg:font-normal">
-              {bottom.highlightText}
-            </Text>
-          </div>
-        ) : bottom.image ? (
-          <CardContent className="relative h-full w-full overflow-hidden rounded-[12px] p-0">
-            <Image
-              src={bottom.image}
-              alt={bottom.name || "Spotlight Artist"}
-              fill
-              className="object-cover object-center"
-              sizes="200px"
-            />
-            {bottom.name && (
-              <Text className="absolute bottom-2 left-2 z-10 whitespace-pre-line text-[16px] font-semibold leading-5 text-white drop-shadow">
-                {bottom.name}
-              </Text>
-            )}
-          </CardContent>
-        ) : null}
-      </Card>
+      <SpotlightBlockCard
+        block={bottom}
+        className={artist.bottom?.className}
+        height={isLargeTop ? SPLIT_BOTTOM_SMALL : SPLIT_BOTTOM_LARGE}
+      />
     </div>
   );
 };
 
 const CommunitySpotlight = ({ className }: CommunitySpotlightSectionProps) => {
   const [paused, setPaused] = useState(false);
-  const style = useMemo<CSSProperties>(
+  const marqueeStyle = useMemo<CSSProperties>(
     () => ({ "--marquee-play": paused ? "paused" : "running" } as CSSProperties),
     [paused],
   );
@@ -243,9 +245,9 @@ const CommunitySpotlight = ({ className }: CommunitySpotlightSectionProps) => {
           onMouseEnter={() => setPaused(true)}
           onMouseLeave={() => setPaused(false)}
         >
-          <Marquee className="landing-marquee !p-0 [--gap:18px]" pauseOnHover repeat={3} style={style}>
-            {SPOTLIGHT_ARTISTS.map((artist, idx) => (
-              <SpotlightCard key={idx} artist={artist} />
+          <Marquee className="landing-marquee !p-0 [--gap:18px]" pauseOnHover repeat={3} style={marqueeStyle}>
+            {SPOTLIGHT_ARTISTS.map((artist, index) => (
+              <SpotlightCard key={`spotlight-${index}`} artist={artist} />
             ))}
           </Marquee>
           <div className="pointer-events-none absolute inset-y-0 left-0 w-12 bg-gradient-to-r from-black to-transparent" />
@@ -254,7 +256,7 @@ const CommunitySpotlight = ({ className }: CommunitySpotlightSectionProps) => {
       </LandingPageSection>
       <style jsx>{`
         :global(.landing-marquee) {
-          --duration: 40s;
+          --duration: ${MARQUEE_DURATION_SECONDS}s;
           --gap: 18px;
         }
         :global(.landing-marquee .animate-marquee) {

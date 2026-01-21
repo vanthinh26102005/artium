@@ -1,7 +1,8 @@
-import React from "react";
+import { useMemo, useState, type CSSProperties, type ReactNode } from "react";
 import Image from "next/image";
-import Marquee from "@shared/components/ui/marquee";
 import { Card } from "@shared/components/ui/card";
+import Marquee from "@shared/components/ui/marquee";
+
 import LandingPageSection from "./LandingPageSection";
 import { Heading, Text } from "./typography";
 
@@ -19,7 +20,7 @@ type VideoCard = ArtistCardBase & {
 
 type QuoteCard = ArtistCardBase & {
   type: "quote";
-  quote: string | React.ReactNode;
+  quote: string | ReactNode;
   avatarSrc?: string;
   backgroundColor: string;
 };
@@ -109,7 +110,7 @@ const TestimonialVideoCard = ({ name, location, videoSrc, backgroundColor }: Tes
 
 // Artist Quote Card Component
 type ArtistQuoteCardProps = {
-  quote?: React.ReactNode;
+  quote?: ReactNode;
   name?: string;
   location?: string;
   avatarSrc?: string;
@@ -154,10 +155,10 @@ type TestimonialsSectionProps = {
 };
 
 const TestimonialsSection = ({ className }: TestimonialsSectionProps) => {
-  const [paused, setPaused] = React.useState(false);
-  const style = React.useMemo<React.CSSProperties>(
-    () => ({ "--marquee-play": paused ? "paused" : "running" } as React.CSSProperties),
-    [paused]
+  const [paused, setPaused] = useState(false);
+  const style = useMemo<CSSProperties>(
+    () => ({ "--marquee-play": paused ? "paused" : "running" } as CSSProperties),
+    [paused],
   );
 
   return (

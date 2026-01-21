@@ -1,8 +1,9 @@
 import Link from "next/link";
+import { Button } from "@shared/components/ui/button";
 import { cn } from "@shared/lib/utils";
+
 import LandingPageSection from "./LandingPageSection";
 import { Heading } from "./typography";
-import { Button } from "@shared/components/ui/button";
 
 type PartnersSectionProps = {
   className?: string;
@@ -11,13 +12,12 @@ type PartnersSectionProps = {
 const PartnersSection = ({ className }: PartnersSectionProps) => {
   return (
     <LandingPageSection className={cn("!py-[60px] text-center lg:!pb-[80px] lg:!pt-[100px]", className)}>
-      {/* Title */}
       <Heading
         size="h1"
         tone="light"
         className="text-[19px] font-bold leading-none text-white/60 lg:text-[60px] lg:font-medium 3xl:text-[100px]"
       >
-        The art world's future is creator-first
+        The art world&apos;s future is creator-first
       </Heading>
       <Heading
         size="h1"
@@ -27,7 +27,6 @@ const PartnersSection = ({ className }: PartnersSectionProps) => {
         The future is Artium
       </Heading>
 
-      {/* Get Started Button */}
       <Button asChild className="mt-[16px] lg:mt-[64px]">
         <Link href="/discover">Get Started</Link>
       </Button>

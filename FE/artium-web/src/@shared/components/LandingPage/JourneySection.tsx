@@ -1,12 +1,13 @@
-import Link from "next/link";
 import Image from "next/image";
+import Link from "next/link";
+
 import { Button } from "@shared/components/ui/button";
 import { Card, CardContent } from "@shared/components/ui/card";
 import { cn } from "@shared/lib/utils";
+
 import LandingPageSection from "./LandingPageSection";
 import { Heading, Text } from "./typography";
 
-// Type for Journey Card
 type JourneyCardProps = {
   className?: string;
   title: string;
@@ -15,23 +16,19 @@ type JourneyCardProps = {
   cta?: string;
 };
 
-// Journey Card Component - tách riêng để dễ tái sử dụng
 const JourneyCard = ({ className, title, imageSrc, href, cta = "Learn More" }: JourneyCardProps) => {
   return (
     <Card
       className={cn(
         "w-full space-y-[20px] rounded-[15px] bg-white p-4 text-black lg:w-[630px] lg:space-y-6 lg:rounded-[20px] lg:p-[20px]",
-        className
+        className,
       )}
     >
-      {/* Image */}
       <div className="relative h-[200px] w-full flex-shrink-0 self-stretch overflow-hidden rounded-[8px] lg:h-[400px]">
         <Image src={imageSrc} alt={title} fill priority className="object-cover" />
       </div>
 
-      {/* Content: title and button */}
       <CardContent className="flex items-center justify-between gap-3 !p-0">
-        {/* Title */}
         <Heading
           as="h3"
           size="h3"
@@ -40,7 +37,6 @@ const JourneyCard = ({ className, title, imageSrc, href, cta = "Learn More" }: J
           {title}
         </Heading>
 
-        {/* Learn More Button */}
         <Button
           asChild
           size="lg"
@@ -55,7 +51,6 @@ const JourneyCard = ({ className, title, imageSrc, href, cta = "Learn More" }: J
   );
 };
 
-// Journey Items Data
 const JOURNEY_ITEMS: JourneyCardProps[] = [
   {
     title: "For Artists",
@@ -78,7 +73,6 @@ type JourneySectionProps = {
 const JourneySection = ({ className }: JourneySectionProps) => {
   return (
     <LandingPageSection className={cn("space-y-[24px] lg:space-y-[30px]", className)}>
-      {/* Title */}
       <Heading
         as="h2"
         size="h2"
@@ -89,7 +83,6 @@ const JourneySection = ({ className }: JourneySectionProps) => {
         <span className="inline lg:block">Stage of the Art Journey</span>
       </Heading>
 
-      {/* Subtitle */}
       <Text className="!mt-2 text-center text-[14px] leading-[16px] text-white/80 lg:!mt-[30px] lg:text-[24px] lg:leading-[130%]">
         No matter your role in the art world,{" "}
         <span className="font-bold">
@@ -97,16 +90,9 @@ const JourneySection = ({ className }: JourneySectionProps) => {
         </span>
       </Text>
 
-      {/* Journey Cards */}
       <div className="flex flex-col items-start justify-center gap-6 self-stretch lg:flex-row">
         {JOURNEY_ITEMS.map((item) => (
-          <JourneyCard
-            key={item.title}
-            title={item.title}
-            imageSrc={item.imageSrc}
-            href={item.href}
-            cta={item.cta}
-          />
+          <JourneyCard key={item.title} {...item} />
         ))}
       </div>
     </LandingPageSection>

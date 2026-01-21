@@ -1,15 +1,22 @@
 "use client";
 
-import { useMemo, useState } from "react";
-import Image from "next/image";
+import { useState } from "react";
 import { useRouter } from "next/navigation";
-import { cn } from "@shared/lib/utils";
 import { Button } from "@shared/components/ui/button";
-import LandingPageSection from "./LandingPageSection";
-import { Heading, Text } from "./typography";
+import { cn } from "@shared/lib/utils";
 import { useAuthStore } from "@domains/auth/stores/useAuthStore";
 
-const FEATURES = [
+import LandingPageSection from "./LandingPageSection";
+import { Heading, Text } from "./typography";
+
+type Feature = {
+  title: string;
+  description: string;
+  bullets: string[];
+  image: string;
+};
+
+const FEATURES: Feature[] = [
   {
     title: "Portfolio",
     description:
@@ -37,14 +44,14 @@ type FeaturesSectionProps = {
 
 const FeaturesSection = ({ className }: FeaturesSectionProps) => {
   const [activeIndex, setActiveIndex] = useState(0);
-  const activeFeature = useMemo(() => FEATURES[activeIndex] ?? FEATURES[0], [activeIndex]);
+  const activeFeature = FEATURES[activeIndex] ?? FEATURES[0];
   const router = useRouter();
   const isAuthenticated = useAuthStore((state) => state.isAuthenticated);
 
   const handleSignUpClick = () => {
-    if (!isAuthenticated) {
-      router.push("/sign-up");
-    }
+    if (isAuthenticated) return;
+
+    router.push("/sign-up");
   };
 
   return (
@@ -116,7 +123,7 @@ const FeaturesSection = ({ className }: FeaturesSectionProps) => {
                 disabled={isAuthenticated}
                 className={cn(
                   "mt-2 w-fit rounded-full bg-white px-6 py-3 text-base font-semibold !text-black shadow hover:bg-white hover:!text-black",
-                  isAuthenticated ? "cursor-not-allowed opacity-50" : "cursor-pointer"
+                  isAuthenticated ? "cursor-not-allowed opacity-50" : "cursor-pointer",
                 )}
               >
                 Sign Up
@@ -136,6 +143,7 @@ const FeaturesSection = ({ className }: FeaturesSectionProps) => {
               <div
                 className="h-full w-[50vw] max-w-[1000px] xl:w-[52vw] xl:max-w-[1100px] flex items-end justify-end"
               >
+                {/* eslint-disable-next-line @next/next/no-img-element */}
                 <img
                   key={activeFeature.title}
                   src={activeFeature.image}
@@ -145,8 +153,6 @@ const FeaturesSection = ({ className }: FeaturesSectionProps) => {
               </div>
             </div>
           </div>
-
-
         </LandingPageSection>
       </div>
       <style jsx>{`

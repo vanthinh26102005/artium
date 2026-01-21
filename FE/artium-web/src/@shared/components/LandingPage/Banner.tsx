@@ -1,6 +1,7 @@
 import Link from "next/link";
 import { Button } from "@shared/components/ui/button";
 import { cn } from "@shared/lib/utils";
+
 import LandingPageSection from "./LandingPageSection";
 import { Heading, Text } from "./typography";
 
