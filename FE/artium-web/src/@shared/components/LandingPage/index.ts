@@ -7,5 +7,4 @@ export { default as PartnersSection } from "./PartnersSection";
 export { default as TestimonialsSection } from "./TestimonialsSection";
 export { default as LandingPage } from "./LandingPage";
 export { default as LandingPageSection } from "./LandingPageSection";
-export { default as LandingHeader } from "./LandingHeader";
 export * from "./typography";

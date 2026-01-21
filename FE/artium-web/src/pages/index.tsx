@@ -1,7 +1,8 @@
 import type { ReactElement } from "react";
 import { Metadata } from "@/components/SEO/Metadata";
-import { LandingHeader, LandingPage } from "@shared/components/LandingPage";
+import { LandingPage } from "@shared/components/LandingPage";
 import { SiteFooter } from "@shared/components/layout/SiteFooter";
+import { SiteHeader } from "@shared/components/layout/SiteHeader";
 import type { NextPageWithLayout } from "@shared/types/next";
 
 const Home: NextPageWithLayout = () => {
@@ -22,7 +23,7 @@ Home.getLayout = function getLayout(page: ReactElement) {
   return (
     <div className="min-h-screen bg-black text-white">
       <div className="flex min-h-screen flex-col">
-        <LandingHeader />
+        <SiteHeader variant="landing" />
         <main className="flex-1 w-full">{page}</main>
         <SiteFooter />
       </div>
