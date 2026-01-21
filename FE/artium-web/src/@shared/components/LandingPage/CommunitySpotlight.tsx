@@ -37,21 +37,21 @@ const SPOTLIGHT_ARTISTS: SpotlightItem[] = [
       highlightBackgroundColor: "#F5C6CB",
     },
     bottom: {
-      image: "/images/homepage-v2/community-spotlight/art-1.png",
+      image: "/images/homepage-v2/community-spotlight/art-1.jpg",
       name: "Abi Salami",
     },
   },
   {
     layout: "full",
     full: {
-      image: "/images/homepage-v2/community-spotlight/art-2.png",
+      image: "/images/homepage-v2/community-spotlight/art-3.jpg",
       name: "Manuela Karin Knaut",
     },
   },
   {
     layout: "split-large-top",
     top: {
-      image: "/images/homepage-v2/community-spotlight/art-3.png",
+      image: "/images/homepage-v2/community-spotlight/art-2.jpg",
       name: "Chris Kelly",
     },
     bottom: {
@@ -63,7 +63,7 @@ const SPOTLIGHT_ARTISTS: SpotlightItem[] = [
   {
     layout: "full",
     full: {
-      image: "/images/homepage-v2/community-spotlight/art-5.png",
+      image: "/images/homepage-v2/community-spotlight/art-4.jpg",
       name: "Featured",
     },
   },
@@ -75,21 +75,21 @@ const SPOTLIGHT_ARTISTS: SpotlightItem[] = [
       highlightBackgroundColor: "#f19b10",
     },
     bottom: {
-      image: "/images/homepage-v2/community-spotlight/art-6.png",
+      image: "/images/homepage-v2/community-spotlight/art-8.jpg",
       name: "Susan Washington",
     },
   },
   {
     layout: "full",
     full: {
-      image: "/images/homepage-v2/community-spotlight/art-7.png",
+      image: "/images/homepage-v2/community-spotlight/art-6.jpg",
       name: "Featured",
     },
   },
   {
     layout: "split-large-top",
     top: {
-      image: "/images/homepage-v2/community-spotlight/art-9.png",
+      image: "/images/homepage-v2/community-spotlight/art-7.jpg",
       name: "Featured",
     },
     bottom: {

@@ -41,14 +41,15 @@ const JourneyCard = ({ className, title, imageSrc, href, cta = "Learn More" }: J
         </Heading>
 
         {/* Learn More Button */}
-        <Link href={href} className="block flex-shrink-0">
-          <Button
-            size="lg"
-            className="h-[38px] min-w-[100px] rounded-[32px] bg-[#0F6BFF] px-4 text-[12px] leading-[14px] text-white hover:bg-[#0d5edc] lg:h-[48px] lg:min-w-[151px] lg:px-6 lg:text-[20px] lg:leading-[18px]"
-          >
+        <Button
+          asChild
+          size="lg"
+          className="h-[38px] min-w-[100px] rounded-[32px] bg-[#0F6BFF] px-4 text-[12px] leading-[14px] text-white hover:bg-[#0d5edc] lg:h-[48px] lg:min-w-[151px] lg:px-6 lg:text-[20px] lg:leading-[18px]"
+        >
+          <Link href={href} className="block flex-shrink-0">
             {cta}
-          </Button>
-        </Link>
+          </Link>
+        </Button>
       </CardContent>
     </Card>
   );
@@ -59,13 +60,13 @@ const JOURNEY_ITEMS: JourneyCardProps[] = [
   {
     title: "For Artists",
     imageSrc: "/images/homepage-v2/platform-player/artist-3.jpg",
-    href: "/discover",
+    href: "/discover?tab=profiles",
     cta: "Learn More",
   },
   {
     title: "For Galleries",
     imageSrc: "/images/homepage-v2/platform-player/gallery.jpg",
-    href: "/pricing",
+    href: "/editorial",
     cta: "Learn More",
   },
 ];
