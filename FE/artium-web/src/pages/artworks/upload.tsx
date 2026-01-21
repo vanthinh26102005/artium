@@ -2,7 +2,7 @@
 import dynamic from "next/dynamic";
 
 // @shared - types
-import type { NextPageWithLayout } from "@shared/types/next";
+import { NextPageWithLayout } from "@shared/types/next";
 
 // @domains - auth
 import { useRequireAuth } from "@domains/auth/hooks/useRequireAuth";
