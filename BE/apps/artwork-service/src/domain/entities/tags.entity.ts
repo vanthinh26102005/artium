@@ -1,5 +1,6 @@
 import { AbstractEntity, TagStatus } from '@app/common';
-import { Column, Entity, Index, PrimaryGeneratedColumn } from 'typeorm';
+import { Column, Entity, Index, OneToMany, PrimaryGeneratedColumn } from 'typeorm';
+import { ArtworkTag } from './artwork-tag.entity';
 
 @Entity({ name: 'tags' })
 @Index(['name'], { unique: true })
@@ -21,4 +22,7 @@ export class Tag extends AbstractEntity {
 
   @Column({ name: 'seller_id', type: 'uuid', nullable: true })
   sellerId: string | null;
+
+  @OneToMany(() => ArtworkTag, (artworkTag) => artworkTag.tag)
+  artworkTags?: ArtworkTag[];
 }

@@ -534,7 +534,7 @@ services:
       REDIS_HOST: redis
       REDIS_PORT: 6379
       RABBITMQ_URI: amqp://myuser:mypassword@rabbitmq:5672
-      STRIPE_API_KEY: ${STRIPE_API_KEY:-sk_test_example}
+      STRIPE_API_KEY: ${STRIPE_API_KEY:-REMOVED_SECRET}
       STRIPE_WEBHOOK_SECRET: ${STRIPE_WEBHOOK_SECRET:-whsec_example}
       TZ: Asia/Ho_Chi_Minh
     volumes:

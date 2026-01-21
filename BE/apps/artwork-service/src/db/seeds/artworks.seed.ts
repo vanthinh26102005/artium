@@ -20,17 +20,7 @@ export const tagsSeed: Partial<Tag>[] = [
   },
 ];
 
-export const artworkFoldersSeed: Partial<ArtworkFolder>[] = [
-  {
-    name: 'My Collection',
-    sellerId: SELLER_ID,
-  },
-  {
-    name: 'Sold Items',
-    sellerId: SELLER_ID,
-  },
-];
-
+// Artworks are created first without folder assignment
 export const artworksSeed: Partial<Artwork>[] = [
   {
     title: 'Sunset Over the Ocean',
@@ -42,8 +32,6 @@ export const artworksSeed: Partial<Artwork>[] = [
     isPublished: true,
     sellerId: SELLER_ID,
     quantity: 1,
-    // tags: [tagsSeed[0], tagsSeed[1]], // Assign tags
-    // folder: artworkFoldersSeed[0], // Assign to a folder
   },
   {
     title: 'City at Night',
@@ -55,7 +43,23 @@ export const artworksSeed: Partial<Artwork>[] = [
     isPublished: false,
     sellerId: SELLER_ID,
     quantity: 1,
-    // tags: [tagsSeed[2]],
-    // folder: artworkFoldersSeed[0],
   },
+];
+
+// Folders are created after artworks
+export const artworkFoldersSeed: Partial<ArtworkFolder>[] = [
+  {
+    name: 'My Collection',
+    sellerId: SELLER_ID,
+  },
+  {
+    name: 'Sold Items',
+    sellerId: SELLER_ID,
+  },
+];
+
+// Mapping of artwork titles to folder names for assignment after both are created
+export const artworkFolderAssignments: { artworkTitle: string; folderName: string }[] = [
+  { artworkTitle: 'Sunset Over the Ocean', folderName: 'Sold Items' },
+  { artworkTitle: 'City at Night', folderName: 'My Collection' },
 ];

@@ -19,16 +19,16 @@ export class Testimonial extends AbstractEntity {
   artworkId!: string;
 
   @Column({ name: 'order_id', type: 'string', nullable: true })
-  orderId?: string | null;
+  orderId: string | null;
 
   @Column({ type: 'smallint' })
   rating!: number;
 
   @Column({ type: 'text', nullable: true })
-  comment?: string | null;
+  comment: string | null;
 
   @Column({ name: 'buyer_name', type: 'varchar', length: 255, nullable: true })
-  buyerName?: string | null;
+  buyerName: string | null;
 
   @Column({
     name: 'artwork_title',
@@ -36,7 +36,7 @@ export class Testimonial extends AbstractEntity {
     length: 500,
     nullable: true,
   })
-  artworkTitle?: string | null;
+  artworkTitle: string | null;
 
   @Column({ name: 'is_approved', type: 'boolean', default: false })
   isApproved!: boolean;
@@ -48,13 +48,13 @@ export class Testimonial extends AbstractEntity {
   isFlagged!: boolean;
 
   @Column({ name: 'flag_reason', type: 'text', nullable: true })
-  flagReason?: string | null;
+  flagReason: string | null;
 
   @Column({ name: 'seller_response', type: 'text', nullable: true })
-  sellerResponse?: string | null;
+  sellerResponse: string | null;
 
   @Column({ name: 'seller_responded_at', type: 'timestamp', nullable: true })
-  sellerRespondedAt?: Date | null;
+  sellerRespondedAt: Date | null;
 
   @Column({ name: 'helpful_count', type: 'int', default: 0 })
   helpfulCount!: number;
@@ -66,19 +66,19 @@ export class Testimonial extends AbstractEntity {
   isVerifiedPurchase!: boolean;
 
   @Column({ name: 'review_images', type: 'jsonb', nullable: true })
-  reviewImages?: string[] | null;
+  reviewImages: string[] | null;
 
   @Column({ name: 'detailed_ratings', type: 'jsonb', nullable: true })
-  detailedRatings?: {
-    accuracy?: number;
-    communication?: number;
-    shipping?: number;
-    value?: number;
+  detailedRatings: {
+    accuracy: number;
+    communication: number;
+    shipping: number;
+    value: number;
   } | null;
 
   @Column({ name: 'approved_at', type: 'timestamp', nullable: true })
-  approvedAt?: Date | null;
+  approvedAt: Date | null;
 
   @Column({ name: 'approved_by', type: 'string', nullable: true })
-  approvedBy?: string | null;
+  approvedBy: string | null;
 }

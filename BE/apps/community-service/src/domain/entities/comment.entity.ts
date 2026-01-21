@@ -2,9 +2,9 @@ import { AbstractEntity } from '@app/common';
 import { Column, Entity, Index, PrimaryGeneratedColumn } from 'typeorm';
 
 export enum CommentableType {
-  MOMENT = 'MOMENT',
-  MOODBOARD = 'MOODBOARD',
-  TESTIMONIAL = 'TESTIMONIAL',
+  MOMENT = 'moment',
+  MOODBOARD = 'moodboard',
+  TESTIMONIAL = 'testimonial',
 }
 
 @Entity({ name: 'comments' })
@@ -29,16 +29,16 @@ export class Comment extends AbstractEntity {
   commentableId!: string;
 
   @Column({ name: 'parent_comment_id', type: 'uuid', nullable: true })
-  parentCommentId?: string | null;
+  parentCommentId: string | null;
 
   @Column({ type: 'text' })
   content!: string;
 
   @Column({ name: 'media_url', type: 'varchar', length: 1024, nullable: true })
-  mediaUrl?: string | null;
+  mediaUrl: string | null;
 
   @Column({ name: 'mentioned_user_ids', type: 'jsonb', nullable: true })
-  mentionedUserIds?: string[] | null;
+  mentionedUserIds: string[] | null;
 
   @Column({ name: 'like_count', type: 'int', default: 0 })
   likeCount!: number;
@@ -50,17 +50,17 @@ export class Comment extends AbstractEntity {
   isEdited!: boolean;
 
   @Column({ name: 'edited_at', type: 'timestamp', nullable: true })
-  editedAt?: Date | null;
+  editedAt: Date | null;
 
   @Column({ name: 'is_deleted', type: 'boolean', default: false })
   isDeleted!: boolean;
 
   @Column({ name: 'deleted_at', type: 'timestamp', nullable: true })
-  deletedAt?: Date | null;
+  deletedAt: Date | null;
 
   @Column({ name: 'is_flagged', type: 'boolean', default: false })
   isFlagged!: boolean;
 
   @Column({ name: 'content_owner_id', type: 'uuid', nullable: true })
-  contentOwnerId?: string | null;
+  contentOwnerId: string | null;
 }

@@ -38,7 +38,7 @@ export interface IArtworkFolderRepository extends IRepository<
   findArtworksInFolder(
     folderId: string,
     transactionManager?: EntityManager,
-  ): Promise<Artwork[]>;
+  ): Promise<Artwork[] | null>;
 
   countArtworksRecursive(
     folderId: string,

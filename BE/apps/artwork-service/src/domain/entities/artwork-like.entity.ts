@@ -4,8 +4,11 @@ import {
   CreateDateColumn,
   Entity,
   Index,
+  JoinColumn,
+  ManyToOne,
   PrimaryGeneratedColumn,
 } from 'typeorm';
+import { Artwork } from './artworks.entity';
 
 @Entity({ name: 'artwork_likes' })
 @Index(['userId', 'artworkId'], { unique: true })
@@ -24,4 +27,8 @@ export class ArtworkLike extends AbstractEntity {
 
   @Column({ name: 'seller_id', type: 'uuid' })
   sellerId!: string;
+
+  @ManyToOne(() => Artwork, (artwork) => artwork.likes, { onDelete: 'CASCADE' })
+  @JoinColumn({ name: 'artwork_id' })
+  artwork!: Artwork;
 }
