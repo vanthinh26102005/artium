@@ -8,19 +8,19 @@ export type BillingCycle = typeof BILLING_CYCLES[keyof typeof BILLING_CYCLES];
 export const PRICING_PLANS = [
   {
     id: 'basic',
-    name: 'Basic',
+    name: 'BASIC',
     description: 'For hobbyists and new collectors.',
     price: {
       monthly: 0,
       yearly: 0,
     },
-    actionLabel: 'Get Started',
+    actionLabel: '',
     features: ['Up to 50 artworks'],
     isPopular: false,
   },
   {
     id: 'pro',
-    name: 'Pro',
+    name: 'PRO',
     description: 'For emerging artists and serious collectors.',
     price: {
       monthly: 19,
@@ -32,7 +32,7 @@ export const PRICING_PLANS = [
   },
   {
     id: 'growth',
-    name: 'Growth',
+    name: 'GROWTH',
     description: 'For growing galleries and studios.',
     price: {
       monthly: 49,
@@ -44,7 +44,7 @@ export const PRICING_PLANS = [
   },
   {
     id: 'premier',
-    name: 'Premier',
+    name: 'PREMIER',
     description: 'For established institutions.',
     price: {
       monthly: 99,

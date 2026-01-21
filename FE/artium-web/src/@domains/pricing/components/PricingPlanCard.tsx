@@ -1,7 +1,7 @@
-import React from 'react';
-import { Button } from '@shared/components/ui/button';
-import { Check } from 'lucide-react';
-import { BillingCycle, BILLING_CYCLES } from '../constants/pricingData';
+import React from "react";
+import { Button } from "@shared/components/ui/button";
+import { Check } from "lucide-react";
+import { BillingCycle, BILLING_CYCLES } from "../constants/pricingData";
 
 interface PricingPlanCardProps {
   plan: {
@@ -19,14 +19,22 @@ interface PricingPlanCardProps {
   billingCycle: BillingCycle;
 }
 
-export const PricingPlanCard: React.FC<PricingPlanCardProps> = ({ plan, billingCycle }) => {
-  const price = billingCycle === BILLING_CYCLES.MONTHLY ? plan.price.monthly : plan.price.yearly;
+export const PricingPlanCard: React.FC<PricingPlanCardProps> = ({
+  plan,
+  billingCycle,
+}) => {
+  const price =
+    billingCycle === BILLING_CYCLES.MONTHLY
+      ? plan.price.monthly
+      : plan.price.yearly;
   const isFree = price === 0;
 
   return (
     <div
-      className={`relative flex flex-col p-6 bg-white rounded-2xl border ${
-        plan.isPopular ? 'border-blue-600 shadow-lg ring-1 ring-blue-600' : 'border-slate-200'
+      className={`relative flex h-full min-h-[460px] flex-col p-8 bg-white rounded-2xl border ${
+        plan.isPopular
+          ? "border-blue-600 shadow-lg ring-1 ring-blue-600"
+          : "border-slate-200"
       }`}
     >
       {plan.isPopular && (
@@ -35,46 +43,78 @@ export const PricingPlanCard: React.FC<PricingPlanCardProps> = ({ plan, billingC
         </div>
       )}
 
-      <div className="mb-5">
-        <h3 className="text-lg font-semibold text-slate-900">{plan.name}</h3>
-        <p className="text-sm text-slate-500 mt-2 min-h-[40px]">{plan.description}</p>
-      </div>
-
-      <div className="mb-6">
-        <span className="text-4xl font-bold text-slate-900">
-            {isFree ? 'Free' : `$${price}`}
-        </span>
-        {!isFree && (
-            <span className="text-slate-500 ml-2">/month</span>
-        )}
-        {billingCycle === BILLING_CYCLES.YEARLY && !isFree && (
-            <div className="text-xs text-green-600 mt-1 font-medium">
-                Billed yearly
-            </div>
-        )}
-      </div>
-
-      <Button
-        className={`w-full mb-8 ${
-          plan.isPopular ? 'bg-blue-600 hover:bg-blue-700' : 'bg-slate-900 hover:bg-slate-800'
-        }`}
-      >
-        {plan.actionLabel}
-      </Button>
-
-      <div className="flex-1">
-        <p className="text-xs font-semibold text-slate-900 uppercase tracking-wider mb-4">
-          What's included
+      <div className="mb-5 text-center">
+        <h3 className="text-2xl font-black text-slate-900">{plan.name}</h3>
+        <p className="mt-2 min-h-[40px] text-base text-slate-500">
+          {plan.description}
         </p>
-        <ul className="space-y-3">
+      </div>
+
+      <div className="mb-5 flex flex-col items-center text-center">
+        <div className="flex items-end justify-center gap-2 text-slate-900">
+          <span className="text-sm font-semibold leading-none self-start -translate-y-2">
+            {isFree ? "" : "US$"}
+          </span>
+          <span className="text-6xl font-black leading-none">
+            {isFree ? "Free" : price}
+          </span>
+          {!isFree && (
+            <span className="text-base font-semibold leading-none text-slate-800">
+              /month
+            </span>
+          )}
+        </div>
+        {isFree ? (
+          <div className="mt-1 mb-1 text-xs font-medium text-slate-800">
+            Free Forever
+          </div>
+        ) : (
+          <div className="mt-1 mb-1 text-xs font-medium text-slate-800">
+            {billingCycle === BILLING_CYCLES.YEARLY
+              ? "Billed yearly"
+              : "Billed monthly"}
+          </div>
+        )}
+      </div>
+      <div className="mt-2 flex flex-col items-center gap-2">
+        <ul className="space-y-2">
           {plan.features.map((feature, idx) => (
-            <li key={idx} className="flex items-start">
-              <Check className="h-5 w-5 text-blue-600 shrink-0 mr-3" />
+            <li key={idx} className="flex items-center">
+              <Check className="mr-2 h-5 w-5 shrink-0 text-blue-600" />
               <span className="text-sm text-slate-600">{feature}</span>
             </li>
           ))}
         </ul>
+        {!isFree && billingCycle === BILLING_CYCLES.YEARLY && (
+          <div className="mt-2 mb-2 inline-flex items-center gap-2 rounded-md bg-[#A8FF8F] border border-green-900 px-3 py-1 text-xs font-semibold text-green-800">
+            <svg
+              xmlns="http://www.w3.org/2000/svg"
+              viewBox="0 0 24 24"
+              fill="none"
+              stroke="currentColor"
+              strokeWidth="2"
+              className="h-4 w-4"
+            >
+              <path d="M12 3 3 9l9 6 9-6-9-6Z" />
+              <path d="M3 15l9 6 9-6" />
+              <path d="m3 9 9 6 9-6" />
+            </svg>
+            Save 21%
+          </div>
+        )}
       </div>
+      {plan.actionLabel ? (
+        <div className="mt-4 flex w-full justify-center">
+          <Button className="w-3/4 bg-blue-600">{plan.actionLabel}</Button>
+        </div>
+      ) : null}
+      {plan.actionLabel ? (
+        <div className="mt-3 flex w-full justify-center">
+          <button className="text-xs font-semibold text-blue-600 hover:text-black">
+            Start Free Trial
+          </button>
+        </div>
+      ) : null}
     </div>
   );
 };
