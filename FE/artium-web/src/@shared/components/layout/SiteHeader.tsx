@@ -2,8 +2,14 @@ import { useEffect, useRef, useState } from "react";
 import Image from "next/image";
 import Link from "next/link";
 import { useRouter } from "next/router";
-import { Bell, Camera, DollarSign, Plus, Search } from "lucide-react";
+import { Bell, Camera, DollarSign, FileText, ImagePlus, Plus, Search, Video } from "lucide-react";
 import { useAuthStore } from "@domains/auth/stores/useAuthStore";
+import {
+  DropdownMenu,
+  DropdownMenuContent,
+  DropdownMenuItem,
+  DropdownMenuTrigger,
+} from "@shared/components/ui/dropdown-menu";
 
 const navLinks = [
   { href: "/discover", label: "Discover" },
@@ -130,6 +136,27 @@ export const SiteHeader = () => {
   const profileHandle = user?.username ?? user?.email ?? "profile";
   const profileLabel = user?.username ?? user?.email ?? "user";
   const avatarUrl = user?.avatarUrl ?? "/images/logo-dark-mode.png";
+  const createMenuItems = [
+    {
+      title: "Upload inventory",
+      description: "Supports GIF, PNG, JPG, JPEG, HEIC",
+      href: "/artworks/upload",
+      icon: ImagePlus,
+    },
+    {
+      title: "Post a Moment",
+      description:
+        "Videos of your thoughts, comments, or anything you'd like to share. These will appear in your profile and the feed",
+      href: `/profile/${profileHandle}/moments`,
+      icon: Video,
+    },
+    {
+      title: "Create an Invoice",
+      description: "Easily create and send invoices for your artwork sales",
+      href: "/sales/records",
+      icon: FileText,
+    },
+  ];
 
   return (
     <header
@@ -226,28 +253,62 @@ export const SiteHeader = () => {
             <>
               <button
                 type="button"
-                className="inline-flex items-center gap-2 rounded-full bg-blue-600 px-5 py-2.5 text-[16px] font-semibold text-white shadow-sm transition hover:bg-blue-700"
+                className="inline-flex cursor-pointer items-center gap-2 rounded-full bg-blue-600 px-5 py-2.5 text-[16px] font-semibold text-white shadow-sm transition hover:bg-blue-700"
               >
                 <DollarSign className="h-4 w-4" />
                 Quick Sell
               </button>
-              <button
-                type="button"
-                aria-label="Create"
-                className="inline-flex h-11 w-11 items-center justify-center rounded-full border border-slate-200 bg-white text-slate-700 shadow-sm transition hover:border-slate-300 hover:text-slate-900"
-              >
-                <Plus className="h-4 w-4" />
-              </button>
+              <DropdownMenu>
+                <DropdownMenuTrigger asChild>
+                  <button
+                    type="button"
+                    aria-label="Create"
+                    className="inline-flex h-11 w-11 cursor-pointer items-center justify-center rounded-full border border-slate-200 bg-white text-slate-700 shadow-sm transition hover:border-slate-300 hover:text-slate-900"
+                  >
+                    <Plus className="h-4 w-4" />
+                  </button>
+                </DropdownMenuTrigger>
+                <DropdownMenuContent
+                  align="center"
+                  sideOffset={12}
+                  className="w-[320px] max-w-[calc(100vw-2rem)] rounded-3xl! border border-slate-200 bg-white p-3 shadow-[0_24px_60px_rgba(15,23,42,0.12)] sm:w-[360px]"
+                >
+                  <div className="flex flex-col gap-3">
+                    {createMenuItems.map((item) => {
+                      const Icon = item.icon;
+                      return (
+                        <DropdownMenuItem
+                          key={item.title}
+                          onSelect={() => router.push(item.href)}
+                          className="flex w-full cursor-pointer items-start gap-4 rounded-2xl! border border-slate-200/80 bg-white px-4 py-3 text-left text-slate-900 shadow-sm transition hover:border-slate-300 hover:bg-slate-50/60 hover:shadow-md focus:bg-white"
+                        >
+                          <span className="flex h-10 w-10 shrink-0 items-center justify-center rounded-xl bg-slate-100 text-slate-700">
+                            <Icon className="h-5 w-5" />
+                          </span>
+                          <span className="flex flex-col gap-1">
+                            <span className="text-base font-semibold leading-tight text-slate-900">
+                              {item.title}
+                            </span>
+                            <span className="text-sm leading-snug text-slate-500">
+                              {item.description}
+                            </span>
+                          </span>
+                        </DropdownMenuItem>
+                      );
+                    })}
+                  </div>
+                </DropdownMenuContent>
+              </DropdownMenu>
               <button
                 type="button"
                 aria-label="Notifications"
-                className="inline-flex h-11 w-11 items-center justify-center rounded-full border border-slate-200 bg-white text-slate-700 shadow-sm transition hover:border-slate-300 hover:text-slate-900"
+                className="inline-flex h-11 w-11 cursor-pointer items-center justify-center rounded-full border border-slate-200 bg-white text-slate-700 shadow-sm transition hover:border-slate-300 hover:text-slate-900"
               >
                 <Bell className="h-4 w-4" />
               </button>
               <Link
                 href={`/profile/${profileHandle}`}
-                className="hidden items-center gap-2 text-base font-semibold text-slate-700 hover:text-slate-900 sm:inline-flex"
+                className="hidden cursor-pointer items-center gap-2 text-base font-semibold text-slate-700 hover:text-slate-900 sm:inline-flex"
               >
                 <span>@{profileLabel}</span>
                 <Image
@@ -266,7 +327,7 @@ export const SiteHeader = () => {
                 onClick={() => {
                   router.push("/login");
                 }}
-                className="rounded-full border border-slate-200 bg-white px-5 py-2.5 text-sm font-semibold text-slate-800 shadow-sm transition hover:border-slate-300"
+                className="cursor-pointer rounded-full border border-slate-200 bg-white px-5 py-2.5 text-sm font-semibold text-slate-800 shadow-sm transition hover:border-slate-300"
               >
                 Login
               </button>
@@ -275,7 +336,7 @@ export const SiteHeader = () => {
                 onClick={() => {
                   router.push("/");
                 }}
-                className="rounded-full bg-blue-600 px-5 py-2.5 text-sm font-semibold text-white shadow-sm transition hover:bg-blue-700"
+                className="cursor-pointer rounded-full bg-blue-600 px-5 py-2.5 text-sm font-semibold text-white shadow-sm transition hover:bg-blue-700"
               >
                 Get Started
               </button>
