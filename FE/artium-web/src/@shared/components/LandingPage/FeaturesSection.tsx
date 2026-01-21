@@ -2,10 +2,12 @@
 
 import { useMemo, useState } from "react";
 import Image from "next/image";
+import { useRouter } from "next/navigation";
 import { cn } from "@shared/lib/utils";
 import { Button } from "@shared/components/ui/button";
 import LandingPageSection from "./LandingPageSection";
 import { Heading, Text } from "./typography";
+import { useAuthStore } from "@domains/auth/stores/useAuthStore";
 
 const FEATURES = [
   {
@@ -36,22 +38,30 @@ type FeaturesSectionProps = {
 const FeaturesSection = ({ className }: FeaturesSectionProps) => {
   const [activeIndex, setActiveIndex] = useState(0);
   const activeFeature = useMemo(() => FEATURES[activeIndex] ?? FEATURES[0], [activeIndex]);
+  const router = useRouter();
+  const isAuthenticated = useAuthStore((state) => state.isAuthenticated);
+
+  const handleSignUpClick = () => {
+    if (!isAuthenticated) {
+      router.push("/sign-up");
+    }
+  };
 
   return (
     <>
       <div className="relative w-full overflow-hidden bg-gradient-to-b from-[#f7c6ff] to-[#b9d9ff] text-black lg:h-[750px] xl:h-[900px] 2xl:h-[900px]">
         <LandingPageSection
           className={cn(
-            "relative z-10 !max-w-none !px-6 !pt-10 !pb-6 lg:!pl-10 lg:!pr-0 lg:!pt-12 lg:!pb-6 h-full",
+            "relative z-10 !max-w-none !px-6 !pt-10 !pb-10 lg:!pl-10 lg:!pr-0 lg:!pt-12 lg:!pb-6 h-full",
             className,
           )}
         >
           <div className="relative z-10 flex flex-col items-center text-center">
-            <Heading size="h1" className="text-[32px] leading-tight text-black lg:text-[56px]">
+            <Heading size="h1" className="text-[40px] leading-tight text-black md:text-[48px] lg:text-[56px]">
               <span className="block">The Only Art</span>
               <span className="block">Tools You&apos;ll Need</span>
             </Heading>
-            <Text className="mt-3 max-w-3xl text-base text-black/80 lg:text-xl">
+            <Text className="mt-3 max-w-3xl text-lg text-black/80 md:text-xl lg:text-xl">
               <span className="font-semibold text-black">You don&apos;t have to do it alone</span>
               &mdash; we help you showcase, sell, and grow your audience effortlessly.
             </Text>
@@ -80,7 +90,7 @@ const FeaturesSection = ({ className }: FeaturesSectionProps) => {
                         <Heading
                           as="h3"
                           size="h3"
-                          className="text-lg font-semibold leading-tight text-black lg:text-xl"
+                          className="text-xl font-semibold leading-tight text-black md:text-2xl lg:text-xl"
                         >
                           {feature.title}
                         </Heading>
@@ -91,7 +101,7 @@ const FeaturesSection = ({ className }: FeaturesSectionProps) => {
                           )}
                         >
                           <div className="overflow-hidden">
-                            <Text className="text-sm text-black/80 lg:text-base">{feature.description}</Text>
+                            <Text className="text-base text-black/80 md:text-lg lg:text-base">{feature.description}</Text>
                           </div>
                         </div>
                       </div>
@@ -102,7 +112,12 @@ const FeaturesSection = ({ className }: FeaturesSectionProps) => {
 
               <Button
                 size="lg"
-                className="mt-2 w-fit rounded-full bg-white px-6 py-3 text-base font-semibold !text-black shadow hover:bg-white hover:!text-black cursor-pointer"
+                onClick={handleSignUpClick}
+                disabled={isAuthenticated}
+                className={cn(
+                  "mt-2 w-fit rounded-full bg-white px-6 py-3 text-base font-semibold !text-black shadow hover:bg-white hover:!text-black",
+                  isAuthenticated ? "cursor-not-allowed opacity-50" : "cursor-pointer"
+                )}
               >
                 Sign Up
               </Button>
@@ -119,34 +134,19 @@ const FeaturesSection = ({ className }: FeaturesSectionProps) => {
               }}
             >
               <div
-                key={activeFeature.title}
-                className="relative h-full w-[50vw] max-w-[1000px] xl:w-[52vw] xl:max-w-[1100px]"
+                className="h-full w-[50vw] max-w-[1000px] xl:w-[52vw] xl:max-w-[1100px] flex items-end justify-end"
               >
-                <Image
+                <img
+                  key={activeFeature.title}
                   src={activeFeature.image}
                   alt={activeFeature.title}
-                  fill
-                  sizes="(min-width: 1280px) 52vw, (min-width: 1024px) 50vw, 100vw"
-                  className="object-contain object-right-bottom"
-                  priority={false}
+                  className="max-w-full max-h-full object-contain rounded-tl-xl"
                 />
               </div>
             </div>
           </div>
 
-          {/* Mobile/tablet image */}
-          <div className="mt-8 flex w-full justify-center lg:hidden">
-            <div className="relative w-full max-w-[620px]">
-              <Image
-                src={activeFeature.image}
-                alt={activeFeature.title}
-                width={1240}
-                height={800}
-                sizes="100vw"
-                className="w-full object-contain"
-              />
-            </div>
-          </div>
+
         </LandingPageSection>
       </div>
       <style jsx>{`

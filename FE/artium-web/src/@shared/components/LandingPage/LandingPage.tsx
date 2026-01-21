@@ -1,6 +1,7 @@
 import Banner from "./Banner";
 import CommunitySpotlight from "./CommunitySpotlight";
 import FeaturesSection from "./FeaturesSection";
+import Introduction from "./Introduction";
 import JourneySection from "./JourneySection";
 import PartnersSection from "./PartnersSection";
 import TestimonialsSection from "./TestimonialsSection";
@@ -14,6 +15,7 @@ export const LandingPage = ({ className }: LandingPageProps) => {
     <div className={className}>
       <Banner />
       <CommunitySpotlight />
+      <Introduction />
       <FeaturesSection />
       <JourneySection />
       <TestimonialsSection />

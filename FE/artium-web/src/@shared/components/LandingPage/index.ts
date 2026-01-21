@@ -1,6 +1,7 @@
 export { default as Banner } from "./Banner";
 export { default as CommunitySpotlight } from "./CommunitySpotlight";
 export { default as FeaturesSection } from "./FeaturesSection";
+export { default as Introduction } from "./Introduction";
 export { default as JourneySection } from "./JourneySection";
 export { default as PartnersSection } from "./PartnersSection";
 export { default as TestimonialsSection } from "./TestimonialsSection";
