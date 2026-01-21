@@ -52,11 +52,11 @@ const FeaturesSection = ({ className }: FeaturesSectionProps) => {
       <div className="relative w-full overflow-hidden bg-gradient-to-b from-[#f7c6ff] to-[#b9d9ff] text-black lg:h-[750px] xl:h-[900px] 2xl:h-[900px]">
         <LandingPageSection
           className={cn(
-            "relative z-10 !max-w-none !px-6 !pt-10 !pb-10 lg:!pl-10 lg:!pr-0 lg:!pt-12 lg:!pb-6 h-full",
+            "relative !max-w-none !px-6 !pt-10 !pb-10 lg:!pl-10 lg:!pr-0 lg:!pt-12 lg:!pb-6 h-full",
             className,
           )}
         >
-          <div className="relative z-10 flex flex-col items-center text-center">
+          <div className="relative flex flex-col items-center text-center">
             <Heading size="h1" className="text-[40px] leading-tight text-black md:text-[48px] lg:text-[56px]">
               <span className="block">The Only Art</span>
               <span className="block">Tools You&apos;ll Need</span>
@@ -67,7 +67,7 @@ const FeaturesSection = ({ className }: FeaturesSectionProps) => {
             </Text>
           </div>
 
-          <div className="relative z-10 mt-12 grid gap-10 lg:h-[500px] lg:grid-cols-[0.4fr_0.6fr] lg:items-stretch lg:gap-12 lg:justify-items-end xl:h-[650px] 2xl:h-[700px] xl:gap-16">
+          <div className="relative mt-12 grid gap-10 lg:h-[500px] lg:grid-cols-[0.4fr_0.6fr] lg:items-stretch lg:gap-12 lg:justify-items-end xl:h-[650px] 2xl:h-[700px] xl:gap-16">
             <div className="relative flex flex-col gap-6 lg:max-w-[540px]">
               <div className="flex flex-col gap-4">
                 {FEATURES.map((feature, idx) => {
@@ -127,7 +127,7 @@ const FeaturesSection = ({ className }: FeaturesSectionProps) => {
 
             {/* Image pinned to right/bottom for desktop */}
             <div
-              className="pointer-events-none absolute right-0 bottom-0 hidden lg:flex lg:top-[20px] xl:top-[10px] 2xl:top-0"
+              className="pointer-events-none absolute right-0 bottom-0 hidden lg:z-0 lg:flex lg:top-[20px] xl:top-[10px] 2xl:top-0"
               style={{
                 animation: "featuresFade 0.75s cubic-bezier(0.33, 1, 0.68, 1) forwards",
                 willChange: "opacity, transform",
