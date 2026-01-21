@@ -74,6 +74,12 @@ const validateFile = (
   return "";
 };
 
+const filterErrorsByPrefix = (errors: Record<string, string>, prefix: string) => {
+  return Object.fromEntries(
+    Object.entries(errors).filter(([key]) => !key.startsWith(prefix)),
+  );
+};
+
 type UploadMediaFile = {
   file?: File;
   previewUrl?: string;
@@ -86,23 +92,55 @@ type UploadImageItem = UploadMediaFile & {
   id: string;
 };
 
-type UploadDraftState = {
+type UploadTagGroup = "vibes" | "values" | "mediums";
+
+type UploadTags = {
+  vibes: string[];
+  values: string[];
+  mediums: string[];
+};
+
+type UploadTrivia = {
+  id: string;
+  question: string;
+  answer: string;
+};
+
+type UploadDetailsDraft = {
+  tags: UploadTags;
+  trivias: UploadTrivia[];
+};
+
+type InventoryUploadState = {
   draftArtworkId: string | null;
   step: number;
   isHydrated: boolean;
   coverImage: UploadMediaFile;
   images: UploadImageItem[];
   video?: UploadMediaFile;
+  detailsDraft: UploadDetailsDraft;
   errors: Record<string, string>;
   setDraftArtworkId: (draftArtworkId: string) => void;
-  setStep: (step: number) => void;
   setIsHydrated: (isHydrated: boolean) => void;
   setCoverImage: (file?: File | null) => void;
   addImages: (files: File[]) => void;
   removeImage: (id: string) => void;
   setVideo: (file?: File | null) => void;
   clearMedia: () => void;
+  setDetailField: (
+    field: keyof UploadDetailsDraft,
+    value: UploadDetailsDraft[keyof UploadDetailsDraft],
+  ) => void;
+  addTag: (group: UploadTagGroup, value: string) => void;
+  removeTag: (group: UploadTagGroup, value: string) => void;
+  addTrivia: () => void;
+  updateTrivia: (id: string, field: "question" | "answer", value: string) => void;
+  removeTrivia: (id: string) => void;
   validateStep1: () => boolean;
+  validateStep2: () => boolean;
+  goToStep: (step: number) => void;
+  nextStep: () => boolean;
+  prevStep: () => void;
   reset: () => void;
 };
 
@@ -116,16 +154,29 @@ export const UPLOAD_MEDIA_RULES = {
   VIDEO_MIME_TYPES,
 };
 
-export const useUploadDraftStore = create<UploadDraftState>((set) => ({
+const createEmptyTrivia = (): UploadTrivia => ({
+  id: createLocalId(),
+  question: "",
+  answer: "",
+});
+
+export const useInventoryUploadStore = create<InventoryUploadState>((set, get) => ({
   draftArtworkId: null,
   step: 1,
   isHydrated: false,
   coverImage: {},
   images: [],
   video: undefined,
+  detailsDraft: {
+    tags: {
+      vibes: [],
+      values: [],
+      mediums: [],
+    },
+    trivias: [createEmptyTrivia()],
+  },
   errors: {},
   setDraftArtworkId: (draftArtworkId) => set({ draftArtworkId }),
-  setStep: (step) => set({ step }),
   setIsHydrated: (isHydrated) => set({ isHydrated }),
   setCoverImage: (file) =>
     set((state) => {
@@ -261,10 +312,92 @@ export const useUploadDraftStore = create<UploadDraftState>((set) => ({
         errors: {},
       };
     }),
+  setDetailField: (field, value) =>
+    set((state) => ({
+      detailsDraft: {
+        ...state.detailsDraft,
+        [field]: value,
+      },
+    })),
+  addTag: (group, value) =>
+    set((state) => {
+      const trimmed = value.trim();
+      if (!trimmed) {
+        return {};
+      }
+      const groupValues = state.detailsDraft.tags[group];
+      if (groupValues.includes(trimmed)) {
+        return {};
+      }
+      return {
+        detailsDraft: {
+          ...state.detailsDraft,
+          tags: {
+            ...state.detailsDraft.tags,
+            [group]: [...groupValues, trimmed],
+          },
+        },
+      };
+    }),
+  removeTag: (group, value) =>
+    set((state) => ({
+      detailsDraft: {
+        ...state.detailsDraft,
+        tags: {
+          ...state.detailsDraft.tags,
+          [group]: state.detailsDraft.tags[group].filter((tag) => tag !== value),
+        },
+      },
+    })),
+  addTrivia: () =>
+    set((state) => ({
+      detailsDraft: {
+        ...state.detailsDraft,
+        trivias: [...state.detailsDraft.trivias, createEmptyTrivia()],
+      },
+    })),
+  updateTrivia: (id, field, value) =>
+    set((state) => {
+      const nextErrors = { ...state.errors };
+      const errorKey = `trivia-${id}-answer`;
+      if (field === "answer") {
+        delete nextErrors[errorKey];
+      }
+      if (field === "question" && !value.trim()) {
+        delete nextErrors[errorKey];
+      }
+      return {
+        detailsDraft: {
+          ...state.detailsDraft,
+          trivias: state.detailsDraft.trivias.map((trivia) =>
+            trivia.id === id ? { ...trivia, [field]: value } : trivia,
+          ),
+        },
+        errors: nextErrors,
+      };
+    }),
+  removeTrivia: (id) =>
+    set((state) => {
+      const nextErrors = { ...state.errors };
+      delete nextErrors[`trivia-${id}-answer`];
+      const nextTrivias = state.detailsDraft.trivias.filter(
+        (trivia) => trivia.id !== id,
+      );
+      return {
+        detailsDraft: {
+          ...state.detailsDraft,
+          trivias: nextTrivias.length > 0 ? nextTrivias : [createEmptyTrivia()],
+        },
+        errors: nextErrors,
+      };
+    }),
   validateStep1: () => {
     let isValid = true;
     set((state) => {
-      const nextErrors: Record<string, string> = {};
+      const nextErrors: Record<string, string> = { ...state.errors };
+      delete nextErrors.coverImage;
+      delete nextErrors.images;
+      delete nextErrors.video;
 
       if (!state.coverImage.file) {
         nextErrors.coverImage = "Cover image is required.";
@@ -322,6 +455,50 @@ export const useUploadDraftStore = create<UploadDraftState>((set) => ({
 
     return isValid;
   },
+  validateStep2: () => {
+    let isValid = true;
+    set((state) => {
+      const nextErrors = filterErrorsByPrefix(state.errors, "trivia-");
+
+      state.detailsDraft.trivias.forEach((trivia) => {
+        if (trivia.question.trim() && !trivia.answer.trim()) {
+          nextErrors[`trivia-${trivia.id}-answer`] =
+            "Answer is required when a question is provided.";
+          isValid = false;
+        }
+      });
+
+      return { errors: nextErrors };
+    });
+
+    return isValid;
+  },
+  goToStep: (step) =>
+    set({
+      step: Math.max(1, Math.min(2, step)),
+    }),
+  nextStep: () => {
+    const { step } = get();
+    const totalSteps = 2;
+    if (step === 1) {
+      const isValid = get().validateStep1();
+      if (!isValid) {
+        return false;
+      }
+    }
+    if (step === 2) {
+      const isValid = get().validateStep2();
+      if (!isValid) {
+        return false;
+      }
+    }
+    set({ step: Math.min(totalSteps, step + 1) });
+    return true;
+  },
+  prevStep: () =>
+    set((state) => ({
+      step: Math.max(1, state.step - 1),
+    })),
   reset: () =>
     set((state) => {
       revokePreviewUrl(state.coverImage.previewUrl);
@@ -334,6 +511,14 @@ export const useUploadDraftStore = create<UploadDraftState>((set) => ({
         coverImage: {},
         images: [],
         video: undefined,
+        detailsDraft: {
+          tags: {
+            vibes: [],
+            values: [],
+            mediums: [],
+          },
+          trivias: [createEmptyTrivia()],
+        },
         errors: {},
       };
     }),

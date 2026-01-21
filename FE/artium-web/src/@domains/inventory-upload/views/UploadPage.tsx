@@ -1,5 +1,5 @@
 // react
-import { useEffect } from "react";
+import { useEffect, useState } from "react";
 
 // next
 import { useRouter } from "next/router";
@@ -7,11 +7,14 @@ import { useRouter } from "next/router";
 // @shared - seo
 import { Metadata } from "@/components/SEO/Metadata";
 
+// @shared - components
+import { Dialog, DialogContent } from "@shared/components/ui/dialog";
+
 // @domains - inventory upload
-import { UploadFooterNav } from "@domains/inventory-upload/components/UploadFooterNav";
-import { UploadHeader } from "@domains/inventory-upload/components/UploadHeader";
-import { UploadStep1Media } from "@domains/inventory-upload/components/step-1/UploadStep1Media";
-import { useUploadDraftStore } from "@domains/inventory-upload/stores/useUploadDraftStore";
+import { UploadWizardShell } from "@domains/inventory-upload/components/layout/UploadWizardShell";
+import { Step1Layout } from "@domains/inventory-upload/components/step-1/Step1Layout";
+import { Step2Layout } from "@domains/inventory-upload/components/step-2/Step2Layout";
+import { useInventoryUploadStore } from "@domains/inventory-upload/stores/useInventoryUploadStore";
 
 const TOTAL_STEPS = 2;
 
@@ -30,17 +33,21 @@ export const UploadPage = () => {
   const router = useRouter();
 
   // -- state --
-  const step = useUploadDraftStore((state) => state.step);
-  const draftArtworkId = useUploadDraftStore((state) => state.draftArtworkId);
-  const isHydrated = useUploadDraftStore((state) => state.isHydrated);
-  const coverImage = useUploadDraftStore((state) => state.coverImage);
-  const images = useUploadDraftStore((state) => state.images);
-  const video = useUploadDraftStore((state) => state.video);
-  const setStep = useUploadDraftStore((state) => state.setStep);
-  const setDraftArtworkId = useUploadDraftStore((state) => state.setDraftArtworkId);
-  const setIsHydrated = useUploadDraftStore((state) => state.setIsHydrated);
-  const clearMedia = useUploadDraftStore((state) => state.clearMedia);
-  const validateStep1 = useUploadDraftStore((state) => state.validateStep1);
+  const step = useInventoryUploadStore((state) => state.step);
+  const draftArtworkId = useInventoryUploadStore((state) => state.draftArtworkId);
+  const isHydrated = useInventoryUploadStore((state) => state.isHydrated);
+  const coverImage = useInventoryUploadStore((state) => state.coverImage);
+  const images = useInventoryUploadStore((state) => state.images);
+  const video = useInventoryUploadStore((state) => state.video);
+  const detailsDraft = useInventoryUploadStore((state) => state.detailsDraft);
+  const setDraftArtworkId = useInventoryUploadStore((state) => state.setDraftArtworkId);
+  const setIsHydrated = useInventoryUploadStore((state) => state.setIsHydrated);
+  const clearMedia = useInventoryUploadStore((state) => state.clearMedia);
+  const reset = useInventoryUploadStore((state) => state.reset);
+  const nextStep = useInventoryUploadStore((state) => state.nextStep);
+  const prevStep = useInventoryUploadStore((state) => state.prevStep);
+
+  const [isExitOpen, setIsExitOpen] = useState(false);
 
   // -- effects --
   useEffect(() => {
@@ -84,99 +91,89 @@ export const UploadPage = () => {
 
   // -- handlers --
   const handlePrevStep = () => {
-    setStep(Math.max(1, step - 1));
+    prevStep();
   };
 
   const handleNextStep = () => {
-    if (step === 1) {
-      const isValid = validateStep1();
-      if (!isValid) {
-        return;
-      }
-    }
-    setStep(Math.min(TOTAL_STEPS, step + 1));
+    nextStep();
   };
 
   const handleClose = () => {
+    if (step === 1) {
+      setIsExitOpen(true);
+      return;
+    }
+    router.push("/inventory");
+  };
+
+  const handleExitDraft = () => {
+    setIsExitOpen(false);
+    router.push("/inventory");
+  };
+
+  const handleDeleteDraft = () => {
+    reset();
+    setIsExitOpen(false);
     router.push("/inventory");
   };
 
   // -- render --
   return (
-    <div className="min-h-screen bg-[#FDFDFD] text-[#191414]">
+    <>
       <Metadata title="Upload Artwork | Artium" />
-      <UploadHeader
+      <UploadWizardShell
         title="Upload Artwork"
-        draftArtworkId={isHydrated ? draftArtworkId : null}
-        onClose={handleClose}
-      />
-      <main className="pb-[70px] pt-[76px] lg:pt-4">
-        <div className="mx-auto w-full max-w-6xl px-4 lg:px-10">
-          <div className="mb-6 flex flex-wrap items-center justify-between gap-4">
-            <div>
-              <p className="text-[11px] font-bold uppercase tracking-[0.2em] text-black/50">
-                Step {step} of {TOTAL_STEPS}
-              </p>
-              <h1 className="text-2xl font-semibold text-[#191414]">
-                {step === 1
-                  ? "Artwork details & listing"
-                  : "Storytelling & media"}
-              </h1>
-            </div>
-            <span className="rounded-full border border-black/10 bg-[#F5F5F5] px-3 py-1 text-xs font-semibold text-[#191414]">
-              Draft: {draftArtworkId ? draftArtworkId.slice(0, 8) : "Pending"}
-            </span>
-          </div>
-
-          {step === 1 ? (
-            <UploadStep1Media />
-          ) : (
-            <div className="grid grid-cols-1 gap-4 lg:grid-cols-2 lg:gap-8">
-              <div className="rounded-3xl border border-black/10 bg-white p-4 lg:p-6">
-                <p className="text-xs font-bold uppercase tracking-[0.2em] text-black/50">
-                  Tags
-                </p>
-                <div className="mt-4 flex h-40 items-center justify-center rounded-2xl border border-dashed border-black/10 bg-[#F5F5F5] text-sm text-[#898788]">
-                  Vibes & values placeholder
-                </div>
-              </div>
-              <div className="space-y-4">
-                <div className="rounded-3xl border border-black/10 bg-white p-4 lg:p-6">
-                  <p className="text-xs font-bold uppercase tracking-[0.2em] text-black/50">
-                    Moments
-                  </p>
-                  <div className="mt-4 flex h-32 items-center justify-center rounded-2xl border border-dashed border-black/10 bg-[#F5F5F5] text-sm text-[#898788]">
-                    Video upload placeholder
-                  </div>
-                </div>
-                <div className="rounded-3xl border border-black/10 bg-white p-4 lg:p-6">
-                  <p className="text-xs font-bold uppercase tracking-[0.2em] text-black/50">
-                    Trivia
-                  </p>
-                  <div className="mt-4 flex h-32 items-center justify-center rounded-2xl border border-dashed border-black/10 bg-[#F5F5F5] text-sm text-[#898788]">
-                    Q&A placeholder
-                  </div>
-                </div>
-              </div>
-            </div>
-          )}
-        </div>
-      </main>
-      <UploadFooterNav
-        activeStep={step}
+        step={step}
         totalSteps={TOTAL_STEPS}
+        onCancel={handleClose}
         onPrev={handlePrevStep}
         onNext={handleNextStep}
-      />
+      >
+        {step === 1 ? <Step1Layout /> : <Step2Layout />}
+      </UploadWizardShell>
+      <Dialog open={isExitOpen} onOpenChange={setIsExitOpen}>
+        <DialogContent size="4xl" className="overflow-hidden rounded-[32px] bg-white p-0">
+          <div className="px-8 py-6">
+            <h2 className="text-[22px] font-bold uppercase text-[#191414]">
+              Exit Draft?
+            </h2>
+            <p className="mt-4 text-[18px] text-[#191414]">
+              Your progress has been saved automatically, you can exit or discard
+              your progress
+            </p>
+          </div>
+          <div className="grid grid-cols-2 border-t border-black/10 text-[18px] font-semibold">
+            <button
+              type="button"
+              onClick={handleDeleteDraft}
+              className="px-6 py-5 text-center text-red-500 transition hover:bg-red-50"
+            >
+              Delete Draft
+            </button>
+            <button
+              type="button"
+              onClick={handleExitDraft}
+              className="border-l border-black/10 px-6 py-5 text-center text-[#191414] transition hover:bg-black/5"
+            >
+              Exit
+            </button>
+          </div>
+        </DialogContent>
+      </Dialog>
       {process.env.NODE_ENV !== "production" ? (
-        <div className="fixed bottom-[88px] right-4 z-30 rounded-2xl border border-black/10 bg-white/95 px-3 py-2 text-xs text-[#191414] shadow-sm">
+        <div className="fixed bottom-[96px] right-4 z-30 rounded-2xl border border-black/10 bg-white/95 px-3 py-2 text-xs text-[#191414] shadow-sm">
           <p className="font-semibold">Upload debug</p>
           <p>Step: {step}</p>
           <p>Cover: {coverImage.file ? "1" : "0"}</p>
           <p>Images: {images.length}</p>
           <p>Video: {video?.file ? "1" : "0"}</p>
+          <p>Vibes: {detailsDraft.tags.vibes.length}</p>
+          <p>Values: {detailsDraft.tags.values.length}</p>
+          <p>Mediums: {detailsDraft.tags.mediums.length}</p>
+          <p>Trivias: {detailsDraft.trivias.length}</p>
+          <p>Hydrated: {isHydrated ? "yes" : "no"}</p>
         </div>
       ) : null}
-    </div>
+    </>
   );
 };
