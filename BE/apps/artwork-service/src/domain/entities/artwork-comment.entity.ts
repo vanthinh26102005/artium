@@ -77,8 +77,8 @@ export class ArtworkComment extends AbstractEntity {
   parent: ArtworkComment | null;
 
   @OneToMany(() => ArtworkComment, (comment) => comment.parent)
-  replies: ArtworkComment[];
+  replies?: ArtworkComment[];
 
   @OneToMany(() => ArtworkCommentLike, (like) => like.comment)
-  likes: ArtworkCommentLike[];
+  likes?: ArtworkCommentLike[];
 }

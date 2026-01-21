@@ -42,8 +42,8 @@ export class ArtworkFolder extends AbstractEntity {
   parent: ArtworkFolder | null;
 
   @OneToMany(() => ArtworkFolder, (folder) => folder.parent)
-  children?: ArtworkFolder[];
+  children: ArtworkFolder[] | null;
 
   @OneToMany(() => Artwork, (artwork) => artwork.folder)
-  artworks: Artwork[];
+  artworks: Artwork[] | null;
 }

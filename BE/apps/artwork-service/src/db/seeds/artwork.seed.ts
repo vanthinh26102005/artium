@@ -155,63 +155,7 @@ export class ArtworkSeeder {
     console.log(`✅ Created ${tags.length} tags`);
 
     // ============================================
-    // 2. CREATE ARTWORK FOLDERS (55 folders)
-    // ============================================
-    console.log('📁 Creating artwork folders...');
-
-    const folderNames = [
-      'New Releases',
-      'Gallery Picks',
-      'Collector Hold',
-      'Studio Drafts',
-      'Archived Works',
-      'Press Kit',
-      'Featured Collection',
-      'Private Collection',
-      'Exhibition Ready',
-      'Commission Works',
-      'Personal Favorites',
-      'In Progress',
-      'Sold Works',
-      'Available Now',
-      'Limited Editions',
-      'Prints',
-      'Original Paintings',
-      'Sculptures',
-      'Digital Works',
-      'Photography Portfolio',
-      'Abstract Series',
-      'Landscape Collection',
-      'Portrait Gallery',
-      'Urban Scenes',
-      'Nature Studies',
-      'Color Experiments',
-      'Black & White',
-      'Mixed Media Projects',
-    ];
-
-    const folders: ArtworkFolder[] = [];
-
-    for (let i = 0; i < 55; i++) {
-      const sellerId = sellerIds[i % sellerIds.length];
-      const folderName = `${folderNames[i % folderNames.length]}${i >= folderNames.length ? ` ${Math.floor(i / folderNames.length) + 1}` : ''}`;
-
-      folders.push(
-        folderRepo.create({
-          sellerId,
-          name: folderName,
-          position: i % 10, // 0-9 positions
-          isHidden: i % 20 === 19, // 5% hidden
-          parent: null, // Flat structure for now
-        }),
-      );
-    }
-
-    await folderRepo.save(folders);
-    console.log(`✅ Created ${folders.length} folders`);
-
-    // ============================================
-    // 3. CREATE ARTWORKS (200 artworks)
+    // 2. CREATE ARTWORKS (200 artworks) - Created first without folder assignment
     // ============================================
     console.log('🖼️  Creating artworks...');
 
@@ -375,7 +319,7 @@ export class ArtworkSeeder {
                 ]
               : []),
           ],
-          folder: i % 4 !== 0 ? folders[i % folders.length] : null, // 75% in folders
+          // folder assigned later after folders are created
           viewCount: Math.floor(Math.random() * 1000),
           likeCount: Math.floor(Math.random() * 100),
           commentCount: Math.floor(Math.random() * 50),
@@ -388,7 +332,88 @@ export class ArtworkSeeder {
     console.log(`✅ Created ${artworks.length} artworks`);
 
     // ============================================
-    // 4. CREATE ARTWORK-TAG RELATIONSHIPS (400+ relationships)
+    // 3. CREATE ARTWORK FOLDERS (55 folders) - Created after artworks
+    // ============================================
+    console.log('📁 Creating artwork folders...');
+
+    const folderNames = [
+      'New Releases',
+      'Gallery Picks',
+      'Collector Hold',
+      'Studio Drafts',
+      'Archived Works',
+      'Press Kit',
+      'Featured Collection',
+      'Private Collection',
+      'Exhibition Ready',
+      'Commission Works',
+      'Personal Favorites',
+      'In Progress',
+      'Sold Works',
+      'Available Now',
+      'Limited Editions',
+      'Prints',
+      'Original Paintings',
+      'Sculptures',
+      'Digital Works',
+      'Photography Portfolio',
+      'Abstract Series',
+      'Landscape Collection',
+      'Portrait Gallery',
+      'Urban Scenes',
+      'Nature Studies',
+      'Color Experiments',
+      'Black & White',
+      'Mixed Media Projects',
+    ];
+
+    const folders: ArtworkFolder[] = [];
+
+    for (let i = 0; i < 55; i++) {
+      const sellerId = sellerIds[i % sellerIds.length];
+      const folderName = `${folderNames[i % folderNames.length]}${i >= folderNames.length ? ` ${Math.floor(i / folderNames.length) + 1}` : ''}`;
+
+      folders.push(
+        folderRepo.create({
+          sellerId,
+          name: folderName,
+          position: i % 10, // 0-9 positions
+          isHidden: i % 20 === 19, // 5% hidden
+          parent: null, // Flat structure for now
+        }),
+      );
+    }
+
+    await folderRepo.save(folders);
+    console.log(`✅ Created ${folders.length} folders`);
+
+    // ============================================
+    // 4. ASSIGN ARTWORKS TO FOLDERS (75% of artworks get assigned)
+    // ============================================
+    console.log('🔗 Assigning artworks to folders...');
+
+    let assignedCount = 0;
+    for (let i = 0; i < artworks.length; i++) {
+      if (i % 4 !== 0) {
+        // 75% in folders
+        const artwork = artworks[i];
+
+        // Only assign to folders that belong to the same seller
+        const sellerFolders = folders.filter(
+          (f) => f.sellerId === artwork.sellerId,
+        );
+        if (sellerFolders.length > 0) {
+          artwork.folder = sellerFolders[i % sellerFolders.length];
+          assignedCount++;
+        }
+      }
+    }
+
+    await artworkRepo.save(artworks);
+    console.log(`✅ Assigned ${assignedCount} artworks to folders`);
+
+    // ============================================
+    // 5. CREATE ARTWORK-TAG RELATIONSHIPS (400+ relationships)
     // ============================================
     console.log('🔗 Creating artwork-tag relationships...');
 
@@ -418,7 +443,7 @@ export class ArtworkSeeder {
     console.log(`✅ Created ${artworkTags.length} artwork-tag relationships`);
 
     // ============================================
-    // 5. CREATE ARTWORK COMMENTS (150 comments)
+    // 6. CREATE ARTWORK COMMENTS (150 comments)
     // ============================================
     console.log('💬 Creating artwork comments...');
 
@@ -520,7 +545,7 @@ export class ArtworkSeeder {
     console.log(`✅ Created ${replyComments.length} reply comments`);
 
     // ============================================
-    // 6. CREATE COMMENT LIKES (300+ likes)
+    // 7. CREATE COMMENT LIKES (300+ likes)
     // ============================================
     console.log('❤️  Creating comment likes...');
 
@@ -552,7 +577,7 @@ export class ArtworkSeeder {
     console.log(`✅ Created ${commentLikes.length} comment likes`);
 
     // ============================================
-    // 7. CREATE ARTWORK LIKES (500+ likes)
+    // 8. CREATE ARTWORK LIKES (500+ likes)
     // ============================================
     console.log('💖 Creating artwork likes...');
 

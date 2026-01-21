@@ -57,10 +57,11 @@ import { UploadController } from './presentation/http/controllers/artwork/upload
     UserController,
     SellerProfilesController,
 
-    ArtworkController,
+    // More specific routes must come before generic routes
     ArtworkFoldersController,
     TagsController,
     UploadController,
+    ArtworkController,
 
     PaymentsController,
     InvoicesController,

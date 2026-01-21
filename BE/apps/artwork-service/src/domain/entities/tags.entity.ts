@@ -24,5 +24,5 @@ export class Tag extends AbstractEntity {
   sellerId: string | null;
 
   @OneToMany(() => ArtworkTag, (artworkTag) => artworkTag.tag)
-  artworkTags: ArtworkTag[];
+  artworkTags?: ArtworkTag[];
 }

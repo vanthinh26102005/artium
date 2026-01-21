@@ -7,7 +7,11 @@ import { TypeOrmModule } from '@nestjs/typeorm';
 
 import {
   Artwork,
+  ArtworkComment,
+  ArtworkCommentLike,
   ArtworkFolder,
+  ArtworkLike,
+  ArtworkTag,
   GcsStorageService,
   IArtworkFolderRepository,
   IArtworkRepository,
@@ -149,7 +153,16 @@ export const Controllers = [
     }),
 
     DynamicDatabaseModule.forRoot('artwork'),
-    TypeOrmModule.forFeature([Artwork, ArtworkFolder, Tag, OutboxEntity]),
+    TypeOrmModule.forFeature([
+      Artwork,
+      ArtworkFolder,
+      ArtworkTag,
+      ArtworkComment,
+      ArtworkCommentLike,
+      ArtworkLike,
+      Tag,
+      OutboxEntity,
+    ]),
 
     OutboxModule,
     CqrsModule,

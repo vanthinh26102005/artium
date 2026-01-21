@@ -243,7 +243,7 @@ export class ArtworkFolderRepository implements IArtworkFolderRepository {
   async findArtworksInFolder(
     folderId: string,
     transactionManager?: EntityManager,
-  ): Promise<Artwork[]> {
+  ): Promise<Artwork[] | null> {
     const repo = this.getRepo(transactionManager);
     const folder = await repo.findOne({
       where: { id: folderId },

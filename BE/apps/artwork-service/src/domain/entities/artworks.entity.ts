@@ -9,6 +9,7 @@ import {
   Column,
   Entity,
   Index,
+  JoinColumn,
   ManyToOne,
   OneToMany,
   PrimaryGeneratedColumn,
@@ -87,16 +88,17 @@ export class Artwork extends AbstractEntity {
     onDelete: 'SET NULL',
     nullable: true,
   })
+  @JoinColumn({ name: 'folder_id' })
   folder: ArtworkFolder | null;
 
   @OneToMany(() => ArtworkTag, (artworkTag) => artworkTag.artwork)
-  tags: ArtworkTag[];
+  tags?: ArtworkTag[];
 
   @OneToMany(() => ArtworkComment, (comment) => comment.artwork)
-  comments: ArtworkComment[];
+  comments?: ArtworkComment[];
 
   @OneToMany(() => ArtworkLike, (like) => like.artwork)
-  likes: ArtworkLike[];
+  likes?: ArtworkLike[];
 
   @Column({ name: 'view_count', type: 'int', default: 0 })
   viewCount!: number;

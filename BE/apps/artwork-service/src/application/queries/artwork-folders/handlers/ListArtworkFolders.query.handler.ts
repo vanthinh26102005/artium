@@ -25,12 +25,21 @@ export class ListArtworkFoldersHandler implements IQueryHandler<ListArtworkFolde
       `includeCounts=${query.includeCounts}`,
     );
 
-    const folders = await this.folderRepo.find(query.options ?? {});
+    // Build where clause from options (sellerId, parentId)
+    const where: Record<string, any> = {};
+    if (query.options?.sellerId) {
+      where.sellerId = query.options.sellerId;
+    }
+    if (query.options?.parentId) {
+      where.parentId = query.options.parentId;
+    }
+
+    const folders = await this.folderRepo.find({ where });
 
     // If includeCounts is requested, add itemCount to each folder
     if (query.includeCounts && folders.length > 0) {
-      // Get sellerId from first folder (assuming all folders belong to same seller in query)
-      const sellerId = folders[0]?.sellerId;
+      // Get sellerId from query options or first folder
+      const sellerId = query.options?.sellerId || folders[0]?.sellerId;
 
       if (sellerId) {
         // Fetch all artworks for this seller to count by folder
