@@ -1,5 +1,5 @@
 // react
-import { useEffect, useState } from "react";
+import { useEffect, useRef, useState } from "react";
 
 // next
 import { useRouter } from "next/router";
@@ -14,7 +14,7 @@ import { Dialog, DialogContent } from "@shared/components/ui/dialog";
 import { UploadWizardShell } from "@domains/inventory-upload/components/layout/UploadWizardShell";
 import { Step1Layout } from "@domains/inventory-upload/components/step-1/Step1Layout";
 import { Step2Layout } from "@domains/inventory-upload/components/step-2/Step2Layout";
-import { useInventoryUploadStore } from "@domains/inventory-upload/stores/useInventoryUploadStore";
+import { useUploadArtworkStore } from "@domains/inventory-upload/stores/useUploadArtworkStore";
 
 const TOTAL_STEPS = 2;
 
@@ -33,21 +33,27 @@ export const UploadPage = () => {
   const router = useRouter();
 
   // -- state --
-  const step = useInventoryUploadStore((state) => state.step);
-  const draftArtworkId = useInventoryUploadStore((state) => state.draftArtworkId);
-  const isHydrated = useInventoryUploadStore((state) => state.isHydrated);
-  const coverImage = useInventoryUploadStore((state) => state.coverImage);
-  const images = useInventoryUploadStore((state) => state.images);
-  const video = useInventoryUploadStore((state) => state.video);
-  const detailsDraft = useInventoryUploadStore((state) => state.detailsDraft);
-  const setDraftArtworkId = useInventoryUploadStore((state) => state.setDraftArtworkId);
-  const setIsHydrated = useInventoryUploadStore((state) => state.setIsHydrated);
-  const clearMedia = useInventoryUploadStore((state) => state.clearMedia);
-  const reset = useInventoryUploadStore((state) => state.reset);
-  const nextStep = useInventoryUploadStore((state) => state.nextStep);
-  const prevStep = useInventoryUploadStore((state) => state.prevStep);
+  const step = useUploadArtworkStore((state) => state.step);
+  const draftId = useUploadArtworkStore((state) => state.draftId);
+  const isHydrated = useUploadArtworkStore((state) => state.isHydrated);
+  const media = useUploadArtworkStore((state) => state.media);
+  const story = useUploadArtworkStore((state) => state.story);
+  const isDirty = useUploadArtworkStore((state) => state.isDirty);
+  const hydrateFromQuery = useUploadArtworkStore((state) => state.hydrateFromQuery);
+  const resetDraft = useUploadArtworkStore((state) => state.resetDraft);
+  const nextStep = useUploadArtworkStore((state) => state.nextStep);
+  const prevStep = useUploadArtworkStore((state) => state.prevStep);
+  const getStepStatus = useUploadArtworkStore((state) => state.getStepStatus);
+  const clearDirty = useUploadArtworkStore((state) => state.clearDirty);
+  const validateStep = useUploadArtworkStore((state) => state.validateStep);
+  const revokeMediaPreviews = useUploadArtworkStore(
+    (state) => state.revokeMediaPreviews,
+  );
 
   const [isExitOpen, setIsExitOpen] = useState(false);
+  const allowNavigationRef = useRef(false);
+
+  const stepStatus = getStepStatus(step);
 
   // -- effects --
   useEffect(() => {
@@ -61,33 +67,73 @@ export const UploadPage = () => {
 
     if (!draftArtworkIdParam) {
       const nextDraftId = createDraftArtworkId();
-      router.replace(
-        {
-          pathname: router.pathname,
-          query: { ...router.query, draftArtworkId: nextDraftId },
-        },
-        undefined,
-        { shallow: true },
-      );
-      setDraftArtworkId(nextDraftId);
-      setIsHydrated(true);
+      allowNavigationRef.current = true;
+      router
+        .replace(
+          {
+            pathname: router.pathname,
+            query: { ...router.query, draftArtworkId: nextDraftId },
+          },
+          undefined,
+          { shallow: true },
+        )
+        .finally(() => {
+          allowNavigationRef.current = false;
+        });
+      hydrateFromQuery(nextDraftId);
       return;
     }
 
-    setDraftArtworkId(draftArtworkIdParam);
-    setIsHydrated(true);
+    hydrateFromQuery(draftArtworkIdParam);
   }, [
     router.isReady,
     router.pathname,
     router.query,
     router.replace,
-    setDraftArtworkId,
-    setIsHydrated,
+    router,
+    hydrateFromQuery,
   ]);
 
   useEffect(() => {
-    return () => clearMedia();
-  }, [clearMedia]);
+    return () => revokeMediaPreviews();
+  }, [revokeMediaPreviews]);
+
+  useEffect(() => {
+    validateStep(step);
+  }, [step, validateStep]);
+
+  useEffect(() => {
+    const handleBeforeUnload = (event: BeforeUnloadEvent) => {
+      if (!isDirty) {
+        return;
+      }
+      event.preventDefault();
+      event.returnValue = "";
+    };
+
+    const handleRouteChangeStart = () => {
+      if (!isDirty || allowNavigationRef.current) {
+        return;
+      }
+      const shouldLeave = window.confirm(
+        "You have unsaved changes. Are you sure you want to leave this page?",
+      );
+      if (shouldLeave) {
+        clearDirty();
+        return;
+      }
+      router.events.emit("routeChangeError");
+      throw new Error("Route change aborted.");
+    };
+
+    window.addEventListener("beforeunload", handleBeforeUnload);
+    router.events.on("routeChangeStart", handleRouteChangeStart);
+
+    return () => {
+      window.removeEventListener("beforeunload", handleBeforeUnload);
+      router.events.off("routeChangeStart", handleRouteChangeStart);
+    };
+  }, [clearDirty, isDirty, router.events]);
 
   // -- handlers --
   const handlePrevStep = () => {
@@ -108,11 +154,14 @@ export const UploadPage = () => {
 
   const handleExitDraft = () => {
     setIsExitOpen(false);
+    allowNavigationRef.current = true;
+    clearDirty();
     router.push("/inventory");
   };
 
   const handleDeleteDraft = () => {
-    reset();
+    allowNavigationRef.current = true;
+    resetDraft();
     setIsExitOpen(false);
     router.push("/inventory");
   };
@@ -128,6 +177,7 @@ export const UploadPage = () => {
         onCancel={handleClose}
         onPrev={handlePrevStep}
         onNext={handleNextStep}
+        isNextDisabled={!stepStatus.isValid}
       >
         {step === 1 ? <Step1Layout /> : <Step2Layout />}
       </UploadWizardShell>
@@ -164,13 +214,15 @@ export const UploadPage = () => {
         <div className="fixed bottom-[96px] right-4 z-30 rounded-2xl border border-black/10 bg-white/95 px-3 py-2 text-xs text-[#191414] shadow-sm">
           <p className="font-semibold">Upload debug</p>
           <p>Step: {step}</p>
-          <p>Cover: {coverImage.file ? "1" : "0"}</p>
-          <p>Images: {images.length}</p>
-          <p>Video: {video?.file ? "1" : "0"}</p>
-          <p>Vibes: {detailsDraft.tags.vibes.length}</p>
-          <p>Values: {detailsDraft.tags.values.length}</p>
-          <p>Mediums: {detailsDraft.tags.mediums.length}</p>
-          <p>Trivias: {detailsDraft.trivias.length}</p>
+          <p>Cover: {media.coverImage?.file ? "1" : "0"}</p>
+          <p>Images: {media.additionalImages.length}</p>
+          <p>Video: {media.momentVideo?.file ? "1" : "0"}</p>
+          <p>Vibes: {story.tags.vibes.length}</p>
+          <p>Values: {story.tags.values.length}</p>
+          <p>Mediums: {story.tags.mediums.length}</p>
+          <p>Trivias: {story.trivia.length}</p>
+          <p>Draft: {draftId ? "yes" : "no"}</p>
+          <p>Dirty: {isDirty ? "yes" : "no"}</p>
           <p>Hydrated: {isHydrated ? "yes" : "no"}</p>
         </div>
       ) : null}

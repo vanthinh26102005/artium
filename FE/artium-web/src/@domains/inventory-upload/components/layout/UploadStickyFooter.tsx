@@ -10,6 +10,7 @@ type UploadStickyFooterProps = {
   onCancel: () => void;
   onPrev: () => void;
   onNext: () => void;
+  isNextDisabled?: boolean;
 };
 
 export const UploadStickyFooter = ({
@@ -18,6 +19,7 @@ export const UploadStickyFooter = ({
   onCancel,
   onPrev,
   onNext,
+  isNextDisabled = false,
 }: UploadStickyFooterProps) => {
   const isFirstStep = step <= 1;
   const isLastStep = step >= totalSteps;
@@ -25,7 +27,7 @@ export const UploadStickyFooter = ({
 
   return (
     <footer className="fixed bottom-0 left-0 right-0 z-20 w-full">
-      <div className="inline-flex h-[60px] w-full items-center justify-between gap-4 border-t border-black/10 bg-white px-4 py-4 lg:h-[80px] lg:px-8">
+      <div className="flex h-[60px] w-full items-center justify-between gap-4 border-t border-black/10 bg-white px-4 py-4 lg:h-[80px] lg:px-8">
         <div className="flex flex-1 items-center">
           <Button
             type="button"
@@ -54,6 +56,7 @@ export const UploadStickyFooter = ({
           <Button
             type="button"
             onClick={onNext}
+            disabled={isNextDisabled}
             className="flex h-[40px] flex-1 items-center justify-center whitespace-nowrap rounded-full border border-transparent bg-primary px-6 text-[14px] font-semibold text-white hover:shadow disabled:opacity-40 lg:h-[44px] lg:flex-none"
           >
             {isLastStep ? "Done" : "Continue"}

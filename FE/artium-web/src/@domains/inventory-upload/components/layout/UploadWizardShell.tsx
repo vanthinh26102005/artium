@@ -12,6 +12,7 @@ type UploadWizardShellProps = {
   onCancel: () => void;
   onPrev: () => void;
   onNext: () => void;
+  isNextDisabled?: boolean;
   children: React.ReactNode;
 };
 
@@ -22,6 +23,7 @@ export const UploadWizardShell = ({
   onCancel,
   onPrev,
   onNext,
+  isNextDisabled = false,
   children,
 }: UploadWizardShellProps) => {
   return (
@@ -38,6 +40,7 @@ export const UploadWizardShell = ({
         onCancel={onCancel}
         onPrev={onPrev}
         onNext={onNext}
+        isNextDisabled={isNextDisabled}
       />
     </div>
   );

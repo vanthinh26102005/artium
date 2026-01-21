@@ -41,6 +41,10 @@ type VideoPickerProps = {
   mode?: "default" | "moments";
   containerClassName?: string;
   dropzoneClassName?: string;
+  caption?: string;
+  videoType?: string;
+  onCaptionChange?: (value: string) => void;
+  onVideoTypeChange?: (value: string) => void;
   onSelect: (file: File) => void;
   onRemove: () => void;
 };
@@ -58,6 +62,10 @@ export const VideoPicker = ({
   mode = "default",
   containerClassName,
   dropzoneClassName,
+  caption,
+  videoType,
+  onCaptionChange,
+  onVideoTypeChange,
   onSelect,
   onRemove,
 }: VideoPickerProps) => {
@@ -66,8 +74,8 @@ export const VideoPicker = ({
     "text-[13px] font-extrabold uppercase tracking-[0.05em] text-black/50 lg:text-[17px]";
   const [isEditOpen, setIsEditOpen] = useState(false);
   const [isDiscardOpen, setIsDiscardOpen] = useState(false);
-  const [caption, setCaption] = useState("");
-  const [videoType, setVideoType] = useState("");
+  const [localCaption, setLocalCaption] = useState("");
+  const [localVideoType, setLocalVideoType] = useState("");
   const videoTypePlaceholderValue = "__placeholder__";
   const videoTypePlaceholderLabel = "Select a video type from the dropdown";
   const videoTypeOptions = [
@@ -78,6 +86,25 @@ export const VideoPicker = ({
     "Testimony / Review",
   ];
 
+  const currentCaption = caption ?? localCaption;
+  const currentVideoType = videoType ?? localVideoType;
+
+  const handleCaptionChange = (value: string) => {
+    if (onCaptionChange) {
+      onCaptionChange(value);
+      return;
+    }
+    setLocalCaption(value);
+  };
+
+  const handleVideoTypeChange = (value: string) => {
+    if (onVideoTypeChange) {
+      onVideoTypeChange(value);
+      return;
+    }
+    setLocalVideoType(value);
+  };
+
   const handleSelectFile = (file: File) => {
     onSelect(file);
     if (isMoments) {
@@ -87,8 +114,8 @@ export const VideoPicker = ({
 
   const handleRemove = () => {
     onRemove();
-    setCaption("");
-    setVideoType("");
+    handleCaptionChange("");
+    handleVideoTypeChange("");
     setIsEditOpen(false);
   };
 
@@ -128,7 +155,7 @@ export const VideoPicker = ({
           isMoments &&
             "min-h-[320px] items-stretch justify-start rounded-[32px] border-black/20 bg-white px-0 py-0 text-left lg:min-h-[420px]",
           isMoments && "border-dashed",
-          isMoments && "mt-0!",
+          isMoments && "!mt-0",
           isMoments && "!text-[#191414]",
           isMoments && "!items-stretch !justify-start !text-left",
           dropzoneClassName,
@@ -301,14 +328,14 @@ export const VideoPicker = ({
                   Caption <span className="text-emerald-500">*</span>
                 </p>
                 <Textarea
-                  value={caption}
+                  value={currentCaption}
                   maxLength={120}
-                  onChange={(event) => setCaption(event.target.value)}
+                  onChange={(event) => handleCaptionChange(event.target.value)}
                   placeholder="Tell the audience a little more about this video"
                   className="mt-3 min-h-[140px] text-[15px]"
                 />
                 <p className="mt-2 text-right text-[11px] uppercase tracking-[0.2em] text-black/30">
-                  {caption.length}/120 characters
+                  {currentCaption.length}/120 characters
                 </p>
               </div>
               <div className="rounded-3xl border border-black/10 bg-white p-4">
@@ -316,9 +343,9 @@ export const VideoPicker = ({
                   Video type
                 </p>
                 <Select
-                  value={videoType || videoTypePlaceholderValue}
+                  value={currentVideoType || videoTypePlaceholderValue}
                   onValueChange={(value) =>
-                    setVideoType(
+                    handleVideoTypeChange(
                       value === videoTypePlaceholderValue ? "" : value,
                     )
                   }
@@ -326,7 +353,7 @@ export const VideoPicker = ({
                   <SelectTrigger
                     className={cn(
                       "mt-3 h-[56px] rounded-[18px] border-black/10 px-5 text-[16px] !text-[#191414] data-[placeholder]:text-[#9A9A9A]",
-                      !videoType && "!text-[#9A9A9A]",
+                      !currentVideoType && "!text-[#9A9A9A]",
                     )}
                   >
                     <SelectValue />
