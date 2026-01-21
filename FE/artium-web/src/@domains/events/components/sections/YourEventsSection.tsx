@@ -1,6 +1,9 @@
 // react
 import { useMemo, useState, useRef, useEffect } from "react";
 
+// next
+import { useRouter } from "next/router";
+
 // third-party
 import { X } from "lucide-react";
 
@@ -25,6 +28,7 @@ const DEFAULT_ITEMS_PER_PAGE = 12;
 export const YourEventsSection = () => {
   // -- refs --
   const sectionRef = useRef<HTMLElement>(null);
+  const router = useRouter();
 
   // -- state --
   const [statusFilter, setStatusFilter] = useState<EventStatusValue>(DEFAULT_STATUS_FILTER);
@@ -218,6 +222,7 @@ export const YourEventsSection = () => {
                   setShareModalEvent(event);
                   setShareModalOpen(true);
                 }}
+                onClick={(id) => router.push(`/events/${id}`)}
               />
             ))}
           </div>
