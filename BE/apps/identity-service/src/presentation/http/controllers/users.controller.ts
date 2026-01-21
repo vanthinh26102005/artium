@@ -9,6 +9,7 @@ import {
   InternalServerErrorException,
   Logger,
   NotFoundException,
+  UnauthorizedException,
   Param,
   Post,
   Put,
@@ -85,8 +86,27 @@ export class UsersController {
     );
 
     try {
-      return req.user;
+      const userId = req?.user?.id;
+      if (!userId) {
+        throw new UnauthorizedException('Invalid token payload.');
+      }
+
+      const user = await this.queryBus.execute(new GetUserByIdQuery(userId));
+
+      if (!user) {
+        this.logger.warn(
+          `[UsersController] [ReqID: ${requestId}] - User not found: ${userId}`,
+        );
+        throw new NotFoundException(`User with ID ${userId} not found`);
+      }
+
+      const { password: _password, ...safeUser } = user;
+      return safeUser as UserPayload;
     } catch (error) {
+      if (error instanceof HttpException) {
+        throw error;
+      }
+
       this.logger.error(
         `[UsersController] [ReqID: ${requestId}] - Failed to get user profile`,
         {

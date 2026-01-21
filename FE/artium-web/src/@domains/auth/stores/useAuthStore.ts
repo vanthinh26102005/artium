@@ -146,7 +146,7 @@ export const useAuthStore = create<AuthState>((set, get) => ({
           ? (error as { status?: number }).status
           : undefined;
 
-      if (status === 401 || status === 403) {
+      if ((status === 401 || status === 403) && !currentUser) {
         get().clearAuth();
       }
     }

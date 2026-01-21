@@ -33,7 +33,18 @@ export class UsersMicroserviceController {
   async getUserProfile(
     @Payload() data: GetUserProfileDto,
   ): Promise<UserPayload> {
-    return data.user;
+    const userId = data?.user?.id;
+    if (!userId) {
+      return data.user;
+    }
+
+    const user = await this.queryBus.execute(new GetUserByIdQuery(userId));
+    if (!user) {
+      return data.user;
+    }
+
+    const { password: _password, ...safeUser } = user;
+    return safeUser as UserPayload;
   }
 
   @MessagePattern({ cmd: 'get_user_by_id' })

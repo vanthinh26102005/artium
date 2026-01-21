@@ -1,0 +1,37 @@
+import Link from "next/link";
+import { Button } from "@shared/components/ui/button";
+import { cn } from "@shared/lib/utils";
+
+import LandingPageSection from "./LandingPageSection";
+import { Heading } from "./typography";
+
+type PartnersSectionProps = {
+  className?: string;
+};
+
+const PartnersSection = ({ className }: PartnersSectionProps) => {
+  return (
+    <LandingPageSection className={cn("!py-[60px] text-center lg:!pb-[80px] lg:!pt-[100px]", className)}>
+      <Heading
+        size="h1"
+        tone="light"
+        className="text-[19px] font-bold leading-none text-white/60 lg:text-[60px] lg:font-medium 3xl:text-[100px]"
+      >
+        The art world&apos;s future is creator-first
+      </Heading>
+      <Heading
+        size="h1"
+        tone="light"
+        className="mt-[8px] text-[30px] font-bold leading-none lg:text-[60px] lg:font-medium 3xl:text-[100px]"
+      >
+        The future is Artium
+      </Heading>
+
+      <Button asChild className="mt-[16px] lg:mt-[64px]">
+        <Link href="/discover">Get Started</Link>
+      </Button>
+    </LandingPageSection>
+  );
+};
+
+export default PartnersSection;

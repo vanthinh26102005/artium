@@ -31,8 +31,8 @@ import {
 import { MICROSERVICES } from 'apps/api-gateway/src/config';
 import { sendRpc } from '../../utils';
 
-@ApiTags('artwork-folders')
-@Controller('artwork-folders')
+@ApiTags('Artwork Folders')
+@Controller('artwork/artwork-folders')
 export class ArtworkFoldersController {
   constructor(
     @Inject(MICROSERVICES.ARTWORK_SERVICE)

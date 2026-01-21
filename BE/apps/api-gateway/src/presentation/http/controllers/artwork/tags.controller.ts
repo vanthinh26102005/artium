@@ -29,7 +29,7 @@ import {
 import { MICROSERVICES } from 'apps/api-gateway/src/config';
 import { sendRpc } from '../../utils';
 
-@ApiTags('Artwork')
+@ApiTags('Tags')
 @Controller('artwork/tags')
 export class TagsController {
   constructor(

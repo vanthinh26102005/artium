@@ -31,7 +31,7 @@ import {
 } from '@app/common';
 import { sendRpc } from '../../utils';
 
-@ApiTags('Payments')
+@ApiTags('Stripe')
 @Controller('payments')
 export class PaymentsController {
   constructor(

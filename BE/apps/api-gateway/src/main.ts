@@ -47,12 +47,12 @@ async function bootstrap() {
     .setDescription(
       'Centralized API Gateway for Artium microservices\n\n' +
         '## Available Services\n' +
-        '- **Identity Service**: `/api/identity/*` - [View Docs](/api/identity)\n' +
-        '- **Artwork Service**: `/api/artwork/*` - [View Docs](/api/artwork)\n' +
-        '- **Payments Service**: `/api/payments/*` - [View Docs](/api/payments\n' +
-        '- **Orders Service**: `/api/orders/*` - [View Docs](/api/orders)\n' +
-        '- **Messaging Service**: `/api/messaging/*` - [View Docs](/api/messaging)\n' +
-        '- **Notifications Service**: `/api/notifications/*` - [View Docs](/api/notifications)',
+        '- **Identity Service**: `/api/identity/*` - [View Docs](/api-docs/identity)\n' +
+        '- **Artwork Service**: `/api/artwork/*` - [View Docs](/api-docs/artwork)\n' +
+        '- **Payments Service**: `/api/payments/*` - [View Docs](/api-docs/payments)\n' +
+        '- **Orders Service**: `/api/orders/*` - [View Docs](/api-docs/orders)\n' +
+        '- **Messaging Service**: `/api/messaging/*` - [View Docs](/api-docs/messaging)\n' +
+        '- **Notifications Service**: `/api/notifications/*` - [View Docs](/api-docs/notifications)',
     )
     .setVersion('1.0')
     .addBearerAuth()
@@ -112,42 +112,42 @@ async function bootstrap() {
     'Identity Service API',
     'User authentication, registration, and profile management',
     'Identity',
-    'api/identity',
+    'api-docs/identity',
   );
   createServiceSwagger(
     'artwork',
     'Artwork Service API',
     'Artwork management, folders, tags, and image uploads',
     'Artwork',
-    'api/artwork',
+    'api-docs/artwork',
   );
   createServiceSwagger(
     'payments',
     'Payments Service API',
     'Payment processing, Stripe integration, and transactions',
     'Payments',
-    'api/payments',
+    'api-docs/payments',
   );
   createServiceSwagger(
     'orders',
     'Orders Service API',
     'Order management and tracking',
     'Orders',
-    'api/orders',
+    'api-docs/orders',
   );
   createServiceSwagger(
     'messaging',
     'Messaging Service API',
     'Real-time messaging and conversations',
     'Messaging',
-    'api/messaging',
+    'api-docs/messaging',
   );
   createServiceSwagger(
     'notifications',
     'Notifications Service API',
     'Notification management and delivery',
     'Notifications',
-    'api/notifications',
+    'api-docs/notifications',
   );
 
   const port = process.env.PORT || 8081;
@@ -157,13 +157,13 @@ async function bootstrap() {
   logger.log(`Main Swagger UI: http://localhost:${port}/api-docs`);
   logger.log(`API Base URL: http://localhost:${port}/api`);
   logger.log(`\nService-Specific Documentation:`);
-  logger.log(`   - Identity:      http://localhost:${port}/api/identity`);
-  logger.log(`   - Artwork:       http://localhost:${port}/api/artwork`);
-  logger.log(`   - Payments:      http://localhost:${port}/api/payments`);
-  logger.log(`   - Orders:        http://localhost:${port}/api/orders`);
-  logger.log(`   - Messaging:     http://localhost:${port}/api/messaging`);
+  logger.log(`   - Identity:      http://localhost:${port}/api-docs/identity`);
+  logger.log(`   - Artwork:       http://localhost:${port}/api-docs/artwork`);
+  logger.log(`   - Payments:      http://localhost:${port}/api-docs/payments`);
+  logger.log(`   - Orders:        http://localhost:${port}/api-docs/orders`);
+  logger.log(`   - Messaging:     http://localhost:${port}/api-docs/messaging`);
   logger.log(
-    `   - Notifications: http://localhost:${port}/api/notifications`,
+    `   - Notifications: http://localhost:${port}/api-docs/notifications`,
   );
   logger.log(`\nCORS enabled for all origins`);
   logger.log(`Global exception filter and validation enabled`);

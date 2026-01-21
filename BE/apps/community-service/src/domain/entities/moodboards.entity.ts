@@ -14,7 +14,7 @@ export class Moodboard extends AbstractEntity {
   title!: string;
 
   @Column({ type: 'text', nullable: true })
-  description?: string | null;
+  description: string | null;
 
   @Column({
     name: 'cover_image_url',
@@ -22,7 +22,7 @@ export class Moodboard extends AbstractEntity {
     length: 1024,
     nullable: true,
   })
-  coverImageUrl?: string | null;
+  coverImageUrl: string | null;
 
   @Column({ name: 'is_private', type: 'boolean', default: false })
   isPrivate!: boolean;
@@ -48,10 +48,10 @@ export class Moodboard extends AbstractEntity {
     nullable: true,
     comment: 'Array of user IDs who can edit',
   })
-  collaboratorIds?: string[] | null;
+  collaboratorIds: string[] | null;
 
   @Column({ type: 'jsonb', nullable: true })
-  tags?: string[] | null;
+  tags: string[] | null;
 
   @Column({ name: 'display_order', type: 'int', default: 0 })
   displayOrder!: number;
