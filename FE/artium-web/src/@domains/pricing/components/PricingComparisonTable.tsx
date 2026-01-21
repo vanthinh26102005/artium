@@ -102,7 +102,7 @@ export const PricingComparisonTable: React.FC = () => {
         </div>
 
         {/* Right */}
-        <div className="min-w-0 overflow-hidden rounded-2xl border border-slate-200 bg-white shadow-sm">
+        <div className="min-w-0 overflow-hidden rounded-2xl border border-blue-300 bg-white shadow-sm">
           <div className="flex h-12 items-center justify-center bg-blue-400 font-medium text-white text-base">
             Artitum
           </div>
