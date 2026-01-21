@@ -20,7 +20,7 @@ import {
 } from '@nestjs/swagger';
 import { MICROSERVICES } from '../../../../config';
 import { JwtAuthGuard } from '@app/auth';
-import { CreateInvoiceDto, UpdateInvoiceDto } from '@app/common';
+import { CreateInvoiceDto, SaveInvoiceDto, UpdateInvoiceDto } from '@app/common';
 import { sendRpc } from '../../utils';
 
 @ApiTags('Invoices')
@@ -46,6 +46,26 @@ export class InvoicesController {
     return sendRpc(
       this.paymentsClient,
       { cmd: 'create_invoice' },
+      data,
+    );
+  }
+
+  @Post('save')
+  @UseGuards(JwtAuthGuard)
+  @ApiBearerAuth()
+  @ApiOperation({ summary: 'Save an invoice (create or update)' })
+  @ApiBody({ type: SaveInvoiceDto })
+  @ApiResponse({
+    status: 200,
+    description: 'Invoice saved successfully',
+  })
+  @ApiResponse({ status: 400, description: 'Invalid input data' })
+  @ApiResponse({ status: 401, description: 'Unauthorized' })
+  @ApiResponse({ status: 404, description: 'Invoice not found (when updating)' })
+  async saveInvoice(@Body() data: SaveInvoiceDto) {
+    return sendRpc(
+      this.paymentsClient,
+      { cmd: 'save_invoice' },
       data,
     );
   }
