@@ -168,7 +168,7 @@ const TestimonialsSection = ({ className }: TestimonialsSectionProps) => {
           as="h2"
           size="h2"
           tone="light"
-          className="mx-auto text-center font-monument-grotes text-[24px] font-medium leading-[30px] lg:w-[650px] lg:flex-shrink-0 lg:text-[40px] lg:leading-[48px] lg:tracking-[-0.4px]"
+          className="mx-auto text-center font-monument-grotes text-[24px] font-medium leading-[42px] lg:w-[700px] lg:flex-shrink-0 lg:text-[44px] lg:leading-[56px] lg:tracking-[-0.2px]"
         >
           Meet the Community Using Artium to Scale Their Success
         </Heading>
