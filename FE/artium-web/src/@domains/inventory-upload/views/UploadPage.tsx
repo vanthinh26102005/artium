@@ -10,6 +10,7 @@ import { Metadata } from "@/components/SEO/Metadata";
 // @domains - inventory upload
 import { UploadFooterNav } from "@domains/inventory-upload/components/UploadFooterNav";
 import { UploadHeader } from "@domains/inventory-upload/components/UploadHeader";
+import { UploadStep1Media } from "@domains/inventory-upload/components/step-1/UploadStep1Media";
 import { useUploadDraftStore } from "@domains/inventory-upload/stores/useUploadDraftStore";
 
 const TOTAL_STEPS = 2;
@@ -29,12 +30,17 @@ export const UploadPage = () => {
   const router = useRouter();
 
   // -- state --
-  const activeStep = useUploadDraftStore((state) => state.activeStep);
+  const step = useUploadDraftStore((state) => state.step);
   const draftArtworkId = useUploadDraftStore((state) => state.draftArtworkId);
   const isHydrated = useUploadDraftStore((state) => state.isHydrated);
-  const setActiveStep = useUploadDraftStore((state) => state.setActiveStep);
+  const coverImage = useUploadDraftStore((state) => state.coverImage);
+  const images = useUploadDraftStore((state) => state.images);
+  const video = useUploadDraftStore((state) => state.video);
+  const setStep = useUploadDraftStore((state) => state.setStep);
   const setDraftArtworkId = useUploadDraftStore((state) => state.setDraftArtworkId);
   const setIsHydrated = useUploadDraftStore((state) => state.setIsHydrated);
+  const clearMedia = useUploadDraftStore((state) => state.clearMedia);
+  const validateStep1 = useUploadDraftStore((state) => state.validateStep1);
 
   // -- effects --
   useEffect(() => {
@@ -72,13 +78,23 @@ export const UploadPage = () => {
     setIsHydrated,
   ]);
 
+  useEffect(() => {
+    return () => clearMedia();
+  }, [clearMedia]);
+
   // -- handlers --
   const handlePrevStep = () => {
-    setActiveStep(Math.max(1, activeStep - 1));
+    setStep(Math.max(1, step - 1));
   };
 
   const handleNextStep = () => {
-    setActiveStep(Math.min(TOTAL_STEPS, activeStep + 1));
+    if (step === 1) {
+      const isValid = validateStep1();
+      if (!isValid) {
+        return;
+      }
+    }
+    setStep(Math.min(TOTAL_STEPS, step + 1));
   };
 
   const handleClose = () => {
@@ -99,10 +115,10 @@ export const UploadPage = () => {
           <div className="mb-6 flex flex-wrap items-center justify-between gap-4">
             <div>
               <p className="text-[11px] font-bold uppercase tracking-[0.2em] text-black/50">
-                Step {activeStep} of {TOTAL_STEPS}
+                Step {step} of {TOTAL_STEPS}
               </p>
               <h1 className="text-2xl font-semibold text-[#191414]">
-                {activeStep === 1
+                {step === 1
                   ? "Artwork details & listing"
                   : "Storytelling & media"}
               </h1>
@@ -112,35 +128,8 @@ export const UploadPage = () => {
             </span>
           </div>
 
-          {activeStep === 1 ? (
-            <div className="grid grid-cols-1 gap-4 lg:grid-cols-2 lg:gap-8">
-              <div className="rounded-3xl border border-black/10 bg-white p-4 lg:p-6">
-                <p className="text-xs font-bold uppercase tracking-[0.2em] text-black/50">
-                  Images
-                </p>
-                <div className="mt-4 flex h-64 items-center justify-center rounded-2xl border border-dashed border-black/10 bg-[#F5F5F5] text-sm text-[#898788]">
-                  Image upload placeholder
-                </div>
-              </div>
-              <div className="space-y-4">
-                <div className="rounded-3xl border border-black/10 bg-white p-4 lg:p-6">
-                  <p className="text-xs font-bold uppercase tracking-[0.2em] text-black/50">
-                    Artwork details
-                  </p>
-                  <div className="mt-4 flex h-32 items-center justify-center rounded-2xl border border-dashed border-black/10 bg-[#F5F5F5] text-sm text-[#898788]">
-                    Details form placeholder
-                  </div>
-                </div>
-                <div className="rounded-3xl border border-black/10 bg-white p-4 lg:p-6">
-                  <p className="text-xs font-bold uppercase tracking-[0.2em] text-black/50">
-                    Listing
-                  </p>
-                  <div className="mt-4 flex h-32 items-center justify-center rounded-2xl border border-dashed border-black/10 bg-[#F5F5F5] text-sm text-[#898788]">
-                    Pricing & availability placeholder
-                  </div>
-                </div>
-              </div>
-            </div>
+          {step === 1 ? (
+            <UploadStep1Media />
           ) : (
             <div className="grid grid-cols-1 gap-4 lg:grid-cols-2 lg:gap-8">
               <div className="rounded-3xl border border-black/10 bg-white p-4 lg:p-6">
@@ -174,11 +163,20 @@ export const UploadPage = () => {
         </div>
       </main>
       <UploadFooterNav
-        activeStep={activeStep}
+        activeStep={step}
         totalSteps={TOTAL_STEPS}
         onPrev={handlePrevStep}
         onNext={handleNextStep}
       />
+      {process.env.NODE_ENV !== "production" ? (
+        <div className="fixed bottom-[88px] right-4 z-30 rounded-2xl border border-black/10 bg-white/95 px-3 py-2 text-xs text-[#191414] shadow-sm">
+          <p className="font-semibold">Upload debug</p>
+          <p>Step: {step}</p>
+          <p>Cover: {coverImage.file ? "1" : "0"}</p>
+          <p>Images: {images.length}</p>
+          <p>Video: {video?.file ? "1" : "0"}</p>
+        </div>
+      ) : null}
     </div>
   );
 };
