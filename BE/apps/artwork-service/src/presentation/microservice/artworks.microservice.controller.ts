@@ -5,6 +5,7 @@ import {
   CreateArtworkCommand,
   UpdateArtworkCommand,
   DeleteArtworkCommand,
+  BulkMoveArtworksCommand,
   GetArtworkQuery,
   ListArtworksQuery,
 } from '../../application';
@@ -48,5 +49,19 @@ export class ArtworkMicroserviceController {
   @MessagePattern({ cmd: 'delete_artwork' })
   async deleteArtwork(@Payload() data: { id: string; user?: UserPayload }) {
     return this.commandBus.execute(new DeleteArtworkCommand(data.id));
+  }
+
+  @MessagePattern({ cmd: 'bulk_move_artworks' })
+  async bulkMoveArtworks(
+    @Payload()
+    data: {
+      artworkIds: string[];
+      folderId?: string | null;
+      sellerId: string;
+    },
+  ) {
+    return this.commandBus.execute(
+      new BulkMoveArtworksCommand(data.artworkIds, data.folderId ?? null, data.sellerId),
+    );
   }
 }

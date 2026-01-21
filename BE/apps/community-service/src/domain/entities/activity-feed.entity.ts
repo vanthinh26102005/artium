@@ -2,17 +2,17 @@ import { AbstractEntity } from '@app/common';
 import { Column, Entity, Index, PrimaryGeneratedColumn } from 'typeorm';
 
 export enum ActivityType {
-  POSTED_ARTWORK = 'POSTED_ARTWORK',
-  CREATED_MOMENT = 'CREATED_MOMENT',
-  CREATED_MOODBOARD = 'CREATED_MOODBOARD',
-  LIKED_ARTWORK = 'LIKED_ARTWORK',
-  COMMENTED_ARTWORK = 'COMMENTED_ARTWORK',
-  FOLLOWED_USER = 'FOLLOWED_USER',
-  PURCHASED_ARTWORK = 'PURCHASED_ARTWORK',
-  CREATED_EVENT = 'CREATED_EVENT',
-  RSVP_EVENT = 'RSVP_EVENT',
-  SHARED_MOODBOARD = 'SHARED_MOODBOARD',
-  LEFT_TESTIMONIAL = 'LEFT_TESTIMONIAL',
+  POSTED_ARTWORK = 'posted_artwork',
+  CREATED_MOMENT = 'created_moment',
+  CREATED_MOODBOARD = 'created_moodboard',
+  LIKED_ARTWORK = 'liked_artwork',
+  COMMENTED_ARTWORK = 'commented_artwork',
+  FOLLOWED_USER = 'followed_user',
+  PURCHASED_ARTWORK = 'purchased_artwork',
+  CREATED_EVENT = 'created_event',
+  RSVP_EVENT = 'rsvp_event',
+  SHARED_MOODBOARD = 'shared_moodboard',
+  LEFT_TESTIMONIAL = 'left_testimonial',
 }
 
 @Entity({ name: 'activity_feeds' })
@@ -38,10 +38,10 @@ export class ActivityFeed extends AbstractEntity {
   activityType!: ActivityType;
 
   @Column({ name: 'entity_type', type: 'varchar', length: 50, nullable: true })
-  entityType?: string | null;
+  entityType: string | null;
 
   @Column({ name: 'entity_id', type: 'string', nullable: true })
-  entityId?: string | null;
+  entityId: string | null;
 
   @Column({
     name: 'target_user_id',
@@ -49,17 +49,17 @@ export class ActivityFeed extends AbstractEntity {
     nullable: true,
     comment: 'User affected by activity (e.g., followed user)',
   })
-  targetUserId?: string | null;
+  targetUserId: string | null;
 
   @Column({ type: 'text', nullable: true })
-  description?: string | null;
+  description: string | null;
 
   @Column({
     type: 'jsonb',
     nullable: true,
     comment: 'Additional activity data',
   })
-  metadata?: {
+  metadata: {
     artworkTitle?: string;
     artworkImage?: string;
     moodboardTitle?: string;

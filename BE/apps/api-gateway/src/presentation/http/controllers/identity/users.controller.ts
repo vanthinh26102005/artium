@@ -46,7 +46,7 @@ import {
 import { MICROSERVICES } from 'apps/api-gateway/src/config';
 import { sendRpc } from '../../utils';
 
-@ApiTags('Identity')
+@ApiTags('Users')
 @Controller('identity')
 export class UserController {
   constructor(

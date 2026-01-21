@@ -17,18 +17,44 @@ import {
   ApiResponse,
   ApiTags,
 } from '@nestjs/swagger';
+import { Type } from 'class-transformer';
+import {
+  IsBoolean,
+  IsNotEmpty,
+  IsNumber,
+  IsOptional,
+  IsString,
+} from 'class-validator';
 import { GcsStorageService } from 'apps/artwork-service/src/domain';
 import { v4 as uuidv4 } from 'uuid';
 
 class UploadArtworkImageDto {
+  @IsString()
+  @IsNotEmpty()
   sellerId: string;
+
+  @IsString()
+  @IsNotEmpty()
   artworkId: string;
+
+  @IsString()
+  @IsOptional()
   altText?: string;
+
+  @IsBoolean()
+  @IsOptional()
+  @Type(() => Boolean)
   isPrimary?: boolean;
+
+  @IsNumber()
+  @IsOptional()
+  @Type(() => Number)
   order?: number;
 }
 
 class UploadAvatarDto {
+  @IsString()
+  @IsNotEmpty()
   userId: string;
 }
 
@@ -102,9 +128,17 @@ export class UploadController {
     @Body() dto: UploadArtworkImageDto,
   ): Promise<ArtworkImageInput> {
     const requestId = uuidv4();
+    
+    // Explicitly trim strings if they exist
+    if (typeof dto.sellerId === 'string') dto.sellerId = dto.sellerId.trim();
+    if (typeof dto.artworkId === 'string') dto.artworkId = dto.artworkId.trim();
+
     this.logger.log(`[${requestId}] Uploading artwork image`, {
       sellerId: dto.sellerId,
+      sellerIdType: typeof dto.sellerId,
       artworkId: dto.artworkId,
+      artworkIdType: typeof dto.artworkId,
+      body: JSON.stringify(dto),
     });
 
     if (!file) {
@@ -113,6 +147,17 @@ export class UploadController {
 
     if (!dto.sellerId || !dto.artworkId) {
       throw new BadRequestException('sellerId and artworkId are required');
+    }
+
+    if (
+      dto.sellerId === 'undefined' ||
+      dto.sellerId === 'null' ||
+      dto.artworkId === 'undefined' ||
+      dto.artworkId === 'null'
+    ) {
+      throw new BadRequestException(
+        'sellerId and artworkId cannot be the string "undefined" or "null"',
+      );
     }
 
     try {
@@ -205,11 +250,19 @@ export class UploadController {
     @Body() dto: UploadArtworkImageDto,
   ): Promise<ArtworkImageInput[]> {
     const requestId = uuidv4();
+    
+    // Explicitly trim strings if they exist
+    if (typeof dto.sellerId === 'string') dto.sellerId = dto.sellerId.trim();
+    if (typeof dto.artworkId === 'string') dto.artworkId = dto.artworkId.trim();
+
     this.logger.log(
       `[${requestId}] Uploading ${files?.length || 0} artwork images`,
       {
         sellerId: dto.sellerId,
+        sellerIdType: typeof dto.sellerId,
         artworkId: dto.artworkId,
+        artworkIdType: typeof dto.artworkId,
+        body: JSON.stringify(dto),
       },
     );
 
@@ -219,6 +272,17 @@ export class UploadController {
 
     if (!dto.sellerId || !dto.artworkId) {
       throw new BadRequestException('sellerId and artworkId are required');
+    }
+
+    if (
+      dto.sellerId === 'undefined' ||
+      dto.sellerId === 'null' ||
+      dto.artworkId === 'undefined' ||
+      dto.artworkId === 'null'
+    ) {
+      throw new BadRequestException(
+        'sellerId and artworkId cannot be the string "undefined" or "null"',
+      );
     }
 
     try {

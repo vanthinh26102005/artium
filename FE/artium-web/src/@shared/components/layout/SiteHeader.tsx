@@ -48,8 +48,9 @@ export const SiteHeader = ({ variant = "default" }: SiteHeaderProps) => {
   const isAuthRoute =
     authRoutes.includes(router.pathname) || router.pathname.startsWith("/auth");
   const isMarketingRoute = marketingRoutes.includes(router.pathname);
-  const borderedHeaderRoutes = ["/discover", "/editorial", "/pricing"];
+  const borderedHeaderRoutes = ["/discover", "/pricing"];
   const shouldForceHeaderBorder = borderedHeaderRoutes.includes(router.pathname);
+  const isEditorialPage = router.pathname === "/editorial";
   const shouldShowSearch = sidebarPrefixes.some((prefix) =>
     router.asPath === prefix || router.asPath.startsWith(`${prefix}/`),
   );
@@ -91,6 +92,17 @@ export const SiteHeader = ({ variant = "default" }: SiteHeaderProps) => {
     targetInput?.focus();
   }, [isSearchOpen]);
 
+  // Editorial page liquid glass header classes
+  const getEditorialHeaderClasses = () => {
+    if (!isEditorialPage) return "";
+    if (isScrolled) {
+      return "bg-white border-b border-slate-200 shadow-sm backdrop-blur-none";
+    }
+    // Completely transparent at top
+    return "bg-transparent! border-transparent shadow-none backdrop-blur-none";
+  };
+
+  // Marketing header class for non-landing, non-editorial, non-auth routes
   const marketingHeaderClass =
     isScrolled || isMomentDetailPage
       ? "bg-white border-b border-slate-200 shadow-sm"
@@ -109,7 +121,7 @@ export const SiteHeader = ({ variant = "default" }: SiteHeaderProps) => {
       : isAuthRoute
         ? "bg-transparent border-b border-transparent shadow-none backdrop-blur-none"
         : "backdrop-blur-2xl backdrop-saturate-150",
-    !isLandingVariant && !isAuthRoute && marketingHeaderClass,
+    !isLandingVariant && !isAuthRoute && (isEditorialPage ? getEditorialHeaderClasses() : marketingHeaderClass),
   ]
     .filter(Boolean)
     .join(" ");
@@ -128,7 +140,7 @@ export const SiteHeader = ({ variant = "default" }: SiteHeaderProps) => {
   const profileHandle = user?.username ?? user?.email ?? "profile";
   const profileLabel = user?.username ?? user?.email ?? "user";
   const avatarUrl = user?.avatarUrl ?? "/images/logo-dark-mode.png";
-  const useWhiteNav = isLandingVariant || isAuthRoute;
+  const useWhiteNav = isLandingVariant || isAuthRoute || (isEditorialPage && !isScrolled);
   const logoSrc =
     useWhiteNav ? "/images/logo/logo-and-text-dark-mode.png" : "/images/logo/logo-and-text-light-mode.png";
 
@@ -158,15 +170,14 @@ export const SiteHeader = ({ variant = "default" }: SiteHeaderProps) => {
                 <Link
                   key={link.href}
                   href={link.href}
-                  className={`rounded-full px-4 py-2 transition-colors ${
-                    useWhiteNav
+                  className={`rounded-full px-4 py-2 transition-colors ${useWhiteNav
                       ? isActive
                         ? "text-white"
                         : "text-white/70 hover:bg-white/20 hover:text-white"
                       : isActive
                         ? "bg-slate-100 text-slate-900"
                         : "text-slate-600 hover:bg-slate-100/80 hover:text-slate-900"
-                  }`}
+                    }`}
                 >
                   {link.label}
                 </Link>
@@ -223,11 +234,10 @@ export const SiteHeader = ({ variant = "default" }: SiteHeaderProps) => {
             <>
               <button
                 type="button"
-                className={`inline-flex items-center gap-2 rounded-full px-5 py-2.5 text-[16px] font-semibold shadow-sm transition ${
-                  isLandingVariant
+                className={`inline-flex items-center gap-2 rounded-full px-5 py-2.5 text-[16px] font-semibold shadow-sm transition ${isLandingVariant
                     ? "bg-white text-black hover:bg-white/90"
                     : "bg-blue-600 text-white hover:bg-blue-700"
-                }`}
+                  }`}
               >
                 <DollarSign className="h-4 w-4" />
                 Quick Sell
@@ -235,30 +245,27 @@ export const SiteHeader = ({ variant = "default" }: SiteHeaderProps) => {
               <button
                 type="button"
                 aria-label="Create"
-                className={`inline-flex h-11 w-11 items-center justify-center rounded-full border shadow-sm transition ${
-                  isLandingVariant
+                className={`inline-flex h-11 w-11 items-center justify-center rounded-full border shadow-sm transition ${isLandingVariant
                     ? "border-white/20 bg-transparent text-white hover:border-white/30 hover:bg-white/10"
                     : "border-slate-200 bg-white text-slate-700 hover:border-slate-300 hover:text-slate-900"
-                }`}
+                  }`}
               >
                 <Plus className="h-4 w-4" />
               </button>
               <button
                 type="button"
                 aria-label="Notifications"
-                className={`inline-flex h-11 w-11 items-center justify-center rounded-full border shadow-sm transition ${
-                  isLandingVariant
+                className={`inline-flex h-11 w-11 items-center justify-center rounded-full border shadow-sm transition ${isLandingVariant
                     ? "border-white/20 bg-transparent text-white hover:border-white/30 hover:bg-white/10"
                     : "border-slate-200 bg-white text-slate-700 hover:border-slate-300 hover:text-slate-900"
-                }`}
+                  }`}
               >
                 <Bell className="h-4 w-4" />
               </button>
               <Link
                 href={`/profile/${profileHandle}`}
-                className={`hidden items-center gap-2 text-base font-semibold sm:inline-flex ${
-                  isLandingVariant ? "text-white" : "text-slate-700 hover:text-slate-900"
-                }`}
+                className={`hidden items-center gap-2 text-base font-semibold sm:inline-flex ${isLandingVariant ? "text-white" : "text-slate-700 hover:text-slate-900"
+                  }`}
               >
                 <span>@{profileLabel}</span>
                 <Image
@@ -266,9 +273,8 @@ export const SiteHeader = ({ variant = "default" }: SiteHeaderProps) => {
                   alt={profileLabel}
                   width={40}
                   height={40}
-                  className={`h-10 w-10 rounded-full object-cover ${
-                    isLandingVariant ? "border border-white/30" : "border border-slate-200"
-                  }`}
+                  className={`h-10 w-10 rounded-full object-cover ${isLandingVariant ? "border border-white/30" : "border border-slate-200"
+                    }`}
                 />
               </Link>
             </>
@@ -279,11 +285,10 @@ export const SiteHeader = ({ variant = "default" }: SiteHeaderProps) => {
                 onClick={() => {
                   router.push("/login");
                 }}
-                className={`rounded-full px-5 py-2.5 text-sm font-semibold shadow-sm transition ${
-                  isLandingVariant
+                className={`rounded-full px-5 py-2.5 text-sm font-semibold shadow-sm transition ${isLandingVariant
                     ? "border border-white/20 bg-transparent text-white hover:border-white/30 hover:bg-white/10"
                     : "border border-slate-200 bg-white text-slate-800 hover:border-slate-300"
-                }`}
+                  }`}
               >
                 Login
               </button>
@@ -292,11 +297,10 @@ export const SiteHeader = ({ variant = "default" }: SiteHeaderProps) => {
                 onClick={() => {
                   router.push("/");
                 }}
-                className={`rounded-full px-5 py-2.5 text-sm font-semibold shadow-sm transition ${
-                  isLandingVariant
+                className={`rounded-full px-5 py-2.5 text-sm font-semibold shadow-sm transition ${isLandingVariant
                     ? "bg-white text-black hover:bg-white/90"
                     : "bg-blue-600 text-white hover:bg-blue-700"
-                }`}
+                  }`}
               >
                 Get Started
               </button>

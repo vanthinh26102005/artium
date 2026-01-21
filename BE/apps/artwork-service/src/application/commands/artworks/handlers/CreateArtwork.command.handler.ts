@@ -47,6 +47,7 @@ export class CreateArtworkHandler implements ICommandHandler<CreateArtworkComman
         isPublished: command.input.isPublished,
         images: processedImages,
         folderId: command.input.folderId ?? null,
+        folder: null,
         viewCount: 0,
         likeCount: 0,
         commentCount: 0,

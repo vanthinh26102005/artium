@@ -1,14 +1,13 @@
+import { Bucket, File, Storage } from '@google-cloud/storage';
 import {
-  Injectable,
-  Logger,
   BadRequestException,
+  Injectable,
   InternalServerErrorException,
+  Logger,
 } from '@nestjs/common';
 import { ConfigService } from '@nestjs/config';
-import { Storage, Bucket, File } from '@google-cloud/storage';
-import { v4 as uuidv4 } from 'uuid';
 import * as path from 'path';
-import type { Multer } from 'multer';
+import { v4 as uuidv4 } from 'uuid';
 
 export interface UploadOptions {
   folder: string;
@@ -70,8 +69,27 @@ export class GcsStorageService {
   ): Promise<UploadResult> {
     const requestId = uuidv4();
     this.logger.log(
-      `[${requestId}] Uploading buffer to GCS: folder=${options.folder}`,
+      `[${requestId}] Uploading buffer to GCS: folder=${options.folder}, bufferIsBuffer=${Buffer.isBuffer(buffer)}, bufferType=${typeof buffer}`,
     );
+
+    // Handle potential buffer serialization issues
+    if (!Buffer.isBuffer(buffer)) {
+      if (
+        typeof buffer === 'object' &&
+        buffer !== null &&
+        (buffer as any).type === 'Buffer' &&
+        Array.isArray((buffer as any).data)
+      ) {
+        this.logger.warn(
+          `[${requestId}] converting JSON buffer to Buffer`,
+        );
+        buffer = Buffer.from((buffer as any).data);
+      } else {
+         this.logger.warn(
+          `[${requestId}] buffer argument is not a Buffer and does not look like a serialized Buffer. Received: ${typeof buffer}`,
+        );
+      }
+    }
 
     try {
       const fileId = uuidv4();
@@ -95,8 +113,21 @@ export class GcsStorageService {
         resumable: false,
       });
 
+      // Try to make the file public if requested
+      // This will silently skip if bucket uses uniform bucket-level access
       if (options.makePublic) {
-        await file.makePublic();
+        try {
+          await file.makePublic();
+        } catch (aclError: any) {
+          // Ignore error 400 - occurs when bucket has uniform bucket-level access enabled
+          // In this case, public access is controlled at bucket level, not per-object
+          if (aclError?.code !== 400) {
+            throw aclError;
+          }
+          this.logger.debug(
+            `[${requestId}] Skipping makePublic - bucket uses uniform bucket-level access`,
+          );
+        }
       }
 
       const [metadata] = await file.getMetadata();

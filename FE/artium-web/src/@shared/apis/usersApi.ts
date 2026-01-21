@@ -26,30 +26,41 @@ type LoginByGoogleInput = {
 
 const usersApi = {
   loginByEmail: (input: LoginByEmailInput) =>
-    apiPost<LoginResponse>("/users/login", input, { auth: false }),
+    apiPost<LoginResponse>("/identity/auth/login", input, { auth: false }),
   loginByGoogle: (input: LoginByGoogleInput) =>
-    apiPost<LoginResponse>("/users/login/google", input, { auth: false }),
+    apiPost<LoginResponse>("/identity/auth/google", input, { auth: false }),
   loginWithGoogle: (input: LoginByGoogleInput) =>
-    apiPost<LoginResponse>("/users/login/google", input, { auth: false }),
+    apiPost<LoginResponse>("/identity/auth/google", input, { auth: false }),
   registerInitiate: (input: RegisterInitiatePayload) =>
-    apiPost<RequestOtpResponse>("/users/register/initiate", input, { auth: false }),
+    apiPost<RequestOtpResponse>("/identity/auth/register/initiate", input, {
+      auth: false,
+    }),
   registerComplete: (input: RegisterCompletePayload) =>
-    apiPost<LoginResponse>("/users/register/complete", input, { auth: false }),
+    apiPost<LoginResponse>("/identity/auth/register/complete", input, { auth: false }),
   requestPasswordReset: (input: RequestPasswordResetPayload) =>
-    apiPost<RequestPasswordResetResponse>("/users/password/reset/request", input, {
-      auth: false,
-    }),
+    apiPost<RequestPasswordResetResponse>(
+      "/identity/auth/password/reset/request",
+      input,
+      {
+        auth: false,
+      },
+    ),
   verifyPasswordReset: (input: VerifyPasswordResetPayload) =>
-    apiPost<VerifyPasswordResetResponse>("/users/password/reset/verify", input, {
-      auth: false,
-    }),
+    apiPost<VerifyPasswordResetResponse>(
+      "/identity/auth/password/reset/verify",
+      input,
+      {
+        auth: false,
+      },
+    ),
   confirmPasswordReset: (input: ConfirmPasswordResetPayload) =>
-    apiFetch<LoginResponse>("/users/password/reset/confirm", {
+    apiFetch<LoginResponse>("/identity/auth/password/reset/confirm", {
       auth: false,
       method: "PUT",
       body: JSON.stringify(input),
     }),
-  getMe: () => apiFetch<UserPayload>("/users/me", { auth: true }),
+  getMe: () =>
+    apiFetch<UserPayload>("/identity/users/me", { auth: true, cache: "no-store" }),
 };
 
 export default usersApi;

@@ -1,20 +1,16 @@
-import { Metadata } from "@/components/SEO/Metadata";
+// @shared - layout
 import { MarketingLayout } from "@shared/components/layout/MarketingLayout";
+
+// @shared - types
 import type { NextPageWithLayout } from "@shared/types/next";
 
-const EditorialPage: NextPageWithLayout = () => {
-  return (
-    <div className="py-12">
-      <Metadata title="Editorial | Artium" />
-      <h1 className="text-3xl font-semibold text-slate-900">Editorial</h1>
-      <p className="mt-4 max-w-2xl text-base text-slate-600">
-        A curated stream of artist interviews, studio visits, and collection
-        notes is coming soon.
-      </p>
-    </div>
-  );
+// @domains - editorial
+import { EditorialPage } from "@domains/editorial/views/EditorialPage";
+
+const EditorialRoute: NextPageWithLayout = () => {
+  return <EditorialPage />;
 };
 
-EditorialPage.getLayout = (page) => <MarketingLayout>{page}</MarketingLayout>;
+EditorialRoute.getLayout = (page) => <MarketingLayout>{page}</MarketingLayout>;
 
-export default EditorialPage;
+export default EditorialRoute;
