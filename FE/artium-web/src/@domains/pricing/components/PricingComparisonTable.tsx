@@ -11,6 +11,9 @@ import { Check, Minus } from "lucide-react";
 import { PRICING_PLANS, COMPARISON_FEATURES } from "../constants/pricingData";
 
 type PlanId = "basic" | "pro" | "growth" | "premier" | string;
+type PricingPlan = (typeof PRICING_PLANS)[number];
+type ComparisonSection = (typeof COMPARISON_FEATURES)[number];
+type ComparisonItem = ComparisonSection["items"][number];
 
 type PlanMeta = {
   id: PlanId;
@@ -21,7 +24,7 @@ type PlanMeta = {
 };
 
 export const PricingComparisonTable: React.FC = () => {
-  const plans: PlanMeta[] = (PRICING_PLANS as any[]).map((p) => {
+  const plans: PlanMeta[] = PRICING_PLANS.map((p: PricingPlan) => {
     const id = (p?.id ?? "") as PlanId;
     const name = (p?.name ?? "") as string;
 
@@ -60,7 +63,7 @@ export const PricingComparisonTable: React.FC = () => {
           </p>
 
           <div className="mt-24">
-            {(COMPARISON_FEATURES as any[]).map((section, idx) => (
+            {COMPARISON_FEATURES.map((section: ComparisonSection, idx) => (
               <div key={section?.category ?? idx}>
                 <div className="h-12 flex items-end">
                   <h3
@@ -79,7 +82,7 @@ export const PricingComparisonTable: React.FC = () => {
                       : "divide-y divide-slate-300"
                   }
                 >
-                  {(section.items as any[]).map((item, itemIdx) => (
+                  {section.items.map((item: ComparisonItem, itemIdx) => (
                     <div
                       key={`${section.category}-${item?.name ?? itemIdx}`}
                       className="h-14 flex items-center justify-between"
@@ -152,9 +155,9 @@ export const PricingComparisonTable: React.FC = () => {
               </TableHeader>
 
               <TableBody>
-                {(COMPARISON_FEATURES as any[]).map((section, idx) => (
+                {COMPARISON_FEATURES.map((section: ComparisonSection, idx) => (
                   <React.Fragment key={section?.category ?? idx}>
-                    {(section.items as any[]).map((item, itemIdx) => (
+                    {section.items.map((item: ComparisonItem, itemIdx) => (
                       <TableRow
                         key={`${section.category}-${item?.name ?? itemIdx}`}
                         className="h-14"
@@ -173,7 +176,7 @@ export const PricingComparisonTable: React.FC = () => {
                         </TableCell>
                       </TableRow>
                     ))}
-                    {idx !== (COMPARISON_FEATURES as any[]).length - 1 ? (
+                    {idx !== COMPARISON_FEATURES.length - 1 ? (
                       <TableRow className="h-12">
                         <TableCell colSpan={plans.length} className="p-0" />
                       </TableRow>
