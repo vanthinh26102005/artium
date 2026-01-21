@@ -149,11 +149,11 @@ export const HostingEventCard = ({
         </p>
 
         {/* actions */}
-        <div className="mt-auto flex items-center gap-2 pt-2">
+        <div className="mt-auto grid grid-cols-[1fr_1fr_auto] items-center gap-2 pt-2">
           <Button
             type="button"
             variant="outline"
-            className="flex-1 cursor-pointer justify-center gap-2 rounded-full border-slate-200 bg-white text-sm font-semibold text-slate-700 transition-colors hover:bg-slate-50 hover:text-slate-900"
+            className="cursor-pointer justify-center gap-2 rounded-full border-slate-200 bg-white text-sm font-semibold text-slate-700 transition-colors hover:bg-slate-50 hover:text-slate-900"
             onClick={() => onInvite?.(event)}
           >
             <Mail className="h-4 w-4" />
@@ -163,7 +163,7 @@ export const HostingEventCard = ({
           <Button
             type="button"
             variant="outline"
-            className="flex-1 cursor-pointer justify-center gap-2 rounded-full border-slate-200 bg-white text-sm font-semibold text-slate-700 transition-colors hover:bg-slate-50 hover:text-slate-900"
+            className="cursor-pointer justify-center gap-2 rounded-full border-slate-200 bg-white text-sm font-semibold text-slate-700 transition-colors hover:bg-slate-50 hover:text-slate-900"
             onClick={() => onShare?.(event)}
           >
             <Share2 className="h-4 w-4" />
@@ -183,25 +183,25 @@ export const HostingEventCard = ({
               </Button>
             </DropdownMenuTrigger>
             <DropdownMenuContent className="min-w-[10rem] rounded-xl border-slate-200 bg-white p-2 font-inter text-slate-900 shadow-lg">
-            <DropdownMenuItem
-              onSelect={() => onEdit?.(event)}
-              className="flex cursor-pointer items-center gap-2 rounded-lg text-[13px] font-medium text-slate-800 transition-colors hover:bg-slate-50 focus:bg-slate-100"
-            >
-              <PencilLine className="h-4 w-4" />
-              Edit event
-            </DropdownMenuItem>
-            <DropdownMenuItem
-              onSelect={() => onCopyLink?.(event)}
-              className="flex cursor-pointer items-center gap-2 rounded-lg text-[13px] font-medium text-slate-800 transition-colors hover:bg-slate-50 focus:bg-slate-100"
-            >
-              <Copy className="h-4 w-4" />
-              Copy link
-            </DropdownMenuItem>
-            <DropdownMenuItem
-              onSelect={() => onDelete?.(event)}
-              className="flex cursor-pointer items-center gap-2 rounded-lg text-[13px] font-medium text-rose-600 transition-colors hover:bg-rose-50 focus:bg-rose-100"
-            >
-              <Trash2 className="h-4 w-4" />
+              <DropdownMenuItem
+                onSelect={() => onEdit?.(event)}
+                className="flex cursor-pointer items-center gap-2 rounded-lg text-[13px] font-medium text-slate-800 transition-colors hover:bg-slate-50 focus:bg-slate-100"
+              >
+                <PencilLine className="h-4 w-4" />
+                Edit event
+              </DropdownMenuItem>
+              <DropdownMenuItem
+                onSelect={() => onCopyLink?.(event)}
+                className="flex cursor-pointer items-center gap-2 rounded-lg text-[13px] font-medium text-slate-800 transition-colors hover:bg-slate-50 focus:bg-slate-100"
+              >
+                <Copy className="h-4 w-4" />
+                Copy link
+              </DropdownMenuItem>
+              <DropdownMenuItem
+                onSelect={() => onDelete?.(event)}
+                className="flex cursor-pointer items-center gap-2 rounded-lg text-[13px] font-medium text-rose-600 transition-colors hover:bg-rose-50 focus:bg-rose-100"
+              >
+                <Trash2 className="h-4 w-4" />
                 Delete event
               </DropdownMenuItem>
             </DropdownMenuContent>
@@ -211,4 +211,3 @@ export const HostingEventCard = ({
     </article>
   );
 };
-
