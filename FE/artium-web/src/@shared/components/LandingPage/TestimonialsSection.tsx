@@ -2,7 +2,6 @@ import React from "react";
 import Image from "next/image";
 import Marquee from "@shared/components/ui/marquee";
 import { Card } from "@shared/components/ui/card";
-import { cn } from "@shared/lib/utils";
 import LandingPageSection from "./LandingPageSection";
 import { Heading, Text } from "./typography";
 
@@ -34,13 +33,13 @@ const ARTIST_DATA: ArtistCard[] = [
     location: "Chennai, India",
     quote: (
       <>
-        "As an international artist showcasing at Superfine Art Fair,{" "}
+        &ldquo;As an international artist showcasing at Superfine Art Fair,{" "}
         <span className="font-bold">Artium made a fantastic sales partner.</span> Handled transactions seamlessly,
         saving me the hassle of POS machines and transfers. They were also super prompt and efficient with
-        payouts–absolutely trustworthy!"
+        payouts&mdash;absolutely trustworthy!&rdquo;
       </>
     ),
-    avatarSrc: "/images/homepage/v2/list-artists/Archana.png",
+    avatarSrc: "/images/homepage-v2/list-artists/Archana.png",
     backgroundColor: "#F5FF6B",
   },
   {
@@ -56,12 +55,12 @@ const ARTIST_DATA: ArtistCard[] = [
     location: "Rome, Italy",
     quote: (
       <>
-        "<span className="font-bold">Working with the Artium team was wonderful.</span> They were very helpful to each
-        of my needs, cleared up all my doubts, and were a great support during the fair, especially when I had problems
-        during the sales process. I felt a great human connection and support!"
+        &ldquo;<span className="font-bold">Working with the Artium team was wonderful.</span> They were very helpful to
+        each of my needs, cleared up all my doubts, and were a great support during the fair, especially when I had
+        problems during the sales process. I felt a great human connection and support!&rdquo;
       </>
     ),
-    avatarSrc: "/images/homepage/v2/list-artists/Vincenso.png",
+    avatarSrc: "/images/homepage-v2/list-artists/Vincenso.png",
     backgroundColor: "#FFD0D2",
   },
   {
