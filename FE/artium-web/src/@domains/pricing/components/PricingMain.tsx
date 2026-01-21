@@ -15,7 +15,7 @@ export const PricingMain: React.FC = () => {
   );
 
   return (
-    <div className="container mx-auto px-4 pb-16 md:pb-24">
+    <div className="container mx-auto px-2 pb-16 md:px-4 md:pb-24">
       {/* Banner */}
       <section
         className="relative left-1/2 right-1/2 mb-16 w-screen -translate-x-1/2 overflow-hidden bg-gradient-to-br from-sky-200 via-sky-100 to-blue-200 px-6 text-center shadow-lg md:px-12 lg:px-16"

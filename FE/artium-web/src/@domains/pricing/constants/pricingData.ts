@@ -61,26 +61,32 @@ export const SUPPORT_SERVICES = [
     name: 'Artwork Migration',
     price: '$50 one-time',
     includedIn: ['Premier'],
+    description:
+      "We'll help migrate your existing artwork data into Artium so you can get started faster.",
   },
   {
     name: 'Contact Migration',
     price: '$50 one-time',
     includedIn: ['Premier'],
+    description: 'Move your existing contacts to Artium. No limit on number of contacts.',
   },
   {
     name: 'Product Training',
     price: '$50/hour',
     includedIn: ['Growth', 'Premier'],
+    description: 'Live session covering key features and workflows you need most.',
   },
   {
     name: 'Pricing & Career Advice',
     price: '$60/30 minutes',
     includedIn: [],
+    description: 'Talk to an art professional about pricing, positioning, and career strategy.',
   },
   {
     name: 'Website Setup',
     price: '$200 one-time',
     includedIn: [],
+    description: "We'll help you set up your custom website (up to 6 pages).",
   },
 ];
 
