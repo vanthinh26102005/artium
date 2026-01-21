@@ -140,7 +140,7 @@ export const SiteHeader = () => {
     {
       title: "Upload inventory",
       description: "Supports GIF, PNG, JPG, JPEG, HEIC",
-      href: "/inventory",
+      href: "/artworks/upload",
       icon: ImagePlus,
     },
     {

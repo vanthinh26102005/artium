@@ -12,6 +12,9 @@ type DropzoneBaseProps = {
   multiple?: boolean;
   disabled?: boolean;
   error?: string;
+  variant?: "card" | "inline";
+  containerClassName?: string;
+  dropzoneClassName?: string;
   onFiles: (files: File[]) => void;
   children?: React.ReactNode;
 };
@@ -24,6 +27,9 @@ export const DropzoneBase = ({
   multiple = false,
   disabled = false,
   error,
+  variant = "card",
+  containerClassName,
+  dropzoneClassName,
   onFiles,
   children,
 }: DropzoneBaseProps) => {
@@ -65,8 +71,15 @@ export const DropzoneBase = ({
   };
 
   // -- render --
+  const wrapperClassName = cn(
+    variant === "card"
+      ? "rounded-3xl border border-black/10 bg-white p-4 lg:p-6"
+      : "space-y-3",
+    containerClassName,
+  );
+
   return (
-    <section className="rounded-3xl border border-black/10 bg-white p-4 lg:p-6">
+    <section className={wrapperClassName}>
       <div className="flex flex-wrap items-start justify-between gap-3">
         <div>
           <p className="text-xs font-bold uppercase tracking-[0.2em] text-black/50">
@@ -98,6 +111,7 @@ export const DropzoneBase = ({
           "mt-4 flex min-h-[140px] w-full cursor-pointer flex-col items-center justify-center rounded-2xl border border-dashed border-black/10 bg-[#F5F5F5] px-4 text-center text-sm text-[#898788] transition",
           isDragging && "border-[#0F6BFF] bg-[#0F6BFF]/5 text-[#0F6BFF]",
           disabled && "cursor-not-allowed opacity-60",
+          dropzoneClassName,
         )}
       >
         <input

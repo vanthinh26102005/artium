@@ -13,6 +13,12 @@ type VideoPickerProps = {
   accept: string;
   maxSizeLabel: string;
   disabled?: boolean;
+  title?: string;
+  description?: string;
+  helperText?: string;
+  variant?: "card" | "inline";
+  containerClassName?: string;
+  dropzoneClassName?: string;
   onSelect: (file: File) => void;
   onRemove: () => void;
 };
@@ -23,21 +29,31 @@ export const VideoPicker = ({
   accept,
   maxSizeLabel,
   disabled = false,
+  title = "Moment video",
+  description = "Add a short behind-the-scenes clip.",
+  helperText,
+  variant,
+  containerClassName,
+  dropzoneClassName,
   onSelect,
   onRemove,
 }: VideoPickerProps) => {
   return (
     <DropzoneBase
-      title="Moment video"
-      description="Add a short behind-the-scenes clip."
+      title={title}
+      description={description}
       helperText={
-        disabled
+        helperText ??
+        (disabled
           ? "Video uploads are available in Step 2."
-          : `Supported MP4, MOV, WEBM. ${maxSizeLabel}`
+          : `Supported MP4, MOV, WEBM. ${maxSizeLabel}`)
       }
       accept={accept}
       multiple={false}
       disabled={disabled}
+      variant={variant}
+      containerClassName={containerClassName}
+      dropzoneClassName={dropzoneClassName}
       error={error}
       onFiles={(files) => {
         if (files[0]) {
