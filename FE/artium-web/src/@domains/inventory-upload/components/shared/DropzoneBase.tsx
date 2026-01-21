@@ -73,7 +73,7 @@ export const DropzoneBase = ({
   // -- render --
   const wrapperClassName = cn(
     variant === "card"
-      ? "rounded-3xl border border-black/10 bg-white p-4 lg:p-6"
+      ? "rounded-[32px] border border-black/10 bg-white p-4 lg:p-6"
       : "space-y-3",
     containerClassName,
   );
@@ -82,14 +82,16 @@ export const DropzoneBase = ({
     <section className={wrapperClassName}>
       <div className="flex flex-wrap items-start justify-between gap-3">
         <div>
-          <p className="text-xs font-bold uppercase tracking-[0.2em] text-black/50">
+          <p className="text-[13px] font-extrabold uppercase tracking-[0.05em] text-black/50 lg:text-[17px]">
             {title}
           </p>
           {description ? (
-            <p className="mt-1 text-sm font-medium text-[#191414]">{description}</p>
+            <p className="mt-2 text-[15px] font-semibold text-[#191414] lg:text-[16px]">
+              {description}
+            </p>
           ) : null}
           {helperText ? (
-            <p className="mt-1 text-xs text-[#898788]">{helperText}</p>
+            <p className="mt-1 text-sm text-[#898788]">{helperText}</p>
           ) : null}
         </div>
       </div>
@@ -108,7 +110,7 @@ export const DropzoneBase = ({
         onDragLeave={() => setIsDragging(false)}
         onDrop={handleDrop}
         className={cn(
-          "mt-4 flex min-h-[140px] w-full cursor-pointer flex-col items-center justify-center rounded-2xl border border-dashed border-black/10 bg-[#F5F5F5] px-4 text-center text-sm text-[#898788] transition",
+          "mt-4 flex min-h-[140px] w-full cursor-pointer flex-col items-center justify-center rounded-[28px] border border-dashed border-black/10 bg-[#F5F5F5] px-4 text-center text-[15px] text-[#898788] transition",
           isDragging && "border-[#0F6BFF] bg-[#0F6BFF]/5 text-[#0F6BFF]",
           disabled && "cursor-not-allowed opacity-60",
           dropzoneClassName,
@@ -126,10 +128,10 @@ export const DropzoneBase = ({
             event.target.value = "";
           }}
         />
-        <span className="font-semibold text-[#191414]">
+        <span className="text-[15px] font-semibold text-[#191414] lg:text-[16px]">
           {disabled ? "Uploads disabled" : "Drag & drop or click to upload"}
         </span>
-        <span className="mt-1 text-xs text-[#898788]">
+        <span className="mt-1 text-sm text-[#898788]">
           {multiple ? "Select multiple files if needed." : "Single file only."}
         </span>
       </div>

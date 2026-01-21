@@ -24,39 +24,37 @@ export const UploadStickyFooter = ({
   const progressPercent = Math.min(100, (step / totalSteps) * 100);
 
   return (
-    <footer className="fixed bottom-0 left-0 right-0 z-20 border-t border-black/10 bg-white">
-      <div className="mx-auto flex h-[60px] w-full max-w-[1200px] items-center px-4 lg:h-[80px] lg:px-8">
+    <footer className="fixed bottom-0 left-0 right-0 z-20 w-full">
+      <div className="inline-flex h-[60px] w-full items-center justify-between gap-4 border-t border-black/10 bg-white px-4 py-4 lg:h-[80px] lg:px-8">
         <div className="flex flex-1 items-center">
           <Button
             type="button"
             variant="outline"
-            size="sm"
             onClick={isFirstStep ? onCancel : onPrev}
-            className="rounded-full border-black/10 px-4 text-[11px] font-semibold lg:text-[12px]"
+            className="h-[40px] rounded-full border-black/10 px-6 text-[14px] font-semibold text-kokushoku-black hover:shadow disabled:opacity-40 lg:h-[44px]"
           >
             {isFirstStep ? "Cancel" : "Previous"}
           </Button>
         </div>
-        <div className="flex flex-col items-center gap-2 text-center text-[10px] font-semibold uppercase tracking-[0.2em] text-black/50 lg:text-[11px]">
-          <div className="h-2 w-[110px] rounded-full bg-black/10 lg:w-[140px]">
+        <div className="flex flex-1 flex-col items-center justify-center gap-1 lg:gap-2">
+          <span className="text-[12px] font-bold uppercase tracking-wider text-kokushoku-black/60 lg:text-[14px]">
+            Step {step} of {totalSteps}
+          </span>
+          <div className="h-1.5 w-48 rounded-full bg-emerald-100 lg:h-2 lg:w-64">
             <div
               className={cn(
-                "h-full rounded-full bg-emerald-500 transition-all",
+                "h-full rounded-full bg-emerald-500 transition-all duration-500 ease-out",
                 progressPercent === 0 && "w-0",
               )}
               style={{ width: `${progressPercent}%` }}
             />
           </div>
-          <span>
-            Step {step} of {totalSteps}
-          </span>
         </div>
-        <div className="flex flex-1 items-center justify-end">
+        <div className="relative flex items-center gap-5">
           <Button
             type="button"
-            size="sm"
             onClick={onNext}
-            className="rounded-full px-5 text-[11px] font-semibold lg:text-[12px]"
+            className="flex h-[40px] flex-1 items-center justify-center whitespace-nowrap rounded-full border border-transparent bg-primary px-6 text-[14px] font-semibold text-white hover:shadow disabled:opacity-40 lg:h-[44px] lg:flex-none"
           >
             {isLastStep ? "Done" : "Continue"}
           </Button>

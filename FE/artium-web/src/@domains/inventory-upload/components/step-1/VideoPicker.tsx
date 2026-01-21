@@ -71,7 +71,7 @@ export const VideoPicker = ({
           onRemove={onRemove}
         />
       ) : (
-        <p className="text-sm text-[#898788]">
+        <p className="text-[15px] text-[#898788]">
           Optional: share a quick story about this work.
         </p>
       )}

@@ -28,7 +28,7 @@ export const UploadWizardShell = ({
     <div className="flex min-h-screen flex-col bg-[#FDFDFD] text-[#191414]">
       <UploadStepHeader title={title} />
       <main className="w-full px-4 pb-[70px] pt-[60px] lg:px-8 lg:pb-[80px] lg:pt-[80px]">
-        <div className="mx-auto w-full max-w-[1200px]">
+        <div className="w-full">
           {children}
         </div>
       </main>

@@ -9,8 +9,8 @@ type UploadStepHeaderProps = {
 export const UploadStepHeader = ({ title, onClose }: UploadStepHeaderProps) => {
   return (
     <header className="fixed left-0 right-0 top-0 z-20 border-b border-black/10 bg-white">
-      <div className="mx-auto flex h-[60px] w-full max-w-[1200px] items-center justify-center px-4 lg:h-[80px] lg:px-8">
-        <h1 className="text-[16px] font-semibold text-[#191414] lg:text-[22px]">
+      <div className="flex h-[60px] w-full items-center justify-center px-4 lg:h-[80px] lg:px-8">
+        <h1 className="text-[16px] font-bold text-[#191414] lg:text-[22px]">
           {title}
         </h1>
         {onClose ? (

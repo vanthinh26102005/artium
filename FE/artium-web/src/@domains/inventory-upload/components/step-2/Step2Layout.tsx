@@ -14,6 +14,13 @@ import {
   useInventoryUploadStore,
 } from "@domains/inventory-upload/stores/useInventoryUploadStore";
 
+const SECTION_TITLE_CLASSNAME =
+  "text-[13px] font-extrabold uppercase tracking-[0.05em] text-black/50 lg:text-[17px]";
+const LABEL_CLASSNAME =
+  "text-[11px] font-semibold uppercase tracking-[0.2em] text-black/50 lg:text-[12px]";
+const TEXTAREA_BASE_CLASSNAME =
+  "min-h-[140px] text-[15px] lg:min-h-[160px] lg:text-[16px]";
+
 type Step2LayoutProps = {
   className?: string;
 };
@@ -32,7 +39,7 @@ type TagGroupProps = {
 const TagGroup = ({ label, options, selected, onToggle }: TagGroupProps) => {
   return (
     <div>
-      <p className="text-[10px] font-bold uppercase tracking-[0.2em] text-black/50 lg:text-[11px]">
+      <p className={LABEL_CLASSNAME}>
         {label}
       </p>
       <div className="mt-3 flex flex-wrap gap-2">
@@ -46,7 +53,7 @@ const TagGroup = ({ label, options, selected, onToggle }: TagGroupProps) => {
               size="xs"
               onClick={() => onToggle(option)}
               className={cn(
-                "rounded-full border px-3 py-1 text-[10px] font-semibold uppercase tracking-[0.2em] transition lg:text-[11px]",
+                "h-[26px] rounded-full border px-3 py-1 text-[11px] font-semibold uppercase tracking-[0.2em] transition lg:h-[28px] lg:text-[12px]",
                 isSelected
                   ? "border-[#0F6BFF] bg-[#0F6BFF] text-white"
                   : "border-black/20 text-black/60 hover:border-[#0F6BFF] hover:text-[#0F6BFF]",
@@ -76,9 +83,9 @@ const Step2LeftColumn = ({ className }: Step2ColumnProps) => {
   };
 
   return (
-    <div className={cn("space-y-4 lg:sticky lg:top-[96px] lg:space-y-8", className)}>
-      <div className="rounded-3xl border border-black/10 bg-white p-4 lg:p-6">
-        <p className="text-[12px] font-bold uppercase tracking-[0.05em] text-black/50 lg:text-[16px]">
+    <div className={cn("space-y-4 lg:space-y-8", className)}>
+      <div className="rounded-[32px] border border-black/10 bg-white p-4 lg:p-6">
+        <p className={SECTION_TITLE_CLASSNAME}>
           Artwork tags
         </p>
         <div className="mt-4 space-y-6">
@@ -117,7 +124,7 @@ const Step2RightColumn = ({ className }: Step2ColumnProps) => {
   const removeTrivia = useInventoryUploadStore((state) => state.removeTrivia);
 
   return (
-    <div className={cn("space-y-4 lg:sticky lg:top-[96px] lg:space-y-8", className)}>
+    <div className={cn("space-y-4 lg:space-y-8", className)}>
       <VideoPicker
         video={video}
         error={errors.video}
@@ -127,13 +134,13 @@ const Step2RightColumn = ({ className }: Step2ColumnProps) => {
         description="Upload moments of your artwork."
         helperText="Supported formats: MOV, MP4, WEBM. Maximum duration: 60 seconds."
         variant="card"
-        dropzoneClassName="min-h-[220px] lg:min-h-[260px]"
+        dropzoneClassName="min-h-[240px] lg:min-h-[280px]"
         onSelect={setVideo}
         onRemove={() => setVideo(null)}
       />
 
-      <div className="rounded-3xl border border-black/10 bg-white p-4 lg:p-6">
-        <p className="text-[12px] font-bold uppercase tracking-[0.05em] text-black/50 lg:text-[16px]">
+      <div className="rounded-[32px] border border-black/10 bg-white p-4 lg:p-6">
+        <p className={SECTION_TITLE_CLASSNAME}>
           Quick facts
         </p>
         <div className="mt-4 space-y-4">
@@ -145,7 +152,7 @@ const Step2RightColumn = ({ className }: Step2ColumnProps) => {
                 className="rounded-2xl border border-black/10 bg-[#FDFDFD] p-4"
               >
                 <div className="flex items-center justify-between">
-                  <p className="text-[10px] font-semibold uppercase tracking-[0.2em] text-black/50 lg:text-[11px]">
+                  <p className={LABEL_CLASSNAME}>
                     Question {index + 1}
                   </p>
                   <Button
@@ -158,7 +165,7 @@ const Step2RightColumn = ({ className }: Step2ColumnProps) => {
                   </Button>
                 </div>
                 <select
-                  className="mt-3 h-[44px] w-full rounded-[8px] border border-input bg-white px-[16px] text-sm text-foreground"
+                  className="mt-3 h-[52px] w-full rounded-[8px] border border-input bg-white px-[16px] text-[15px] text-foreground lg:h-[56px] lg:text-[16px]"
                   value={trivia.question}
                   onChange={(event) =>
                     updateTrivia(trivia.id, "question", event.target.value)
@@ -171,6 +178,9 @@ const Step2RightColumn = ({ className }: Step2ColumnProps) => {
                     </option>
                   ))}
                 </select>
+                <p className="mt-2 text-sm text-[#898788]">
+                  Select a question from the dropdown to share more insights.
+                </p>
                 <div className="mt-3">
                   <Textarea
                     value={trivia.answer}
@@ -178,7 +188,7 @@ const Step2RightColumn = ({ className }: Step2ColumnProps) => {
                       updateTrivia(trivia.id, "answer", event.target.value)
                     }
                     placeholder="Share more context..."
-                    className="min-h-[110px]"
+                    className={TEXTAREA_BASE_CLASSNAME}
                   />
                   {answerError ? (
                     <p className="mt-2 text-sm text-red-600">{answerError}</p>
@@ -192,7 +202,7 @@ const Step2RightColumn = ({ className }: Step2ColumnProps) => {
           <Button type="button" variant="outline" size="sm" onClick={addTrivia}>
             Add another
           </Button>
-          <span className="text-xs text-[#898788]">
+          <span className="text-sm text-[#898788]">
             {trivias.length} {trivias.length === 1 ? "entry" : "entries"}
           </span>
         </div>
