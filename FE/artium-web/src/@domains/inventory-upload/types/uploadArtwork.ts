@@ -36,8 +36,10 @@ type UploadDetailsState = {
   dimensions: UploadDimensions;
   weight: UploadWeight;
   materials: string;
-  location: string;
-  customTag: string;
+  locationId: string;
+  locationDraft: UploadLocationDraft;
+  customTags: string[];
+  customTagInput: string;
   deliveryNote: string;
 };
 
@@ -55,6 +57,20 @@ type UploadTrivia = {
   id: string;
   question: string;
   answer: string;
+};
+
+type UploadLocationDraft = {
+  name: string;
+  address1: string;
+  address2: string;
+  city: string;
+  state: string;
+  country: string;
+  postalCode: string;
+};
+
+type UploadLocation = UploadLocationDraft & {
+  id: string;
 };
 
 type UploadTagGroup = "vibes" | "values" | "mediums";
@@ -83,6 +99,8 @@ export type {
   UploadDimensions,
   UploadWeight,
   UploadDetailsState,
+  UploadLocationDraft,
+  UploadLocation,
   UploadListingStatus,
   UploadListingState,
   UploadTrivia,

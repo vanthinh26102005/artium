@@ -8,6 +8,8 @@ import {
   UploadListingState,
   UploadMediaItem,
   UploadMediaState,
+  UploadLocation,
+  UploadLocationDraft,
   UploadStep,
   UploadStoryState,
   UploadTagGroup,
@@ -31,6 +33,7 @@ type UploadArtworkState = {
   draftId: string | null;
   media: UploadMediaState;
   details: UploadDetailsState;
+  locations: UploadLocation[];
   listing: UploadListingState;
   story: UploadStoryState;
   isDirty: boolean;
@@ -50,6 +53,12 @@ type UploadArtworkState = {
   addTag: (group: UploadTagGroup, value: string) => void;
   removeTag: (group: UploadTagGroup, value: string) => void;
   toggleTag: (group: UploadTagGroup, value: string) => void;
+  addLocation: () => void;
+  removeLocation: (id: string) => void;
+  clearLocationDraft: () => void;
+  addCustomTag: (value?: string) => void;
+  removeCustomTag: (value: string) => void;
+  clearCustomTags: () => void;
   addTrivia: () => void;
   updateTrivia: (id: string, field: "question" | "answer", value: string) => void;
   removeTrivia: (id: string) => void;
@@ -88,27 +97,6 @@ const revokePreviewUrl = (previewUrl?: string) => {
   URL.revokeObjectURL(previewUrl);
 };
 
-const createEmptyDetails = (): UploadDetailsState => ({
-  title: "",
-  description: "",
-  year: "",
-  editionRun: "",
-  dimensions: {
-    height: "",
-    width: "",
-    depth: "",
-    unit: "in",
-  },
-  weight: {
-    value: "",
-    unit: "lbs",
-  },
-  materials: "",
-  location: "",
-  customTag: "",
-  deliveryNote: "",
-});
-
 const createEmptyListing = (): UploadListingState => ({
   status: "sale",
   price: "",
@@ -140,6 +128,39 @@ const createEmptyMedia = (): UploadMediaState => ({
   coverImage: null,
   additionalImages: [],
   momentVideo: null,
+});
+
+const createEmptyLocationDraft = (): UploadLocationDraft => ({
+  name: "",
+  address1: "",
+  address2: "",
+  city: "",
+  state: "",
+  country: "",
+  postalCode: "",
+});
+
+const createEmptyDetails = (): UploadDetailsState => ({
+  title: "",
+  description: "",
+  year: "",
+  editionRun: "",
+  dimensions: {
+    height: "",
+    width: "",
+    depth: "",
+    unit: "in",
+  },
+  weight: {
+    value: "",
+    unit: "lbs",
+  },
+  materials: "",
+  locationId: "",
+  locationDraft: createEmptyLocationDraft(),
+  customTags: [],
+  customTagInput: "",
+  deliveryNote: "",
 });
 
 const createMediaItem = (file: File, id = createLocalId()): UploadMediaItem => ({
@@ -204,6 +225,7 @@ export const useUploadArtworkStore = create<UploadArtworkState>()(
       draftId: null,
       media: createEmptyMedia(),
       details: createEmptyDetails(),
+      locations: [],
       listing: createEmptyListing(),
       story: createEmptyStory(),
       isDirty: false,
@@ -563,6 +585,104 @@ export const useUploadArtworkStore = create<UploadArtworkState>()(
         }
         addTag(group, value);
       },
+      addLocation: () =>
+        set((state) => {
+          const rawDraft = state.details.locationDraft ?? {};
+          const draft = {
+            name: rawDraft.name ?? "",
+            address1: rawDraft.address1 ?? "",
+            address2: rawDraft.address2 ?? "",
+            city: rawDraft.city ?? "",
+            state: rawDraft.state ?? "",
+            country: rawDraft.country ?? "",
+            postalCode: rawDraft.postalCode ?? "",
+          };
+          const name = draft.name.trim();
+          if (!name) {
+            return {};
+          }
+          const nextLocation: UploadLocation = {
+            id: createLocalId(),
+            name,
+            address1: draft.address1.trim(),
+            address2: draft.address2.trim(),
+            city: draft.city.trim(),
+            state: draft.state.trim(),
+            country: draft.country.trim(),
+            postalCode: draft.postalCode.trim(),
+          };
+          const nextDetails = {
+            ...state.details,
+            locationId: nextLocation.id,
+            locationDraft: createEmptyLocationDraft(),
+          };
+          return {
+            locations: [...state.locations, nextLocation],
+            details: nextDetails,
+            isDirty: true,
+          };
+        }),
+      removeLocation: (id) =>
+        set((state) => {
+          const nextLocations = state.locations.filter((location) => location.id !== id);
+          const nextDetails = {
+            ...state.details,
+            locationId: state.details.locationId === id ? "" : state.details.locationId,
+          };
+          return {
+            locations: nextLocations,
+            details: nextDetails,
+            isDirty: true,
+          };
+        }),
+      clearLocationDraft: () =>
+        set((state) => ({
+          details: {
+            ...state.details,
+            locationDraft: createEmptyLocationDraft(),
+          },
+        })),
+      addCustomTag: (value) =>
+        set((state) => {
+          const customTags = state.details.customTags ?? [];
+          const customTagInput = state.details.customTagInput ?? "";
+          const nextValue = (value ?? customTagInput).trim();
+          if (!nextValue || customTags.includes(nextValue)) {
+            return {
+              details: {
+                ...state.details,
+                customTagInput: "",
+              },
+            };
+          }
+          return {
+            details: {
+              ...state.details,
+              customTags: [...customTags, nextValue],
+              customTagInput: "",
+            },
+            isDirty: true,
+          };
+        }),
+      removeCustomTag: (value) =>
+        set((state) => {
+          const customTags = state.details.customTags ?? [];
+          return {
+            details: {
+              ...state.details,
+              customTags: customTags.filter((tag) => tag !== value),
+            },
+            isDirty: true,
+          };
+        }),
+      clearCustomTags: () =>
+        set((state) => ({
+          details: {
+            ...state.details,
+            customTags: [],
+          },
+          isDirty: true,
+        })),
       addTrivia: () =>
         set((state) => {
           const nextTrivia: UploadTrivia = {
@@ -630,6 +750,7 @@ export const useUploadArtworkStore = create<UploadArtworkState>()(
           draftId: null,
           media: createEmptyMedia(),
           details: createEmptyDetails(),
+          locations: [],
           listing: createEmptyListing(),
           story: createEmptyStory(),
           isDirty: false,
@@ -731,6 +852,7 @@ export const useUploadArtworkStore = create<UploadArtworkState>()(
           momentVideo: serializeMediaItem(state.media.momentVideo),
         },
         details: state.details,
+        locations: state.locations,
         listing: state.listing,
         story: state.story,
         isDirty: state.isDirty,

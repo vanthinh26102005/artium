@@ -1,14 +1,27 @@
 // react
-import React, { useRef } from "react";
+import React, { useRef, useState } from "react";
 
 // third-party
-import { ChevronDownIcon, XMarkIcon } from "@heroicons/react/24/outline";
+import { ChevronDownIcon, PlusIcon, XMarkIcon } from "@heroicons/react/24/outline";
 
 // @shared - components
 import { Button } from "@shared/components/ui/button";
 import { Checkbox } from "@shared/components/ui/checkbox";
 import { Input } from "@shared/components/ui/input";
+import {
+  Popover,
+  PopoverContent,
+  PopoverTrigger,
+} from "@shared/components/ui/popover";
 import { Textarea } from "@shared/components/ui/textarea";
+import {
+  Command,
+  CommandGroup,
+  CommandInput,
+  CommandItem,
+  CommandList,
+  CommandSeparator,
+} from "@shared/components/ui/command";
 
 // @shared - utils
 import { cn } from "@shared/lib/utils";
@@ -281,8 +294,22 @@ const Step1RightColumn = ({ className }: Step1ColumnProps) => {
   // -- state --
   const details = useUploadArtworkStore((state) => state.details);
   const listing = useUploadArtworkStore((state) => state.listing);
+  const locations = useUploadArtworkStore((state) => state.locations);
   const errors = useUploadArtworkStore((state) => state.errors);
   const setField = useUploadArtworkStore((state) => state.setField);
+  const addLocation = useUploadArtworkStore((state) => state.addLocation);
+  const clearLocationDraft = useUploadArtworkStore((state) => state.clearLocationDraft);
+  const addCustomTag = useUploadArtworkStore((state) => state.addCustomTag);
+  const removeCustomTag = useUploadArtworkStore((state) => state.removeCustomTag);
+  const clearCustomTags = useUploadArtworkStore((state) => state.clearCustomTags);
+  const [locationSearch, setLocationSearch] = useState("");
+  const [tagSearch, setTagSearch] = useState("");
+  const [isLocationOpen, setIsLocationOpen] = useState(false);
+  const [isTagOpen, setIsTagOpen] = useState(false);
+  const [isLocationFormOpen, setIsLocationFormOpen] = useState(false);
+  const [isTagFormOpen, setIsTagFormOpen] = useState(false);
+  const locationNameRef = useRef<HTMLInputElement>(null);
+  const tagInputRef = useRef<HTMLInputElement>(null);
   const inputBaseClassName = "h-[52px] text-[15px] lg:h-[56px] lg:text-[16px]";
   const textareaBaseClassName =
     "min-h-[140px] text-[15px] lg:min-h-[160px] lg:text-[16px]";
@@ -290,6 +317,28 @@ const Step1RightColumn = ({ className }: Step1ColumnProps) => {
     "text-[11px] font-semibold uppercase tracking-[0.2em] text-black/50 lg:text-[12px] rounded-[16px]!";
   const sectionTitleClassName =
     "text-[13px] font-extrabold uppercase tracking-[0.05em] text-black/50 lg:text-[17px]";
+  const selectedLocation = locations.find(
+    (location) => location.id === details.locationId,
+  );
+  const filteredLocations = locations.filter((location) =>
+    location.name.toLowerCase().includes(locationSearch.toLowerCase()),
+  );
+  const locationDraft = {
+    name: details.locationDraft?.name ?? "",
+    address1: details.locationDraft?.address1 ?? "",
+    address2: details.locationDraft?.address2 ?? "",
+    city: details.locationDraft?.city ?? "",
+    state: details.locationDraft?.state ?? "",
+    country: details.locationDraft?.country ?? "",
+    postalCode: details.locationDraft?.postalCode ?? "",
+  };
+  const customTags = details.customTags ?? [];
+  const customTagInput = details.customTagInput ?? "";
+  const shouldShowLocationForm = isLocationFormOpen;
+  const shouldShowTagForm = isTagFormOpen;
+  const filteredTags = customTags.filter((tag) =>
+    tag.toLowerCase().includes(tagSearch.toLowerCase()),
+  );
 
   return (
     <div className={cn("space-y-4 lg:space-y-8 mt-4", className)}>
@@ -474,18 +523,197 @@ const Step1RightColumn = ({ className }: Step1ColumnProps) => {
             <label className={labelClassName}>
               Artwork location
             </label>
-            <select
-              value={details.location}
-              onChange={(event) => setField("details.location", event.target.value)}
-              className="mt-2 h-[52px] w-full rounded-[8px] border border-input bg-background px-[16px] text-[15px] text-foreground lg:h-[56px] lg:text-[16px]"
+            <Popover
+              open={isLocationOpen}
+              onOpenChange={(nextOpen) => {
+                setIsLocationOpen(nextOpen);
+                if (!nextOpen) {
+                  setLocationSearch("");
+                }
+              }}
             >
-              <option value="">Select artwork location</option>
-              <option>Studio</option>
-              <option>Gallery</option>
-              <option>Warehouse</option>
-            </select>
+              <PopoverTrigger asChild>
+                <button
+                  type="button"
+                  className={cn(
+                    "mt-2 flex h-[56px] w-full items-center justify-between rounded-[18px] border border-black/10 bg-white px-5 text-[16px] text-[#191414]",
+                    !selectedLocation && "text-[#9A9A9A]",
+                  )}
+                >
+                  <span className="truncate">
+                    {selectedLocation?.name ?? "Select artwork location"}
+                  </span>
+                  <ChevronDownIcon className="h-5 w-5 text-black/40" />
+                </button>
+              </PopoverTrigger>
+              <PopoverContent
+                align="start"
+                className="z-[220] w-[360px] rounded-[18px] border border-black/10 bg-white p-0 text-[#191414] shadow-[0_16px_40px_rgba(0,0,0,0.08)]"
+              >
+                <Command shouldFilter={false}>
+                  <CommandInput
+                    value={locationSearch}
+                    onValueChange={setLocationSearch}
+                    placeholder="Search locations"
+                    className="text-[15px] text-[#191414] placeholder:text-[#9A9A9A]"
+                  />
+                  <CommandList>
+                    {filteredLocations.length > 0 ? (
+                      <CommandGroup className="p-2">
+                        {filteredLocations.map((location) => (
+                          <CommandItem
+                            key={location.id}
+                            value={location.name}
+                            onSelect={() => {
+                              setField("details.locationId", location.id);
+                              setLocationSearch("");
+                              setIsLocationOpen(false);
+                              setIsLocationFormOpen(false);
+                            }}
+                            className="cursor-pointer rounded-none px-4 py-3 text-[16px] text-[#191414] data-[selected='true']:bg-[#F5F5F5]"
+                          >
+                            {location.name}
+                          </CommandItem>
+                        ))}
+                      </CommandGroup>
+                    ) : (
+                      <div className="px-4 py-5 text-center text-sm text-[#191414]">
+                        No results found.
+                      </div>
+                    )}
+                    <CommandSeparator className="my-1 bg-black/10" />
+                    <CommandGroup className="p-2">
+                      <CommandItem
+                        value="add-location"
+                        onSelect={() => {
+                          setLocationSearch("");
+                          setIsLocationOpen(false);
+                          setIsLocationFormOpen(true);
+                          locationNameRef.current?.focus();
+                        }}
+                        className="cursor-pointer gap-3 px-4 py-3 text-[16px] text-[#191414] data-[selected='true']:bg-[#F5F5F5]"
+                      >
+                        <PlusIcon className="h-4 w-4" />
+                        Add new location
+                      </CommandItem>
+                    </CommandGroup>
+                  </CommandList>
+                </Command>
+              </PopoverContent>
+            </Popover>
           </div>
         </div>
+        {shouldShowLocationForm ? (
+          <div className="mt-6 rounded-[28px] border border-dashed border-black/20 bg-white p-4 lg:p-6">
+            <p className={labelClassName}>
+              Location name <span className="text-red-500">*</span>
+            </p>
+            <Input
+              ref={locationNameRef}
+              value={locationDraft.name}
+              onChange={(event) =>
+                setField("details.locationDraft.name", event.target.value)
+              }
+              placeholder="e.g. Vietnam Gallery 1, My Home in KL, etc."
+              className={cn("mt-2", inputBaseClassName)}
+            />
+            <p className={cn("mt-4", labelClassName)}>Address line 1</p>
+            <Input
+              value={locationDraft.address1}
+              onChange={(event) =>
+                setField("details.locationDraft.address1", event.target.value)
+              }
+              placeholder="Start typing your address..."
+              className={cn("mt-2", inputBaseClassName)}
+            />
+            <p className={cn("mt-4", labelClassName)}>
+              Address line 2 (optional)
+            </p>
+            <Input
+              value={locationDraft.address2}
+              onChange={(event) =>
+                setField("details.locationDraft.address2", event.target.value)
+              }
+              placeholder="Apartment, suite, building number"
+              className={cn("mt-2", inputBaseClassName)}
+            />
+            <div className="mt-4 grid gap-4 lg:grid-cols-2">
+              <div>
+                <p className={labelClassName}>City</p>
+                <Input
+                  value={locationDraft.city}
+                  onChange={(event) =>
+                    setField("details.locationDraft.city", event.target.value)
+                  }
+                  placeholder="Enter City"
+                  className={cn("mt-2", inputBaseClassName)}
+                />
+              </div>
+              <div>
+                <p className={labelClassName}>State / District / Province</p>
+                <Input
+                  value={locationDraft.state}
+                  onChange={(event) =>
+                    setField("details.locationDraft.state", event.target.value)
+                  }
+                  placeholder="Enter State/Province/Region"
+                  className={cn("mt-2", inputBaseClassName)}
+                />
+              </div>
+            </div>
+            <div className="mt-4 grid gap-4 lg:grid-cols-2">
+              <div>
+                <p className={labelClassName}>Country</p>
+                <Input
+                  value={locationDraft.country}
+                  onChange={(event) =>
+                    setField("details.locationDraft.country", event.target.value)
+                  }
+                  placeholder="Enter Country"
+                  className={cn("mt-2", inputBaseClassName)}
+                />
+              </div>
+              <div>
+                <p className={labelClassName}>Postal/Zip Code</p>
+                <Input
+                  value={locationDraft.postalCode}
+                  onChange={(event) =>
+                    setField("details.locationDraft.postalCode", event.target.value)
+                  }
+                  placeholder="Enter Postal Code/ZIP"
+                  className={cn("mt-2", inputBaseClassName)}
+                />
+              </div>
+            </div>
+            <div className="mt-5 flex flex-col gap-3 lg:flex-row">
+              <Button
+                type="button"
+                variant="outline"
+                onClick={() => {
+                  clearLocationDraft();
+                  setIsLocationFormOpen(false);
+                }}
+                className="h-[44px] flex-1 rounded-full border-black/10 text-[14px] font-semibold text-[#191414]"
+              >
+                Cancel
+              </Button>
+              <Button
+                type="button"
+                onClick={() => {
+                  if (!locationDraft.name.trim()) {
+                    setIsLocationFormOpen(true);
+                    return;
+                  }
+                  addLocation();
+                  setIsLocationFormOpen(false);
+                }}
+                className="h-[44px] flex-1 rounded-full bg-[#0F6BFF] text-[14px] font-semibold text-white hover:bg-[#0F6BFF]/90"
+              >
+                Save and add location
+              </Button>
+            </div>
+          </div>
+        ) : null}
       </div>
 
       <div className="rounded-[32px] border border-black/10 bg-white p-4 lg:p-6">
@@ -617,18 +845,161 @@ const Step1RightColumn = ({ className }: Step1ColumnProps) => {
         <p className={cn("mt-4", labelClassName)}>
           Artwork tags
         </p>
-        <div className="mt-3 flex items-center justify-between rounded-2xl border border-black/10 bg-white px-4 py-3">
-          <span className="text-[15px] text-black/40">Add tags</span>
-          <div className="flex items-center gap-2 text-black/40">
-            <button type="button" className="rounded-full p-1 transition hover:text-black">
-              <XMarkIcon className="h-4 w-4" />
-            </button>
-            <span className="h-5 w-px bg-black/10" />
-            <button type="button" className="rounded-full p-1 transition hover:text-black">
-              <ChevronDownIcon className="h-4 w-4" />
-            </button>
+        <Popover
+          open={isTagOpen}
+          onOpenChange={(nextOpen) => {
+            setIsTagOpen(nextOpen);
+            if (!nextOpen) {
+              setTagSearch("");
+            }
+          }}
+        >
+          <PopoverTrigger asChild>
+            <div
+              role="button"
+              tabIndex={0}
+              className="mt-3 flex min-h-[56px] w-full items-center justify-between gap-3 rounded-[18px] border border-black/10 bg-white px-4 py-2 text-left"
+            >
+              <div className="flex flex-1 flex-wrap items-center gap-2">
+                {customTags.length > 0 ? (
+                  customTags.map((tag) => (
+                    <span
+                      key={tag}
+                      className="flex items-center gap-2 rounded-full border border-black/10 bg-white px-3 py-1 text-[14px] font-semibold text-[#191414]"
+                    >
+                      {tag}
+                      <span
+                        role="button"
+                        tabIndex={0}
+                        onClick={(event) => {
+                          event.stopPropagation();
+                          removeCustomTag(tag);
+                        }}
+                        className="rounded-full p-0.5 text-black/40 transition hover:text-black"
+                      >
+                        <XMarkIcon className="h-4 w-4" />
+                      </span>
+                    </span>
+                  ))
+                ) : (
+                  <span className="text-[15px] text-black/40">Add tags</span>
+                )}
+              </div>
+              <div className="flex items-center gap-2 text-black/40">
+                {customTags.length > 0 ? (
+                  <>
+                    <span
+                      role="button"
+                      tabIndex={0}
+                      onClick={(event) => {
+                        event.stopPropagation();
+                        clearCustomTags();
+                      }}
+                      className="rounded-full p-1 transition hover:text-black"
+                    >
+                      <XMarkIcon className="h-4 w-4" />
+                    </span>
+                    <span className="h-5 w-px bg-black/10" />
+                  </>
+                ) : null}
+                <ChevronDownIcon className="h-4 w-4" />
+              </div>
+            </div>
+          </PopoverTrigger>
+          <PopoverContent
+            align="start"
+            className="z-[220] w-[360px] rounded-[18px] border border-black/10 bg-white p-0 text-[#191414] shadow-[0_16px_40px_rgba(0,0,0,0.08)]"
+          >
+            <Command shouldFilter={false}>
+              <CommandInput
+                value={tagSearch}
+                onValueChange={setTagSearch}
+                placeholder="Search tags"
+                className="text-[15px] text-[#191414] placeholder:text-[#9A9A9A]"
+              />
+              <CommandList>
+                {filteredTags.length > 0 ? (
+                  <CommandGroup className="p-2">
+                    {filteredTags.map((tag) => (
+                      <CommandItem
+                        key={tag}
+                        value={tag}
+                        onSelect={() => {
+                          setTagSearch("");
+                          setIsTagOpen(false);
+                        }}
+                        className="cursor-pointer rounded-none px-4 py-3 text-[16px] text-[#191414] data-[selected='true']:bg-[#F5F5F5]"
+                      >
+                        {tag}
+                      </CommandItem>
+                    ))}
+                  </CommandGroup>
+                ) : (
+                  <div className="px-4 py-5 text-center text-sm text-[#191414]">
+                    No results found.
+                  </div>
+                )}
+                <CommandSeparator className="my-1 bg-black/10" />
+                <CommandGroup className="p-2">
+                  <CommandItem
+                    value="add-tag"
+                    onSelect={() => {
+                      setTagSearch("");
+                      setIsTagOpen(false);
+                      setIsTagFormOpen(true);
+                      tagInputRef.current?.focus();
+                    }}
+                    className="cursor-pointer gap-3 px-4 py-3 text-[16px] text-[#191414] data-[selected='true']:bg-[#F5F5F5]"
+                  >
+                    <PlusIcon className="h-4 w-4" />
+                    Add new tag
+                  </CommandItem>
+                </CommandGroup>
+              </CommandList>
+            </Command>
+          </PopoverContent>
+        </Popover>
+        {shouldShowTagForm ? (
+          <div className="mt-6 rounded-[28px] border border-dashed border-black/20 bg-white p-4 lg:p-6">
+            <p className={labelClassName}>Tag name</p>
+            <Input
+              ref={tagInputRef}
+              value={customTagInput}
+              onChange={(event) =>
+                setField("details.customTagInput", event.target.value)
+              }
+              placeholder="e.g., Reserved, Consigned, On Loan"
+              className={cn("mt-2", inputBaseClassName)}
+            />
+            <div className="mt-5 flex flex-col gap-3 lg:flex-row">
+              <Button
+                type="button"
+                variant="outline"
+                onClick={() => {
+                  setField("details.customTagInput", "");
+                  setIsTagFormOpen(false);
+                }}
+                className="h-[44px] flex-1 rounded-full border-black/10 text-[14px] font-semibold text-[#191414]"
+              >
+                Cancel
+              </Button>
+              <Button
+                type="button"
+                onClick={() => {
+                  if (!customTagInput.trim()) {
+                    setIsTagFormOpen(true);
+                    return;
+                  }
+                  addCustomTag(customTagInput);
+                  setIsTagFormOpen(false);
+                }}
+                className="h-[44px] flex-1 rounded-full bg-[#0F6BFF] text-[14px] font-semibold text-white hover:bg-[#0F6BFF]/90"
+              >
+                Save and add tag
+              </Button>
+            </div>
           </div>
-        </div>
+        ) : null}
       </div>
 
       <div className="rounded-[32px] border border-black/10 bg-white p-4 lg:p-6">

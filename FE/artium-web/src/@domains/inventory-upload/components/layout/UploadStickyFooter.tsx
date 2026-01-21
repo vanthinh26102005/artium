@@ -27,7 +27,7 @@ export const UploadStickyFooter = ({
 
   return (
     <footer className="fixed bottom-0 left-0 right-0 z-20 w-full">
-      <div className="inline-flex h-[60px] w-full items-center justify-between gap-4 border-t border-black/10 bg-white px-4 py-4 lg:h-[80px] lg:px-8">
+      <div className="flex h-[60px] w-full items-center justify-between gap-4 border-t border-black/10 bg-white px-4 py-4 lg:h-[80px] lg:px-8">
         <div className="flex flex-1 items-center">
           <Button
             type="button"

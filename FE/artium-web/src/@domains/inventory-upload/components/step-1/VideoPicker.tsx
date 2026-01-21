@@ -155,7 +155,7 @@ export const VideoPicker = ({
           isMoments &&
             "min-h-[320px] items-stretch justify-start rounded-[32px] border-black/20 bg-white px-0 py-0 text-left lg:min-h-[420px]",
           isMoments && "border-dashed",
-          isMoments && "mt-0!",
+          isMoments && "!mt-0",
           isMoments && "!text-[#191414]",
           isMoments && "!items-stretch !justify-start !text-left",
           dropzoneClassName,
