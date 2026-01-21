@@ -51,7 +51,7 @@ const SPOTLIGHT_ARTISTS: SpotlightItem[] = [
   {
     layout: "split-large-top",
     top: {
-      image: "/images/homepage-v2/community-spotlight/art-2.jpg",
+      image: "/images/homepage-v2/community-spotlight/art-11.jpg",
       name: "Chris Kelly",
     },
     bottom: {
