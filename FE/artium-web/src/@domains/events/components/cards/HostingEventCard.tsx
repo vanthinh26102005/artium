@@ -40,6 +40,7 @@ type HostingEventCardProps = {
   onEdit?: (event: HostingEvent) => void;
   onCopyLink?: (event: HostingEvent) => void;
   onDelete?: (event: HostingEvent) => void;
+  onClick?: (eventId: string) => void;
 };
 
 const formatBadge = (date: Date, timeZone?: string) => {
@@ -75,6 +76,7 @@ export const HostingEventCard = ({
   onEdit,
   onCopyLink,
   onDelete,
+  onClick,
 }: HostingEventCardProps) => {
   const typeMap = useMemo(() => {
     const map = new Map<string, string>();
@@ -88,12 +90,26 @@ export const HostingEventCard = ({
     : "Other";
   const isPrivate = event.visibility === "private";
 
+  const handleCardClick = () => {
+    if (onClick) {
+      onClick(event.id);
+    }
+  };
+
+  const stopAnd = (e: any, cb?: () => void) => {
+    e.preventDefault();
+    e.stopPropagation();
+    cb?.();
+  };
+
   return (
     <article
       className={cn(
-        "flex h-full flex-col rounded-2xl border border-slate-200 bg-white font-inter shadow-[0_6px_16px_rgba(15,23,42,0.08)]",
+        "flex h-full flex-col rounded-2xl border border-slate-200 bg-white font-inter shadow-[0_6px_16px_rgba(15,23,42,0.08)] transition hover:shadow-[0_10px_22px_rgba(15,23,42,0.12)]",
+        onClick && "cursor-pointer",
         className,
       )}
+      onClick={handleCardClick}
     >
       {/* cover */}
       <div className="relative overflow-hidden rounded-t-2xl">
@@ -154,7 +170,10 @@ export const HostingEventCard = ({
             type="button"
             variant="outline"
             className="cursor-pointer justify-center gap-2 rounded-full border-slate-200 bg-white text-sm font-semibold text-slate-700 transition-colors hover:bg-slate-50 hover:text-slate-900"
-            onClick={() => onInvite?.(event)}
+            onClick={(e) => {
+              e.stopPropagation();
+              onInvite?.(event);
+            }}
           >
             <Mail className="h-4 w-4" />
             Invite
@@ -164,14 +183,17 @@ export const HostingEventCard = ({
             type="button"
             variant="outline"
             className="cursor-pointer justify-center gap-2 rounded-full border-slate-200 bg-white text-sm font-semibold text-slate-700 transition-colors hover:bg-slate-50 hover:text-slate-900"
-            onClick={() => onShare?.(event)}
+            onClick={(e) => {
+              e.stopPropagation();
+              onShare?.(event);
+            }}
           >
             <Share2 className="h-4 w-4" />
             Share
           </Button>
 
           <DropdownMenu>
-            <DropdownMenuTrigger asChild>
+            <DropdownMenuTrigger asChild onClick={(e) => e.stopPropagation()}>
               <Button
                 type="button"
                 variant="outline"
@@ -182,23 +204,26 @@ export const HostingEventCard = ({
                 <MoreHorizontal className="h-5 w-5" />
               </Button>
             </DropdownMenuTrigger>
-            <DropdownMenuContent className="min-w-[10rem] rounded-xl border-slate-200 bg-white p-2 font-inter text-slate-900 shadow-lg">
+            <DropdownMenuContent
+              className="min-w-[10rem] rounded-xl border-slate-200 bg-white p-2 font-inter text-slate-900 shadow-lg"
+              onClick={(e) => e.stopPropagation()}
+            >
               <DropdownMenuItem
-                onSelect={() => onEdit?.(event)}
+                onSelect={(e) => stopAnd(e, () => onEdit?.(event))}
                 className="flex cursor-pointer items-center gap-2 rounded-lg text-[13px] font-medium text-slate-800 transition-colors hover:bg-slate-50 focus:bg-slate-100"
               >
                 <PencilLine className="h-4 w-4" />
                 Edit event
               </DropdownMenuItem>
               <DropdownMenuItem
-                onSelect={() => onCopyLink?.(event)}
+                onSelect={(e) => stopAnd(e, () => onCopyLink?.(event))}
                 className="flex cursor-pointer items-center gap-2 rounded-lg text-[13px] font-medium text-slate-800 transition-colors hover:bg-slate-50 focus:bg-slate-100"
               >
                 <Copy className="h-4 w-4" />
                 Copy link
               </DropdownMenuItem>
               <DropdownMenuItem
-                onSelect={() => onDelete?.(event)}
+                onSelect={(e) => stopAnd(e, () => onDelete?.(event))}
                 className="flex cursor-pointer items-center gap-2 rounded-lg text-[13px] font-medium text-rose-600 transition-colors hover:bg-rose-50 focus:bg-rose-100"
               >
                 <Trash2 className="h-4 w-4" />
