@@ -10,13 +10,14 @@ import { QuickSellCheckoutLayout } from '../components/QuickSellCheckoutLayout'
 import { QuickSellCheckoutStatusBanner } from '../components/checkout/QuickSellCheckoutStatusBanner'
 import { QuickSellArtistSharePanel } from '../components/checkout/QuickSellArtistSharePanel'
 import { QuickSellBuyerAddressForm, validateBuyerAddress } from '../components/checkout/QuickSellBuyerAddressForm'
-import { QuickSellPaymentSimulator } from '../components/checkout/QuickSellPaymentSimulator'
+import { QuickSellPaymentForm } from '../components/checkout/QuickSellPaymentForm'
 import { QuickSellCheckoutOrderSummary } from '../components/checkout/QuickSellCheckoutOrderSummary'
-import type { CheckoutInvoice, CheckoutDraft, CheckoutBuyerAddress, InvoicePaymentStatus } from '../types/checkoutTypes'
-import { defaultBuyerAddress, defaultCheckoutDraft } from '../types/checkoutTypes'
+import { QuickSellPaidState } from '../components/checkout/QuickSellPaidState'
+
+import type { CheckoutInvoice, CheckoutDraft, CheckoutBuyerAddress } from '../types/checkoutTypes'
+import { defaultCheckoutDraft } from '../types/checkoutTypes'
 import {
     getInvoiceFromStorage,
-    saveInvoiceToStorage,
     updateInvoiceStatus,
     getCheckoutDraft,
     saveCheckoutDraft,
@@ -39,6 +40,7 @@ export const QuickSellCheckoutPageView = ({
 }: QuickSellCheckoutPageViewProps) => {
     // -- router --
     const router = useRouter()
+    const { redirect_status } = router.query
 
     // -- state --
     const [isLoading, setIsLoading] = useState(true)
@@ -71,19 +73,23 @@ export const QuickSellCheckoutPageView = ({
     // -- effect: handle pending state from payment return --
     useEffect(() => {
         if (isPending && invoice && invoice.status !== 'PAID') {
-            // Simulate payment confirmation
+            // Show pending spinner
             setIsProcessingPayment(true)
             const updated = updateInvoiceStatus(invoiceCode, 'PENDING')
             if (updated) setInvoice(updated)
 
-            // Simulate payment success after 2-3 seconds
+            // Polling simulation: check after 2s if it's paid
             const timer = setTimeout(() => {
                 const paidInvoice = updateInvoiceStatus(invoiceCode, 'PAID')
                 if (paidInvoice) setInvoice(paidInvoice)
                 setIsProcessingPayment(false)
 
-                // Remove pending param from URL
-                router.replace(`/artist/invoices/checkout/${invoiceCode}?buyer=true`, undefined, { shallow: true })
+                // Clean up URL
+                router.replace(
+                    `/artist/invoices/checkout/${invoiceCode}?buyer=true`,
+                    undefined,
+                    { shallow: true }
+                )
             }, 2500)
 
             return () => clearTimeout(timer)
@@ -93,6 +99,7 @@ export const QuickSellCheckoutPageView = ({
     // -- derived --
     const isArtistMode = !isBuyerMode
     const status = invoice?.status ?? 'UNPAID'
+    const isPaymentFailed = redirect_status === 'failed'
 
     // Calculate totals with address-based shipping/tax
     const totals = useMemo(() => {
@@ -163,29 +170,9 @@ export const QuickSellCheckoutPageView = ({
         router.push(`/artist/invoices/checkout/${invoiceCode}?buyer=true`)
     }, [router, invoiceCode])
 
-    const handlePayNow = useCallback(() => {
-        // Validate form
-        const errors = validateBuyerAddress(checkoutDraft.address)
-        if (Object.keys(errors).length > 0) {
-            setAddressErrors(errors)
-            return
-        }
-
-        // Start payment simulation
-        setIsProcessingPayment(true)
-
-        // Update status to PENDING
-        const pendingInvoice = updateInvoiceStatus(invoiceCode, 'PENDING')
-        if (pendingInvoice) setInvoice(pendingInvoice)
-
-        // Simulate payment success after 2-4 seconds
-        const delay = 2000 + Math.random() * 2000
-        setTimeout(() => {
-            const paidInvoice = updateInvoiceStatus(invoiceCode, 'PAID')
-            if (paidInvoice) setInvoice(paidInvoice)
-            setIsProcessingPayment(false)
-        }, delay)
-    }, [checkoutDraft.address, invoiceCode])
+    const handleProcessingChange = useCallback((processing: boolean) => {
+        setIsProcessingPayment(processing)
+    }, [])
 
     // -- render: loading --
     if (isLoading) {
@@ -237,6 +224,28 @@ export const QuickSellCheckoutPageView = ({
                             Create New Invoice
                         </Link>
                     </div>
+                }
+            />
+        )
+    }
+
+    // -- render: Paid State --
+    if (status === 'PAID') {
+        return (
+            <QuickSellCheckoutLayout
+                header={
+                    <div className="border-b border-slate-200 bg-white px-6 py-4">
+                        <div className="mx-auto max-w-4xl">
+                            <h1 className="text-xl font-semibold text-slate-900">Invoice {invoice.invoiceCode}</h1>
+                        </div>
+                    </div>
+                }
+                content={
+                    <QuickSellPaidState
+                        invoiceCode={invoice.invoiceCode}
+                        items={invoice.items}
+                        totals={totals}
+                    />
                 }
             />
         )
@@ -331,37 +340,55 @@ export const QuickSellCheckoutPageView = ({
             header={header}
             content={
                 <div className="space-y-6">
-                    <QuickSellCheckoutStatusBanner status={status} invoiceCode={invoice.invoiceCode} />
-
-                    {status !== 'PAID' && (
-                        <>
-                            <QuickSellBuyerAddressForm
-                                address={checkoutDraft.address}
-                                onChange={handleAddressChange}
-                                errors={addressErrors}
-                            />
-
-                            <QuickSellCheckoutOrderSummary
-                                items={invoice.items}
-                                subtotal={totals.subtotal}
-                                discountTotal={totals.discountTotal}
-                                shipping={totals.shipping}
-                                taxPercent={totals.taxPercent}
-                                tax={totals.tax}
-                                total={totals.total}
-                            />
-                        </>
+                    {/* Status / Error Banner */}
+                    {isPaymentFailed ? (
+                        <div className="rounded-lg border border-red-200 bg-red-50 p-4">
+                            <p className="font-medium text-red-900">Payment Failed</p>
+                            <p className="text-sm text-red-700">Please try again or use a different card.</p>
+                        </div>
+                    ) : (
+                        <QuickSellCheckoutStatusBanner status={status} invoiceCode={invoice.invoiceCode} />
                     )}
 
-                    <QuickSellPaymentSimulator
-                        status={status}
-                        total={totals.total}
-                        onPayNow={handlePayNow}
-                        isFormValid={isFormValid}
-                        isProcessing={isProcessingPayment}
-                    />
+                    {/* Processing Overlay */}
+                    {isProcessingPayment && (
+                        <div className="fixed inset-0 z-50 flex items-center justify-center bg-white/80 backdrop-blur-sm">
+                            <div className="text-center">
+                                <div className="mx-auto mb-4 h-12 w-12 animate-spin rounded-full border-4 border-slate-200 border-t-blue-600" />
+                                <h3 className="text-lg font-semibold text-slate-900">Processing Payment</h3>
+                                <p className="text-sm text-slate-500">Please do not close this window...</p>
+                            </div>
+                        </div>
+                    )}
+
+                    {/* Checkout Form */}
+                    <>
+                        <QuickSellBuyerAddressForm
+                            address={checkoutDraft.address}
+                            onChange={handleAddressChange}
+                            errors={addressErrors}
+                        />
+
+                        <QuickSellCheckoutOrderSummary
+                            items={invoice.items}
+                            subtotal={totals.subtotal}
+                            discountTotal={totals.discountTotal}
+                            shipping={totals.shipping}
+                            taxPercent={totals.taxPercent}
+                            tax={totals.tax}
+                            total={totals.total}
+                        />
+
+                        <QuickSellPaymentForm
+                            invoiceCode={invoice.invoiceCode}
+                            total={totals.total}
+                            isFormValid={isFormValid}
+                            onProcessingChange={handleProcessingChange}
+                        />
+                    </>
                 </div>
             }
         />
     )
 }
+
