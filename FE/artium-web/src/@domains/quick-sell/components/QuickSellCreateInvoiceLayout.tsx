@@ -12,6 +12,7 @@ type QuickSellCreateInvoiceLayoutProps = {
     onSaveDraft?: () => void
     onSendToBuyer?: () => void
     onTakePayment?: () => void
+    isTakePaymentDisabled?: boolean
 }
 
 export const QuickSellCreateInvoiceLayout = ({
@@ -21,6 +22,7 @@ export const QuickSellCreateInvoiceLayout = ({
     onSaveDraft,
     onSendToBuyer,
     onTakePayment,
+    isTakePaymentDisabled = false,
 }: QuickSellCreateInvoiceLayoutProps) => {
     return (
         <div className="flex min-h-screen flex-col bg-[#FDFDFD] text-[#191414]">
@@ -43,7 +45,9 @@ export const QuickSellCreateInvoiceLayout = ({
                 onSaveDraft={onSaveDraft}
                 onSendToBuyer={onSendToBuyer}
                 onTakePayment={onTakePayment}
+                isTakePaymentDisabled={isTakePaymentDisabled}
             />
         </div>
     )
 }
+

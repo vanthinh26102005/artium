@@ -7,6 +7,7 @@ type QuickSellFooterProps = {
     onSendToBuyer?: () => void
     onTakePayment?: () => void
     isLoading?: boolean
+    isTakePaymentDisabled?: boolean
 }
 
 export const QuickSellFooter = ({
@@ -15,6 +16,7 @@ export const QuickSellFooter = ({
     onSendToBuyer,
     onTakePayment,
     isLoading = false,
+    isTakePaymentDisabled = false,
 }: QuickSellFooterProps) => {
     return (
         <footer className="fixed right-0 bottom-0 left-0 z-20 w-full">
@@ -58,18 +60,17 @@ export const QuickSellFooter = ({
                             Send to Buyer
                         </Button>
                     )}
-                    {onTakePayment && (
-                        <Button
-                            type="button"
-                            onClick={onTakePayment}
-                            disabled={isLoading}
-                            className="flex h-[40px] items-center justify-center rounded-full bg-blue-600 px-6 text-[14px] font-semibold text-white hover:bg-blue-700 hover:shadow disabled:opacity-40 lg:h-[44px]"
-                        >
-                            Take Payment (Quick Sell)
-                        </Button>
-                    )}
+                    <Button
+                        type="button"
+                        onClick={onTakePayment}
+                        disabled={isLoading || isTakePaymentDisabled || !onTakePayment}
+                        className="flex h-[40px] items-center justify-center rounded-full bg-blue-600 px-6 text-[14px] font-semibold text-white hover:bg-blue-700 hover:shadow disabled:opacity-40 lg:h-[44px]"
+                    >
+                        Take Payment
+                    </Button>
                 </div>
             </div>
         </footer>
     )
 }
+
