@@ -1,6 +1,7 @@
 import { useEffect, useRef } from "react";
 import { cn } from "@shared/lib/utils";
 
+// @shared - landing page
 import LandingPageSection from "./LandingPageSection";
 
 type IntroductionProps = {
@@ -8,8 +9,10 @@ type IntroductionProps = {
 };
 
 const Introduction = ({ className }: IntroductionProps) => {
+  // -- state --
   const videoRef = useRef<HTMLVideoElement>(null);
 
+  // -- effects --
   useEffect(() => {
     const videoElement = videoRef.current;
     if (!videoElement) return undefined;
@@ -34,6 +37,7 @@ const Introduction = ({ className }: IntroductionProps) => {
 
   return (
     <LandingPageSection className={cn(className)}>
+      {/* -- video container -- */}
       <div className="relative overflow-hidden rounded-[20px]">
         <video
           ref={videoRef}

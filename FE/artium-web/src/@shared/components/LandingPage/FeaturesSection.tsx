@@ -1,56 +1,31 @@
-"use client";
-
 import { useState } from "react";
-import { useRouter } from "next/navigation";
+import { useRouter } from "next/router"; // Change from navigation to router for consistency
+import Image from "next/image";
 import { Button } from "@shared/components/ui/button";
 import { cn } from "@shared/lib/utils";
 import { useAuthStore } from "@domains/auth/stores/useAuthStore";
 
+// @shared - landing page
 import LandingPageSection from "./LandingPageSection";
 import { Heading, Text } from "./typography";
-
-type Feature = {
-  title: string;
-  description: string;
-  bullets: string[];
-  image: string;
-};
-
-const FEATURES: Feature[] = [
-  {
-    title: "Portfolio",
-    description:
-      "Create a professional portfolio, display your artworks for sale, and collect subscribers for your newsletters.",
-    bullets: ["Custom domains & landing pages", "Collections, tags, and inventory control", "SEO-ready pages"],
-    image: "/images/homepage-v2/features/portfolio-workspace.png",
-  },
-  {
-    title: "Send Newsletters",
-    description: "Send branded updates to collectors with one click, segment your audience, and track engagement.",
-    bullets: ["Beautiful templates", "Audience segments", "Open & click tracking"],
-    image: "/images/homepage-v2/features/newsletter-workspace.png",
-  },
-  {
-    title: "Sell Anywhere",
-    description: "Invoices, Tap-to-Pay, and certificates of authenticity built into one workflow.",
-    bullets: ["Send invoices in seconds", "Collect payments securely", "Track payouts and receipts"],
-    image: "/images/homepage-v2/features/sell-anywhere-workspace.png",
-  },
-];
+import { FEATURES } from "./constants";
 
 type FeaturesSectionProps = {
   className?: string;
 };
 
 const FeaturesSection = ({ className }: FeaturesSectionProps) => {
+  // -- state --
   const [activeIndex, setActiveIndex] = useState(0);
+
+  // -- derived --
   const activeFeature = FEATURES[activeIndex] ?? FEATURES[0];
   const router = useRouter();
   const isAuthenticated = useAuthStore((state) => state.isAuthenticated);
 
+  // -- handlers --
   const handleSignUpClick = () => {
     if (isAuthenticated) return;
-
     router.push("/sign-up");
   };
 
@@ -63,6 +38,7 @@ const FeaturesSection = ({ className }: FeaturesSectionProps) => {
             className,
           )}
         >
+          {/* -- header -- */}
           <div className="relative flex flex-col items-center text-center">
             <Heading size="h1" className="text-[40px] leading-tight text-black md:text-[48px] lg:text-[56px]">
               <span className="block">The Only Art</span>
@@ -74,7 +50,10 @@ const FeaturesSection = ({ className }: FeaturesSectionProps) => {
             </Text>
           </div>
 
+          {/* -- main content -- */}
           <div className="relative mt-12 grid gap-10 lg:h-[500px] lg:grid-cols-[0.4fr_0.6fr] lg:items-stretch lg:gap-12 lg:justify-items-end xl:h-[650px] 2xl:h-[700px] xl:gap-16">
+            
+            {/* -- feature list -- */}
             <div className="relative flex flex-col gap-6 lg:max-w-[540px]">
               <div className="flex flex-col gap-4">
                 {FEATURES.map((feature, idx) => {
@@ -132,7 +111,7 @@ const FeaturesSection = ({ className }: FeaturesSectionProps) => {
 
             <div className="hidden lg:block" />
 
-            {/* Image pinned to right/bottom for desktop */}
+            {/* -- feature image (desktop) -- */}
             <div
               className="pointer-events-none absolute right-0 bottom-0 hidden lg:z-0 lg:flex lg:top-[20px] xl:top-[10px] 2xl:top-0"
               style={{
@@ -140,21 +119,22 @@ const FeaturesSection = ({ className }: FeaturesSectionProps) => {
                 willChange: "opacity, transform",
               }}
             >
-              <div
-                className="h-full w-[50vw] max-w-[1000px] xl:w-[52vw] xl:max-w-[1100px] flex items-end justify-end"
-              >
-                {/* eslint-disable-next-line @next/next/no-img-element */}
-                <img
+              <div className="h-full w-[50vw] max-w-[1000px] xl:w-[52vw] xl:max-w-[1100px] flex items-end justify-end relative">
+                 <Image
                   key={activeFeature.title}
                   src={activeFeature.image}
                   alt={activeFeature.title}
-                  className="max-w-full max-h-full object-contain rounded-tl-xl"
+                  fill
+                  className="object-contain object-right-bottom rounded-tl-xl"
+                  sizes="(max-width: 1024px) 100vw, 50vw"
                 />
               </div>
             </div>
           </div>
         </LandingPageSection>
       </div>
+
+      {/* -- styles -- */}
       <style jsx>{`
         @keyframes featuresFade {
           from {
