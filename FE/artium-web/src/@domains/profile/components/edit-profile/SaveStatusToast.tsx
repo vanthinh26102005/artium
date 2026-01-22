@@ -1,25 +1,25 @@
 // third-party
-import { Check, Loader2, X } from "lucide-react";
+import { Check, Loader2, X } from 'lucide-react'
 
 // @shared - utils
-import { cn } from "@shared/lib/utils";
+import { cn } from '@shared/lib/utils'
 
-type SaveStatus = "saving" | "success";
+type SaveStatus = 'saving' | 'success'
 
 type SaveStatusToastProps = {
-  status: SaveStatus;
-  onClose: () => void;
-};
+  status: SaveStatus
+  onClose: () => void
+}
 
 export const SaveStatusToast = ({ status, onClose }: SaveStatusToastProps) => {
-  const isSaving = status === "saving";
+  const isSaving = status === 'saving'
 
   return (
-    <div className="fixed left-1/2 top-24 z-[60] -translate-x-1/2">
+    <div className="fixed top-24 left-1/2 z-[60] -translate-x-1/2">
       <div
         className={cn(
-          "flex items-center gap-3 rounded-2xl border bg-white px-5 py-4 shadow-lg",
-          isSaving ? "border-slate-200" : "border-emerald-200",
+          'flex items-center gap-3 rounded-2xl border bg-white px-5 py-4 shadow-lg',
+          isSaving ? 'border-slate-200' : 'border-emerald-200',
         )}
       >
         {isSaving ? (
@@ -28,7 +28,7 @@ export const SaveStatusToast = ({ status, onClose }: SaveStatusToastProps) => {
           <Check className="h-5 w-5 text-emerald-500" />
         )}
         <p className="text-sm font-medium text-slate-900">
-          {isSaving ? "Updating your profile..." : "Your Profile is Updated!"}
+          {isSaving ? 'Updating your profile...' : 'Your Profile is Updated!'}
         </p>
         {!isSaving ? (
           <button
@@ -42,5 +42,5 @@ export const SaveStatusToast = ({ status, onClose }: SaveStatusToastProps) => {
         ) : null}
       </div>
     </div>
-  );
-};
+  )
+}

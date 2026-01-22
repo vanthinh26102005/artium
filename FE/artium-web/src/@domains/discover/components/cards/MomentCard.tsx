@@ -1,34 +1,34 @@
 // third-party
-import { Heart, MessageCircle, Play } from "lucide-react";
+import { Heart, MessageCircle, Play } from 'lucide-react'
 
 // @domains - discover
-import { type DiscoverMoment } from "@domains/discover/mock/mockMoments";
+import { type DiscoverMoment } from '@domains/discover/mock/mockMoments'
 
 type MomentCardProps = {
-  moment: DiscoverMoment;
-};
+  moment: DiscoverMoment
+}
 
 const getMomentThumbnail = (moment: DiscoverMoment) => {
   for (const content of moment.contents) {
     if (content.video?.processedThumb) {
-      return content.video.processedThumb;
+      return content.video.processedThumb
     }
     if (content.image?.imageMedium) {
-      return content.image.imageMedium;
+      return content.image.imageMedium
     }
     if (content.artwork?.imageMedium) {
-      return content.artwork.imageMedium;
+      return content.artwork.imageMedium
     }
   }
 
-  return "https://picsum.photos/seed/moment-fallback/600/760";
-};
+  return 'https://picsum.photos/seed/moment-fallback/600/760'
+}
 
 export const MomentCard = ({ moment }: MomentCardProps) => {
   // -- state --
 
   // -- derived --
-  const thumbnail = getMomentThumbnail(moment);
+  const thumbnail = getMomentThumbnail(moment)
 
   // -- handlers --
 
@@ -53,7 +53,7 @@ export const MomentCard = ({ moment }: MomentCardProps) => {
       </div>
 
       {/* content */}
-      <div className="space-y-2 px-4 pb-4 pt-3">
+      <div className="space-y-2 px-4 pt-3 pb-4">
         {/* header */}
         <div className="flex items-center justify-between text-sm text-slate-600">
           {/* user */}
@@ -89,15 +89,15 @@ export const MomentCard = ({ moment }: MomentCardProps) => {
         <p
           className="text-sm text-slate-700"
           style={{
-            display: "-webkit-box",
+            display: '-webkit-box',
             WebkitLineClamp: 2,
-            WebkitBoxOrient: "vertical",
-            overflow: "hidden",
+            WebkitBoxOrient: 'vertical',
+            overflow: 'hidden',
           }}
         >
           {moment.caption}
         </p>
       </div>
     </article>
-  );
-};
+  )
+}

@@ -1,8 +1,8 @@
-import Head from "next/head";
+import Head from 'next/head'
 
 interface MetadataProps {
-  title: string;
-  description?: string;
+  title: string
+  description?: string
 }
 
 export const Metadata = ({ title, description }: MetadataProps) => {
@@ -13,5 +13,5 @@ export const Metadata = ({ title, description }: MetadataProps) => {
       <meta name="viewport" content="width=device-width, initial-scale=1" />
       <link rel="icon" href="/images/logo/logo-dark-mode.png" />
     </Head>
-  );
-};
+  )
+}

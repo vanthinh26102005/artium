@@ -1,6 +1,6 @@
-import { SidebarLayout } from "@shared/components/layout/SidebarLayout";
-import type { NextPageWithLayout } from "@shared/types/next";
-import { Metadata } from "@/components/SEO/Metadata";
+import { SidebarLayout } from '@shared/components/layout/SidebarLayout'
+import type { NextPageWithLayout } from '@shared/types/next'
+import { Metadata } from '@/components/SEO/Metadata'
 
 const CustomWebsitePage: NextPageWithLayout = () => {
   return (
@@ -13,9 +13,9 @@ const CustomWebsitePage: NextPageWithLayout = () => {
         </p>
       </div>
     </>
-  );
-};
+  )
+}
 
-CustomWebsitePage.getLayout = (page) => <SidebarLayout>{page}</SidebarLayout>;
+CustomWebsitePage.getLayout = (page) => <SidebarLayout>{page}</SidebarLayout>
 
-export default CustomWebsitePage;
+export default CustomWebsitePage

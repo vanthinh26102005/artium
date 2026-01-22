@@ -1,16 +1,16 @@
-import React, { ReactNode } from "react";
+import React, { ReactNode } from 'react'
 
-import { SiteHeader } from "@shared/components/layout/SiteHeader";
+import { SiteHeader } from '@shared/components/layout/SiteHeader'
 
 interface AuthLayoutProps {
-  children: ReactNode;
+  children: ReactNode
 }
 
 export const AuthLayout: React.FC<AuthLayoutProps> = ({ children }) => {
   return (
     <div className="flex min-h-screen flex-col bg-transparent text-slate-900">
       <SiteHeader />
-      <main className="flex-1 w-full">{children}</main>
+      <main className="w-full flex-1">{children}</main>
     </div>
-  );
-};
+  )
+}

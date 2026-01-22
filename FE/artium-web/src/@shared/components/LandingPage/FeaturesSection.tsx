@@ -1,70 +1,49 @@
-"use client";
+import { useState } from 'react'
+import { useRouter } from 'next/router' // Change from navigation to router for consistency
+import Image from 'next/image'
+import { Button } from '@shared/components/ui/button'
+import { cn } from '@shared/lib/utils'
+import { useAuthStore } from '@domains/auth/stores/useAuthStore'
 
-import { useState } from "react";
-import { useRouter } from "next/navigation";
-import { Button } from "@shared/components/ui/button";
-import { cn } from "@shared/lib/utils";
-import { useAuthStore } from "@domains/auth/stores/useAuthStore";
-
-import LandingPageSection from "./LandingPageSection";
-import { Heading, Text } from "./typography";
-
-type Feature = {
-  title: string;
-  description: string;
-  bullets: string[];
-  image: string;
-};
-
-const FEATURES: Feature[] = [
-  {
-    title: "Portfolio",
-    description:
-      "Create a professional portfolio, display your artworks for sale, and collect subscribers for your newsletters.",
-    bullets: ["Custom domains & landing pages", "Collections, tags, and inventory control", "SEO-ready pages"],
-    image: "/images/homepage-v2/features/portfolio-workspace.png",
-  },
-  {
-    title: "Send Newsletters",
-    description: "Send branded updates to collectors with one click, segment your audience, and track engagement.",
-    bullets: ["Beautiful templates", "Audience segments", "Open & click tracking"],
-    image: "/images/homepage-v2/features/newsletter-workspace.png",
-  },
-  {
-    title: "Sell Anywhere",
-    description: "Invoices, Tap-to-Pay, and certificates of authenticity built into one workflow.",
-    bullets: ["Send invoices in seconds", "Collect payments securely", "Track payouts and receipts"],
-    image: "/images/homepage-v2/features/sell-anywhere-workspace.png",
-  },
-];
+// @shared - landing page
+import LandingPageSection from './LandingPageSection'
+import { Heading, Text } from './typography'
+import { FEATURES } from './constants'
 
 type FeaturesSectionProps = {
-  className?: string;
-};
+  className?: string
+}
 
 const FeaturesSection = ({ className }: FeaturesSectionProps) => {
-  const [activeIndex, setActiveIndex] = useState(0);
-  const activeFeature = FEATURES[activeIndex] ?? FEATURES[0];
-  const router = useRouter();
-  const isAuthenticated = useAuthStore((state) => state.isAuthenticated);
+  // -- state --
+  const [activeIndex, setActiveIndex] = useState(0)
 
+  // -- derived --
+  const activeFeature = FEATURES[activeIndex] ?? FEATURES[0]
+  const router = useRouter()
+  const isAuthenticated = useAuthStore((state) => state.isAuthenticated)
+
+  // -- handlers --
   const handleSignUpClick = () => {
-    if (isAuthenticated) return;
-
-    router.push("/sign-up");
-  };
+    if (isAuthenticated) return
+    router.push('/sign-up')
+  }
 
   return (
     <>
       <div className="relative w-full overflow-hidden bg-gradient-to-b from-[#f7c6ff] to-[#b9d9ff] text-black lg:h-[750px] xl:h-[900px] 2xl:h-[900px]">
         <LandingPageSection
           className={cn(
-            "relative !max-w-none !px-6 !pt-10 !pb-10 lg:!pl-10 lg:!pr-0 lg:!pt-12 lg:!pb-6 h-full",
+            'relative h-full !max-w-none !px-6 !pt-10 !pb-10 lg:!pt-12 lg:!pr-0 lg:!pb-6 lg:!pl-10',
             className,
           )}
         >
+          {/* -- header -- */}
           <div className="relative flex flex-col items-center text-center">
-            <Heading size="h1" className="text-[40px] leading-tight text-black md:text-[48px] lg:text-[56px]">
+            <Heading
+              size="h1"
+              className="text-[40px] leading-tight text-black md:text-[48px] lg:text-[56px]"
+            >
               <span className="block">The Only Art</span>
               <span className="block">Tools You&apos;ll Need</span>
             </Heading>
@@ -74,22 +53,24 @@ const FeaturesSection = ({ className }: FeaturesSectionProps) => {
             </Text>
           </div>
 
-          <div className="relative mt-12 grid gap-10 lg:h-[500px] lg:grid-cols-[0.4fr_0.6fr] lg:items-stretch lg:gap-12 lg:justify-items-end xl:h-[650px] 2xl:h-[700px] xl:gap-16">
+          {/* -- main content -- */}
+          <div className="relative mt-12 grid gap-10 lg:h-[500px] lg:grid-cols-[0.4fr_0.6fr] lg:items-stretch lg:justify-items-end lg:gap-12 xl:h-[650px] xl:gap-16 2xl:h-[700px]">
+            {/* -- feature list -- */}
             <div className="relative flex flex-col gap-6 lg:max-w-[540px]">
               <div className="flex flex-col gap-4">
                 {FEATURES.map((feature, idx) => {
-                  const isActive = idx === activeIndex;
+                  const isActive = idx === activeIndex
                   return (
                     <button
                       key={feature.title}
                       onClick={() => setActiveIndex(idx)}
                       className="group relative flex w-full items-start gap-4 rounded-2xl px-2 py-1 text-left transition"
                     >
-                      <div className="relative w-[3px] self-stretch flex">
+                      <div className="relative flex w-[3px] self-stretch">
                         <span
                           className={cn(
-                            "block w-[3px] rounded-full transition-all duration-300",
-                            isActive ? "h-full bg-black" : "h-10 bg-gray-400 mt-0.5",
+                            'block w-[3px] rounded-full transition-all duration-300',
+                            isActive ? 'h-full bg-black' : 'mt-0.5 h-10 bg-gray-400',
                           )}
                         />
                       </div>
@@ -97,23 +78,25 @@ const FeaturesSection = ({ className }: FeaturesSectionProps) => {
                         <Heading
                           as="h3"
                           size="h3"
-                          className="text-xl font-semibold leading-tight text-black md:text-2xl lg:text-xl"
+                          className="text-xl leading-tight font-semibold text-black md:text-2xl lg:text-xl"
                         >
                           {feature.title}
                         </Heading>
                         <div
                           className={cn(
-                            "grid transition-all duration-300 ease-in-out",
-                            isActive ? "grid-rows-[1fr] opacity-100" : "grid-rows-[0fr] opacity-0",
+                            'grid transition-all duration-300 ease-in-out',
+                            isActive ? 'grid-rows-[1fr] opacity-100' : 'grid-rows-[0fr] opacity-0',
                           )}
                         >
                           <div className="overflow-hidden">
-                            <Text className="text-base text-black/80 md:text-lg lg:text-base">{feature.description}</Text>
+                            <Text className="text-base text-black/80 md:text-lg lg:text-base">
+                              {feature.description}
+                            </Text>
                           </div>
                         </div>
                       </div>
                     </button>
-                  );
+                  )
                 })}
               </div>
 
@@ -122,8 +105,8 @@ const FeaturesSection = ({ className }: FeaturesSectionProps) => {
                 onClick={handleSignUpClick}
                 disabled={isAuthenticated}
                 className={cn(
-                  "mt-2 w-fit rounded-full bg-white px-6 py-3 text-base font-semibold !text-black shadow hover:bg-white hover:!text-black",
-                  isAuthenticated ? "cursor-not-allowed opacity-50" : "cursor-pointer",
+                  'mt-2 w-fit rounded-full bg-white px-6 py-3 text-base font-semibold !text-black shadow hover:bg-white hover:!text-black',
+                  isAuthenticated ? 'cursor-not-allowed opacity-50' : 'cursor-pointer',
                 )}
               >
                 Sign Up
@@ -132,29 +115,30 @@ const FeaturesSection = ({ className }: FeaturesSectionProps) => {
 
             <div className="hidden lg:block" />
 
-            {/* Image pinned to right/bottom for desktop */}
+            {/* -- feature image (desktop) -- */}
             <div
-              className="pointer-events-none absolute right-0 bottom-0 hidden lg:z-0 lg:flex lg:top-[20px] xl:top-[10px] 2xl:top-0"
+              className="pointer-events-none absolute right-0 bottom-0 hidden lg:top-[20px] lg:z-0 lg:flex xl:top-[10px] 2xl:top-0"
               style={{
-                animation: "featuresFade 0.75s cubic-bezier(0.33, 1, 0.68, 1) forwards",
-                willChange: "opacity, transform",
+                animation: 'featuresFade 0.75s cubic-bezier(0.33, 1, 0.68, 1) forwards',
+                willChange: 'opacity, transform',
               }}
             >
-              <div
-                className="h-full w-[50vw] max-w-[1000px] xl:w-[52vw] xl:max-w-[1100px] flex items-end justify-end"
-              >
-                {/* eslint-disable-next-line @next/next/no-img-element */}
-                <img
+              <div className="relative flex h-full w-[50vw] max-w-[1000px] items-end justify-end xl:w-[52vw] xl:max-w-[1100px]">
+                <Image
                   key={activeFeature.title}
                   src={activeFeature.image}
                   alt={activeFeature.title}
-                  className="max-w-full max-h-full object-contain rounded-tl-xl"
+                  fill
+                  className="rounded-tl-xl object-contain object-right-bottom"
+                  sizes="(max-width: 1024px) 100vw, 50vw"
                 />
               </div>
             </div>
           </div>
         </LandingPageSection>
       </div>
+
+      {/* -- styles -- */}
       <style jsx>{`
         @keyframes featuresFade {
           from {
@@ -170,7 +154,7 @@ const FeaturesSection = ({ className }: FeaturesSectionProps) => {
         }
       `}</style>
     </>
-  );
-};
+  )
+}
 
-export default FeaturesSection;
+export default FeaturesSection

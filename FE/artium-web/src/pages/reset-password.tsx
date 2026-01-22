@@ -1,11 +1,11 @@
 // @shared - layout
-import { AuthLayout } from "@shared/components/layout/AuthLayout";
+import { AuthLayout } from '@shared/components/layout/AuthLayout'
 
 // @shared - types
-import type { NextPageWithLayout } from "@shared/types/next";
+import type { NextPageWithLayout } from '@shared/types/next'
 
 // @domains - auth
-import { ResetPasswordPage } from "@domains/auth/views/ResetPasswordPage";
+import { ResetPasswordPage } from '@domains/auth/views/ResetPasswordPage'
 
 const ResetPasswordRoute: NextPageWithLayout = () => {
   // -- state --
@@ -15,9 +15,9 @@ const ResetPasswordRoute: NextPageWithLayout = () => {
   // -- handlers --
 
   // -- render --
-  return <ResetPasswordPage />;
-};
+  return <ResetPasswordPage />
+}
 
-ResetPasswordRoute.getLayout = (page) => <AuthLayout>{page}</AuthLayout>;
+ResetPasswordRoute.getLayout = (page) => <AuthLayout>{page}</AuthLayout>
 
-export default ResetPasswordRoute;
+export default ResetPasswordRoute

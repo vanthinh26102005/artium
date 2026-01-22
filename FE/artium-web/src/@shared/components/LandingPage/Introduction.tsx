@@ -1,39 +1,43 @@
-import { useEffect, useRef } from "react";
-import { cn } from "@shared/lib/utils";
+import { useEffect, useRef } from 'react'
+import { cn } from '@shared/lib/utils'
 
-import LandingPageSection from "./LandingPageSection";
+// @shared - landing page
+import LandingPageSection from './LandingPageSection'
 
 type IntroductionProps = {
-  className?: string;
-};
+  className?: string
+}
 
 const Introduction = ({ className }: IntroductionProps) => {
-  const videoRef = useRef<HTMLVideoElement>(null);
+  // -- state --
+  const videoRef = useRef<HTMLVideoElement>(null)
 
+  // -- effects --
   useEffect(() => {
-    const videoElement = videoRef.current;
-    if (!videoElement) return undefined;
+    const videoElement = videoRef.current
+    if (!videoElement) return undefined
 
     const handleIntersect: IntersectionObserverCallback = (entries) => {
       entries.forEach((entry) => {
         if (entry.isIntersecting) {
-          void videoElement.play().catch(() => undefined);
+          void videoElement.play().catch(() => undefined)
         } else {
-          videoElement.pause();
+          videoElement.pause()
         }
-      });
-    };
+      })
+    }
 
-    const observer = new IntersectionObserver(handleIntersect, { threshold: 0.5 });
-    observer.observe(videoElement);
+    const observer = new IntersectionObserver(handleIntersect, { threshold: 0.5 })
+    observer.observe(videoElement)
 
     return () => {
-      observer.disconnect();
-    };
-  }, []);
+      observer.disconnect()
+    }
+  }, [])
 
   return (
     <LandingPageSection className={cn(className)}>
+      {/* -- video container -- */}
       <div className="relative overflow-hidden rounded-[20px]">
         <video
           ref={videoRef}
@@ -43,12 +47,15 @@ const Introduction = ({ className }: IntroductionProps) => {
           muted
           playsInline
         >
-          <source src="/videos/homepage/v2/introduction/13633632-uhd_3840_2160_30fps.mp4" type="video/mp4" />
+          <source
+            src="/videos/homepage/v2/introduction/13633632-uhd_3840_2160_30fps.mp4"
+            type="video/mp4"
+          />
           Your browser does not support the video tag.
         </video>
       </div>
     </LandingPageSection>
-  );
-};
+  )
+}
 
-export default Introduction;
+export default Introduction

@@ -1,12 +1,12 @@
 // third-party
-import { Masonry } from "masonic";
+import { Masonry } from 'masonic'
 
 // @domains - discover
-import { ArtworkThumbnailCard } from "@domains/discover/components/cards/ArtworkThumbnailCard";
+import { ArtworkThumbnailCard } from '@domains/discover/components/cards/ArtworkThumbnailCard'
 import {
   mockTopPicksArtworks,
   type TopPicksArtwork,
-} from "@domains/discover/mock/mockTopPicksArtworks";
+} from '@domains/discover/mock/mockTopPicksArtworks'
 
 const MasonryCard = ({ data }: { data: TopPicksArtwork }) => {
   // -- state --
@@ -16,8 +16,8 @@ const MasonryCard = ({ data }: { data: TopPicksArtwork }) => {
   // -- handlers --
 
   // -- render --
-  return <ArtworkThumbnailCard artwork={data} />;
-};
+  return <ArtworkThumbnailCard artwork={data} />
+}
 
 export const TopPicksMasonry = () => {
   // -- state --
@@ -45,5 +45,5 @@ export const TopPicksMasonry = () => {
         ssrHeight={800}
       />
     </div>
-  );
-};
+  )
+}

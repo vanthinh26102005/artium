@@ -1,9 +1,9 @@
-import type { ReactNode } from "react";
-import { SideBar } from "@shared/components/display/SideBar";
-import { AppLayout } from "@shared/components/layout/AppLayout";
+import type { ReactNode } from 'react'
+import { SideBar } from '@shared/components/display/SideBar'
+import { AppLayout } from '@shared/components/layout/AppLayout'
 
 interface SidebarLayoutProps {
-  children: ReactNode;
+  children: ReactNode
 }
 
 export const SidebarLayout = ({ children }: SidebarLayoutProps) => {
@@ -24,5 +24,5 @@ export const SidebarLayout = ({ children }: SidebarLayoutProps) => {
         }
       `}</style>
     </div>
-  );
-};
+  )
+}

@@ -33,7 +33,9 @@ const standardizeInputDateValue = (value, mode) => {
   if (!value) return undefined
   if (mode === 'single') return dayjs.tz(value, DEFAULT_DATE_FORMAT, getLocalTimezone()).toDate()
   if (mode === 'multiple')
-    return _.map(value || [], (date) => dayjs.tz(date, DEFAULT_DATE_FORMAT, getLocalTimezone()).toDate())
+    return _.map(value || [], (date) =>
+      dayjs.tz(date, DEFAULT_DATE_FORMAT, getLocalTimezone()).toDate(),
+    )
   if (mode === 'range')
     return {
       from: dayjs.tz(value.from, DEFAULT_DATE_FORMAT, getLocalTimezone()).toDate(),
@@ -90,7 +92,10 @@ function Calendar({
         week: 'flex w-full mt-2',
         day_button:
           'h-9 w-9 text-center text-sm p-0 relative [&:has([aria-selected].day-range-end)]:rounded-r-md [&:has([aria-selected].day-outside)]:bg-accent/50 [&:has([aria-selected])]:bg-accent first:[&:has([aria-selected])]:rounded-l-md last:[&:has([aria-selected])]:rounded-r-md focus-within:relative focus-within:z-20',
-        day: cn(buttonVariants({ variant: 'ghost' }), 'h-9 w-9 p-0 font-normal aria-selected:opacity-100'),
+        day: cn(
+          buttonVariants({ variant: 'ghost' }),
+          'h-9 w-9 p-0 font-normal aria-selected:opacity-100',
+        ),
         range_end: 'day-range-end',
         selected:
           'bg-primary text-primary-foreground hover:bg-primary hover:text-primary-foreground focus:bg-primary focus:text-primary-foreground',
@@ -118,7 +123,12 @@ function Calendar({
       // @ts-ignore
       onSelect={(selectedDate, triggerDate, modifiers, e) => {
         // standardize output selected date and trigger date
-        onSelect(standardizeOutputDateValue(selectedDate, mode), dateFormat(triggerDate), modifiers, e)
+        onSelect(
+          standardizeOutputDateValue(selectedDate, mode),
+          dateFormat(triggerDate),
+          modifiers,
+          e,
+        )
       }}
     />
   )

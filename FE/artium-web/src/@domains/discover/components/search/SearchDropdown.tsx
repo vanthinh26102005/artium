@@ -1,30 +1,30 @@
 // third-party
-import { X, Sparkles, Search } from "lucide-react";
+import { X, Sparkles, Search } from 'lucide-react'
 
 type SearchSuggestion = {
-  id: string;
-  text: string;
-  type: "suggestion" | "recent";
-};
+  id: string
+  text: string
+  type: 'suggestion' | 'recent'
+}
 
 type RecentlyViewedItem = {
-  id: string;
-  imageUrl: string;
-  title: string;
-  artist?: string;
-};
+  id: string
+  imageUrl: string
+  title: string
+  artist?: string
+}
 
 type SearchDropdownProps = {
-  isOpen: boolean;
-  searchQuery: string;
-  suggestions?: SearchSuggestion[];
-  recentSearches: string[];
-  recentlyViewed: RecentlyViewedItem[];
-  onSuggestionClick: (text: string) => void;
-  onRemoveRecentSearch: (search: string) => void;
-  onRemoveRecentlyViewed: (id: string) => void;
-  onClose: () => void;
-};
+  isOpen: boolean
+  searchQuery: string
+  suggestions?: SearchSuggestion[]
+  recentSearches: string[]
+  recentlyViewed: RecentlyViewedItem[]
+  onSuggestionClick: (text: string) => void
+  onRemoveRecentSearch: (search: string) => void
+  onRemoveRecentlyViewed: (id: string) => void
+  onClose: () => void
+}
 
 export const SearchDropdown = ({
   isOpen,
@@ -37,28 +37,26 @@ export const SearchDropdown = ({
   onRemoveRecentlyViewed,
   onClose,
 }: SearchDropdownProps) => {
-  if (!isOpen) return null;
+  if (!isOpen) return null
 
-  const hasContent = recentSearches.length > 0 || recentlyViewed.length > 0 || suggestions.length > 0;
+  const hasContent =
+    recentSearches.length > 0 || recentlyViewed.length > 0 || suggestions.length > 0
 
   // Mock images for suggestions
   const suggestionImages = [
-    "https://images.unsplash.com/photo-1579783902614-a3fb3927b6a5?w=200&h=200&fit=crop",
-    "https://images.unsplash.com/photo-1549887534-1541e9326642?w=200&h=200&fit=crop",
-    "https://images.unsplash.com/photo-1547826039-bfc35e0f1ea8?w=200&h=200&fit=crop",
-    "https://images.unsplash.com/photo-1582561833197-7d54b3c2e9e5?w=200&h=200&fit=crop",
-  ];
+    'https://images.unsplash.com/photo-1579783902614-a3fb3927b6a5?w=200&h=200&fit=crop',
+    'https://images.unsplash.com/photo-1549887534-1541e9326642?w=200&h=200&fit=crop',
+    'https://images.unsplash.com/photo-1547826039-bfc35e0f1ea8?w=200&h=200&fit=crop',
+    'https://images.unsplash.com/photo-1582561833197-7d54b3c2e9e5?w=200&h=200&fit=crop',
+  ]
 
   return (
     <>
       {/* Backdrop */}
-      <div
-        className="fixed inset-0 z-30"
-        onClick={onClose}
-      />
+      <div className="fixed inset-0 z-30" onClick={onClose} />
 
       {/* Dropdown */}
-      <div className="absolute left-0 top-full z-40 mt-2 w-full animate-in slide-in-from-top-2 fade-in-0 duration-200 rounded-3xl border border-slate-200 bg-white shadow-2xl">
+      <div className="animate-in slide-in-from-top-2 fade-in-0 absolute top-full left-0 z-40 mt-2 w-full rounded-3xl border border-slate-200 bg-white shadow-2xl duration-200">
         <div className="max-h-[70vh] overflow-y-auto p-6">
           {/* Search Suggestions with Overlapping Images */}
           {suggestions.length > 0 && (
@@ -92,11 +90,7 @@ export const SearchDropdown = ({
                             zIndex: suggestionImages.length - imgIndex,
                           }}
                         >
-                          <img
-                            src={img}
-                            alt=""
-                            className="h-full w-full object-cover"
-                          />
+                          <img src={img} alt="" className="h-full w-full object-cover" />
                         </div>
                       ))}
                     </div>
@@ -109,7 +103,7 @@ export const SearchDropdown = ({
           {/* Recent Searches */}
           {recentSearches.length > 0 && (
             <div className="mb-6">
-              <h3 className="mb-3 text-xs font-semibold uppercase tracking-wider text-slate-500">
+              <h3 className="mb-3 text-xs font-semibold tracking-wider text-slate-500 uppercase">
                 Recent Searches
               </h3>
               <div className="flex flex-wrap gap-2">
@@ -122,8 +116,8 @@ export const SearchDropdown = ({
                     <span>{search}</span>
                     <button
                       onClick={(e) => {
-                        e.stopPropagation();
-                        onRemoveRecentSearch(search);
+                        e.stopPropagation()
+                        onRemoveRecentSearch(search)
                       }}
                       className="flex h-4 w-4 items-center justify-center rounded-full transition hover:bg-slate-300"
                       aria-label="Remove search"
@@ -139,7 +133,7 @@ export const SearchDropdown = ({
           {/* Recently Viewed */}
           {recentlyViewed.length > 0 && (
             <div>
-              <h3 className="mb-3 text-xs font-semibold uppercase tracking-wider text-slate-500">
+              <h3 className="mb-3 text-xs font-semibold tracking-wider text-slate-500 uppercase">
                 Recently Viewed
               </h3>
               <div className="grid grid-cols-4 gap-3">
@@ -155,7 +149,7 @@ export const SearchDropdown = ({
                     />
                     <button
                       onClick={() => onRemoveRecentlyViewed(item.id)}
-                      className="absolute right-1.5 top-1.5 flex h-6 w-6 items-center justify-center rounded-full bg-white/95 opacity-0 shadow-md backdrop-blur-sm transition-all duration-200 hover:bg-white group-hover:opacity-100"
+                      className="absolute top-1.5 right-1.5 flex h-6 w-6 items-center justify-center rounded-full bg-white/95 opacity-0 shadow-md backdrop-blur-sm transition-all duration-200 group-hover:opacity-100 hover:bg-white"
                       aria-label="Remove from recently viewed"
                     >
                       <X className="h-3.5 w-3.5 text-slate-700" />
@@ -170,7 +164,7 @@ export const SearchDropdown = ({
           {hasContent && (
             <div className="mt-6 rounded-2xl bg-linear-to-r from-green-100 to-emerald-100 p-6 text-center">
               <p className="text-sm text-slate-800">
-                Ready to fill your blank wall? Take our{" "}
+                Ready to fill your blank wall? Take our{' '}
                 <a href="/quiz" className="font-semibold text-blue-600 hover:underline">
                   Find Art Quiz
                 </a>
@@ -182,13 +176,11 @@ export const SearchDropdown = ({
           {/* Empty State */}
           {!hasContent && (
             <div className="py-8 text-center">
-              <p className="text-sm text-slate-500">
-                Start searching to see suggestions
-              </p>
+              <p className="text-sm text-slate-500">Start searching to see suggestions</p>
             </div>
           )}
         </div>
       </div>
     </>
-  );
-};
+  )
+}

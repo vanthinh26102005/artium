@@ -1,42 +1,36 @@
 // react
-import { useMemo, CSSProperties, ChangeEvent, RefObject } from "react";
+import { useMemo, CSSProperties, ChangeEvent, RefObject } from 'react'
 
 // third-party
-import {
-  Controller,
-  useWatch,
-  Control,
-  FieldErrors,
-  UseFormRegister,
-} from "react-hook-form";
-import Select from "react-select";
-import countryList from "react-select-country-list";
-import { PhoneInput } from "react-international-phone";
+import { Controller, useWatch, Control, FieldErrors, UseFormRegister } from 'react-hook-form'
+import Select from 'react-select'
+import countryList from 'react-select-country-list'
+import { PhoneInput } from 'react-international-phone'
 
 // @shared - utils
-import { cn } from "@shared/lib/utils";
+import { cn } from '@shared/lib/utils'
 
 // @domains - profile
-import { AvatarUpload } from "@domains/profile/components/edit-profile/AvatarUpload";
-import { getInputClasses } from "@domains/profile/components/edit-profile/editProfileStyles";
-import { FormValues } from "@domains/profile/types/editProfile";
+import { AvatarUpload } from '@domains/profile/components/edit-profile/AvatarUpload'
+import { getInputClasses } from '@domains/profile/components/edit-profile/editProfileStyles'
+import { FormValues } from '@domains/profile/types/editProfile'
 
 type CountryOption = {
-  value: string;
-  label: string;
-};
+  value: string
+  label: string
+}
 
 type BasicInformationSectionProps = {
-  register: UseFormRegister<FormValues>;
-  control: Control<FormValues>;
-  errors: FieldErrors<FormValues>;
-  showErrors: boolean;
-  avatarSrc: string;
-  avatarInputRef: RefObject<HTMLInputElement | null>;
-  onAvatarPick: () => void;
-  onAvatarRemove: () => void;
-  onAvatarChange: (event: ChangeEvent<HTMLInputElement>) => void;
-};
+  register: UseFormRegister<FormValues>
+  control: Control<FormValues>
+  errors: FieldErrors<FormValues>
+  showErrors: boolean
+  avatarSrc: string
+  avatarInputRef: RefObject<HTMLInputElement | null>
+  onAvatarPick: () => void
+  onAvatarRemove: () => void
+  onAvatarChange: (event: ChangeEvent<HTMLInputElement>) => void
+}
 
 export const BasicInformationSection = ({
   register,
@@ -49,39 +43,39 @@ export const BasicInformationSection = ({
   onAvatarRemove,
   onAvatarChange,
 }: BasicInformationSectionProps) => {
-  const username = useWatch({ control, name: "username" }) ?? "";
-  const firstName = useWatch({ control, name: "firstName" }) ?? "";
-  const lastName = useWatch({ control, name: "lastName" }) ?? "";
-  const countryValue = useWatch({ control, name: "country" }) ?? "";
+  const username = useWatch({ control, name: 'username' }) ?? ''
+  const firstName = useWatch({ control, name: 'firstName' }) ?? ''
+  const lastName = useWatch({ control, name: 'lastName' }) ?? ''
+  const countryValue = useWatch({ control, name: 'country' }) ?? ''
   const countryOptions = useMemo<CountryOption[]>(
-    () => countryList().setLabel("VN", "Viet Nam").getData(),
+    () => countryList().setLabel('VN', 'Viet Nam').getData(),
     [],
-  );
+  )
   const selectedCountry = useMemo(
     () => countryOptions.find((option) => option.value === countryValue) || null,
     [countryOptions, countryValue],
-  );
+  )
   const phoneInputStyle = useMemo(
     () =>
       ({
-        "--react-international-phone-border-radius": "16px",
-        "--react-international-phone-border-color": "#e2e8f0",
-        "--react-international-phone-height": "48px",
-        "--react-international-phone-font-size": "14px",
-        "--react-international-phone-background-color": "#ffffff",
-        "--react-international-phone-text-color": "#0f172a",
-        "--react-international-phone-selected-dropdown-item-background-color": "#f1f5f9",
-        "--react-international-phone-dropdown-shadow": "0 18px 32px rgba(15, 23, 42, 0.12)",
+        '--react-international-phone-border-radius': '16px',
+        '--react-international-phone-border-color': '#e2e8f0',
+        '--react-international-phone-height': '48px',
+        '--react-international-phone-font-size': '14px',
+        '--react-international-phone-background-color': '#ffffff',
+        '--react-international-phone-text-color': '#0f172a',
+        '--react-international-phone-selected-dropdown-item-background-color': '#f1f5f9',
+        '--react-international-phone-dropdown-shadow': '0 18px 32px rgba(15, 23, 42, 0.12)',
       }) as CSSProperties,
     [],
-  );
+  )
 
   const avatarError =
-    typeof errors.avatarUrl?.message === "string" ? errors.avatarUrl.message : undefined;
+    typeof errors.avatarUrl?.message === 'string' ? errors.avatarUrl.message : undefined
 
   return (
     <section className="rounded-3xl border border-slate-200 bg-white p-6 shadow-sm">
-      <h2 className="text-sm font-semibold uppercase tracking-[0.2em] text-slate-400">
+      <h2 className="text-sm font-semibold tracking-[0.2em] text-slate-400 uppercase">
         Basic Information
       </h2>
 
@@ -100,25 +94,24 @@ export const BasicInformationSection = ({
           <div>
             <label
               htmlFor="username"
-              className="text-xs font-semibold uppercase tracking-[0.2em] text-slate-400"
+              className="text-xs font-semibold tracking-[0.2em] text-slate-400 uppercase"
             >
               Username <span className="text-rose-500">*</span>
             </label>
             <input
               id="username"
-              {...register("username", {
-                required: "Username is required.",
-                validate: (value) =>
-                  value.trim().length > 0 || "Username is required.",
+              {...register('username', {
+                required: 'Username is required.',
+                validate: (value) => value.trim().length > 0 || 'Username is required.',
               })}
               maxLength={30}
               className={getInputClasses(showErrors && !!errors.username)}
             />
             <div className="mt-1 flex min-h-[16px] items-center justify-between text-xs text-slate-400">
-              <span className={errors.username && showErrors ? "text-rose-500" : ""}>
-                {showErrors && typeof errors.username?.message === "string"
+              <span className={errors.username && showErrors ? 'text-rose-500' : ''}>
+                {showErrors && typeof errors.username?.message === 'string'
                   ? errors.username.message
-                  : ""}
+                  : ''}
               </span>
               <span>{username.length}/30 characters</span>
             </div>
@@ -127,25 +120,24 @@ export const BasicInformationSection = ({
           <div>
             <label
               htmlFor="firstName"
-              className="text-xs font-semibold uppercase tracking-[0.2em] text-slate-400"
+              className="text-xs font-semibold tracking-[0.2em] text-slate-400 uppercase"
             >
               First name / Brand name <span className="text-rose-500">*</span>
             </label>
             <input
               id="firstName"
-              {...register("firstName", {
-                required: "First name is required.",
-                validate: (value) =>
-                  value.trim().length > 0 || "First name is required.",
+              {...register('firstName', {
+                required: 'First name is required.',
+                validate: (value) => value.trim().length > 0 || 'First name is required.',
               })}
               maxLength={30}
               className={getInputClasses(showErrors && !!errors.firstName)}
             />
             <div className="mt-1 flex min-h-[16px] items-center justify-between text-xs text-slate-400">
-              <span className={errors.firstName && showErrors ? "text-rose-500" : ""}>
-                {showErrors && typeof errors.firstName?.message === "string"
+              <span className={errors.firstName && showErrors ? 'text-rose-500' : ''}>
+                {showErrors && typeof errors.firstName?.message === 'string'
                   ? errors.firstName.message
-                  : ""}
+                  : ''}
               </span>
               <span>{firstName.length}/30 characters</span>
             </div>
@@ -154,13 +146,13 @@ export const BasicInformationSection = ({
           <div>
             <label
               htmlFor="lastName"
-              className="text-xs font-semibold uppercase tracking-[0.2em] text-slate-400"
+              className="text-xs font-semibold tracking-[0.2em] text-slate-400 uppercase"
             >
               Last name (optional)
             </label>
             <input
               id="lastName"
-              {...register("lastName")}
+              {...register('lastName')}
               maxLength={30}
               className={getInputClasses()}
             />
@@ -173,7 +165,7 @@ export const BasicInformationSection = ({
 
       <div className="mt-6 space-y-4">
         <div>
-          <label className="text-xs font-semibold uppercase tracking-[0.2em] text-slate-400">
+          <label className="text-xs font-semibold tracking-[0.2em] text-slate-400 uppercase">
             Phone number
           </label>
           <div className="mt-2">
@@ -183,18 +175,18 @@ export const BasicInformationSection = ({
               render={({ field }) => (
                 <PhoneInput
                   defaultCountry="vn"
-                  preferredCountries={["vn", "us", "jp", "kr", "sg"]}
-                  value={field.value ?? ""}
+                  preferredCountries={['vn', 'us', 'jp', 'kr', 'sg']}
+                  value={field.value ?? ''}
                   onChange={field.onChange}
                   placeholder="901234567"
                   className="w-full"
                   inputClassName="w-full text-sm text-slate-900 placeholder:text-slate-400"
                   countrySelectorStyleProps={{
-                    buttonClassName: "rounded-l-2xl",
-                    buttonContentWrapperClassName: "px-3",
+                    buttonClassName: 'rounded-l-2xl',
+                    buttonContentWrapperClassName: 'px-3',
                     dropdownStyleProps: {
                       className:
-                        "rounded-2xl border border-slate-200 bg-white shadow-lg overflow-hidden",
+                        'rounded-2xl border border-slate-200 bg-white shadow-lg overflow-hidden',
                     },
                   }}
                   inputProps={{
@@ -205,31 +197,29 @@ export const BasicInformationSection = ({
               )}
             />
           </div>
-          <p className="mt-1 text-xs text-slate-400">We only use this number for delivery updates.</p>
+          <p className="mt-1 text-xs text-slate-400">
+            We only use this number for delivery updates.
+          </p>
         </div>
 
         <div>
-          <label className="text-xs font-semibold uppercase tracking-[0.2em] text-slate-400">
+          <label className="text-xs font-semibold tracking-[0.2em] text-slate-400 uppercase">
             Address
           </label>
           <input
-            {...register("addressLine1")}
+            {...register('addressLine1')}
             placeholder="Street, Ward/Commune"
-            className={cn(getInputClasses(), "mt-2")}
+            className={cn(getInputClasses(), 'mt-2')}
           />
           <input
-            {...register("addressLine2")}
+            {...register('addressLine2')}
             placeholder="Apartment, suite, building (optional)"
-            className={cn(getInputClasses(), "mt-3")}
+            className={cn(getInputClasses(), 'mt-3')}
           />
           <div className="mt-3 grid gap-3 sm:grid-cols-2">
+            <input {...register('district')} placeholder="District" className={getInputClasses()} />
             <input
-              {...register("district")}
-              placeholder="District"
-              className={getInputClasses()}
-            />
-            <input
-              {...register("province")}
+              {...register('province')}
               placeholder="Province / City"
               className={getInputClasses()}
             />
@@ -243,39 +233,39 @@ export const BasicInformationSection = ({
                   instanceId="country-select"
                   options={countryOptions}
                   value={selectedCountry}
-                  onChange={(option) => field.onChange(option?.value ?? "")}
+                  onChange={(option) => field.onChange(option?.value ?? '')}
                   placeholder="Select country"
                   unstyled
                   className="w-full"
                   classNames={{
                     control: (state) =>
                       [
-                        "flex min-h-[48px] w-full items-center rounded-2xl border bg-white px-4 py-3 shadow-sm transition",
+                        'flex min-h-[48px] w-full items-center rounded-2xl border bg-white px-4 py-3 shadow-sm transition',
                         state.isFocused
-                          ? "border-slate-300 ring-2 ring-slate-200"
-                          : "border-slate-200",
-                      ].join(" "),
-                    valueContainer: () => "flex h-full flex-1 items-center p-0",
-                    input: () => "text-sm text-slate-900",
-                    placeholder: () => "text-sm text-slate-400",
-                    singleValue: () => "text-sm text-slate-900",
+                          ? 'border-slate-300 ring-2 ring-slate-200'
+                          : 'border-slate-200',
+                      ].join(' '),
+                    valueContainer: () => 'flex h-full flex-1 items-center p-0',
+                    input: () => 'text-sm text-slate-900',
+                    placeholder: () => 'text-sm text-slate-400',
+                    singleValue: () => 'text-sm text-slate-900',
                     menu: () =>
-                      "mt-2 rounded-2xl border border-slate-200 bg-white shadow-lg overflow-hidden",
+                      'mt-2 rounded-2xl border border-slate-200 bg-white shadow-lg overflow-hidden',
                     option: (state) =>
                       [
-                        "px-3 py-2 text-sm",
+                        'px-3 py-2 text-sm',
                         state.isSelected
-                          ? "bg-slate-100 font-semibold text-slate-900"
+                          ? 'bg-slate-100 font-semibold text-slate-900'
                           : state.isFocused
-                            ? "bg-slate-50 text-slate-800"
-                            : "text-slate-700",
-                      ].join(" "),
+                            ? 'bg-slate-50 text-slate-800'
+                            : 'text-slate-700',
+                      ].join(' '),
                   }}
                 />
               )}
             />
             <input
-              {...register("postalCode")}
+              {...register('postalCode')}
               placeholder="Postal code"
               className={getInputClasses()}
             />
@@ -286,5 +276,5 @@ export const BasicInformationSection = ({
         </div>
       </div>
     </section>
-  );
-};
+  )
+}

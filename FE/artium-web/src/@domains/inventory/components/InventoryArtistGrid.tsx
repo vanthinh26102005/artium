@@ -1,10 +1,10 @@
 // @domains - inventory
-import { InventoryArtistCard } from "@domains/inventory/components/InventoryArtistCard";
-import { type InventoryArtist } from "@domains/inventory/types/inventoryArtist";
+import { InventoryArtistCard } from '@domains/inventory/components/InventoryArtistCard'
+import { type InventoryArtist } from '@domains/inventory/types/inventoryArtist'
 
 type InventoryArtistGridProps = {
-  artists: InventoryArtist[];
-};
+  artists: InventoryArtist[]
+}
 
 export const InventoryArtistGrid = ({ artists }: InventoryArtistGridProps) => {
   if (artists.length === 0) {
@@ -12,7 +12,7 @@ export const InventoryArtistGrid = ({ artists }: InventoryArtistGridProps) => {
       <div className="rounded-2xl border border-black/10 bg-white py-10 text-center text-base text-slate-500">
         No artists found.
       </div>
-    );
+    )
   }
 
   return (
@@ -21,5 +21,5 @@ export const InventoryArtistGrid = ({ artists }: InventoryArtistGridProps) => {
         <InventoryArtistCard key={artist.id} artist={artist} />
       ))}
     </div>
-  );
-};
+  )
+}

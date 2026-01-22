@@ -1,25 +1,25 @@
 // third-party
-import { useWatch, Control, UseFormRegister } from "react-hook-form";
+import { useWatch, Control, UseFormRegister } from 'react-hook-form'
 
 // @domains - profile
-import { getInputClasses } from "@domains/profile/components/edit-profile/editProfileStyles";
-import { FormValues } from "@domains/profile/types/editProfile";
+import { getInputClasses } from '@domains/profile/components/edit-profile/editProfileStyles'
+import { FormValues } from '@domains/profile/types/editProfile'
 
 type ArtWorldConnectionSectionProps = {
-  register: UseFormRegister<FormValues>;
-  control: Control<FormValues>;
-};
+  register: UseFormRegister<FormValues>
+  control: Control<FormValues>
+}
 
 export const ArtWorldConnectionSection = ({
   register,
   control,
 }: ArtWorldConnectionSectionProps) => {
-  const connectionAffiliations = useWatch({ control, name: "connectionAffiliations" }) ?? "";
-  const connectionSeenAt = useWatch({ control, name: "connectionSeenAt" }) ?? "";
-  const connectionCurrently = useWatch({ control, name: "connectionCurrently" }) ?? "";
+  const connectionAffiliations = useWatch({ control, name: 'connectionAffiliations' }) ?? ''
+  const connectionSeenAt = useWatch({ control, name: 'connectionSeenAt' }) ?? ''
+  const connectionCurrently = useWatch({ control, name: 'connectionCurrently' }) ?? ''
   return (
     <section className="rounded-3xl border border-slate-200 bg-white p-6 shadow-sm">
-      <h2 className="text-sm font-semibold uppercase tracking-[0.2em] text-slate-400">
+      <h2 className="text-sm font-semibold tracking-[0.2em] text-slate-400 uppercase">
         My Connection to the Art World
       </h2>
 
@@ -27,13 +27,13 @@ export const ArtWorldConnectionSection = ({
         <div>
           <label
             htmlFor="connectionAffiliations"
-            className="text-xs font-semibold uppercase tracking-[0.2em] text-slate-400"
+            className="text-xs font-semibold tracking-[0.2em] text-slate-400 uppercase"
           >
             Affiliations
           </label>
           <input
             id="connectionAffiliations"
-            {...register("connectionAffiliations")}
+            {...register('connectionAffiliations')}
             maxLength={50}
             placeholder="e.g. Artium"
             className={getInputClasses()}
@@ -46,13 +46,13 @@ export const ArtWorldConnectionSection = ({
         <div>
           <label
             htmlFor="connectionSeenAt"
-            className="text-xs font-semibold uppercase tracking-[0.2em] text-slate-400"
+            className="text-xs font-semibold tracking-[0.2em] text-slate-400 uppercase"
           >
             You might have seen me at
           </label>
           <input
             id="connectionSeenAt"
-            {...register("connectionSeenAt")}
+            {...register('connectionSeenAt')}
             maxLength={50}
             placeholder="e.g. Artium NFT Art Show"
             className={getInputClasses()}
@@ -65,13 +65,13 @@ export const ArtWorldConnectionSection = ({
         <div>
           <label
             htmlFor="connectionCurrently"
-            className="text-xs font-semibold uppercase tracking-[0.2em] text-slate-400"
+            className="text-xs font-semibold tracking-[0.2em] text-slate-400 uppercase"
           >
             Currently
           </label>
           <input
             id="connectionCurrently"
-            {...register("connectionCurrently")}
+            {...register('connectionCurrently')}
             maxLength={100}
             placeholder="e.g. Exploring my Artium community"
             className={getInputClasses()}
@@ -82,5 +82,5 @@ export const ArtWorldConnectionSection = ({
         </div>
       </div>
     </section>
-  );
-};
+  )
+}

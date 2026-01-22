@@ -10,7 +10,11 @@ type FileTriggerButtonProps = ButtonProps & {
   acceptedFileTypes?: string[]
 }
 
-export const FileTriggerButton = ({ onSelect, acceptedFileTypes, ...btnProps }: FileTriggerButtonProps) => {
+export const FileTriggerButton = ({
+  onSelect,
+  acceptedFileTypes,
+  ...btnProps
+}: FileTriggerButtonProps) => {
   const [loading, setLoading] = useState(false)
 
   return (

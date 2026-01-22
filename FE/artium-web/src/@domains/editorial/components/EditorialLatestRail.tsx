@@ -19,10 +19,7 @@ const formatDate = (value: string) =>
     day: '2-digit',
   }).format(new Date(value))
 
-export const EditorialLatestRail = ({
-  items,
-  title = 'Latest',
-}: EditorialLatestRailProps) => {
+export const EditorialLatestRail = ({ items, title = 'Latest' }: EditorialLatestRailProps) => {
   return (
     <section className="space-y-3 px-6 sm:px-10 lg:px-14">
       {/* header */}
@@ -52,11 +49,11 @@ export const EditorialLatestRail = ({
 
                 {/* content */}
                 <div className="space-y-2">
-                  <p className="line-clamp-1 text-[12px] font-semibold leading-tight text-[#191414]">
+                  <p className="line-clamp-1 text-[12px] leading-tight font-semibold text-[#191414]">
                     {item.category}
                   </p>
                   <h3
-                    className="text-[18px] font-normal leading-tight text-slate-900 group-hover:underline"
+                    className="text-[18px] leading-tight font-normal text-slate-900 group-hover:underline"
                     style={{
                       display: '-webkit-box',
                       WebkitLineClamp: 2,
@@ -69,9 +66,9 @@ export const EditorialLatestRail = ({
                   </h3>
                 </div>
 
-                <div className="flex flex-wrap items-center gap-2 text-[12px] font-semibold leading-tight text-[#191414]">
+                <div className="flex flex-wrap items-center gap-2 text-[12px] leading-tight font-semibold text-[#191414]">
                   <span className="flex items-center gap-2">
-                    <span className="inline-flex h-6 w-6 items-center justify-center rounded-full bg-slate-800 text-[11px] font-semibold uppercase text-white">
+                    <span className="inline-flex h-6 w-6 items-center justify-center rounded-full bg-slate-800 text-[11px] font-semibold text-white uppercase">
                       {item.author.charAt(0)}
                     </span>
                     <span>{item.author}</span>

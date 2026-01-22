@@ -1,54 +1,45 @@
 // third-party
-import {
-  Copy,
-  Eye,
-  Folder,
-  Link2,
-  MoreHorizontal,
-  Pencil,
-  Repeat2,
-  Trash2,
-} from "lucide-react";
+import { Copy, Eye, Folder, Link2, MoreHorizontal, Pencil, Repeat2, Trash2 } from 'lucide-react'
 
 // @shared - components
-import { Checkbox } from "@shared/components/ui/checkbox";
+import { Checkbox } from '@shared/components/ui/checkbox'
 import {
   DropdownMenu,
   DropdownMenuContent,
   DropdownMenuItem,
   DropdownMenuTrigger,
-} from "@shared/components/ui/dropdown-menu";
+} from '@shared/components/ui/dropdown-menu'
 
 // @domains - inventory
 import {
   type InventoryArtwork,
   type InventoryArtworkStatus,
-} from "@domains/inventory/types/inventoryArtwork";
-import { useInventorySelectionStore } from "@domains/inventory/stores/useInventorySelectionStore";
+} from '@domains/inventory/types/inventoryArtwork'
+import { useInventorySelectionStore } from '@domains/inventory/stores/useInventorySelectionStore'
 
 type InventoryArtworkGridViewItemProps = {
-  artwork: InventoryArtwork;
-  onEdit: (artwork: InventoryArtwork) => void;
-  onDelete: (artwork: InventoryArtwork) => void;
-  onMove: (artwork: InventoryArtwork) => void;
-  onOpenDetails: (artwork: InventoryArtwork) => void;
-};
+  artwork: InventoryArtwork
+  onEdit: (artwork: InventoryArtwork) => void
+  onDelete: (artwork: InventoryArtwork) => void
+  onMove: (artwork: InventoryArtwork) => void
+  onOpenDetails: (artwork: InventoryArtwork) => void
+}
 
 const STATUS_CONFIG: Record<
   InventoryArtworkStatus,
   { icon: string; label: string; className: string }
 > = {
   Draft: {
-    icon: "○",
-    label: "List for sale",
-    className: "text-slate-700",
+    icon: '○',
+    label: 'List for sale',
+    className: 'text-slate-700',
   },
   Hidden: {
-    icon: "●",
-    label: "SOLD",
-    className: "text-rose-600",
+    icon: '●',
+    label: 'SOLD',
+    className: 'text-rose-600',
   },
-};
+}
 
 export const InventoryArtworkGridViewItem = ({
   artwork,
@@ -58,70 +49,65 @@ export const InventoryArtworkGridViewItem = ({
   onOpenDetails,
 }: InventoryArtworkGridViewItemProps) => {
   // -- state --
-  const selectedIds = useInventorySelectionStore((state) => state.selectedIds);
-  const toggle = useInventorySelectionStore((state) => state.toggle);
+  const selectedIds = useInventorySelectionStore((state) => state.selectedIds)
+  const toggle = useInventorySelectionStore((state) => state.toggle)
 
   // -- derived --
-  const statusConfig =
-    STATUS_CONFIG[artwork.status] ?? STATUS_CONFIG.Hidden;
+  const statusConfig = STATUS_CONFIG[artwork.status] ?? STATUS_CONFIG.Hidden
   const priceLabel =
-    typeof artwork.price === "number"
-      ? `US$${artwork.price.toLocaleString("en-US")}`
-      : null;
-  const isSelected = selectedIds.includes(artwork.id);
+    typeof artwork.price === 'number' ? `US$${artwork.price.toLocaleString('en-US')}` : null
+  const isSelected = selectedIds.includes(artwork.id)
 
   // -- handlers --
   const handleToggleSelection = () => {
-    toggle(artwork.id);
-  };
+    toggle(artwork.id)
+  }
 
   const handleEdit = () => {
-    onEdit(artwork);
-  };
+    onEdit(artwork)
+  }
 
   const handleDelete = () => {
-    onDelete(artwork);
-  };
+    onDelete(artwork)
+  }
 
   const handleMove = () => {
-    onMove(artwork);
-  };
+    onMove(artwork)
+  }
 
   const handleOpenDetails = () => {
-    onOpenDetails(artwork);
-  };
+    onOpenDetails(artwork)
+  }
 
   const handleDuplicate = () => {
-    if (typeof window !== "undefined") {
-      window.alert(`Duplicate "${artwork.title}" (stub)`);
+    if (typeof window !== 'undefined') {
+      window.alert(`Duplicate "${artwork.title}" (stub)`)
     }
-  };
+  }
 
   const handleCopyLink = () => {
-    if (typeof window !== "undefined") {
-      window.alert(`Copy link for "${artwork.title}" (stub)`);
+    if (typeof window !== 'undefined') {
+      window.alert(`Copy link for "${artwork.title}" (stub)`)
     }
-  };
+  }
 
   const handleChangeToDraft = () => {
-    if (typeof window !== "undefined") {
-      window.alert(`Change "${artwork.title}" to Draft (stub)`);
+    if (typeof window !== 'undefined') {
+      window.alert(`Change "${artwork.title}" to Draft (stub)`)
     }
-  };
+  }
 
   const handleToggleVisibility = () => {
-    if (typeof window !== "undefined") {
-      window.alert(`Show "${artwork.title}" on profile (stub)`);
+    if (typeof window !== 'undefined') {
+      window.alert(`Show "${artwork.title}" on profile (stub)`)
     }
-  };
+  }
 
   // -- render --
   return (
     <article
       className={`group relative flex h-full cursor-pointer flex-col overflow-hidden rounded-3xl border bg-white shadow-sm transition-all duration-200 hover:shadow-xl ${
-        isSelected
-          ? "border-blue-500 ring-2 ring-blue-500/20"
-          : "border-black/5"
+        isSelected ? 'border-blue-500 ring-2 ring-blue-500/20' : 'border-black/5'
       }`}
       onClick={handleOpenDetails}
     >
@@ -129,7 +115,7 @@ export const InventoryArtworkGridViewItem = ({
       <div className="absolute inset-x-0 top-0 z-10 flex items-start justify-between p-4">
         <div
           className={`transition-opacity ${
-            isSelected ? "opacity-100" : "opacity-0 group-hover:opacity-100"
+            isSelected ? 'opacity-100' : 'opacity-0 group-hover:opacity-100'
           }`}
         >
           <Checkbox
@@ -141,7 +127,7 @@ export const InventoryArtworkGridViewItem = ({
         </div>
         <div
           className={`transition-opacity ${
-            isSelected ? "opacity-100" : "opacity-0 group-hover:opacity-100"
+            isSelected ? 'opacity-100' : 'opacity-0 group-hover:opacity-100'
           }`}
         >
           <DropdownMenu>
@@ -236,20 +222,18 @@ export const InventoryArtworkGridViewItem = ({
               {artwork.creatorName.charAt(0).toUpperCase()}
             </div>
           </div>
-          <span className="text-base font-medium text-slate-600">
-            {artwork.creatorName}
-          </span>
+          <span className="text-base font-medium text-slate-600">{artwork.creatorName}</span>
           <button
             type="button"
             onClick={(event) => event.stopPropagation()}
-            className="ml-auto text-slate-400 opacity-0 transition hover:text-slate-600 group-hover:opacity-100"
+            className="ml-auto text-slate-400 opacity-0 transition group-hover:opacity-100 hover:text-slate-600"
           >
             <MoreHorizontal className="h-4 w-4" />
           </button>
         </div>
 
         {/* Title */}
-        <h3 className="line-clamp-2 text-lg font-semibold leading-snug text-slate-900">
+        <h3 className="line-clamp-2 text-lg leading-snug font-semibold text-slate-900">
           {artwork.title}
         </h3>
 
@@ -258,15 +242,11 @@ export const InventoryArtworkGridViewItem = ({
           {priceLabel ? (
             <>
               <span className="text-xl font-bold text-blue-600">●</span>
-              <span className="text-base font-semibold text-slate-900">
-                {priceLabel}
-              </span>
+              <span className="text-base font-semibold text-slate-900">{priceLabel}</span>
             </>
           ) : (
             <>
-              <span className={`text-lg ${statusConfig.className}`}>
-                {statusConfig.icon}
-              </span>
+              <span className={`text-lg ${statusConfig.className}`}>{statusConfig.icon}</span>
               <span className={`text-base font-medium ${statusConfig.className}`}>
                 {statusConfig.label}
               </span>
@@ -275,5 +255,5 @@ export const InventoryArtworkGridViewItem = ({
         </div>
       </div>
     </article>
-  );
-};
+  )
+}

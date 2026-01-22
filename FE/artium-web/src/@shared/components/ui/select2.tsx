@@ -26,8 +26,10 @@ const selectVariants = cva('m-1', {
   variants: {
     variant: {
       default: 'border-foreground/10 text-foreground bg-card hover:bg-card/80',
-      secondary: 'border-foreground/10 bg-secondary text-secondary-foreground hover:bg-secondary/80',
-      destructive: 'border-transparent bg-destructive text-destructive-foreground hover:bg-destructive/80',
+      secondary:
+        'border-foreground/10 bg-secondary text-secondary-foreground hover:bg-secondary/80',
+      destructive:
+        'border-transparent bg-destructive text-destructive-foreground hover:bg-destructive/80',
       inverted: 'inverted',
     },
   },
@@ -39,7 +41,8 @@ const selectVariants = cva('m-1', {
 /**
  * Props for Select component
  */
-interface SelectProps extends React.ButtonHTMLAttributes<HTMLButtonElement>, VariantProps<typeof selectVariants> {
+interface SelectProps
+  extends React.ButtonHTMLAttributes<HTMLButtonElement>, VariantProps<typeof selectVariants> {
   /**
    * An array of option objects to be displayed in the select component.
    * Each option object has a label, value, and an optional icon.
@@ -159,7 +162,8 @@ export const Select = React.forwardRef<HTMLButtonElement, SelectProps & { portal
     ref,
   ) => {
     const [selectedValue, setSelectedValue] = React.useState<string | undefined>(defaultValue)
-    const { icon: IconComponent, label } = options.find((option) => option.value === selectedValue) || {}
+    const { icon: IconComponent, label } =
+      options.find((option) => option.value === selectedValue) || {}
     const [isPopoverOpen, setIsPopoverOpen] = React.useState(false)
 
     const handleInputKeyDown = (event: React.KeyboardEvent<HTMLInputElement>) => {
@@ -175,7 +179,10 @@ export const Select = React.forwardRef<HTMLButtonElement, SelectProps & { portal
       const isOptionAlreadySelected = selectedValue === newSelectedValue
       if (clearable) newSelectedValue = isOptionAlreadySelected ? undefined : newSelectedValue
       setSelectedValue(newSelectedValue)
-      onValueChange(newSelectedValue, clearable ? (isOptionAlreadySelected ? 'remove' : 'add') : 'add')
+      onValueChange(
+        newSelectedValue,
+        clearable ? (isOptionAlreadySelected ? 'remove' : 'add') : 'add',
+      )
     }
 
     const handleClear = () => {
@@ -223,14 +230,14 @@ export const Select = React.forwardRef<HTMLButtonElement, SelectProps & { portal
           >
             {/* show first time loading state when have selected value */}
             {isFirstTimeLoading && selectedValue && (
-              <span className="mx-3 text-sm text-muted-foreground">Loading...</span>
+              <span className="text-muted-foreground mx-3 text-sm">Loading...</span>
             )}
 
             {/* placeholder */}
             {!selectedValue && (
               <div className="mx-auto flex w-full items-center justify-between">
-                <span className="mx-3 text-xs text-muted-foreground">{placeholder}</span>
-                <ChevronDown className="mx-2 h-4 cursor-pointer text-muted-foreground" />
+                <span className="text-muted-foreground mx-3 text-xs">{placeholder}</span>
+                <ChevronDown className="text-muted-foreground mx-2 h-4 cursor-pointer" />
               </div>
             )}
 
@@ -247,7 +254,7 @@ export const Select = React.forwardRef<HTMLButtonElement, SelectProps & { portal
                   {clearable && (
                     <>
                       <XIcon
-                        className="mx-2 h-4 cursor-pointer text-muted-foreground"
+                        className="text-muted-foreground mx-2 h-4 cursor-pointer"
                         onClick={(event) => {
                           event.stopPropagation()
                           handleClear()
@@ -256,7 +263,7 @@ export const Select = React.forwardRef<HTMLButtonElement, SelectProps & { portal
                       <Separator orientation="vertical" className="flex h-full min-h-6" />
                     </>
                   )}
-                  <ChevronDown className="mx-2 h-4 cursor-pointer text-muted-foreground" />
+                  <ChevronDown className="text-muted-foreground mx-2 h-4 cursor-pointer" />
                 </div>
               </div>
             )}
@@ -286,7 +293,7 @@ export const Select = React.forwardRef<HTMLButtonElement, SelectProps & { portal
                 <>
                   {options.length > 0 ? (
                     // list options
-                    <CommandGroup className="min-w-[300px] max-w-[500px]">
+                    <CommandGroup className="max-w-[500px] min-w-[300px]">
                       {options.map((option) => {
                         const isSelected = selectedValue === option.value
                         return (
@@ -297,8 +304,12 @@ export const Select = React.forwardRef<HTMLButtonElement, SelectProps & { portal
                             value={option.value.toString()}
                             ref={isSelected ? selectedItemCallbackRef : null}
                           >
-                            {isSelected && <CheckIcon className="h-5 w-5 text-primary" strokeWidth={3} />}
-                            {option.icon && <option.icon className="mr-2 h-5 w-5 text-muted-foreground" />}
+                            {isSelected && (
+                              <CheckIcon className="text-primary h-5 w-5" strokeWidth={3} />
+                            )}
+                            {option.icon && (
+                              <option.icon className="text-muted-foreground mr-2 h-5 w-5" />
+                            )}
                             <span className="w-full">{option.label}</span>
                           </CommandItem>
                         )

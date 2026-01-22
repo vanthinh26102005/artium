@@ -1,48 +1,48 @@
 // @domains - inventory
-import { InventoryToast } from "@domains/inventory/components/InventoryToast";
-import { ConfirmDeleteModal } from "@domains/inventory/components/modals/ConfirmDeleteModal";
-import { CreateFolderModal } from "@domains/inventory/components/modals/CreateFolderModal";
-import { DeleteFolderModal } from "@domains/inventory/components/modals/DeleteFolderModal";
-import { HideFolderModal } from "@domains/inventory/components/modals/HideFolderModal";
-import { InventoryExportModal } from "@domains/inventory/components/modals/InventoryExportModal";
-import { MoveArtworkModal } from "@domains/inventory/components/modals/MoveArtworkModal";
-import { RenameFolderModal } from "@domains/inventory/components/modals/RenameFolderModal";
-import { type InventoryArtwork } from "@domains/inventory/types/inventoryArtwork";
-import { type InventoryFolder } from "@domains/inventory/types/inventoryFolder";
+import { InventoryToast } from '@domains/inventory/components/InventoryToast'
+import { ConfirmDeleteModal } from '@domains/inventory/components/modals/ConfirmDeleteModal'
+import { CreateFolderModal } from '@domains/inventory/components/modals/CreateFolderModal'
+import { DeleteFolderModal } from '@domains/inventory/components/modals/DeleteFolderModal'
+import { HideFolderModal } from '@domains/inventory/components/modals/HideFolderModal'
+import { InventoryExportModal } from '@domains/inventory/components/modals/InventoryExportModal'
+import { MoveArtworkModal } from '@domains/inventory/components/modals/MoveArtworkModal'
+import { RenameFolderModal } from '@domains/inventory/components/modals/RenameFolderModal'
+import { type InventoryArtwork } from '@domains/inventory/types/inventoryArtwork'
+import { type InventoryFolder } from '@domains/inventory/types/inventoryFolder'
 
 type InventoryPageModalsProps = {
-  isCreateFolderOpen: boolean;
-  onCloseCreateFolder: () => void;
-  onCreateFolder: (name: string, description: string) => void;
+  isCreateFolderOpen: boolean
+  onCloseCreateFolder: () => void
+  onCreateFolder: (name: string, description: string) => void
 
-  isExportModalOpen: boolean;
-  onCloseExportModal: () => void;
-  onExport: () => void;
+  isExportModalOpen: boolean
+  onCloseExportModal: () => void
+  onExport: () => void
 
-  deleteTarget: InventoryArtwork | null;
-  onCloseDeleteModal: () => void;
-  onConfirmDelete: () => void;
+  deleteTarget: InventoryArtwork | null
+  onCloseDeleteModal: () => void
+  onConfirmDelete: () => void
 
-  renameFolderTarget: InventoryFolder | null;
-  onCloseRenameFolder: () => void;
-  onSaveRenameFolder: (name: string) => void;
+  renameFolderTarget: InventoryFolder | null
+  onCloseRenameFolder: () => void
+  onSaveRenameFolder: (name: string) => void
 
-  deleteFolderTarget: InventoryFolder | null;
-  onCloseDeleteFolder: () => void;
-  onConfirmDeleteFolder: () => void;
+  deleteFolderTarget: InventoryFolder | null
+  onCloseDeleteFolder: () => void
+  onConfirmDeleteFolder: () => void
 
-  hideFolderTarget: InventoryFolder | null;
-  onCloseHideFolder: () => void;
-  onConfirmHideFolder: () => void;
+  hideFolderTarget: InventoryFolder | null
+  onCloseHideFolder: () => void
+  onConfirmHideFolder: () => void
 
-  moveTarget: InventoryArtwork | null;
-  folders: InventoryFolder[];
-  onCloseMoveModal: () => void;
-  onConfirmMove: (folderId?: string) => void;
+  moveTarget: InventoryArtwork | null
+  folders: InventoryFolder[]
+  onCloseMoveModal: () => void
+  onConfirmMove: (folderId?: string) => void
 
-  toastMessage: string | null;
-  onCloseToast: () => void;
-};
+  toastMessage: string | null
+  onCloseToast: () => void
+}
 
 export const InventoryPageModals = ({
   isCreateFolderOpen,
@@ -85,7 +85,7 @@ export const InventoryPageModals = ({
       />
       <ConfirmDeleteModal
         isOpen={Boolean(deleteTarget)}
-        artworkTitle={deleteTarget?.title ?? ""}
+        artworkTitle={deleteTarget?.title ?? ''}
         onCancel={onCloseDeleteModal}
         onConfirm={onConfirmDelete}
       />
@@ -114,9 +114,7 @@ export const InventoryPageModals = ({
         onClose={onCloseMoveModal}
         onMove={onConfirmMove}
       />
-      {toastMessage ? (
-        <InventoryToast message={toastMessage} onClose={onCloseToast} />
-      ) : null}
+      {toastMessage ? <InventoryToast message={toastMessage} onClose={onCloseToast} /> : null}
     </>
-  );
-};
+  )
+}

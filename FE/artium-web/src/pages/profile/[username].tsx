@@ -1,15 +1,15 @@
-import { useRouter } from "next/router";
-import { ProfilePageView } from "@domains/profile/views/ProfilePage";
-import { SidebarLayout } from "@shared/components/layout/SidebarLayout";
-import type { NextPageWithLayout } from "@shared/types/next";
+import { useRouter } from 'next/router'
+import { ProfilePageView } from '@domains/profile/views/ProfilePage'
+import { SidebarLayout } from '@shared/components/layout/SidebarLayout'
+import type { NextPageWithLayout } from '@shared/types/next'
 
 const ProfilePage: NextPageWithLayout = () => {
-  const router = useRouter();
-  const { username } = router.query;
+  const router = useRouter()
+  const { username } = router.query
 
-  return <ProfilePageView username={username} />;
-};
+  return <ProfilePageView username={username} />
+}
 
-ProfilePage.getLayout = (page) => <SidebarLayout>{page}</SidebarLayout>;
+ProfilePage.getLayout = (page) => <SidebarLayout>{page}</SidebarLayout>
 
-export default ProfilePage;
+export default ProfilePage

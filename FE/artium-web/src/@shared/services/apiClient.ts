@@ -1,91 +1,91 @@
 // @domains - auth
-import { useAuthStore } from "@domains/auth/stores/useAuthStore";
+import { useAuthStore } from '@domains/auth/stores/useAuthStore'
 
 type ApiFetchOptions = RequestInit & {
-  auth?: boolean;
-  baseUrl?: string;
-};
+  auth?: boolean
+  baseUrl?: string
+}
 
 type ApiError = Error & {
-  status?: number;
-};
+  status?: number
+}
 
-const API_BASE_URL = (process.env.NEXT_PUBLIC_API_URL ?? "").replace(/\/$/, "");
+const API_BASE_URL = (process.env.NEXT_PUBLIC_API_URL ?? '').replace(/\/$/, '')
 
 const buildUrl = (path: string, baseUrl?: string) => {
-  const resolvedBaseUrl = (baseUrl ?? API_BASE_URL).replace(/\/$/, "");
+  const resolvedBaseUrl = (baseUrl ?? API_BASE_URL).replace(/\/$/, '')
   if (!resolvedBaseUrl) {
-    return path;
+    return path
   }
 
-  const normalizedPath = path.startsWith("/") ? path : `/${path}`;
-  return `${resolvedBaseUrl}${normalizedPath}`;
-};
+  const normalizedPath = path.startsWith('/') ? path : `/${path}`
+  return `${resolvedBaseUrl}${normalizedPath}`
+}
 
-const resolveHeaders = (headers?: HeadersInit) => new Headers(headers);
+const resolveHeaders = (headers?: HeadersInit) => new Headers(headers)
 
 const isJsonBody = (body: BodyInit | null | undefined) => {
   if (!body) {
-    return false;
+    return false
   }
 
-  const isFormData = typeof FormData !== "undefined" && body instanceof FormData;
+  const isFormData = typeof FormData !== 'undefined' && body instanceof FormData
   const isUrlSearchParams =
-    typeof URLSearchParams !== "undefined" && body instanceof URLSearchParams;
-  const isBlob = typeof Blob !== "undefined" && body instanceof Blob;
-  const isArrayBuffer = typeof ArrayBuffer !== "undefined" && body instanceof ArrayBuffer;
+    typeof URLSearchParams !== 'undefined' && body instanceof URLSearchParams
+  const isBlob = typeof Blob !== 'undefined' && body instanceof Blob
+  const isArrayBuffer = typeof ArrayBuffer !== 'undefined' && body instanceof ArrayBuffer
 
   if (isFormData || isUrlSearchParams || isBlob || isArrayBuffer) {
-    return false;
+    return false
   }
 
-  return true;
-};
+  return true
+}
 
 const getErrorMessage = (data: unknown, fallback: string) => {
-  if (data && typeof data === "object" && "message" in data) {
-    const message = (data as { message?: string }).message;
+  if (data && typeof data === 'object' && 'message' in data) {
+    const message = (data as { message?: string }).message
     if (message && message.length > 0) {
-      return message;
+      return message
     }
   }
 
-  return fallback;
-};
+  return fallback
+}
 
 export const apiFetch = async <T>(path: string, options?: ApiFetchOptions): Promise<T> => {
-  const { auth = true, baseUrl, ...init } = options ?? {};
-  const headers = resolveHeaders(init.headers);
+  const { auth = true, baseUrl, ...init } = options ?? {}
+  const headers = resolveHeaders(init.headers)
 
-  if (isJsonBody(init.body) && !headers.has("Content-Type")) {
-    headers.set("Content-Type", "application/json");
+  if (isJsonBody(init.body) && !headers.has('Content-Type')) {
+    headers.set('Content-Type', 'application/json')
   }
 
   if (auth) {
-    const { accessToken } = useAuthStore.getState();
+    const { accessToken } = useAuthStore.getState()
     if (accessToken) {
-      headers.set("Authorization", `Bearer ${accessToken}`);
+      headers.set('Authorization', `Bearer ${accessToken}`)
     }
   }
 
   const response = await fetch(buildUrl(path, baseUrl), {
     ...init,
     headers,
-  });
+  })
 
-  const contentType = response.headers.get("content-type") ?? "";
-  const isJson = contentType.includes("application/json");
-  const data = isJson ? await response.json() : await response.text();
+  const contentType = response.headers.get('content-type') ?? ''
+  const isJson = contentType.includes('application/json')
+  const data = isJson ? await response.json() : await response.text()
 
   if (!response.ok) {
-    const message = getErrorMessage(data, response.statusText || "Request failed");
-    const error = new Error(message) as ApiError;
-    error.status = response.status;
-    throw error;
+    const message = getErrorMessage(data, response.statusText || 'Request failed')
+    const error = new Error(message) as ApiError
+    error.status = response.status
+    throw error
   }
 
-  return data as T;
-};
+  return data as T
+}
 
 export const apiPost = async <T>(
   path: string,
@@ -94,10 +94,10 @@ export const apiPost = async <T>(
 ): Promise<T> => {
   return apiFetch<T>(path, {
     ...options,
-    method: "POST",
+    method: 'POST',
     body: JSON.stringify(body),
-  });
-};
+  })
+}
 
-export type { ApiFetchOptions };
-export type { ApiError };
+export type { ApiFetchOptions }
+export type { ApiError }

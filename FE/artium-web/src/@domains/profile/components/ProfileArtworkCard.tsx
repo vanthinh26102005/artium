@@ -1,19 +1,19 @@
 // next
-import Image from "next/image";
-import Link from "next/link";
+import Image from 'next/image'
+import Link from 'next/link'
 
 // @shared - utils
-import { cn } from "@shared/lib/utils";
+import { cn } from '@shared/lib/utils'
 
 // @domains - profile
-import { ProfileArtwork, ProfileUser } from "@domains/profile/types";
+import { ProfileArtwork, ProfileUser } from '@domains/profile/types'
 
 type ProfileArtworkCardProps = {
-  artwork: ProfileArtwork;
-  artist: ProfileUser;
-  showPrice?: boolean;
-  mediaClassName?: string;
-};
+  artwork: ProfileArtwork
+  artist: ProfileUser
+  showPrice?: boolean
+  mediaClassName?: string
+}
 
 export const ProfileArtworkCard = ({
   artwork,
@@ -22,8 +22,8 @@ export const ProfileArtworkCard = ({
   mediaClassName,
 }: ProfileArtworkCardProps) => {
   // -- derived --
-  const isSold = Boolean(artwork.isSold);
-  const aspectRatio = "4 / 4";
+  const isSold = Boolean(artwork.isSold)
+  const aspectRatio = '4 / 4'
 
   // -- render --
   return (
@@ -32,7 +32,7 @@ export const ProfileArtworkCard = ({
         href={`/artworks/${artwork.id}`}
         aria-label={`View artwork ${artwork.title}`}
         className={cn(
-          "relative block w-full cursor-pointer bg-slate-100 transition-colors group-hover:bg-slate-200 focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-blue-500/40 focus-visible:ring-offset-2",
+          'relative block w-full cursor-pointer bg-slate-100 transition-colors group-hover:bg-slate-200 focus-visible:ring-2 focus-visible:ring-blue-500/40 focus-visible:ring-offset-2 focus-visible:outline-none',
           mediaClassName,
         )}
         style={{ aspectRatio }}
@@ -50,14 +50,20 @@ export const ProfileArtworkCard = ({
         </div>
       </Link>
 
-      <div className="space-y-3 px-4 pb-4 pt-3">
+      <div className="space-y-3 px-4 pt-3 pb-4">
         <div className="flex items-center gap-2 text-sm text-slate-600">
           <Link
             href={`/profile/${artist.username}`}
-            className="group/artist inline-flex items-center gap-2 hover:text-slate-900 focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-blue-500/40 focus-visible:ring-offset-2"
+            className="group/artist inline-flex items-center gap-2 hover:text-slate-900 focus-visible:ring-2 focus-visible:ring-blue-500/40 focus-visible:ring-offset-2 focus-visible:outline-none"
           >
             <span className="relative h-7 w-7 overflow-hidden rounded-full bg-slate-200">
-              <Image src={artist.avatarUrl} alt={artist.displayName} fill sizes="28px" className="object-cover" />
+              <Image
+                src={artist.avatarUrl}
+                alt={artist.displayName}
+                fill
+                sizes="28px"
+                className="object-cover"
+              />
             </span>
             <span className="font-semibold text-slate-700 transition-colors group-hover/artist:text-slate-900">
               {artist.displayName}
@@ -68,7 +74,7 @@ export const ProfileArtworkCard = ({
         <h4 className="text-base font-semibold text-slate-900">
           <Link
             href={`/artworks/${artwork.id}`}
-            className="block cursor-pointer line-clamp-2 transition-colors hover:text-slate-950 focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-blue-500/40 focus-visible:ring-offset-2"
+            className="line-clamp-2 block cursor-pointer transition-colors hover:text-slate-950 focus-visible:ring-2 focus-visible:ring-blue-500/40 focus-visible:ring-offset-2 focus-visible:outline-none"
           >
             {artwork.title}
           </Link>
@@ -89,5 +95,5 @@ export const ProfileArtworkCard = ({
         ) : null}
       </div>
     </div>
-  );
-};
+  )
+}

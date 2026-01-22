@@ -1,111 +1,100 @@
 // react
-import { useEffect, useMemo, useState } from "react";
+import { useEffect, useMemo, useState } from 'react'
 
 // next
-import { Plus } from "lucide-react";
+import { Plus } from 'lucide-react'
 
 // internal - components
-import { Metadata } from "@/components/SEO/Metadata";
+import { Metadata } from '@/components/SEO/Metadata'
 
 // @shared - components
-import { Button } from "@shared/components/ui/button";
-import artworkApis from "@shared/apis/artworkApis";
-import artworkFolderApis from "@shared/apis/artworkFolderApis";
+import { Button } from '@shared/components/ui/button'
+import artworkApis from '@shared/apis/artworkApis'
+import artworkFolderApis from '@shared/apis/artworkFolderApis'
 
 // @domains - inventory
-import { InventoryArtistGrid } from "@domains/inventory/components/InventoryArtistGrid";
-import { InventoryArtistList } from "@domains/inventory/components/InventoryArtistList";
-import { InventoryArtworkGrid } from "@domains/inventory/components/InventoryArtworkGrid";
-import { InventoryArtworkList } from "@domains/inventory/components/InventoryArtworkList";
-import { InventoryFolderGrid } from "@domains/inventory/components/InventoryFolderGrid";
-import { InventoryPageModals } from "@domains/inventory/components/InventoryPageModals";
-import { Pagination } from "@domains/inventory/components/Pagination";
-import { InventoryArtworkDetailsPanel } from "@domains/inventory/components/modals/InventoryArtworkDetailsPanel";
-import { InventoryToolbar } from "@domains/inventory/components/InventoryToolbar";
-import { UploadArtworkMenu } from "@domains/inventory/components/menus/UploadArtworkMenu";
-import { useDebounce } from "@domains/inventory/hooks/useDebounce";
-import { useInventoryBootstrap } from "@domains/inventory/hooks/useInventoryBootstrap";
-import { mockInventoryArtists } from "@domains/inventory/mock/mockInventoryArtists";
-import { useInventoryDataStore } from "@domains/inventory/stores/useInventoryDataStore";
-import { useInventorySelectionStore } from "@domains/inventory/stores/useInventorySelectionStore";
-import { useInventoryUiStore } from "@domains/inventory/stores/useInventoryUiStore";
+import { InventoryArtistGrid } from '@domains/inventory/components/InventoryArtistGrid'
+import { InventoryArtistList } from '@domains/inventory/components/InventoryArtistList'
+import { InventoryArtworkGrid } from '@domains/inventory/components/InventoryArtworkGrid'
+import { InventoryArtworkList } from '@domains/inventory/components/InventoryArtworkList'
+import { InventoryFolderGrid } from '@domains/inventory/components/InventoryFolderGrid'
+import { InventoryPageModals } from '@domains/inventory/components/InventoryPageModals'
+import { Pagination } from '@domains/inventory/components/Pagination'
+import { InventoryArtworkDetailsPanel } from '@domains/inventory/components/modals/InventoryArtworkDetailsPanel'
+import { InventoryToolbar } from '@domains/inventory/components/InventoryToolbar'
+import { UploadArtworkMenu } from '@domains/inventory/components/menus/UploadArtworkMenu'
+import { useDebounce } from '@domains/inventory/hooks/useDebounce'
+import { useInventoryBootstrap } from '@domains/inventory/hooks/useInventoryBootstrap'
+import { mockInventoryArtists } from '@domains/inventory/mock/mockInventoryArtists'
+import { useInventoryDataStore } from '@domains/inventory/stores/useInventoryDataStore'
+import { useInventorySelectionStore } from '@domains/inventory/stores/useInventorySelectionStore'
+import { useInventoryUiStore } from '@domains/inventory/stores/useInventoryUiStore'
 import {
   DEFAULT_INVENTORY_FILTERS,
   type InventoryFilters,
-} from "@domains/inventory/types/inventoryFilters";
-import { type InventoryArtwork } from "@domains/inventory/types/inventoryArtwork";
-import { type InventoryFolder } from "@domains/inventory/types/inventoryFolder";
-import { type InventoryViewMode } from "@domains/inventory/types/inventoryUi";
-import { mapArtworkToInventory } from "@domains/inventory/utils/inventoryApiMapper";
-import { useAuthStore } from "@domains/auth/stores/useAuthStore";
+} from '@domains/inventory/types/inventoryFilters'
+import { type InventoryArtwork } from '@domains/inventory/types/inventoryArtwork'
+import { type InventoryFolder } from '@domains/inventory/types/inventoryFolder'
+import { type InventoryViewMode } from '@domains/inventory/types/inventoryUi'
+import { mapArtworkToInventory } from '@domains/inventory/utils/inventoryApiMapper'
+import { useAuthStore } from '@domains/auth/stores/useAuthStore'
 
-type FolderWithCount = InventoryFolder & { itemCount: number };
+type FolderWithCount = InventoryFolder & { itemCount: number }
 
 export const InventoryPage = () => {
   // -- state --
-  const [searchName, setSearchName] = useState("");
-  const [isExportModalOpen, setIsExportModalOpen] = useState(false);
-  const [isCreateFolderOpen, setIsCreateFolderOpen] = useState(false);
-  const [deleteTarget, setDeleteTarget] = useState<InventoryArtwork | null>(
-    null,
-  );
-  const [moveTarget, setMoveTarget] = useState<InventoryArtwork | null>(null);
-  const [renameFolderTarget, setRenameFolderTarget] =
-    useState<InventoryFolder | null>(null);
-  const [deleteFolderTarget, setDeleteFolderTarget] =
-    useState<InventoryFolder | null>(null);
-  const [hideFolderTarget, setHideFolderTarget] =
-    useState<InventoryFolder | null>(null);
-  const [detailsTarget, setDetailsTarget] = useState<InventoryArtwork | null>(
-    null,
-  );
-  const [toastMessage, setToastMessage] = useState<string | null>(null);
-  const [filters, setFilters] = useState<InventoryFilters>(
-    DEFAULT_INVENTORY_FILTERS,
-  );
-  const [page, setPage] = useState(1);
-  const [pageSize, setPageSize] = useState(20);
-  const [total, setTotal] = useState(0);
-  const [totalPages, setTotalPages] = useState(1);
-  const [isLoading, setIsLoading] = useState(false);
-  const [refreshToken, setRefreshToken] = useState(0);
+  const [searchName, setSearchName] = useState('')
+  const [isExportModalOpen, setIsExportModalOpen] = useState(false)
+  const [isCreateFolderOpen, setIsCreateFolderOpen] = useState(false)
+  const [deleteTarget, setDeleteTarget] = useState<InventoryArtwork | null>(null)
+  const [moveTarget, setMoveTarget] = useState<InventoryArtwork | null>(null)
+  const [renameFolderTarget, setRenameFolderTarget] = useState<InventoryFolder | null>(null)
+  const [deleteFolderTarget, setDeleteFolderTarget] = useState<InventoryFolder | null>(null)
+  const [hideFolderTarget, setHideFolderTarget] = useState<InventoryFolder | null>(null)
+  const [detailsTarget, setDetailsTarget] = useState<InventoryArtwork | null>(null)
+  const [toastMessage, setToastMessage] = useState<string | null>(null)
+  const [filters, setFilters] = useState<InventoryFilters>(DEFAULT_INVENTORY_FILTERS)
+  const [page, setPage] = useState(1)
+  const [pageSize, setPageSize] = useState(20)
+  const [total, setTotal] = useState(0)
+  const [totalPages, setTotalPages] = useState(1)
+  const [isLoading, setIsLoading] = useState(false)
+  const [refreshToken, setRefreshToken] = useState(0)
 
-  const viewMode = useInventoryUiStore((state) => state.viewMode);
-  const setViewMode = useInventoryUiStore((state) => state.setViewMode);
-  const activeTab = useInventoryUiStore((state) => state.activeTab);
-  const setActiveTab = useInventoryUiStore((state) => state.setActiveTab);
-  const user = useAuthStore((state) => state.user);
-  const artworks = useInventoryDataStore((state) => state.artworks);
-  const setArtworks = useInventoryDataStore((state) => state.setArtworks);
-  const folders = useInventoryDataStore((state) => state.folders);
-  const addFolder = useInventoryDataStore((state) => state.addFolder);
-  const removeArtwork = useInventoryDataStore((state) => state.removeArtwork);
-  const moveArtwork = useInventoryDataStore((state) => state.moveArtwork);
-  const renameFolder = useInventoryDataStore((state) => state.renameFolder);
-  const removeFolder = useInventoryDataStore((state) => state.removeFolder);
-  const setFolderHidden = useInventoryDataStore(
-    (state) => state.setFolderHidden,
-  );
-  const selectedIds = useInventorySelectionStore((state) => state.selectedIds);
-  const setMany = useInventorySelectionStore((state) => state.setMany);
+  const viewMode = useInventoryUiStore((state) => state.viewMode)
+  const setViewMode = useInventoryUiStore((state) => state.setViewMode)
+  const activeTab = useInventoryUiStore((state) => state.activeTab)
+  const setActiveTab = useInventoryUiStore((state) => state.setActiveTab)
+  const user = useAuthStore((state) => state.user)
+  const artworks = useInventoryDataStore((state) => state.artworks)
+  const setArtworks = useInventoryDataStore((state) => state.setArtworks)
+  const folders = useInventoryDataStore((state) => state.folders)
+  const addFolder = useInventoryDataStore((state) => state.addFolder)
+  const removeArtwork = useInventoryDataStore((state) => state.removeArtwork)
+  const moveArtwork = useInventoryDataStore((state) => state.moveArtwork)
+  const renameFolder = useInventoryDataStore((state) => state.renameFolder)
+  const removeFolder = useInventoryDataStore((state) => state.removeFolder)
+  const setFolderHidden = useInventoryDataStore((state) => state.setFolderHidden)
+  const selectedIds = useInventorySelectionStore((state) => state.selectedIds)
+  const setMany = useInventorySelectionStore((state) => state.setMany)
   const { error: bootstrapError } = useInventoryBootstrap({
     includeArtworks: false,
-  });
+  })
 
   // -- derived --
   const folderCounts = useMemo(() => {
-    const counts = new Map<string, number>();
+    const counts = new Map<string, number>()
 
     artworks.forEach((artwork) => {
       if (!artwork.folderId) {
-        return;
+        return
       }
 
-      counts.set(artwork.folderId, (counts.get(artwork.folderId) ?? 0) + 1);
-    });
+      counts.set(artwork.folderId, (counts.get(artwork.folderId) ?? 0) + 1)
+    })
 
-    return counts;
-  }, [artworks]);
+    return counts
+  }, [artworks])
 
   const foldersWithCounts = useMemo<FolderWithCount[]>(
     () =>
@@ -114,47 +103,44 @@ export const InventoryPage = () => {
         itemCount: folder.itemCount ?? folderCounts.get(folder.id) ?? 0,
       })),
     [folders, folderCounts],
-  );
+  )
 
-  const debouncedSearchName = useDebounce(searchName, 400);
-  const normalizedSearchName = debouncedSearchName.trim().toLowerCase();
+  const debouncedSearchName = useDebounce(searchName, 400)
+  const normalizedSearchName = debouncedSearchName.trim().toLowerCase()
 
   const filteredArtists = useMemo(() => {
     if (!normalizedSearchName) {
-      return mockInventoryArtists;
+      return mockInventoryArtists
     }
 
     return mockInventoryArtists.filter((artist) =>
       artist.name.toLowerCase().includes(normalizedSearchName),
-    );
-  }, [normalizedSearchName]);
+    )
+  }, [normalizedSearchName])
 
-  const idsOnPage = useMemo(
-    () => artworks.map((artwork) => artwork.id),
-    [artworks],
-  );
+  const idsOnPage = useMemo(() => artworks.map((artwork) => artwork.id), [artworks])
 
   useEffect(() => {
-    setPage(1);
-  }, [debouncedSearchName, filters, activeTab]);
+    setPage(1)
+  }, [debouncedSearchName, filters, activeTab])
 
   useEffect(() => {
     if (!user?.id) {
-      setArtworks([]);
-      setTotal(0);
-      setTotalPages(1);
-      setMany([]);
-      setIsLoading(false);
-      return;
+      setArtworks([])
+      setTotal(0)
+      setTotalPages(1)
+      setMany([])
+      setIsLoading(false)
+      return
     }
 
-    if (activeTab !== "artworks") {
-      setIsLoading(false);
-      return;
+    if (activeTab !== 'artworks') {
+      setIsLoading(false)
+      return
     }
 
-    let isActive = true;
-    setIsLoading(true);
+    let isActive = true
+    setIsLoading(true)
 
     const loadArtworks = async () => {
       try {
@@ -166,44 +152,42 @@ export const InventoryPage = () => {
           maxPrice: filters.maxPrice,
           skip: (page - 1) * pageSize,
           take: pageSize,
-        });
+        })
 
         if (!isActive) {
-          return;
+          return
         }
 
-        const mappedArtworks = response.data.map(mapArtworkToInventory);
-        setArtworks(mappedArtworks);
-        setTotal(response.pagination.total);
-        const nextTotalPages = Math.max(1, response.pagination.totalPages);
-        setTotalPages(nextTotalPages);
+        const mappedArtworks = response.data.map(mapArtworkToInventory)
+        setArtworks(mappedArtworks)
+        setTotal(response.pagination.total)
+        const nextTotalPages = Math.max(1, response.pagination.totalPages)
+        setTotalPages(nextTotalPages)
         if (page > nextTotalPages) {
-          setPage(nextTotalPages);
+          setPage(nextTotalPages)
         }
-        setMany([]);
+        setMany([])
       } catch (error) {
         if (!isActive) {
-          return;
+          return
         }
 
-        setArtworks([]);
-        setTotal(0);
-        setTotalPages(1);
-        setToastMessage(
-          error instanceof Error ? error.message : "Failed to load artworks.",
-        );
+        setArtworks([])
+        setTotal(0)
+        setTotalPages(1)
+        setToastMessage(error instanceof Error ? error.message : 'Failed to load artworks.')
       } finally {
         if (isActive) {
-          setIsLoading(false);
+          setIsLoading(false)
         }
       }
-    };
+    }
 
-    void loadArtworks();
+    void loadArtworks()
 
     return () => {
-      isActive = false;
-    };
+      isActive = false
+    }
   }, [
     activeTab,
     debouncedSearchName,
@@ -214,290 +198,280 @@ export const InventoryPage = () => {
     setArtworks,
     setMany,
     user?.id,
-  ]);
+  ])
 
   // -- handlers --
   const handleSearchChange = (value: string) => {
-    setSearchName(value);
-  };
+    setSearchName(value)
+  }
 
   const handleApplyFilters = (nextFilters: InventoryFilters) => {
-    setFilters(nextFilters);
-  };
+    setFilters(nextFilters)
+  }
 
   const handleViewModeChange = (nextViewMode: InventoryViewMode) => {
-    setViewMode(nextViewMode);
-  };
+    setViewMode(nextViewMode)
+  }
 
   const handleOpenExportModal = () => {
-    setIsExportModalOpen(true);
-  };
+    setIsExportModalOpen(true)
+  }
 
   const handleCloseExportModal = () => {
-    setIsExportModalOpen(false);
-  };
+    setIsExportModalOpen(false)
+  }
 
   const handleOpenCreateFolder = () => {
-    setIsCreateFolderOpen(true);
-  };
+    setIsCreateFolderOpen(true)
+  }
 
   const handleCloseCreateFolder = () => {
-    setIsCreateFolderOpen(false);
-  };
+    setIsCreateFolderOpen(false)
+  }
 
   const handlePageChange = (nextPage: number) => {
-    setPage(nextPage);
-  };
+    setPage(nextPage)
+  }
 
   const handlePageSizeChange = (nextSize: number) => {
-    setPageSize(nextSize);
-    setPage(1);
-  };
+    setPageSize(nextSize)
+    setPage(1)
+  }
 
-  const handleUploadArtwork = () => {};
+  const handleUploadArtwork = () => {}
 
   const handleCreateFolder = async (name: string, _description: string) => {
     if (!user?.id) {
-      setToastMessage("Please log in to create a folder.");
-      return;
+      setToastMessage('Please log in to create a folder.')
+      return
     }
 
     try {
       const created = await artworkFolderApis.createFolder({
         sellerId: user.id,
         name,
-      });
+      })
       const newFolder: InventoryFolder = {
         id: created.id,
         name: created.name,
         isHidden: created.isHidden ?? false,
-      };
-      addFolder(newFolder);
-      setToastMessage("Folder created successfully.");
+      }
+      addFolder(newFolder)
+      setToastMessage('Folder created successfully.')
     } catch (error) {
-      const message =
-        error instanceof Error ? error.message : "Failed to create folder.";
-      setToastMessage(message);
+      const message = error instanceof Error ? error.message : 'Failed to create folder.'
+      setToastMessage(message)
     } finally {
-      setIsCreateFolderOpen(false);
+      setIsCreateFolderOpen(false)
     }
-  };
+  }
 
   const handleEditArtwork = (artwork: InventoryArtwork) => {
-    if (typeof window !== "undefined") {
-      window.alert(`Edit "${artwork.title}" (stub)`);
+    if (typeof window !== 'undefined') {
+      window.alert(`Edit "${artwork.title}" (stub)`)
     }
-  };
+  }
 
   const handleMoveArtwork = (artwork: InventoryArtwork) => {
-    setMoveTarget(artwork);
-  };
+    setMoveTarget(artwork)
+  }
 
   const handleOpenDeleteModal = (artwork: InventoryArtwork) => {
-    setDeleteTarget(artwork);
-  };
+    setDeleteTarget(artwork)
+  }
 
   const handleCloseDeleteModal = () => {
-    setDeleteTarget(null);
-  };
+    setDeleteTarget(null)
+  }
 
   const handleConfirmDelete = async () => {
     if (!deleteTarget) {
-      return;
+      return
     }
 
-    const deletedId = deleteTarget.id;
+    const deletedId = deleteTarget.id
     try {
-      await artworkApis.deleteArtwork(deletedId);
-      removeArtwork(deletedId);
-      setMany(selectedIds.filter((id) => id !== deletedId));
-      setRefreshToken((value) => value + 1);
-      setToastMessage("Artwork deleted successfully.");
+      await artworkApis.deleteArtwork(deletedId)
+      removeArtwork(deletedId)
+      setMany(selectedIds.filter((id) => id !== deletedId))
+      setRefreshToken((value) => value + 1)
+      setToastMessage('Artwork deleted successfully.')
     } catch (error) {
-      const message =
-        error instanceof Error ? error.message : "Failed to delete artwork.";
-      setToastMessage(message);
+      const message = error instanceof Error ? error.message : 'Failed to delete artwork.'
+      setToastMessage(message)
     } finally {
-      setDeleteTarget(null);
+      setDeleteTarget(null)
     }
-  };
+  }
 
   const handleCloseMoveModal = () => {
-    setMoveTarget(null);
-  };
+    setMoveTarget(null)
+  }
 
   const handleConfirmMove = async (folderId?: string) => {
     if (!moveTarget) {
-      return;
+      return
     }
 
     if (!user?.id) {
-      setToastMessage("Please log in to move artwork.");
-      return;
+      setToastMessage('Please log in to move artwork.')
+      return
     }
 
-    const targetId = moveTarget.id;
+    const targetId = moveTarget.id
     try {
       await artworkApis.bulkMoveArtworks({
         artworkIds: [targetId],
         folderId: folderId ?? null,
         sellerId: user.id,
-      });
-      moveArtwork(targetId, folderId);
-      setMany(selectedIds.filter((id) => id !== targetId));
-      setToastMessage("Artwork moved successfully.");
+      })
+      moveArtwork(targetId, folderId)
+      setMany(selectedIds.filter((id) => id !== targetId))
+      setToastMessage('Artwork moved successfully.')
     } catch (error) {
-      const message =
-        error instanceof Error ? error.message : "Failed to move artwork.";
-      setToastMessage(message);
+      const message = error instanceof Error ? error.message : 'Failed to move artwork.'
+      setToastMessage(message)
     } finally {
-      setMoveTarget(null);
+      setMoveTarget(null)
     }
-  };
+  }
 
   const handleMoveSelected = () => {
-    const target = artworks.find((artwork) =>
-      selectedIds.includes(artwork.id),
-    );
+    const target = artworks.find((artwork) => selectedIds.includes(artwork.id))
 
     if (target) {
-      setMoveTarget(target);
+      setMoveTarget(target)
     }
-  };
+  }
 
   const handleOpenDetails = (artwork: InventoryArtwork) => {
-    setDetailsTarget(artwork);
-  };
+    setDetailsTarget(artwork)
+  }
 
   const handleCloseDetails = () => {
-    setDetailsTarget(null);
-  };
+    setDetailsTarget(null)
+  }
 
   const handleOpenRenameFolder = (folder: InventoryFolder) => {
-    setRenameFolderTarget(folder);
-  };
+    setRenameFolderTarget(folder)
+  }
 
   const handleCloseRenameFolder = () => {
-    setRenameFolderTarget(null);
-  };
+    setRenameFolderTarget(null)
+  }
 
   const handleSaveRenameFolder = async (name: string) => {
     if (!renameFolderTarget) {
-      return;
+      return
     }
 
     try {
-      await artworkFolderApis.updateFolder(renameFolderTarget.id, { name });
-      renameFolder(renameFolderTarget.id, name);
-      setToastMessage("Folder renamed successfully.");
+      await artworkFolderApis.updateFolder(renameFolderTarget.id, { name })
+      renameFolder(renameFolderTarget.id, name)
+      setToastMessage('Folder renamed successfully.')
     } catch (error) {
-      const message =
-        error instanceof Error ? error.message : "Failed to rename folder.";
-      setToastMessage(message);
+      const message = error instanceof Error ? error.message : 'Failed to rename folder.'
+      setToastMessage(message)
     } finally {
-      setRenameFolderTarget(null);
+      setRenameFolderTarget(null)
     }
-  };
+  }
 
   const handleOpenDeleteFolder = (folder: InventoryFolder) => {
-    setDeleteFolderTarget(folder);
-  };
+    setDeleteFolderTarget(folder)
+  }
 
   const handleCloseDeleteFolder = () => {
-    setDeleteFolderTarget(null);
-  };
+    setDeleteFolderTarget(null)
+  }
 
   const handleConfirmDeleteFolder = async () => {
     if (!deleteFolderTarget) {
-      return;
+      return
     }
 
     try {
-      await artworkFolderApis.deleteFolder(deleteFolderTarget.id);
-      removeFolder(deleteFolderTarget.id);
-      setToastMessage("Folder deleted successfully.");
+      await artworkFolderApis.deleteFolder(deleteFolderTarget.id)
+      removeFolder(deleteFolderTarget.id)
+      setToastMessage('Folder deleted successfully.')
     } catch (error) {
-      const message =
-        error instanceof Error ? error.message : "Failed to delete folder.";
-      setToastMessage(message);
+      const message = error instanceof Error ? error.message : 'Failed to delete folder.'
+      setToastMessage(message)
     } finally {
-      setDeleteFolderTarget(null);
+      setDeleteFolderTarget(null)
     }
-  };
+  }
 
   const handleOpenHideFolder = (folder: InventoryFolder) => {
-    setHideFolderTarget(folder);
-  };
+    setHideFolderTarget(folder)
+  }
 
   const handleCloseHideFolder = () => {
-    setHideFolderTarget(null);
-  };
+    setHideFolderTarget(null)
+  }
 
   const handleConfirmHideFolder = async () => {
     if (!hideFolderTarget) {
-      return;
+      return
     }
 
     if (!user?.id) {
-      setToastMessage("Please log in to hide a folder.");
-      return;
+      setToastMessage('Please log in to hide a folder.')
+      return
     }
 
     try {
       await artworkFolderApis.toggleVisibility(hideFolderTarget.id, {
         sellerId: user.id,
         isHidden: true,
-      });
-      setFolderHidden(hideFolderTarget.id, true);
-      setToastMessage("Folder hidden successfully.");
+      })
+      setFolderHidden(hideFolderTarget.id, true)
+      setToastMessage('Folder hidden successfully.')
     } catch (error) {
-      const message =
-        error instanceof Error ? error.message : "Failed to hide folder.";
-      setToastMessage(message);
+      const message = error instanceof Error ? error.message : 'Failed to hide folder.'
+      setToastMessage(message)
     } finally {
-      setHideFolderTarget(null);
+      setHideFolderTarget(null)
     }
-  };
+  }
 
   useEffect(() => {
     if (bootstrapError) {
-      setToastMessage(bootstrapError);
+      setToastMessage(bootstrapError)
     }
-  }, [bootstrapError]);
+  }, [bootstrapError])
 
   useEffect(() => {
-    setPage(1);
-  }, [debouncedSearchName, setPage]);
+    setPage(1)
+  }, [debouncedSearchName, setPage])
 
   useEffect(() => {
     if (!toastMessage) {
-      return;
+      return
     }
 
     const timeout = window.setTimeout(() => {
-      setToastMessage(null);
-    }, 2400);
+      setToastMessage(null)
+    }, 2400)
 
-    return () => window.clearTimeout(timeout);
-  }, [toastMessage]);
+    return () => window.clearTimeout(timeout)
+  }, [toastMessage])
 
   // -- render --
   return (
     <>
       <Metadata title="Inventory | Artium" />
 
-      <div className="min-h-screen -mx-6 -my-1 sm:-mx-8 lg:-mx-12">
+      <div className="-mx-6 -my-1 min-h-screen sm:-mx-8 lg:-mx-12">
         {/* header */}
-        <div className="flex items-center justify-between gap-4 px-4 pb-4 pt-4 sm:px-6 lg:px-8">
-          <h1 className="text-3xl font-semibold leading-[120%] text-slate-900">
-            Inventory
-          </h1>
+        <div className="flex items-center justify-between gap-4 px-4 pt-4 pb-4 sm:px-6 lg:px-8">
+          <h1 className="text-3xl leading-[120%] font-semibold text-slate-900">Inventory</h1>
 
           <div className="flex items-center gap-2">
             <Button
               variant="outline"
               size="lg"
-              className="border-primary! font-bold! border text-primary! hover:bg-primary/10!"
+              className="border-primary! text-primary! hover:bg-primary/10! border font-bold!"
               onClick={handleOpenCreateFolder}
             >
               <Plus className="h-4 w-4" />
@@ -510,30 +484,30 @@ export const InventoryPage = () => {
         {/* content */}
         <div className="mx-4 rounded-3xl border border-black/10 bg-white shadow-sm sm:mx-6 lg:mx-8">
           <div className="sticky top-20 z-40 rounded-t-3xl border-b border-black/10 bg-white px-6 py-5">
-              <InventoryToolbar
-                searchName={searchName}
-                onSearchChange={handleSearchChange}
-                viewMode={viewMode}
-                onViewModeChange={handleViewModeChange}
-                filteredCount={total}
-                totalCount={total}
-                idsOnPage={idsOnPage}
-                onMoveSelected={handleMoveSelected}
-                onOpenExport={handleOpenExportModal}
-                filters={filters}
-                onApplyFilters={handleApplyFilters}
-              />
+            <InventoryToolbar
+              searchName={searchName}
+              onSearchChange={handleSearchChange}
+              viewMode={viewMode}
+              onViewModeChange={handleViewModeChange}
+              filteredCount={total}
+              totalCount={total}
+              idsOnPage={idsOnPage}
+              onMoveSelected={handleMoveSelected}
+              onOpenExport={handleOpenExportModal}
+              filters={filters}
+              onApplyFilters={handleApplyFilters}
+            />
           </div>
 
           <div className="px-6 pb-6">
-            {activeTab === "artists" ? (
+            {activeTab === 'artists' ? (
               <>
                 {/* artists view */}
                 {isLoading ? (
                   <div className="mt-4 rounded-2xl border border-black/10 bg-white py-10 text-center text-base text-slate-500">
                     Loading...
                   </div>
-                ) : viewMode === "list" ? (
+                ) : viewMode === 'list' ? (
                   <div className="mt-4">
                     <InventoryArtistList artists={filteredArtists} />
                   </div>
@@ -557,7 +531,7 @@ export const InventoryPage = () => {
             ) : (
               <>
                 {/* artworks view */}
-                {viewMode === "grid" && foldersWithCounts.length > 0 ? (
+                {viewMode === 'grid' && foldersWithCounts.length > 0 ? (
                   <InventoryFolderGrid
                     folders={foldersWithCounts}
                     onRename={handleOpenRenameFolder}
@@ -570,7 +544,7 @@ export const InventoryPage = () => {
                   <div className="rounded-2xl border border-black/10 bg-white py-10 text-center text-base text-slate-500">
                     Loading...
                   </div>
-                ) : viewMode === "grid" ? (
+                ) : viewMode === 'grid' ? (
                   <InventoryArtworkGrid
                     artworks={artworks}
                     onEdit={handleEditArtwork}
@@ -622,7 +596,7 @@ export const InventoryPage = () => {
         onCreateFolder={handleCreateFolder}
         isExportModalOpen={isExportModalOpen}
         onCloseExportModal={handleCloseExportModal}
-        onExport={() => setToastMessage("Export started.")}
+        onExport={() => setToastMessage('Export started.')}
         deleteTarget={deleteTarget}
         onCloseDeleteModal={handleCloseDeleteModal}
         onConfirmDelete={handleConfirmDelete}
@@ -643,5 +617,5 @@ export const InventoryPage = () => {
         onCloseToast={() => setToastMessage(null)}
       />
     </>
-  );
-};
+  )
+}

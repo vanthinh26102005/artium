@@ -1,48 +1,49 @@
 // next
-import Image from "next/image";
-import Link from "next/link";
+import Image from 'next/image'
+import Link from 'next/link'
 
 // @shared - utils
-import { cn } from "@shared/lib/utils";
+import { cn } from '@shared/lib/utils'
 
 // @domains - profile
-import { ProfileArtwork } from "@domains/profile/types";
+import { ProfileArtwork } from '@domains/profile/types'
 
 type ArtworksSectionProps = {
-  artworks: ProfileArtwork[];
-  title?: string;
-  subtitle?: string;
-  limit?: number;
-  className?: string;
-  showSeeAll?: boolean;
-  seeAllHref?: string;
-};
+  artworks: ProfileArtwork[]
+  title?: string
+  subtitle?: string
+  limit?: number
+  className?: string
+  showSeeAll?: boolean
+  seeAllHref?: string
+}
 
 export const ArtworksSection = ({
   artworks,
-  title = "Artworks",
-  subtitle = "Recent releases",
+  title = 'Artworks',
+  subtitle = 'Recent releases',
   limit,
   className,
   showSeeAll = true,
   seeAllHref,
 }: ArtworksSectionProps) => {
-  const visibleArtworks = limit ? artworks.slice(0, limit) : artworks;
+  const visibleArtworks = limit ? artworks.slice(0, limit) : artworks
 
   return (
-    <section
-      className={cn(
-        className,
-      )}
-    >
-      <div className="flex items-center justify-between gap-3 mb-4">
+    <section className={cn(className)}>
+      <div className="mb-4 flex items-center justify-between gap-3">
         <div>
-          <h3 className="text-[20px] font-semibold leading-[1.2] text-kokushoku-black lg:text-[28px]">{title}</h3>
+          <h3 className="text-kokushoku-black text-[20px] leading-[1.2] font-semibold lg:text-[28px]">
+            {title}
+          </h3>
           <p className="text-sm text-slate-500">{subtitle}</p>
         </div>
         {showSeeAll ? (
           seeAllHref ? (
-            <Link href={seeAllHref} className="text-sm font-semibold text-blue-600 hover:text-blue-700">
+            <Link
+              href={seeAllHref}
+              className="text-sm font-semibold text-blue-600 hover:text-blue-700"
+            >
               SEE ALL &gt;
             </Link>
           ) : (
@@ -57,12 +58,12 @@ export const ArtworksSection = ({
         {visibleArtworks.map((artwork) => (
           <div
             key={artwork.id}
-            className="group w-[260px] flex-shrink-0 bg-white border border-slate-200 rounded-xl shadow-sm transition duration-200 ease-out hover:-translate-y-0.5 hover:shadow-md flex flex-col"
+            className="group flex w-[260px] flex-shrink-0 flex-col rounded-xl border border-slate-200 bg-white shadow-sm transition duration-200 ease-out hover:-translate-y-0.5 hover:shadow-md"
           >
             <Link
               href={`/artworks/${artwork.id}`}
               aria-label={`View artwork ${artwork.title}`}
-              className="relative block h-[320px] w-full overflow-hidden rounded-t-xl bg-slate-100 transition-colors group-hover:bg-slate-200 focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-blue-500/40 focus-visible:ring-offset-2"
+              className="relative block h-[320px] w-full overflow-hidden rounded-t-xl bg-slate-100 transition-colors group-hover:bg-slate-200 focus-visible:ring-2 focus-visible:ring-blue-500/40 focus-visible:ring-offset-2 focus-visible:outline-none"
             >
               <div className="absolute inset-0 p-6">
                 <div className="relative h-full w-full">
@@ -78,47 +79,45 @@ export const ArtworksSection = ({
               </div>
               <span
                 className={cn(
-                  "absolute top-3 right-3 inline-flex items-center gap-1 rounded-full px-3 py-1 text-xs font-semibold shadow",
-                  artwork.isSold ? "bg-red-50 text-red-600" : "bg-white/90 text-slate-900",
+                  'absolute top-3 right-3 inline-flex items-center gap-1 rounded-full px-3 py-1 text-xs font-semibold shadow',
+                  artwork.isSold ? 'bg-red-50 text-red-600' : 'bg-white/90 text-slate-900',
                 )}
               >
                 <span
                   className={cn(
-                    "h-2 w-2 rounded-full",
-                    artwork.isSold ? "bg-red-500" : "bg-blue-500",
+                    'h-2 w-2 rounded-full',
+                    artwork.isSold ? 'bg-red-500' : 'bg-blue-500',
                   )}
                 />
-                <span className="leading-none">{artwork.isSold ? "SOLD" : artwork.priceLabel}</span>
+                <span className="leading-none">{artwork.isSold ? 'SOLD' : artwork.priceLabel}</span>
               </span>
             </Link>
-            <div className="p-4 space-y-2 flex-1 flex flex-col">
+            <div className="flex flex-1 flex-col space-y-2 p-4">
               <div className="space-y-1">
                 <h4 className="font-semibold text-slate-900">
                   <Link
                     href={`/artworks/${artwork.id}`}
-                    className="block cursor-pointer truncate transition-colors hover:text-slate-950 focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-blue-500/40 focus-visible:ring-offset-2"
+                    className="block cursor-pointer truncate transition-colors hover:text-slate-950 focus-visible:ring-2 focus-visible:ring-blue-500/40 focus-visible:ring-offset-2 focus-visible:outline-none"
                   >
                     {artwork.title}
                   </Link>
                 </h4>
                 <p className="flex items-center gap-1 text-xs text-slate-600">
-                  <span className="truncate flex-shrink">{artwork.medium}</span>
-                  <span className="text-slate-400 flex-shrink-0">&middot;</span>
-                  <span className="truncate flex-shrink-0 text-right">
-                    {artwork.dimensions}
-                  </span>
+                  <span className="flex-shrink truncate">{artwork.medium}</span>
+                  <span className="flex-shrink-0 text-slate-400">&middot;</span>
+                  <span className="flex-shrink-0 truncate text-right">{artwork.dimensions}</span>
                 </p>
               </div>
-              <div className="pt-2 mt-auto">
+              <div className="mt-auto pt-2">
                 <button
                   className={cn(
-                    "w-full cursor-pointer rounded-full border px-3 py-2 text-sm font-semibold transition-colors focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-offset-2",
+                    'w-full cursor-pointer rounded-full border px-3 py-2 text-sm font-semibold transition-colors focus-visible:ring-2 focus-visible:ring-offset-2 focus-visible:outline-none',
                     artwork.isSold
-                      ? "border-slate-300 text-slate-800 hover:border-slate-400 hover:bg-slate-50 focus-visible:ring-slate-300/70 bg-white"
-                      : "border-blue-600 bg-blue-600 text-white hover:bg-blue-700 focus-visible:ring-blue-500/40",
+                      ? 'border-slate-300 bg-white text-slate-800 hover:border-slate-400 hover:bg-slate-50 focus-visible:ring-slate-300/70'
+                      : 'border-blue-600 bg-blue-600 text-white hover:bg-blue-700 focus-visible:ring-blue-500/40',
                   )}
                 >
-                  {artwork.isSold ? "See details" : "Buy now"}
+                  {artwork.isSold ? 'See details' : 'Buy now'}
                 </button>
               </div>
             </div>
@@ -126,6 +125,5 @@ export const ArtworksSection = ({
         ))}
       </div>
     </section>
-  );
-};
-
+  )
+}

@@ -1,4 +1,4 @@
-import { MomentDetail } from "@domains/profile/types";
+import { MomentDetail } from '@domains/profile/types'
 
 /**
  * Profile-related API endpoints
@@ -17,7 +17,7 @@ export const profileApis = {
     // const response = await apiClient.get(`/api/moments/${momentId}`)
     // return response.data
 
-    throw new Error("API not implemented yet. Use mock data in hook.");
+    throw new Error('API not implemented yet. Use mock data in hook.')
   },
 
   /**
@@ -27,7 +27,7 @@ export const profileApis = {
    */
   likeMoment: async (momentId: string): Promise<{ isLiked: boolean; likesCount: number }> => {
     // TODO: Replace with actual API call
-    throw new Error("API not implemented yet.");
+    throw new Error('API not implemented yet.')
   },
 
   /**
@@ -37,7 +37,7 @@ export const profileApis = {
    */
   saveMoment: async (momentId: string): Promise<{ isSaved: boolean }> => {
     // TODO: Replace with actual API call
-    throw new Error("API not implemented yet.");
+    throw new Error('API not implemented yet.')
   },
 
   /**
@@ -47,7 +47,7 @@ export const profileApis = {
    */
   getMomentComments: async (momentId: string): Promise<any[]> => {
     // TODO: Replace with actual API call
-    throw new Error("API not implemented yet.");
+    throw new Error('API not implemented yet.')
   },
 
   /**
@@ -58,6 +58,6 @@ export const profileApis = {
    */
   postMomentComment: async (momentId: string, content: string): Promise<any> => {
     // TODO: Replace with actual API call
-    throw new Error("API not implemented yet.");
+    throw new Error('API not implemented yet.')
   },
-};
+}
