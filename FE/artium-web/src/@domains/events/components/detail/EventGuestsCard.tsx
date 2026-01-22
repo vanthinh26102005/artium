@@ -40,7 +40,7 @@ export const EventGuestsCard = ({
           <button
             type="button"
             onClick={onSeeAll}
-            className="text-sm font-semibold text-blue-600 transition-colors hover:text-blue-700"
+            className="cursor-pointer text-sm font-semibold text-blue-600 transition-colors hover:text-blue-700"
           >
             See all
           </button>

@@ -1,5 +1,5 @@
 // third-party
-import { CalendarRange, Clock4, MapPin, Globe2 } from "lucide-react";
+import { CalendarRange, Clock4, Globe2, MapPin } from "lucide-react";
 
 // @shared - utils
 import { cn } from "@shared/lib/utils";
@@ -25,7 +25,7 @@ const formatDateRange = (start: string, end: string, timeZone?: string) => {
 
   const startLabel = new Intl.DateTimeFormat("en-US", options).format(startDate);
   const endLabel = new Intl.DateTimeFormat("en-US", options).format(endDate);
-  return startLabel === endLabel ? startLabel : `${startLabel} – ${endLabel}`;
+  return startLabel === endLabel ? startLabel : `${startLabel} - ${endLabel}`;
 };
 
 const formatTimeRange = (start: string, end: string, timeZone?: string) => {
@@ -41,7 +41,7 @@ const formatTimeRange = (start: string, end: string, timeZone?: string) => {
   const startLabel = new Intl.DateTimeFormat("en-US", options).format(startDate);
   const endLabel = new Intl.DateTimeFormat("en-US", options).format(endDate);
   const tzLabel = timeZone ? `(${timeZone.replace(/_/g, " ")})` : "(Local time)";
-  return `${startLabel} – ${endLabel} ${tzLabel}`;
+  return `${startLabel} - ${endLabel} ${tzLabel}`;
 };
 
 export const EventOverviewCard = ({ event, className }: EventOverviewCardProps) => {

@@ -13,13 +13,14 @@ import { useDebounce } from "@shared/hooks/useDebounce";
 
 // @domains - events
 import { EventFiltersBar } from "@domains/events/components/filters/EventFiltersBar";
-import { EventCard, type EventStatus } from "@domains/events/components/cards/EventCard";
+import { EventCard, type EventStatus, type Event } from "@domains/events/components/cards/EventCard";
 import { useEventsStore, useYourEvents } from "@domains/events/state/useEventsStore";
 import { InviteEventModal } from "@domains/events/modals/InviteEventModal";
 import { ShareEventModal } from "@domains/events/modals/ShareEventModal";
 import { EventsPagination } from "@domains/events/components/ui/EventsPagination";
 import { type EventStatusValue } from "@domains/events/constants/eventFilterOptions";
 import { type EventsHostingSortValue } from "@domains/events/constants/hostingSortOptions";
+import { type HostingEvent } from "@domains/events/state/useHostingEventsStore";
 
 const DEFAULT_STATUS_FILTER: EventStatusValue = "upcoming";
 const DEFAULT_DATE_SORT: EventsHostingSortValue = "eventDateNewest";
@@ -39,9 +40,9 @@ export const YourEventsSection = () => {
   const [currentPage, setCurrentPage] = useState(1);
   const [itemsPerPage, setItemsPerPage] = useState(DEFAULT_ITEMS_PER_PAGE);
   const [inviteModalOpen, setInviteModalOpen] = useState(false);
-  const [inviteModalEvent, setInviteModalEvent] = useState<any>(null);
+  const [inviteModalEvent, setInviteModalEvent] = useState<HostingEvent | null>(null);
   const [shareModalOpen, setShareModalOpen] = useState(false);
-  const [shareModalEvent, setShareModalEvent] = useState<any>(null);
+  const [shareModalEvent, setShareModalEvent] = useState<HostingEvent | null>(null);
   const [toast, setToast] = useState<{ message: string; variant: "success" | "error" } | null>(null);
 
   const events = useYourEvents();
@@ -150,6 +151,25 @@ export const YourEventsSection = () => {
     setCurrentPage(1);
   };
 
+  const toHostingEvent = (event: Event): HostingEvent => ({
+    id: event.id,
+    title: event.title,
+    location: event.location,
+    locationType: "in-person",
+    address: event.location,
+    venueDetails: undefined,
+    onlineUrl: undefined,
+    startDateTime: event.startDateTime,
+    endDateTime: event.endDateTime,
+    timeZone: event.timeZone,
+    types: event.types,
+    visibility: event.visibility,
+    description: "",
+    attendees: event.attendees,
+    coverImageUrl: event.coverImageUrl,
+    createdAt: event.startDateTime,
+  });
+
   // -- render --
   return (
     <section ref={sectionRef} className="rounded-3xl border border-slate-200 bg-white p-6 font-inter">
@@ -215,11 +235,11 @@ export const YourEventsSection = () => {
                 event={event}
                 onRsvpChange={handleRsvpChange}
                 onInvite={(event) => {
-                  setInviteModalEvent(event);
+                  setInviteModalEvent(toHostingEvent(event));
                   setInviteModalOpen(true);
                 }}
                 onShare={(event) => {
-                  setShareModalEvent(event);
+                  setShareModalEvent(toHostingEvent(event));
                   setShareModalOpen(true);
                 }}
                 onClick={(id) => router.push(`/events/${id}`)}

@@ -22,6 +22,7 @@ import { HostingEventCard } from "@domains/events/components/cards/HostingEventC
 import { CreateEventModal } from "@domains/events/modals/CreateEventModal";
 import { InviteEventModal } from "@domains/events/modals/InviteEventModal";
 import { ShareEventModal } from "@domains/events/modals/ShareEventModal";
+import { DeleteEventModal } from "@domains/events/modals/DeleteEventModal";
 import { EventsPagination } from "@domains/events/components/ui/EventsPagination";
 import {
   EVENTS_HOSTING_SORT_OPTIONS,
@@ -55,6 +56,8 @@ export const EventsHostingSection = () => {
   const [inviteModalEvent, setInviteModalEvent] = useState<HostingEvent | null>(null);
   const [shareModalOpen, setShareModalOpen] = useState(false);
   const [shareModalEvent, setShareModalEvent] = useState<HostingEvent | null>(null);
+  const [deleteModalOpen, setDeleteModalOpen] = useState(false);
+  const [deleteTarget, setDeleteTarget] = useState<HostingEvent | null>(null);
   const events = useHostingEventsStore((state) => state.events);
   const addEvent = useHostingEventsStore((state) => state.addEvent);
   const deleteEvent = useHostingEventsStore((state) => state.deleteEvent);
@@ -235,7 +238,10 @@ export const EventsHostingSection = () => {
                   setShareModalOpen(true);
                 }}
                 onCopyLink={() => handleCopyLink(event)}
-                onDelete={() => deleteEvent(event.id)}
+                onDelete={() => {
+                  setDeleteTarget(event);
+                  setDeleteModalOpen(true);
+                }}
                 onEdit={() => {
                   setEditingEvent(event);
                   setIsCreateModalOpen(true);
@@ -312,6 +318,21 @@ export const EventsHostingSection = () => {
           open={shareModalOpen}
           onOpenChange={setShareModalOpen}
           event={shareModalEvent}
+        />
+      )}
+
+      {deleteTarget && (
+        <DeleteEventModal
+          open={deleteModalOpen}
+          onOpenChange={setDeleteModalOpen}
+          eventTitle={deleteTarget.title}
+          onCancel={() => setDeleteTarget(null)}
+          onConfirm={() => {
+            deleteEvent(deleteTarget.id);
+            setToast({ message: "Event deleted", variant: "success" });
+            window.setTimeout(() => setToast(null), 2200);
+            setDeleteTarget(null);
+          }}
         />
       )}
     </section>

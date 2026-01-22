@@ -519,7 +519,7 @@ export const CreateEventForm = ({
                       className="absolute right-1 top-1 inline-flex h-6 w-6 items-center justify-center rounded-full border border-slate-200 bg-white text-xs text-slate-600 shadow-sm"
                       aria-label="Remove image"
                     >
-                      ×
+                      <X className="h-3 w-3" />
                     </button>
                   </div>
                   <div className="text-left">

@@ -39,8 +39,7 @@ export const ShareEventModal = ({
 }: ShareEventModalProps) => {
   const [copied, setCopied] = useState(false);
 
-  // Generate the event URL (adjust based on your actual URL structure)
-  const eventUrl = `https://www.cohart.com/event/${event.id}`;
+  const eventUrl = `https://www.artium.com/event/${event.id}`;
   const shareTitle = `Check out this event: ${event.title}`;
 
   const handleCopyLink = async () => {
@@ -55,7 +54,7 @@ export const ShareEventModal = ({
 
   return (
     <Dialog open={open} onOpenChange={onOpenChange}>
-      <DialogContent className="max-w-[480px] rounded-3xl border-slate-200 bg-white p-0 font-inter">
+      <DialogContent className="max-w-[480px] rounded-3xl border-slate-200 bg-white p-0 font-inter [&>button]:bg-white [&>button]:text-slate-600 [&>button]:opacity-100 [&>button:hover]:bg-white">
         <DialogHeader className="px-8 pt-8">
           <DialogTitle className="text-center text-xl font-semibold text-slate-900">
             Share Event

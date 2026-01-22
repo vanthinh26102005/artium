@@ -17,6 +17,7 @@ import {
   BreadcrumbPage,
   BreadcrumbSeparator,
 } from "@shared/components/ui/breadcrumb";
+import { cn } from "@shared/lib/utils";
 
 // @domains - events
 import { EventDetailHero } from "@domains/events/components/detail/EventDetailHero";
@@ -25,11 +26,13 @@ import { EventGuestsCard } from "@domains/events/components/detail/EventGuestsCa
 import { InviteEventModal } from "@domains/events/modals/InviteEventModal";
 import { ShareEventModal } from "@domains/events/modals/ShareEventModal";
 import { CreateEventModal } from "@domains/events/modals/CreateEventModal";
+import { DeleteEventModal } from "@domains/events/modals/DeleteEventModal";
 import { useHostingEventsStore } from "@domains/events/state/useHostingEventsStore";
 import { useEventsStore } from "@domains/events/state/useEventsStore";
 import { useEventDetailStore } from "@domains/events/state/useEventDetailStore";
 import { mockHostingEvents, type HostingEvent } from "@domains/events/mock/mockHostingEvents";
 import { type EventStatus, type Event } from "@domains/events/components/cards/EventCard";
+import { X } from "lucide-react";
 
 type EventDetailModel = HostingEvent & { sourceRsvp?: EventStatus };
 
@@ -81,6 +84,8 @@ export const EventDetailPage = () => {
   const [inviteOpen, setInviteOpen] = useState(false);
   const [shareOpen, setShareOpen] = useState(false);
   const [editOpen, setEditOpen] = useState(false);
+  const [deleteOpen, setDeleteOpen] = useState(false);
+  const [toast, setToast] = useState<{ message: string; variant: "success" | "error" } | null>(null);
 
   const initializeStats = useEventDetailStore((state) => state.initializeStats);
   const setInvitedCount = useEventDetailStore((state) => state.setInvitedCount);
@@ -152,21 +157,23 @@ export const EventDetailPage = () => {
     if (!event) return;
     setRsvpStatus(event.id, status);
     updateGlobalRsvp(event.id, status);
+    setToast({ message: "Your response updated", variant: "success" });
+    window.setTimeout(() => setToast(null), 2400);
   };
 
   if (!event) {
     return (
       <div className="mx-auto max-w-6xl px-4 pb-10 pt-6 sm:px-6 lg:px-0">
-        <Breadcrumb>
-          <BreadcrumbList>
+        <Breadcrumb className="text-sm">
+          <BreadcrumbList className="text-slate-500">
             <BreadcrumbItem>
-              <BreadcrumbLink asChild>
+              <BreadcrumbLink asChild className="text-slate-500 font-medium hover:text-slate-700">
                 <Link href="/events">Events</Link>
               </BreadcrumbLink>
             </BreadcrumbItem>
-            <BreadcrumbSeparator />
+            <BreadcrumbSeparator className="text-slate-400" />
             <BreadcrumbItem>
-              <BreadcrumbPage>Event not found</BreadcrumbPage>
+              <BreadcrumbPage className="font-semibold text-slate-900">Event not found</BreadcrumbPage>
             </BreadcrumbItem>
           </BreadcrumbList>
         </Breadcrumb>
@@ -190,6 +197,24 @@ export const EventDetailPage = () => {
     <>
       <Metadata title={`${event.title} | Artium`} />
       <div className="mx-auto flex max-w-6xl flex-col gap-5 px-4 pb-10 pt-6 sm:px-6 lg:px-0">
+        {toast ? (
+          <div
+            className={cn(
+              "fixed left-1/2 top-6 z-[240] flex w-auto min-w-[280px] -translate-x-1/2 items-center justify-between gap-4 rounded-lg border bg-white px-4 py-3 shadow-[0_4px_12px_rgba(0,0,0,0.1)]",
+              toast.variant === "success" ? "border-[#4ADE80]" : "border-rose-200",
+            )}
+          >
+            <span className="text-sm font-semibold text-slate-900">{toast.message}</span>
+            <button
+              type="button"
+              onClick={() => setToast(null)}
+              className="text-slate-400 transition hover:text-slate-600 focus:outline-none"
+            >
+              <X className="h-4 w-4" />
+            </button>
+          </div>
+        ) : null}
+
         <Breadcrumb className="text-sm">
           <BreadcrumbList>
             <BreadcrumbItem>
@@ -217,12 +242,7 @@ export const EventDetailPage = () => {
           onShare={() => setShareOpen(true)}
           onCopyLink={() => copyLink?.(event.id)}
           isHosting={isHostingEvent}
-          onDeleteHosting={() => {
-            const confirmed = window.confirm("Delete this event?");
-            if (!confirmed) return;
-            deleteEvent(event.id);
-            router.push("/events");
-          }}
+          onDeleteHosting={() => setDeleteOpen(true)}
           onEditHosting={() => setEditOpen(true)}
         />
 
@@ -256,9 +276,31 @@ export const EventDetailPage = () => {
           open={editOpen}
           onOpenChange={setEditOpen}
           editingEvent={editingHostingEvent}
-          onUpdate={(id, values) => {
-            updateEventFromForm(id, values);
+          onUpdate={async (id, values) => {
+            try {
+              updateEventFromForm(id, values);
+              setToast({ message: "Event updated successfully", variant: "success" });
+              setEditOpen(false);
+            } catch (error) {
+              console.error(error);
+              setToast({ message: "Failed to update event", variant: "error" });
+            } finally {
+              window.setTimeout(() => setToast(null), 2400);
+            }
           }}
+        />
+      ) : null}
+
+      {isHostingEvent && event ? (
+        <DeleteEventModal
+          open={deleteOpen}
+          onOpenChange={setDeleteOpen}
+          eventTitle={event.title}
+          onConfirm={() => {
+            deleteEvent(event.id);
+            router.push("/events");
+          }}
+          onCancel={() => setDeleteOpen(false)}
         />
       ) : null}
     </>

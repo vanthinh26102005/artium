@@ -68,15 +68,12 @@ const StatusIcon = ({ status }: { status: EventStatus }) => {
   if (status === "going") {
     return <CheckCircle2 className="h-4 w-4" />;
   }
-
   if (status === "maybe") {
     return <HelpCircle className="h-4 w-4" />;
   }
-
   if (status === "notGoing") {
     return <XCircle className="h-4 w-4" />;
   }
-
   return null;
 };
 
@@ -102,7 +99,7 @@ const formatMeta = (event: Event) => {
     hour12: false,
     timeZone,
   }).format(date);
-  return `${event.location} · ${weekdayTime}`;
+  return `${event.location} - ${weekdayTime}`;
 };
 
 export const EventCard = ({
@@ -124,7 +121,7 @@ export const EventCard = ({
   const badge = formatBadge(new Date(event.startDateTime), event.timeZone);
   const meta = formatMeta(event);
   const typeText = event.types.length
-    ? event.types.map((t) => typeMap.get(t) ?? t).join(", ")
+    ? event.types.map((type) => typeMap.get(type) ?? type).join(", ")
     : "Other";
   const isPrivate = event.visibility === "private";
 
@@ -134,9 +131,7 @@ export const EventCard = ({
   };
 
   const handleCardClick = () => {
-    if (onClick) {
-      onClick(event.id);
-    }
+    onClick?.(event.id);
   };
 
   return (
@@ -148,7 +143,6 @@ export const EventCard = ({
       )}
       onClick={handleCardClick}
     >
-      {/* cover */}
       <div className="relative overflow-hidden rounded-t-2xl">
         <div className="relative aspect-video w-full">
           {event.coverImageUrl ? (
@@ -165,7 +159,6 @@ export const EventCard = ({
           )}
         </div>
 
-        {/* date badge */}
         <div className="absolute right-4 top-4 flex flex-col items-center rounded-xl border border-slate-200 bg-white px-2 py-1 shadow-sm">
           <span className="rounded-full bg-blue-600 px-2 py-0.5 text-[10px] font-semibold uppercase text-white">
             {badge.month}
@@ -176,21 +169,18 @@ export const EventCard = ({
         </div>
       </div>
 
-      {/* details */}
       <div className="flex flex-1 flex-col space-y-3 px-4 pb-4 pt-3">
-        {/* meta */}
         <div className="break-words text-[12px] font-normal leading-[18px] text-slate-500" suppressHydrationWarning>
           {meta}
         </div>
 
-        {/* title */}
         <h3 className="break-words text-[18px] font-semibold leading-[22px] text-slate-900">
           {event.title}
         </h3>
 
-        <p className="break-words text-[12px] leading-[18px] text-muted-foreground">
+        <p className="flex flex-wrap items-center gap-1 text-[12px] leading-[18px] text-muted-foreground">
           <span>{typeText}</span>
-          <span className="relative top-[-2px] mx-1">•</span>
+          <span className="text-slate-400">-</span>
           <span className="whitespace-nowrap" suppressHydrationWarning>
             {event.attendees} attendee{event.attendees === 1 ? "" : "s"}
           </span>
@@ -201,16 +191,14 @@ export const EventCard = ({
           )}
         </p>
 
-        {/* actions */}
         <div className="mt-auto grid grid-cols-[1fr_1fr_auto] items-center gap-2 pt-2">
-          {/* RSVP dropdown */}
           <div className="relative">
             <Button
               type="button"
               variant="outline"
               className={cn(
                 "w-full cursor-pointer justify-center gap-2 rounded-full border text-sm font-semibold transition-colors",
-                statusStyles[event.rsvpStatus]
+                statusStyles[event.rsvpStatus],
               )}
               onClick={(e) => {
                 e.stopPropagation();
@@ -228,11 +216,11 @@ export const EventCard = ({
                   onClick={() => setIsRsvpOpen(false)}
                 />
                 <div className="absolute left-0 top-full z-40 mt-2 w-full min-w-[10rem] rounded-xl border border-slate-200 bg-white p-2 shadow-lg">
-                  {([
+                  {[
                     { value: "going" as EventStatus, label: "Going" },
                     { value: "maybe" as EventStatus, label: "Maybe" },
                     { value: "notGoing" as EventStatus, label: "Not Going" },
-                  ]).map((option) => (
+                  ].map((option) => (
                     <button
                       key={option.value}
                       type="button"

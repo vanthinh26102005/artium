@@ -2,40 +2,36 @@
 import { create } from "zustand";
 
 // @domains - events
-import {
-  type HostingEvent,
-  eventImages,
-} from "@domains/events/mock/mockHostingEvents";
 import { type CreateEventFormValues } from "@domains/events/forms/CreateEventForm";
-import { EVENT_TYPE_OPTIONS } from "@domains/events/constants/eventFormOptions";
-import { type EventInvitation } from "@domains/events/types/invitation";
+import {
+  eventImages,
+  type HostingEvent,
+} from "@domains/events/mock/mockHostingEvents";
 import { emailService } from "@domains/events/services/emailService";
+import { type EventInvitation } from "@domains/events/types/invitation";
 
 type HostingEventsState = {
   events: HostingEvent[];
+  invitations: EventInvitation[];
   addEvent: (values: CreateEventFormValues) => HostingEvent;
   deleteEvent: (id: string) => void;
-  updateEvent?: (event: HostingEvent) => void;
-  updateEventFromForm: (id: string, values: CreateEventFormValues) => HostingEvent | undefined;
-  copyLink?: (eventId: string) => Promise<void>;
-  invitations: EventInvitation[];
+  updateEvent: (event: HostingEvent) => void;
+  updateEventFromForm: (
+    id: string,
+    values: CreateEventFormValues,
+  ) => HostingEvent | undefined;
+  copyLink: (eventId: string) => Promise<void>;
   sendInvitations: (eventId: string, recipientIds: string[]) => Promise<void>;
   getInvitationsForEvent: (eventId: string) => EventInvitation[];
 };
 
-const typeLabelMap = new Map<string, string>();
-EVENT_TYPE_OPTIONS.forEach((opt) => typeLabelMap.set(opt.value, opt.label));
-
 const makeGradientFromTitle = (title: string) => {
-  const colors = [
-    ["#0f172a", "#1e293b"],
-    ["#0f172a", "#1d4ed8"],
-    ["#0b3b5f", "#1f6feb"],
-    ["#1f2937", "#111827"],
-  ];
   const hash = [...title].reduce((acc, ch) => acc + ch.charCodeAt(0), 0);
-  const pair = colors[hash % colors.length];
-  return eventImages[hash % eventImages.length] ?? eventImages[0] ?? `data:image/svg+xml;charset=UTF-8,`;
+  return (
+    eventImages[hash % eventImages.length] ??
+    eventImages[0] ??
+    "data:image/svg+xml;charset=UTF-8,"
+  );
 };
 
 const formatLocation = (values: CreateEventFormValues) => {
@@ -43,7 +39,7 @@ const formatLocation = (values: CreateEventFormValues) => {
     return values.onlineUrl || "Online event";
   }
   const parts = [values.address, values.venueDetails].filter(Boolean);
-  return parts.join(" · ") || "In-person event";
+  return parts.join(" - ") || "In-person event";
 };
 
 const toISO = (value: string) => {
@@ -57,6 +53,7 @@ const buildEventFromForm = (values: CreateEventFormValues): HostingEvent => {
   const coverImageUrl = values.coverImage
     ? URL.createObjectURL(values.coverImage)
     : makeGradientFromTitle(values.title);
+
   return {
     id: `host-${crypto.randomUUID?.() ?? Date.now()}`,
     title: values.title || "Untitled event",
@@ -86,20 +83,28 @@ export const useHostingEventsStore = create<HostingEventsState>((set, get) => ({
     return event;
   },
   deleteEvent: (id) => {
-    set((state) => ({ events: state.events.filter((event) => event.id !== id) }));
+    set((state) => ({
+      events: state.events.filter((event) => event.id !== id),
+    }));
   },
   updateEvent: (next) => {
     set((state) => ({
-      events: state.events.map((event) => (event.id === next.id ? next : event)),
+      events: state.events.map((event) =>
+        event.id === next.id ? next : event,
+      ),
     }));
   },
   updateEventFromForm: (id, values) => {
     let updated: HostingEvent | undefined;
     set((state) => {
-      const existing = state.events.find((e) => e.id === id);
-      if (!existing) {
+      const existingIndex = state.events.findIndex(
+        (event) => event.id === id,
+      );
+      if (existingIndex === -1) {
         return state;
       }
+
+      const existing = state.events[existingIndex];
       const built = buildEventFromForm(values);
       updated = {
         ...existing,
@@ -107,41 +112,47 @@ export const useHostingEventsStore = create<HostingEventsState>((set, get) => ({
         id: existing.id,
         attendees: existing.attendees,
         createdAt: existing.createdAt,
-        coverImageUrl: values.coverImage ? built.coverImageUrl : existing.coverImageUrl,
+        coverImageUrl: values.coverImage
+          ? built.coverImageUrl
+          : existing.coverImageUrl,
         location: formatLocation(values),
       };
-      return {
-        events: state.events.map((event) => (event.id === id ? updated as HostingEvent : event)),
-      };
+
+      const nextEvents = [...state.events];
+      nextEvents[existingIndex] = updated;
+      return { events: nextEvents };
     });
     return updated;
   },
-  copyLink: async (_eventId: string) => {
-    // placeholder: copy current URL; swap with real link when backend ready
-    if (typeof navigator !== "undefined" && navigator?.clipboard) {
-      await navigator.clipboard.writeText(window.location.href);
+  copyLink: async (eventId: string) => {
+    if (typeof window === "undefined" || !navigator?.clipboard) {
+      return;
     }
+    const origin = window.location.origin && window.location.origin !== "null"
+      ? window.location.origin
+      : "";
+    const urlToCopy = origin ? `${origin}/event/${eventId}` : window.location.href;
+    await navigator.clipboard.writeText(urlToCopy);
   },
   sendInvitations: async (eventId, recipientIds) => {
-    // Use email service to send invitations (mock implementation)
     await emailService.sendInvitations(eventId, recipientIds);
 
-    // Create invitation records
-    const invitations: EventInvitation[] = recipientIds.map((recipientId) => ({
-      id: `inv-${crypto.randomUUID?.() ?? Date.now()}-${recipientId}`,
-      eventId,
-      recipientId,
-      status: "sent",
-      sentAt: new Date().toISOString(),
-    }));
+    const invitations: EventInvitation[] = recipientIds.map(
+      (recipientId) => ({
+        id: `inv-${crypto.randomUUID?.() ?? Date.now()}-${recipientId}`,
+        eventId,
+        recipientId,
+        status: "sent",
+        sentAt: new Date().toISOString(),
+      }),
+    );
 
-    // Add to store
     set((state) => ({
       invitations: [...state.invitations, ...invitations],
     }));
   },
   getInvitationsForEvent: (eventId) => {
-    return get().invitations.filter((inv) => inv.eventId === eventId);
+    return get().invitations.filter((invitation) => invitation.eventId === eventId);
   },
 }));
 
