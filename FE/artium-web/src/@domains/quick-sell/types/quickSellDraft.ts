@@ -22,6 +22,9 @@ export type ArtworkLineItem = {
   artworkName: string
   artworkImageUrl?: string
   artistName?: string
+  year?: string
+  dimensions?: string
+  materials?: string
   price: number
   discountPercent: number
   quantity: number
@@ -90,6 +93,9 @@ export const createArtworkLineItem = (artwork: {
   name: string
   imageUrl?: string
   artistName?: string
+  year?: string
+  dimensions?: string
+  materials?: string
   price: number
 }): ArtworkLineItem => ({
   id: `artwork-${Date.now()}-${Math.random().toString(36).slice(2, 8)}`,
@@ -98,6 +104,9 @@ export const createArtworkLineItem = (artwork: {
   artworkName: artwork.name,
   artworkImageUrl: artwork.imageUrl,
   artistName: artwork.artistName,
+  year: artwork.year,
+  dimensions: artwork.dimensions,
+  materials: artwork.materials,
   price: artwork.price,
   discountPercent: 0,
   quantity: 1,

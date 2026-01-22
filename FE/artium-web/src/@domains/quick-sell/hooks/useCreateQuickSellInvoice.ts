@@ -53,7 +53,7 @@ export const useCreateQuickSellInvoice = (): UseCreateQuickSellInvoiceReturn => 
           status: 'UNPAID',
           items: response.invoiceItems.map((item, i) => ({
             id: item.id,
-            type: item.type === 'cohart-artwork' ? 'artwork' : 'custom',
+            type: item.type === 'Artium-artwork' ? 'artwork' : 'custom',
             name: item.artworkName || `Item ${i + 1}`,
             price: item.salePrice,
             quantity: 1,

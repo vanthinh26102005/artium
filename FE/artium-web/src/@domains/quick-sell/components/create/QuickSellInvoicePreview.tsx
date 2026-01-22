@@ -83,7 +83,7 @@ export const QuickSellInvoicePreview = ({
                             <div>
                                 <h4 className="text-[13px] font-bold text-[#191414]">Your Trust is Our Priority</h4>
                                 <p className="mt-1 text-[11px] text-[#595959] leading-relaxed">
-                                    Orders shipped with Cohart are eligible for 100% money-back guarantee, easy returns within a 48 hour window. All purchases include digital certificates of authenticity. Learn more in our <span className="underline cursor-pointer">terms of service</span>.
+                                    Orders shipped with Artium are eligible for 100% money-back guarantee, easy returns within a 48 hour window. All purchases include digital certificates of authenticity. Learn more in our <span className="underline cursor-pointer">terms of service</span>.
                                 </p>
                             </div>
                         </div>
@@ -157,7 +157,7 @@ export const QuickSellInvoicePreview = ({
                 {/* Footer */}
                 <div className="flex items-center justify-center gap-2 mt-8 pt-6 border-t border-[#E5E5E5]">
                     <span className="text-[11px] text-[#989898]">Powered by</span>
-                    <span className="text-[13px] font-bold text-[#191414]">COHART</span>
+                    <span className="text-[13px] font-bold text-[#191414]">Artium</span>
                 </div>
             </div>
         </div>

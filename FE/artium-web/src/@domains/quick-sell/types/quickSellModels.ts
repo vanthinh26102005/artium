@@ -3,7 +3,7 @@
 
 export type InvoiceStatus = 'Open' | 'Paid' | 'In Transit' | 'Delivered'
 
-export type InvoiceItemType = 'cohart-artwork' | 'custom-item'
+export type InvoiceItemType = 'Artium-artwork' | 'custom-item'
 
 export type Money = {
   amount: number

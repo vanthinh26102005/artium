@@ -3,7 +3,7 @@ import type { Invoice, InvoiceItem } from '../types/invoice'
 
 export const mockInvoiceItem: InvoiceItem = {
   id: '1',
-  type: 'cohart-artwork',
+  type: 'Artium-artwork',
   salePrice: 15000,
   discountPercentage: 0,
   artworkId: 'artwork-123',

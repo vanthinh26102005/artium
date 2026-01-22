@@ -2,15 +2,13 @@
 import { useCallback } from 'react'
 
 // icons
-import { Trash2 } from 'lucide-react'
+import { X } from 'lucide-react'
 
 // @shared - components
-import { Button } from '@shared/components/ui/button'
 import { Input } from '@shared/components/ui/input'
 
 // @domains - quick-sell
 import type { ArtworkLineItem } from '../../types/quickSellDraft'
-import { formatMoney, calculateItemTotal } from '../../utils/pricing'
 
 type QuickSellArtworkItemRowProps = {
     item: ArtworkLineItem
@@ -44,116 +42,111 @@ export const QuickSellArtworkItemRow = ({
         [index, onUpdate],
     )
 
-    const handleQuantityChange = useCallback(
-        (e: React.ChangeEvent<HTMLInputElement>) => {
-            const value = parseInt(e.target.value) || 1
-            onUpdate(index, { quantity: Math.max(1, value) })
-        },
-        [index, onUpdate],
-    )
-
     const handleRemove = useCallback(() => {
         onRemove(index)
     }, [index, onRemove])
 
     // -- derived --
-    const itemTotal = calculateItemTotal(item)
     const priceError = errors[`items.${index}.price`]
-    const discountError = errors[`items.${index}.discountPercent`]
 
     // -- render --
     return (
-        <div className="rounded-lg border border-slate-200 bg-white p-4">
-            <div className="flex items-start gap-4">
-                {/* Artwork Image */}
-                <div className="h-20 w-20 shrink-0 overflow-hidden rounded-lg bg-slate-100">
-                    {item.artworkImageUrl ? (
-                        <img
-                            src={item.artworkImageUrl}
-                            alt={item.artworkName}
-                            className="h-full w-full object-cover"
-                        />
-                    ) : (
-                        <div className="flex h-full w-full items-center justify-center text-xs text-slate-400">
-                            No image
+        <div className="rounded-2xl border border-[#E5E5E5] bg-white overflow-hidden">
+            {/* Header */}
+            <div className="flex items-center justify-between px-6 py-4 border-b border-[#E5E5E5]">
+                <h3 className="text-[14px] font-bold text-[#191414] uppercase tracking-wide">
+                    ITEM #{index + 1}
+                </h3>
+                <button
+                    type="button"
+                    onClick={handleRemove}
+                    className="p-1 text-[#989898] hover:text-[#191414] transition"
+                >
+                    <X className="h-5 w-5" />
+                </button>
+            </div>
+
+            {/* Content */}
+            <div className="p-6">
+                {/* Artwork Info Row */}
+                <div className="flex gap-6">
+                    {/* Artwork Image */}
+                    <div className="w-[200px] h-[200px] shrink-0 overflow-hidden rounded-lg border border-[#E5E5E5] bg-[#F5F5F5]">
+                        {item.artworkImageUrl ? (
+                            <img
+                                src={item.artworkImageUrl}
+                                alt={item.artworkName}
+                                className="h-full w-full object-cover"
+                            />
+                        ) : (
+                            <div className="flex h-full w-full items-center justify-center text-sm text-[#989898]">
+                                No image
+                            </div>
+                        )}
+                    </div>
+
+                    {/* Artwork Details */}
+                    <div className="flex flex-col justify-center">
+                        <h4 className="text-[18px] font-bold text-[#191414]">
+                            {item.artworkName}
+                        </h4>
+                        {item.artistName && (
+                            <p className="mt-1 text-[14px] text-[#595959]">
+                                {item.artistName}
+                            </p>
+                        )}
+                        <div className="mt-3 space-y-1 text-[14px] text-[#595959]">
+                            {item.year && <p>{item.year}</p>}
+                            {item.dimensions && <p>{item.dimensions}</p>}
+                            {item.materials && <p>{item.materials}</p>}
                         </div>
-                    )}
+                    </div>
                 </div>
 
-                {/* Artwork Info */}
-                <div className="flex-1">
-                    <h4 className="font-medium text-slate-900">{item.artworkName}</h4>
-                    {item.artistName && (
-                        <p className="text-sm text-slate-500">{item.artistName}</p>
-                    )}
-
-                    {/* Price, Discount, Quantity row */}
-                    <div className="mt-3 grid grid-cols-3 gap-3">
-                        <div>
-                            <label className="mb-1 block text-xs font-medium text-slate-600">
-                                Price ($)
-                            </label>
+                {/* Price & Discount Row */}
+                <div className="mt-8 grid grid-cols-2 gap-6">
+                    {/* Sale Price */}
+                    <div>
+                        <label className="mb-2 block text-[11px] font-bold uppercase tracking-wider text-[#191414]">
+                            SALE PRICE <span className="text-red-500">*</span>
+                        </label>
+                        <div className="relative">
+                            <span className="absolute left-4 top-1/2 -translate-y-1/2 text-[14px] text-[#191414]">
+                                $
+                            </span>
                             <Input
                                 type="number"
                                 min="0"
                                 step="0.01"
                                 value={item.price}
                                 onChange={handlePriceChange}
-                                className={`h-8 text-sm ${priceError ? 'border-red-500' : ''}`}
-                            />
-                            {priceError && (
-                                <p className="mt-0.5 text-xs text-red-500">{priceError}</p>
-                            )}
-                        </div>
-                        <div>
-                            <label className="mb-1 block text-xs font-medium text-slate-600">
-                                Discount (%)
-                            </label>
-                            <Input
-                                type="number"
-                                min="0"
-                                max="100"
-                                value={item.discountPercent}
-                                onChange={handleDiscountChange}
-                                className={`h-8 text-sm ${discountError ? 'border-red-500' : ''}`}
-                            />
-                            {discountError && (
-                                <p className="mt-0.5 text-xs text-red-500">{discountError}</p>
-                            )}
-                        </div>
-                        <div>
-                            <label className="mb-1 block text-xs font-medium text-slate-600">
-                                Qty
-                            </label>
-                            <Input
-                                type="number"
-                                min="1"
-                                value={item.quantity}
-                                onChange={handleQuantityChange}
-                                className="h-8 text-sm"
+                                className={`h-[48px] pl-8 pr-4 text-[14px] rounded-lg border-[#E5E5E5] bg-[#F5F5F5] focus:border-[#191414] focus:ring-0 ${priceError ? 'border-red-500' : ''}`}
+                                placeholder="0"
                             />
                         </div>
+                        {priceError && (
+                            <p className="mt-1 text-xs text-red-500">{priceError}</p>
+                        )}
+                    </div>
+
+                    {/* Discount */}
+                    <div>
+                        <label className="mb-2 block text-[11px] font-bold uppercase tracking-wider text-[#191414]">
+                            DISCOUNT
+                        </label>
+                        <Input
+                            type="number"
+                            min="0"
+                            max="100"
+                            value={item.discountPercent}
+                            onChange={handleDiscountChange}
+                            className="h-[48px] px-4 text-[14px] rounded-lg border-[#E5E5E5] bg-[#F5F5F5] focus:border-[#191414] focus:ring-0"
+                            placeholder="0"
+                        />
                     </div>
                 </div>
-
-                {/* Remove button */}
-                <Button
-                    type="button"
-                    variant="ghost"
-                    size="icon"
-                    onClick={handleRemove}
-                    className="text-slate-400 hover:text-red-500"
-                >
-                    <Trash2 className="h-4 w-4" />
-                </Button>
-            </div>
-
-            {/* Item Total */}
-            <div className="mt-3 flex justify-end border-t border-slate-100 pt-3">
-                <span className="text-sm font-medium text-slate-900">
-                    Item Total: {formatMoney(itemTotal)}
-                </span>
             </div>
         </div>
     )
 }
+

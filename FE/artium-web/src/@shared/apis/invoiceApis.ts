@@ -41,7 +41,7 @@ export type CreateInvoiceRequest = {
 
 export type InvoiceItemResponse = {
   id: string
-  type: 'cohart-artwork' | 'custom-item'
+  type: 'Artium-artwork' | 'custom-item'
   salePrice: number
   discountPercentage: number
   artworkId?: string
@@ -113,7 +113,7 @@ const mockCreateQuickSellInvoice = async (
     invoiceItems: [
       ...payload.artworks.map((item, i) => ({
         id: `item-artwork-${i}`,
-        type: 'cohart-artwork' as const,
+        type: 'Artium-artwork' as const,
         salePrice: item.price,
         discountPercentage: item.discountPercent,
         artworkId: item.id,
@@ -152,7 +152,7 @@ const mockGetInvoiceByCode = async (invoiceCode: string): Promise<InvoiceRespons
     items: [
       {
         id: 'mock-item-1',
-        type: 'cohart-artwork',
+        type: 'Artium-artwork',
         salePrice: 1500,
         discountPercentage: 0,
         artworkName: 'Mock Artwork',

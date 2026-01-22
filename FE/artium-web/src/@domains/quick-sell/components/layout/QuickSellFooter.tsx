@@ -23,7 +23,7 @@ export const QuickSellFooter = ({
 }: QuickSellFooterProps) => {
     return (
         <footer className="fixed right-0 bottom-0 left-0 z-20 w-full bg-white border-t border-[#E5E5E5]">
-            <div className="mx-auto flex h-[60px] w-full max-w-7xl items-center justify-between px-4 lg:h-[80px] lg:px-8">
+            <div className="flex h-[60px] w-full items-center justify-between px-6 lg:h-[80px] lg:px-12">
                 {/* Left: Cancel */}
                 <div>
                     {onCancel && (

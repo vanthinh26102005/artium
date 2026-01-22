@@ -72,6 +72,9 @@ export const QuickSellInvoiceForm = ({
                 name: artwork.name,
                 imageUrl: artwork.imageUrl,
                 artistName: artwork.artistName,
+                year: artwork.year,
+                dimensions: artwork.dimensions,
+                materials: artwork.materials,
                 price: artwork.price,
             })
             onChange({
@@ -263,7 +266,7 @@ export const QuickSellInvoiceForm = ({
                 </div>
 
                 <p className="mt-4 text-[11px] text-[#989898]">
-                    All payments will be processed securely through Cohart's payment platform and will follow our standard <span className="text-blue-600 underline cursor-pointer">terms of service</span>.
+                    All payments will be processed securely through Artium's payment platform and will follow our standard <span className="text-blue-600 underline cursor-pointer">terms of service</span>.
                 </p>
             </div>
 
@@ -331,7 +334,7 @@ export const QuickSellInvoiceForm = ({
                         className="text-[13px] text-[#191414] cursor-pointer"
                         onClick={handleTaxToggle}
                     >
-                        <span className="font-medium">I don't want Cohart to manage my sales tax, by clicking this box I acknowledge I will handle sales tax collection by myself</span>
+                        <span className="font-medium">I don't want Artium to manage my sales tax, by clicking this box I acknowledge I will handle sales tax collection by myself</span>
                     </div>
                 </div>
             </div>
