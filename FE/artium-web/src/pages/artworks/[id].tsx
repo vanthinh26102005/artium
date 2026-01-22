@@ -5,6 +5,7 @@ import { Metadata } from '@/components/SEO/Metadata'
 import { MOCK_ARTWORKS } from '@shared/mocks/data/mockArtworks'
 import { Section } from '@/@shared/components/ui/Section'
 import { ArtworkCard } from '@/@shared/components/ui/ArtworkCard'
+
 export default function ArtworkDetailPage() {
   const router = useRouter()
   const { id } = router.query
@@ -13,6 +14,10 @@ export default function ArtworkDetailPage() {
 
   // Mock related artworks
   const relatedArtworks = MOCK_ARTWORKS.filter((a) => a.id !== artwork.id).slice(0, 3)
+
+  const handleBuyNow = () => {
+    router.push(`/checkout/${artwork.id}`)
+  }
 
   return (
     <>
@@ -48,7 +53,10 @@ export default function ArtworkDetailPage() {
               Current Price
             </p>
             <div className="mb-4 text-3xl font-bold text-gray-900">{artwork.priceLabel}</div>
-            <button className="w-full rounded-lg bg-blue-600 py-3 text-lg font-bold text-white shadow-md transition-colors hover:bg-blue-700 hover:shadow-lg">
+            <button
+              onClick={handleBuyNow}
+              className="w-full rounded-lg bg-blue-600 py-3 text-lg font-bold text-white shadow-md transition-colors hover:bg-blue-700 hover:shadow-lg"
+            >
               Buy Now
             </button>
             <div className="mt-4 flex justify-center">
