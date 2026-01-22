@@ -1,0 +1,55 @@
+// Quick Sell - Map Draft to API Payload
+// Converts PR2 form state to API request format
+
+import type {
+  QuickSellInvoiceDraft,
+  ArtworkLineItem,
+  CustomLineItem,
+} from '../types/quickSellDraft'
+import type { CreateInvoiceRequest } from '@shared/apis/invoiceApis'
+
+const DEBUG_PAYLOAD = process.env.NODE_ENV === 'development'
+
+export const mapCreateInvoicePayload = (draft: QuickSellInvoiceDraft): CreateInvoiceRequest => {
+  // Separate artworks and custom items
+  const artworks = draft.items
+    .filter((item): item is ArtworkLineItem => item.type === 'artwork')
+    .map((item) => ({
+      id: item.artworkId,
+      price: item.price * item.quantity, // Total price for quantity
+      discountPercent: item.discountPercent,
+    }))
+
+  const customItems = draft.items
+    .filter((item): item is CustomLineItem => item.type === 'custom')
+    .map((item) => ({
+      title: item.title,
+      price: item.price * item.quantity, // Total price for quantity
+      discountPercent: item.discountPercent,
+    }))
+
+  // Build collector object
+  const collector = {
+    name: draft.buyer.name || '',
+    email: draft.buyer.email || '',
+    message: draft.buyer.message || undefined,
+  }
+
+  // Build final payload
+  const payload: CreateInvoiceRequest = {
+    artworks,
+    customItems,
+    collector,
+    isQuickSell: true, // Always true for Quick Sell flow
+    isApplySalesTax: draft.isApplySalesTax,
+    taxPercent: draft.isApplySalesTax ? draft.taxPercent : undefined,
+    taxZipcode: draft.taxZipCode || undefined,
+  }
+
+  // Debug log in development
+  if (DEBUG_PAYLOAD) {
+    console.log('[Quick Sell] Create Invoice Payload:', JSON.stringify(payload, null, 2))
+  }
+
+  return payload
+}
