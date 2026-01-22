@@ -8,9 +8,6 @@ import { Metadata } from '@/components/SEO/Metadata'
 // @shared - types
 import type { NextPageWithLayout } from '@shared/types/next'
 
-// @domains - auth
-import { useRequireAuth } from '@domains/auth/hooks/useRequireAuth'
-
 // @domains - quick-sell (dynamic import)
 const QuickSellCheckoutPageView = dynamic(
     () =>
@@ -21,17 +18,14 @@ const QuickSellCheckoutPageView = dynamic(
 )
 
 const CheckoutInvoiceRoute: NextPageWithLayout = () => {
-    // -- auth --
-    useRequireAuth()
-
     // -- router --
     const router = useRouter()
 
     // -- derived --
     const invoiceCode = router.query.invoiceCode as string
+    const isBuyerMode = router.query.buyer === 'true'
+    const isPending = router.query.pending === 'true'
     const quickSellInvoiceJustCreated = router.query.quickSellInvoiceJustCreated === 'true'
-
-    // -- handlers --
 
     // -- render --
     if (!invoiceCode) {
@@ -47,6 +41,8 @@ const CheckoutInvoiceRoute: NextPageWithLayout = () => {
             <Metadata title={`Invoice ${invoiceCode} | Artium`} />
             <QuickSellCheckoutPageView
                 invoiceCode={invoiceCode}
+                isBuyerMode={isBuyerMode}
+                isPending={isPending}
                 quickSellInvoiceJustCreated={quickSellInvoiceJustCreated}
             />
         </>
@@ -57,3 +53,4 @@ const CheckoutInvoiceRoute: NextPageWithLayout = () => {
 CheckoutInvoiceRoute.getLayout = (page) => page
 
 export default CheckoutInvoiceRoute
+

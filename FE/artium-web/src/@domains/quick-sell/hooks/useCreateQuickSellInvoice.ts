@@ -7,7 +7,9 @@ import type { CreateInvoiceResponse } from '@shared/apis/invoiceApis'
 
 // @domains - quick-sell
 import type { QuickSellInvoiceDraft } from '../types/quickSellDraft'
+import type { CheckoutInvoice } from '../types/checkoutTypes'
 import { mapCreateInvoicePayload } from '../utils/mapCreateInvoicePayload'
+import { saveInvoiceToStorage } from '../utils/checkoutStorage'
 
 type CreateInvoiceResult = {
   invoiceCode: string
@@ -43,6 +45,40 @@ export const useCreateQuickSellInvoice = (): UseCreateQuickSellInvoiceReturn => 
 
         // Call API
         const response = await invoiceApis.createQuickSellInvoice(payload)
+
+        // Map to CheckoutInvoice and save to localStorage
+        const checkoutInvoice: CheckoutInvoice = {
+          id: `invoice-${Date.now()}`,
+          invoiceCode: response.invoiceCode,
+          status: 'UNPAID',
+          items: response.invoiceItems.map((item, i) => ({
+            id: item.id,
+            type: item.type === 'cohart-artwork' ? 'artwork' : 'custom',
+            name: item.artworkName || `Item ${i + 1}`,
+            price: item.salePrice,
+            quantity: 1,
+            discountPercent: item.discountPercentage,
+          })),
+          buyer: draft.buyer.name
+            ? {
+                name: draft.buyer.name,
+                email: draft.buyer.email,
+                message: draft.buyer.message,
+              }
+            : undefined,
+          subtotal: draft.items.reduce((sum, item) => sum + item.price * item.quantity, 0),
+          discountTotal: draft.items.reduce((sum, item) => {
+            const basePrice = item.price * item.quantity
+            return sum + (basePrice * item.discountPercent) / 100
+          }, 0),
+          shipping: 0,
+          taxPercent: draft.isApplySalesTax ? draft.taxPercent : 0,
+          tax: 0,
+          total: response.totalAmount,
+          createdAt: new Date().toISOString(),
+        }
+
+        saveInvoiceToStorage(checkoutInvoice)
 
         setIsLoading(false)
 
