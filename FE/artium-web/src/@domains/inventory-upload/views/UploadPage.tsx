@@ -14,7 +14,10 @@ import { Dialog, DialogContent } from '@shared/components/ui/dialog'
 import { UploadWizardShell } from '@domains/inventory-upload/components/layout/UploadWizardShell'
 import { Step1Layout } from '@domains/inventory-upload/components/step-1/Step1Layout'
 import { Step2Layout } from '@domains/inventory-upload/components/step-2/Step2Layout'
+import { SubmissionProgress } from '@domains/inventory-upload/components/shared/SubmissionProgress'
 import { useUploadArtworkStore } from '@domains/inventory-upload/stores/useUploadArtworkStore'
+import { useArtworkSubmit } from '@domains/inventory-upload/hooks/useArtworkSubmit'
+import { useAuthStore } from '@/@domains/auth/stores/useAuthStore'
 
 const TOTAL_STEPS = 2
 
@@ -29,6 +32,9 @@ const createDraftArtworkId = () => {
 export const UploadPage = () => {
   // -- router --
   const router = useRouter()
+
+  // -- auth --
+  const user = useAuthStore((state) => state.user)
 
   // -- state --
   const step = useUploadArtworkStore((state) => state.step)
@@ -47,7 +53,11 @@ export const UploadPage = () => {
   const revokeMediaPreviews = useUploadArtworkStore((state) => state.revokeMediaPreviews)
 
   const [isExitOpen, setIsExitOpen] = useState(false)
+  const [isSubmitting, setIsSubmitting] = useState(false)
   const allowNavigationRef = useRef(false)
+
+  // -- submission --
+  const { submit, submitting, progress, error, completedArtwork, reset: resetSubmit } = useArtworkSubmit()
 
   const stepStatus = getStepStatus(step)
 
@@ -129,8 +139,34 @@ export const UploadPage = () => {
     prevStep()
   }
 
-  const handleNextStep = () => {
-    nextStep()
+  const handleNextStep = async () => {
+    // If on step 2 (final step), submit the artwork
+    if (step === TOTAL_STEPS) {
+      if (!user || !user.id) {
+        alert('Please log in to submit artwork')
+        return
+      }
+
+      try {
+        setIsSubmitting(true)
+        const artwork = await submit(user.id)
+        
+        if (artwork) {
+          // Success! Navigate to inventory or artwork detail
+          allowNavigationRef.current = true
+          clearDirty()
+          router.push(`/inventory`)
+        }
+      } catch (err) {
+        console.error('Submission failed:', err)
+        // Error is already captured in the hook
+      } finally {
+        setIsSubmitting(false)
+      }
+    } else {
+      // Move to next step
+      nextStep()
+    }
   }
 
   const handleClose = () => {
@@ -193,6 +229,42 @@ export const UploadPage = () => {
             >
               Exit
             </button>
+          </div>
+        </DialogContent>
+      </Dialog>
+
+      {/* Submission Progress Dialog */}
+      <Dialog open={submitting || !!completedArtwork} onOpenChange={() => {
+        if (completedArtwork && !submitting) {
+          resetSubmit()
+        }
+      }}>
+        <DialogContent size="4xl" className="overflow-hidden rounded-[32px] bg-white p-0">
+          <div className="px-8 py-6">
+            {progress && (
+              <SubmissionProgress
+                stage={progress.stage}
+                message={progress.message}
+                percentage={progress.percentage}
+                currentFile={progress.currentFile}
+                error={error}
+              />
+            )}
+            
+            {completedArtwork && !submitting && (
+              <div className="mt-6 flex justify-end gap-3">
+                <button
+                  type="button"
+                  onClick={() => {
+                    allowNavigationRef.current = true
+                    router.push(`/inventory`)
+                  }}
+                  className="rounded-full bg-[#0F6BFF] px-6 py-3 text-sm font-semibold text-white hover:bg-[#0F6BFF]/90"
+                >
+                  Go to Inventory
+                </button>
+              </div>
+            )}
           </div>
         </DialogContent>
       </Dialog>

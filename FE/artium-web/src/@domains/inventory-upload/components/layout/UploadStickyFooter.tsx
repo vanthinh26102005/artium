@@ -59,7 +59,7 @@ export const UploadStickyFooter = ({
             disabled={isNextDisabled}
             className="bg-primary flex h-[40px] flex-1 items-center justify-center rounded-full border border-transparent px-6 text-[14px] font-semibold whitespace-nowrap text-white hover:shadow disabled:opacity-40 lg:h-[44px] lg:flex-none"
           >
-            {isLastStep ? 'Done' : 'Continue'}
+            {isLastStep ? 'Publish Artwork' : 'Continue'}
           </Button>
         </div>
       </div>
