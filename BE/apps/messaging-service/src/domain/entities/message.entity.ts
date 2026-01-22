@@ -41,7 +41,7 @@ export class Message extends AbstractEntity {
   type: MessageType;
 
   @Column({ type: 'varchar', nullable: true })
-  mediaUrl: string;
+  mediaUrl: string | null;
 
   @Column({ type: 'varchar' })
   senderId: string;
@@ -76,13 +76,13 @@ export class Message extends AbstractEntity {
   isEdited: boolean;
 
   @Column({ type: 'timestamp', nullable: true })
-  editedAt: Date;
+  editedAt: Date | null;
 
   @Column({ type: 'boolean', default: false })
   isDeleted: boolean;
 
   @Column({ type: 'timestamp', nullable: true })
-  deletedAt: Date;
+  deletedAt: Date | null;
 
   @Column({ type: 'jsonb', nullable: true })
   reactions: Array<{

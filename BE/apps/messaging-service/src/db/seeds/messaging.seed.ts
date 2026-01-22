@@ -30,7 +30,10 @@ export class MessagingSeeder {
     console.log('🗑️  Clearing existing data...');
 
     // Get schema name if in SHARED mode
-    const schema = dataSource.options.schema;
+    const options = dataSource.options;
+
+    const schema =
+      'schema' in options ? options.schema : undefined;
 
     // Helper to safely truncate a table (skips if table doesn't exist)
     const safeTruncate = async (tableName: string) => {
@@ -297,7 +300,7 @@ export class MessagingSeeder {
       for (let i = 0; i < messageCount; i++) {
         const senderId =
           participantUserIds[
-            Math.floor(Math.random() * participantUserIds.length)
+          Math.floor(Math.random() * participantUserIds.length)
           ];
 
         let content: string;
@@ -308,7 +311,7 @@ export class MessagingSeeder {
         if (i === 0) {
           content =
             messageTemplates.greetings[
-              Math.floor(Math.random() * messageTemplates.greetings.length)
+            Math.floor(Math.random() * messageTemplates.greetings.length)
             ];
         } else if (conversation.type === ConversationType.INQUIRY) {
           if (i % 2 === 0) {
@@ -316,33 +319,33 @@ export class MessagingSeeder {
             if (inquiryType === 0) {
               content =
                 messageTemplates.artworkInquiry[
-                  Math.floor(
-                    Math.random() * messageTemplates.artworkInquiry.length,
-                  )
+                Math.floor(
+                  Math.random() * messageTemplates.artworkInquiry.length,
+                )
                 ];
             } else if (inquiryType === 1) {
               content =
                 messageTemplates.priceNegotiation[
-                  Math.floor(
-                    Math.random() * messageTemplates.priceNegotiation.length,
-                  )
+                Math.floor(
+                  Math.random() * messageTemplates.priceNegotiation.length,
+                )
                 ];
             } else {
               content =
                 messageTemplates.shipping[
-                  Math.floor(Math.random() * messageTemplates.shipping.length)
+                Math.floor(Math.random() * messageTemplates.shipping.length)
                 ];
             }
           } else {
             content =
               messageTemplates.responses[
-                Math.floor(Math.random() * messageTemplates.responses.length)
+              Math.floor(Math.random() * messageTemplates.responses.length)
               ];
           }
         } else {
           content =
             messageTemplates.casual[
-              Math.floor(Math.random() * messageTemplates.casual.length)
+            Math.floor(Math.random() * messageTemplates.casual.length)
             ];
         }
 
@@ -389,11 +392,11 @@ export class MessagingSeeder {
           for (let r = 0; r < numReactions; r++) {
             const reactorId =
               participantUserIds[
-                Math.floor(Math.random() * participantUserIds.length)
+              Math.floor(Math.random() * participantUserIds.length)
               ];
             const emoji =
               messageTemplates.reactions[
-                Math.floor(Math.random() * messageTemplates.reactions.length)
+              Math.floor(Math.random() * messageTemplates.reactions.length)
               ];
 
             // Avoid duplicate reactions from same user
