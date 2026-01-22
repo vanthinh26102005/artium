@@ -8,9 +8,10 @@ import {
 } from '../../../../domain';
 
 @CommandHandler(RemoveArtworkFromMoodboardCommand)
-export class RemoveArtworkFromMoodboardHandler
-  implements ICommandHandler<RemoveArtworkFromMoodboardCommand, boolean>
-{
+export class RemoveArtworkFromMoodboardHandler implements ICommandHandler<
+  RemoveArtworkFromMoodboardCommand,
+  boolean
+> {
   private readonly logger = new Logger(RemoveArtworkFromMoodboardHandler.name);
 
   constructor(

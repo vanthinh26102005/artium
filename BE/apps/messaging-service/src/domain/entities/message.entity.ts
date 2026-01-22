@@ -40,20 +40,20 @@ export class Message extends AbstractEntity {
   })
   type: MessageType;
 
-  @Column({ nullable: true })
+  @Column({ type: 'varchar', nullable: true })
   mediaUrl: string;
 
-  @Column()
+  @Column({ type: 'varchar' })
   senderId: string;
 
   @ManyToOne(() => Conversation, (conversation) => conversation.messages)
   @JoinColumn({ name: 'conversationId' })
   conversation: Conversation;
 
-  @Column()
+  @Column({ type: 'varchar' })
   conversationId: string;
 
-  @Column({ nullable: true })
+  @Column({ type: 'varchar', nullable: true })
   replyToMessageId: string;
 
   @Column({ type: 'jsonb', nullable: true })
@@ -72,16 +72,16 @@ export class Message extends AbstractEntity {
   @Column({ type: 'jsonb', nullable: true })
   mentionedUserIds: string[];
 
-  @Column({ default: false })
+  @Column({ type: 'boolean', default: false })
   isEdited: boolean;
 
-  @Column({ nullable: true })
+  @Column({ type: 'timestamp', nullable: true })
   editedAt: Date;
 
-  @Column({ default: false })
+  @Column({ type: 'boolean', default: false })
   isDeleted: boolean;
 
-  @Column({ nullable: true })
+  @Column({ type: 'timestamp', nullable: true })
   deletedAt: Date;
 
   @Column({ type: 'jsonb', nullable: true })

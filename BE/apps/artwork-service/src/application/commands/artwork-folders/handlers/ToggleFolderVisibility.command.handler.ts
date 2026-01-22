@@ -24,7 +24,9 @@ export class ToggleFolderVisibilityHandler implements ICommandHandler<ToggleFold
 
       if (!folder) {
         this.logger.warn(`[${reqId}] folder not found id=${command.folderId}`);
-        throw RpcExceptionHelper.notFound(`Folder ${command.folderId} not found`);
+        throw RpcExceptionHelper.notFound(
+          `Folder ${command.folderId} not found`,
+        );
       }
 
       if (folder.sellerId !== command.sellerId) {

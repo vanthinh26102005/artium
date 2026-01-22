@@ -39,7 +39,11 @@ export class MoodboardsMicroserviceController {
   @MessagePattern({ cmd: 'update_moodboard' })
   async updateMoodboard(
     @Payload()
-    data: { id: string; userId: string; input: UpdateMoodboardInput },
+    data: {
+      id: string;
+      userId: string;
+      input: UpdateMoodboardInput;
+    },
   ): Promise<MoodboardObject | null> {
     this.logger.log(`[Microservice] Updating moodboard: ${data.id}`);
     return this.commandBus.execute(

@@ -6,10 +6,11 @@ import {
   UpdateArtworkCommand,
   DeleteArtworkCommand,
   BulkMoveArtworksCommand,
+  AddImagesToArtworkCommand,
   GetArtworkQuery,
   ListArtworksQuery,
 } from '../../application';
-import { GetArtworksQueryDto, UserPayload } from '@app/common';
+import { GetArtworksQueryDto, UserPayload, ArtworkImageInput } from '@app/common';
 import { CreateArtworkInput } from '../../domain/dtos/artworks/create-artwork.input';
 import { UpdateArtworkInput } from '../../domain/dtos/artworks/update-artwork.input';
 
@@ -61,7 +62,20 @@ export class ArtworkMicroserviceController {
     },
   ) {
     return this.commandBus.execute(
-      new BulkMoveArtworksCommand(data.artworkIds, data.folderId ?? null, data.sellerId),
+      new BulkMoveArtworksCommand(
+        data.artworkIds,
+        data.folderId ?? null,
+        data.sellerId,
+      ),
+    );
+  }
+
+  @MessagePattern({ cmd: 'add_images_to_artwork' })
+  async addImagesToArtwork(
+    @Payload() data: { id: string; images: ArtworkImageInput[] },
+  ) {
+    return this.commandBus.execute(
+      new AddImagesToArtworkCommand(data.id, data.images),
     );
   }
 }

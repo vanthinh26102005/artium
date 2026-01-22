@@ -1,7 +1,4 @@
-import {
-  Inject,
-  Logger,
-} from '@nestjs/common';
+import { Inject, Logger } from '@nestjs/common';
 import { RpcExceptionHelper } from '@app/common';
 import { ConfigService } from '@nestjs/config';
 import { CommandHandler, ICommandHandler } from '@nestjs/cqrs';
@@ -54,7 +51,9 @@ export class LoginByGoogleHandler implements ICommandHandler<
     } = payload;
 
     if (!email)
-      throw RpcExceptionHelper.badRequest('Email là bắt buộc cho Google login.');
+      throw RpcExceptionHelper.badRequest(
+        'Email là bắt buộc cho Google login.',
+      );
 
     let user = await this.userRepository.findByEmail(email);
 
@@ -107,7 +106,9 @@ export class LoginByGoogleHandler implements ICommandHandler<
           `Failed to create user with email ${email} via Google login`,
           error.stack,
         );
-        throw RpcExceptionHelper.badRequest(`Cannot create user with email ${email}`);
+        throw RpcExceptionHelper.badRequest(
+          `Cannot create user with email ${email}`,
+        );
       }
     }
 

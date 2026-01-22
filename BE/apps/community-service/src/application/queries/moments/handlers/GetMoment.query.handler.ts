@@ -4,9 +4,10 @@ import { GetMomentQuery } from '../GetMoment.query';
 import { IMomentRepository, Moment } from '../../../../domain';
 
 @QueryHandler(GetMomentQuery)
-export class GetMomentHandler
-  implements IQueryHandler<GetMomentQuery, Moment | null>
-{
+export class GetMomentHandler implements IQueryHandler<
+  GetMomentQuery,
+  Moment | null
+> {
   private readonly logger = new Logger(GetMomentHandler.name);
 
   constructor(

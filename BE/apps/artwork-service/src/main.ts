@@ -11,7 +11,7 @@ async function bootstrap() {
   const logger = new Logger('ArtworkService');
 
   const app = await NestFactory.create(ArtworkServiceModule);
-  
+
   app.useGlobalFilters(new AllExceptionsFilter());
 
   app.useGlobalInterceptors(new LoggingInterceptor());

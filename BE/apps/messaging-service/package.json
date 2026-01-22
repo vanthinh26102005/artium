@@ -6,7 +6,8 @@
   "scripts": {
     "start": "nest start --webpack --webpackPath webpack-hmr.config.js --watch",
     "start:dev": "nest start --watch",
-    "build": "nest build"
+    "build": "nest build",
+    "seed": "ts-node -r tsconfig-paths/register src/db/seeds/run-seeds.ts"
   },
   "dependencies": {
     "@nestjs/axios": "^4.0.1",

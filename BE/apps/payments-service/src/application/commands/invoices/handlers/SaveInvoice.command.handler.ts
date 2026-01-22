@@ -46,9 +46,13 @@ export class SaveInvoiceHandler implements ICommandHandler<SaveInvoiceCommand> {
     }
   }
 
-  private async createNewInvoice(data: SaveInvoiceCommand['data']): Promise<Invoice | null> {
+  private async createNewInvoice(
+    data: SaveInvoiceCommand['data'],
+  ): Promise<Invoice | null> {
     // Validate invoice number uniqueness
-    const existing = await this.invoiceRepo.findByInvoiceNumber(data.invoiceNumber);
+    const existing = await this.invoiceRepo.findByInvoiceNumber(
+      data.invoiceNumber,
+    );
     if (existing) {
       throw RpcExceptionHelper.badRequest(
         `Invoice number ${data.invoiceNumber} already exists`,
@@ -57,11 +61,14 @@ export class SaveInvoiceHandler implements ICommandHandler<SaveInvoiceCommand> {
 
     // Validate items
     if (!data.items || data.items.length === 0) {
-      throw RpcExceptionHelper.badRequest('Invoice must have at least one item');
+      throw RpcExceptionHelper.badRequest(
+        'Invoice must have at least one item',
+      );
     }
 
     // Calculate totals
-    const { subtotal, taxAmount, discountAmount, totalAmount } = this.calculateTotals(data.items);
+    const { subtotal, taxAmount, discountAmount, totalAmount } =
+      this.calculateTotals(data.items);
 
     // Create invoice
     const invoice = await this.invoiceRepo.create({
@@ -96,12 +103,16 @@ export class SaveInvoiceHandler implements ICommandHandler<SaveInvoiceCommand> {
   ): Promise<Invoice | null> {
     const existingInvoice = await this.invoiceRepo.findById(invoiceId);
     if (!existingInvoice) {
-      throw RpcExceptionHelper.notFound(`Invoice with ID ${invoiceId} not found`);
+      throw RpcExceptionHelper.notFound(
+        `Invoice with ID ${invoiceId} not found`,
+      );
     }
 
     // Check if invoice number is being changed and if the new number is unique
     if (data.invoiceNumber !== existingInvoice.invoiceNumber) {
-      const invoiceWithNumber = await this.invoiceRepo.findByInvoiceNumber(data.invoiceNumber);
+      const invoiceWithNumber = await this.invoiceRepo.findByInvoiceNumber(
+        data.invoiceNumber,
+      );
       if (invoiceWithNumber && invoiceWithNumber.id !== invoiceId) {
         throw RpcExceptionHelper.badRequest(
           `Invoice number ${data.invoiceNumber} already exists`,
@@ -111,11 +122,14 @@ export class SaveInvoiceHandler implements ICommandHandler<SaveInvoiceCommand> {
 
     // Validate items
     if (!data.items || data.items.length === 0) {
-      throw RpcExceptionHelper.badRequest('Invoice must have at least one item');
+      throw RpcExceptionHelper.badRequest(
+        'Invoice must have at least one item',
+      );
     }
 
     // Calculate totals
-    const { subtotal, taxAmount, discountAmount, totalAmount } = this.calculateTotals(data.items);
+    const { subtotal, taxAmount, discountAmount, totalAmount } =
+      this.calculateTotals(data.items);
 
     // Update invoice
     await this.invoiceRepo.update(invoiceId, {
@@ -168,7 +182,10 @@ export class SaveInvoiceHandler implements ICommandHandler<SaveInvoiceCommand> {
     return { subtotal, taxAmount, discountAmount, totalAmount };
   }
 
-  private async createInvoiceItems(invoiceId: string, items: SaveInvoiceCommand['data']['items']) {
+  private async createInvoiceItems(
+    invoiceId: string,
+    items: SaveInvoiceCommand['data']['items'],
+  ) {
     const itemsToCreate = items.map((item) => {
       const lineTotal = item.quantity * item.unitPrice;
       const itemTaxAmount = item.taxRate ? lineTotal * (item.taxRate / 100) : 0;

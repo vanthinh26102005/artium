@@ -32,7 +32,9 @@ export class OutboxProcessor {
     } catch (error: any) {
       // Handle case where table doesn't exist yet (42P01 = undefined_table)
       if (error?.code === '42P01') {
-        this.logger.warn('Outbox table not found. Waiting for database synchronization...');
+        this.logger.warn(
+          'Outbox table not found. Waiting for database synchronization...',
+        );
         return;
       }
       throw error;

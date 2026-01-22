@@ -25,6 +25,7 @@
     "seed": "tsx --tsconfig ./tsconfig.json seed-all.ts",
     "seed:identity": "tsx --tsconfig ./tsconfig.build.json apps/identity-service/src/db/seeds/run-seeds.ts",
     "seed:artwork": "tsx --tsconfig ./tsconfig.json apps/artwork-service/src/db/seeds/run-seeds.ts",
+    "seed:messaging": "tsx --tsconfig ./tsconfig.json apps/messaging-service/src/db/seeds/run-seeds.ts",
     "build:workspace": "yarn run build --workspaces",
     "build:gateway": "nest build api-gateway",
     "build:artwork": "nest build artwork-service",

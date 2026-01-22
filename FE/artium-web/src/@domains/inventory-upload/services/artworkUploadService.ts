@@ -61,12 +61,12 @@ const extractFilesFromMedia = (media: UploadMediaState): {
 
 /**
  * Map store details to ApiCreateArtworkInput
+ * Note: Images are excluded as they must be added separately via the add images endpoint
  */
 const mapDetailsToArtworkInput = (
   details: UploadDetailsState,
   listing: UploadListingState,
   sellerId: string,
-  images: ArtworkImageUploadResponse[],
 ): ApiCreateArtworkInput => {
   // Map listing status to artwork status
   const statusMap = {
@@ -74,18 +74,6 @@ const mapDetailsToArtworkInput = (
     inquire: 'ACTIVE',
     sold: 'SOLD',
   } as const;
-
-  // Map uploaded images to artwork images format
-  const artworkImages = images.map((img) => ({
-    publicId: img.publicId,
-    secureUrl: img.secureUrl,
-    url: img.url,
-    format: img.format,
-    size: img.size,
-    width: img.width,
-    height: img.height,
-    isPrimary: img.isPrimary,
-  }));
 
   return {
     sellerId,
@@ -100,9 +88,8 @@ const mapDetailsToArtworkInput = (
     quantity: listing.quantity ? parseInt(listing.quantity, 10) : 1,
     status: statusMap[listing.status as keyof typeof statusMap] || 'DRAFT',
     isPublished: listing.status === 'sale',
-    folderId: undefined, // Can be set if folder management is added
+    folderId: undefined,
     tagIds: details.customTags?.length ? details.customTags : undefined,
-    images: artworkImages.length > 0 ? artworkImages : undefined,
   };
 };
 
@@ -236,7 +223,7 @@ export const uploadArtworkWithImages = async (
       }
     }
 
-    // Stage 3: Create artwork with uploaded images
+    // Stage 3: Create artwork without images
     onProgress?.({
       stage: 'creating_artwork',
       imageProgress: {
@@ -246,10 +233,26 @@ export const uploadArtworkWithImages = async (
       },
     });
 
-    const artworkInput = mapDetailsToArtworkInput(details, listing, sellerId, uploadedImages);
+    const artworkInput = mapDetailsToArtworkInput(details, listing, sellerId);
     const artwork = await artworkApis.createArtwork(artworkInput);
 
-    // Stage 4: Complete
+    // Stage 4: Add images to the created artwork
+    if (uploadedImages.length > 0) {
+      const imageInputs = uploadedImages.map((img) => ({
+        publicId: img.publicId,
+        secureUrl: img.secureUrl,
+        url: img.url,
+        format: img.format,
+        size: img.size,
+        width: img.width,
+        height: img.height,
+        isPrimary: img.isPrimary,
+      }));
+
+      await artworkApis.addImagesToArtwork(artwork.id, imageInputs);
+    }
+
+    // Stage 5: Complete
     onProgress?.({
       stage: 'complete',
       imageProgress: {

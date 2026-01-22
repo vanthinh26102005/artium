@@ -20,7 +20,11 @@ import {
 } from '@nestjs/swagger';
 import { MICROSERVICES } from '../../../../config';
 import { JwtAuthGuard } from '@app/auth';
-import { CreateInvoiceDto, SaveInvoiceDto, UpdateInvoiceDto } from '@app/common';
+import {
+  CreateInvoiceDto,
+  SaveInvoiceDto,
+  UpdateInvoiceDto,
+} from '@app/common';
 import { sendRpc } from '../../utils';
 
 @ApiTags('Invoices')
@@ -43,11 +47,7 @@ export class InvoicesController {
   @ApiResponse({ status: 400, description: 'Invalid input data' })
   @ApiResponse({ status: 401, description: 'Unauthorized' })
   async createInvoice(@Body() data: CreateInvoiceDto) {
-    return sendRpc(
-      this.paymentsClient,
-      { cmd: 'create_invoice' },
-      data,
-    );
+    return sendRpc(this.paymentsClient, { cmd: 'create_invoice' }, data);
   }
 
   @Post('save')
@@ -61,13 +61,12 @@ export class InvoicesController {
   })
   @ApiResponse({ status: 400, description: 'Invalid input data' })
   @ApiResponse({ status: 401, description: 'Unauthorized' })
-  @ApiResponse({ status: 404, description: 'Invoice not found (when updating)' })
+  @ApiResponse({
+    status: 404,
+    description: 'Invoice not found (when updating)',
+  })
   async saveInvoice(@Body() data: SaveInvoiceDto) {
-    return sendRpc(
-      this.paymentsClient,
-      { cmd: 'save_invoice' },
-      data,
-    );
+    return sendRpc(this.paymentsClient, { cmd: 'save_invoice' }, data);
   }
 
   @Patch(':id')
@@ -126,11 +125,7 @@ export class InvoicesController {
   @ApiResponse({ status: 401, description: 'Unauthorized' })
   @ApiResponse({ status: 404, description: 'Invoice not found' })
   async getInvoice(@Param('id') invoiceId: string) {
-    return sendRpc(
-      this.paymentsClient,
-      { cmd: 'get_invoice' },
-      { invoiceId },
-    );
+    return sendRpc(this.paymentsClient, { cmd: 'get_invoice' }, { invoiceId });
   }
 
   @Get('seller/:sellerId')
@@ -155,7 +150,11 @@ export class InvoicesController {
   @UseGuards(JwtAuthGuard)
   @ApiBearerAuth()
   @ApiOperation({ summary: 'Get invoices by collector ID' })
-  @ApiParam({ name: 'collectorId', type: 'string', description: 'Collector ID' })
+  @ApiParam({
+    name: 'collectorId',
+    type: 'string',
+    description: 'Collector ID',
+  })
   @ApiResponse({
     status: 200,
     description: 'Invoices retrieved successfully',

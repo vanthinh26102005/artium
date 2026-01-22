@@ -5,9 +5,10 @@ import { FollowUserCommand } from '../FollowUser.command';
 import { IFollowerRepository, Follower } from '../../../../domain';
 
 @CommandHandler(FollowUserCommand)
-export class FollowUserHandler
-  implements ICommandHandler<FollowUserCommand, Follower>
-{
+export class FollowUserHandler implements ICommandHandler<
+  FollowUserCommand,
+  Follower
+> {
   private readonly logger = new Logger(FollowUserHandler.name);
 
   constructor(
@@ -37,7 +38,9 @@ export class FollowUserHandler
       );
 
       if (isFollowing) {
-        throw RpcExceptionHelper.conflict('You are already following this user');
+        throw RpcExceptionHelper.conflict(
+          'You are already following this user',
+        );
       }
 
       const follower = await this.followerRepository.follow(command.input);

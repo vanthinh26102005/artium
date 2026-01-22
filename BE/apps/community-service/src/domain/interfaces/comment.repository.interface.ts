@@ -1,7 +1,11 @@
 import { FindManyOptions, IRepository } from '@app/common';
 import { EntityManager } from 'typeorm';
 import { Comment } from '../entities/comment.entity';
-import { CreateCommentInput, UpdateCommentInput, CommentableType } from '../dtos';
+import {
+  CreateCommentInput,
+  UpdateCommentInput,
+  CommentableType,
+} from '../dtos';
 
 export const ICommentRepository = Symbol('ICommentRepository');
 
@@ -41,10 +45,7 @@ export interface ICommentRepository extends IRepository<Comment, string> {
     transactionManager?: EntityManager,
   ): Promise<Comment | null>;
 
-  flag(
-    id: string,
-    transactionManager?: EntityManager,
-  ): Promise<Comment | null>;
+  flag(id: string, transactionManager?: EntityManager): Promise<Comment | null>;
 
   unflag(
     id: string,

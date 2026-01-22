@@ -32,7 +32,9 @@ export class ProcessRefundHandler implements ICommandHandler<ProcessRefundComman
 
       // Validate transaction status
       if (transaction.status !== TransactionStatus.SUCCEEDED) {
-        throw RpcExceptionHelper.badRequest('Can only refund succeeded transactions');
+        throw RpcExceptionHelper.badRequest(
+          'Can only refund succeeded transactions',
+        );
       }
 
       // Validate refund amount

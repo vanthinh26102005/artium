@@ -22,6 +22,7 @@ import { MessagingGateway } from './presentation/gateways/messaging.gateway';
 import { ConversationsController } from './presentation/http/controllers/conversations.controller';
 import { MessagesController } from './presentation/http/controllers/messages.controller';
 import { UploadController } from './presentation/http/controllers/upload.controller';
+import { MessagingMicroserviceController } from './presentation/microservice/messaging.microservice.controller';
 
 export const CommandHandlers = [
   PostMessageCommandHandler,
@@ -57,7 +58,12 @@ export const QueryHandlers = [
       dest: './uploads',
     }),
   ],
-  controllers: [ConversationsController, MessagesController, UploadController],
+  controllers: [
+    ConversationsController,
+    MessagesController,
+    UploadController,
+    MessagingMicroserviceController,
+  ],
   providers: [MessagingGateway, ...CommandHandlers, ...QueryHandlers],
 })
 export class MessagingModule {}

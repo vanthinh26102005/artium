@@ -4,9 +4,10 @@ import { ListUserMoodboardsQuery } from '../ListUserMoodboards.query';
 import { IMoodboardRepository, Moodboard } from '../../../../domain';
 
 @QueryHandler(ListUserMoodboardsQuery)
-export class ListUserMoodboardsHandler
-  implements IQueryHandler<ListUserMoodboardsQuery, Moodboard[]>
-{
+export class ListUserMoodboardsHandler implements IQueryHandler<
+  ListUserMoodboardsQuery,
+  Moodboard[]
+> {
   private readonly logger = new Logger(ListUserMoodboardsHandler.name);
 
   constructor(

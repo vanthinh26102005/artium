@@ -6,9 +6,11 @@ import {
   IsString,
   IsNumber,
   IsArray,
+  ValidateNested,
 } from 'class-validator';
+import { Type } from 'class-transformer';
 import { ArtworkStatus } from '../../../enums';
-import { Dimensions, Weight } from '../../../interfaces';
+import { Dimensions, Weight, ArtworkImageInput } from '../../../interfaces';
 
 export class CreateArtworkInput {
   @ApiProperty({
@@ -138,4 +140,14 @@ export class CreateArtworkInput {
   @IsOptional()
   @IsArray()
   tagIds?: string[];
+
+  @ApiPropertyOptional({
+    description: 'Array of images associated with the artwork',
+    type: [ArtworkImageInput],
+  })
+  @IsOptional()
+  @IsArray()
+  @ValidateNested({ each: true })
+  @Type(() => ArtworkImageInput)
+  images?: ArtworkImageInput[];
 }

@@ -1,7 +1,11 @@
 import { CommandHandler, ICommandHandler } from '@nestjs/cqrs';
 import { Inject, Logger, HttpException } from '@nestjs/common';
 import { RpcException } from '@nestjs/microservices';
-import { RpcExceptionHelper, PaymentProvider, PaymentMethodType } from '@app/common';
+import {
+  RpcExceptionHelper,
+  PaymentProvider,
+  PaymentMethodType,
+} from '@app/common';
 import { AttachStripePaymentMethodCommand } from '../AttachStripePaymentMethod.command';
 import { StripeService } from '../../../../infrastructure/services/stripe.service';
 import { IPaymentMethodRepository } from '../../../../domain/interfaces/payment-method.repository.interface';
@@ -30,7 +34,9 @@ export class AttachStripePaymentMethodHandler implements ICommandHandler<AttachS
     const { data } = command;
 
     // Verify user has a Stripe customer
-    const stripeCustomer = await this.stripeCustomerRepo.findByUserId(data.userId);
+    const stripeCustomer = await this.stripeCustomerRepo.findByUserId(
+      data.userId,
+    );
     if (!stripeCustomer) {
       throw RpcExceptionHelper.badRequest(
         'User must register as a Stripe customer before attaching payment methods. Please call create_stripe_customer first.',

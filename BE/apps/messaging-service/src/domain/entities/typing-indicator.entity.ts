@@ -15,15 +15,15 @@ export class TypingIndicator extends AbstractEntity {
   @PrimaryGeneratedColumn('uuid')
   id: string;
 
-  @Column()
+  @Column('uuid')
   conversationId: string;
 
-  @Column()
+  @Column('uuid')
   userId: string;
 
-  @Column({ default: true })
+  @Column({ type: 'boolean', default: true })
   isTyping: boolean;
 
-  @Column()
+  @Column('timestamp')
   expiresAt: Date;
 }

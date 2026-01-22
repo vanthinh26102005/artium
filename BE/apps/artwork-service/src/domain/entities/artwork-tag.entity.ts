@@ -1,5 +1,12 @@
 import { AbstractEntity } from '@app/common';
-import { CreateDateColumn, Entity, Index, JoinColumn, ManyToOne, PrimaryColumn } from 'typeorm';
+import {
+  CreateDateColumn,
+  Entity,
+  Index,
+  JoinColumn,
+  ManyToOne,
+  PrimaryColumn,
+} from 'typeorm';
 import { Artwork } from './artworks.entity';
 import { Tag } from './tags.entity';
 

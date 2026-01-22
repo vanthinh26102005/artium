@@ -23,7 +23,9 @@ export class ProcessPayoutHandler implements ICommandHandler<ProcessPayoutComman
       // Get the payout
       const payout = await this.payoutRepo.findById(payoutId);
       if (!payout) {
-        throw RpcExceptionHelper.notFound(`Payout with ID ${payoutId} not found`);
+        throw RpcExceptionHelper.notFound(
+          `Payout with ID ${payoutId} not found`,
+        );
       }
 
       // Validate payout status

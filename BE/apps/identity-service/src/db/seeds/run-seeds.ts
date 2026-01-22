@@ -61,7 +61,9 @@ function getDatabaseConfig() {
  * Ensures schema exists for SHARED mode before running seeds.
  * Uses TypeORM DataSource for reliable connection handling.
  */
-async function ensureSchemaExists(config: ReturnType<typeof getDatabaseConfig>) {
+async function ensureSchemaExists(
+  config: ReturnType<typeof getDatabaseConfig>,
+) {
   if (!config.schema) {
     return; // Not in SHARED mode
   }
@@ -81,7 +83,9 @@ async function ensureSchemaExists(config: ReturnType<typeof getDatabaseConfig>) 
   try {
     await tempDataSource.initialize();
     console.log(`🔧 Creating schema '${config.schema}' if not exists...`);
-    await tempDataSource.query(`CREATE SCHEMA IF NOT EXISTS "${config.schema}"`);
+    await tempDataSource.query(
+      `CREATE SCHEMA IF NOT EXISTS "${config.schema}"`,
+    );
     console.log(`✅ Schema '${config.schema}' ensured.\n`);
   } finally {
     if (tempDataSource.isInitialized) {
@@ -96,7 +100,9 @@ async function main() {
   const dbConfig = getDatabaseConfig();
   const strategy = process.env.DB_STRATEGY || 'ISOLATED';
   console.log(`📋 Database Strategy: ${strategy}`);
-  console.log(`📋 Database: ${dbConfig.database}${dbConfig.schema ? ` (schema: ${dbConfig.schema})` : ''}\n`);
+  console.log(
+    `📋 Database: ${dbConfig.database}${dbConfig.schema ? ` (schema: ${dbConfig.schema})` : ''}\n`,
+  );
 
   // Ensure schema exists for SHARED mode
   await ensureSchemaExists(dbConfig);

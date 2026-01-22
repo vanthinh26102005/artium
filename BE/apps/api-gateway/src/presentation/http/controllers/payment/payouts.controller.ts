@@ -42,11 +42,7 @@ export class PayoutsController {
   @ApiResponse({ status: 400, description: 'Invalid input data' })
   @ApiResponse({ status: 401, description: 'Unauthorized' })
   async createPayout(@Body() data: CreatePayoutDto) {
-    return sendRpc(
-      this.paymentsClient,
-      { cmd: 'create_payout' },
-      data,
-    );
+    return sendRpc(this.paymentsClient, { cmd: 'create_payout' }, data);
   }
 
   @Get(':id')
@@ -61,11 +57,7 @@ export class PayoutsController {
   @ApiResponse({ status: 401, description: 'Unauthorized' })
   @ApiResponse({ status: 404, description: 'Payout not found' })
   async getPayout(@Param('id') payoutId: string) {
-    return sendRpc(
-      this.paymentsClient,
-      { cmd: 'get_payout' },
-      { payoutId },
-    );
+    return sendRpc(this.paymentsClient, { cmd: 'get_payout' }, { payoutId });
   }
 
   @Get('seller/:sellerId')

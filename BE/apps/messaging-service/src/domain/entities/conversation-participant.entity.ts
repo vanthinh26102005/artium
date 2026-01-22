@@ -18,13 +18,13 @@ export class ConversationParticipant extends AbstractEntity {
   @PrimaryGeneratedColumn('uuid')
   id: string;
 
-  @Column()
+  @Column({ type: 'varchar' })
   userId: string;
 
   @ManyToOne(() => Conversation, (conversation) => conversation.participants)
   @JoinColumn({ name: 'conversationId' })
   conversation: Conversation;
 
-  @Column()
+  @Column({ type: 'varchar' })
   conversationId: string;
 }

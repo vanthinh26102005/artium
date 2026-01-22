@@ -5,7 +5,10 @@ import { CreateTestimonialInput } from '../dtos';
 
 export const ITestimonialRepository = Symbol('ITestimonialRepository');
 
-export interface ITestimonialRepository extends IRepository<Testimonial, string> {
+export interface ITestimonialRepository extends IRepository<
+  Testimonial,
+  string
+> {
   create(
     data: CreateTestimonialInput,
     transactionManager?: EntityManager,

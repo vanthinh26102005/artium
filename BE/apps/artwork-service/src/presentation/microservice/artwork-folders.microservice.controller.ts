@@ -42,7 +42,11 @@ export class ArtworkFoldersMicroserviceController {
   @MessagePattern({ cmd: 'get_artwork_folders' })
   async getArtworkFolders(
     @Payload()
-    data: { sellerId?: string; parentId?: string; includeCounts?: string },
+    data: {
+      sellerId?: string;
+      parentId?: string;
+      includeCounts?: string;
+    },
   ): Promise<ArtworkFolderObject[]> {
     const includeCountsBool =
       data.includeCounts === 'true' || data.includeCounts === '1';

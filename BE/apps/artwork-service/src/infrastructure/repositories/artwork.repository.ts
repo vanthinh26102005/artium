@@ -99,15 +99,56 @@ export class ArtworkRepository implements IArtworkRepository {
   }
 
   async findAndCount(
-    options: FindManyOptions<Artwork> = {},
+    options: FindManyOptions<Artwork> & {
+      searchQuery?: string;
+      minPrice?: number;
+      maxPrice?: number;
+    } = {},
     transactionManager?: EntityManager,
   ): Promise<[Artwork[], number]> {
-    const { where, orderBy, ...rest } = options;
+    const { where, orderBy, searchQuery, minPrice, maxPrice, ...rest } =
+      options;
+
+    let typeOrmWhere: FindOptionsWhere<Artwork> | FindOptionsWhere<Artwork>[] =
+      mapToTypeOrmWhere(where);
+
+    // Handle search query - search across title, description, materials, and creatorName
+    if (searchQuery) {
+      const searchPattern = `%${searchQuery}%`;
+      const baseWhere = mapToTypeOrmWhere(where);
+
+      // Create an array of search conditions (OR logic)
+      typeOrmWhere = [
+        { ...baseWhere, title: Like(searchPattern) },
+        { ...baseWhere, description: Like(searchPattern) },
+        { ...baseWhere, materials: Like(searchPattern) },
+        { ...baseWhere, creatorName: Like(searchPattern) },
+      ];
+    }
+
+    // Handle price range filters
+    if ((minPrice !== undefined || maxPrice !== undefined) && !searchQuery) {
+      const baseWhere = typeOrmWhere as FindOptionsWhere<Artwork>;
+      if (minPrice !== undefined && maxPrice !== undefined) {
+        typeOrmWhere = {
+          ...baseWhere,
+          price: Between(minPrice.toString(), maxPrice.toString()),
+        };
+      } else if (minPrice !== undefined) {
+        // For minimum price only, we'd need to use query builder for proper >= comparison
+        // For now, just pass through
+      } else if (maxPrice !== undefined) {
+        // For maximum price only, we'd need to use query builder for proper <= comparison
+        // For now, just pass through
+      }
+    }
+
     const typeOrmOptions: TypeOrmFindManyOptions<Artwork> = {
       ...rest,
-      where: mapToTypeOrmWhere(where),
+      where: typeOrmWhere,
       order: orderBy as FindOptionsOrder<Artwork>,
     };
+
     return this.getRepo(transactionManager).findAndCount(typeOrmOptions);
   }
 

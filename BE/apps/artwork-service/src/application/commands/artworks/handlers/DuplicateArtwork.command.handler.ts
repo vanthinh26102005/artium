@@ -24,7 +24,9 @@ export class DuplicateArtworkHandler implements ICommandHandler<DuplicateArtwork
         this.logger.warn(
           `[${reqId}] artwork not found id=${command.artworkId}`,
         );
-        throw RpcExceptionHelper.notFound(`Artwork ${command.artworkId} not found`);
+        throw RpcExceptionHelper.notFound(
+          `Artwork ${command.artworkId} not found`,
+        );
       }
 
       if (original.sellerId !== command.sellerId) {

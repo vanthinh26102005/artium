@@ -5,6 +5,7 @@ import {
   GetArtworksQueryDto,
   UpdateArtworkInput,
   UserPayload,
+  ArtworkImageInput,
 } from '@app/common';
 import {
   Body,
@@ -195,6 +196,66 @@ export class ArtworkController {
     );
   }
 
+  @Post(':id/images')
+  @HttpCode(HttpStatus.OK)
+  @UseGuards(JwtAuthGuard)
+  @ApiBearerAuth()
+  @ApiOperation({
+    summary: 'Add images to artwork',
+    description: 'Adds new images to an existing artwork',
+  })
+  @ApiParam({
+    name: 'id',
+    description: 'The unique identifier of the artwork',
+    type: 'string',
+  })
+  @ApiBody({
+    schema: {
+      type: 'object',
+      required: ['images'],
+      properties: {
+        images: {
+          type: 'array',
+          items: {
+            type: 'object',
+            required: ['publicId', 'url', 'secureUrl'],
+            properties: {
+              publicId: { type: 'string' },
+              url: { type: 'string' },
+              secureUrl: { type: 'string' },
+              format: { type: 'string' },
+              width: { type: 'number' },
+              height: { type: 'number' },
+              size: { type: 'number' },
+              bucket: { type: 'string' },
+              altText: { type: 'string' },
+              order: { type: 'number' },
+              isPrimary: { type: 'boolean' },
+            },
+          },
+        },
+      },
+    },
+  })
+  @ApiResponse({
+    status: 200,
+    description: 'Images added successfully',
+    type: ArtworkObject,
+  })
+  @ApiNotFoundResponse({
+    description: 'Artwork not found',
+  })
+  async addImagesToArtwork(
+    @Param('id') id: string,
+    @Body() body: { images: ArtworkImageInput[] },
+  ) {
+    return sendRpc<ArtworkObject>(
+      this.artworkClient,
+      { cmd: 'add_images_to_artwork' },
+      { id, images: body.images },
+    );
+  }
+
   @Delete(':id')
   @HttpCode(HttpStatus.OK)
   @UseGuards(JwtAuthGuard)
@@ -238,7 +299,8 @@ export class ArtworkController {
   @ApiBearerAuth()
   @ApiOperation({
     summary: 'Bulk move artworks to folder',
-    description: 'Moves multiple artworks to a folder (or root when folderId is null).',
+    description:
+      'Moves multiple artworks to a folder (or root when folderId is null).',
   })
   @ApiBody({
     schema: {
