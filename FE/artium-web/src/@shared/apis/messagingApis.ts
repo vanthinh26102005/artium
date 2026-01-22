@@ -1,4 +1,5 @@
 import { apiFetch } from '@shared/services/apiClient'
+import { useAuthStore } from '@domains/auth/stores/useAuthStore'
 import type {
   Conversation,
   Message,
@@ -18,8 +19,15 @@ const messagingApis = {
     const formData = new FormData()
     formData.append('file', file)
 
-    const response = await fetch(`${MESSAGING_BASE_URL}/api/upload`, {
+    const headers: HeadersInit = {}
+    const { accessToken } = useAuthStore.getState()
+    if (accessToken) {
+      headers['Authorization'] = `Bearer ${accessToken}`
+    }
+
+    const response = await fetch(`${MESSAGING_BASE_URL}/messaging/upload`, {
       method: 'POST',
+      headers,
       body: formData,
     })
 

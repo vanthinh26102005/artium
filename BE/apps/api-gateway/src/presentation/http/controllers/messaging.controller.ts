@@ -8,12 +8,16 @@ import {
   Post,
   Put,
   Query,
+  UploadedFile,
   UseGuards,
+  UseInterceptors,
 } from '@nestjs/common';
 import { ClientProxy } from '@nestjs/microservices';
+import { FileInterceptor } from '@nestjs/platform-express';
 import {
   ApiBearerAuth,
   ApiBody,
+  ApiConsumes,
   ApiOperation,
   ApiParam,
   ApiQuery,
@@ -219,5 +223,42 @@ export class MessagingController {
   @ApiResponse({ status: 404, description: 'Message not found' })
   async markMessageAsRead(@Body() data: MarkMessageReadDto) {
     return sendRpc(this.messagingClient, { cmd: 'mark_message_as_read' }, data);
+  }
+
+  @Post('upload')
+  @UseGuards(JwtAuthGuard)
+  @ApiBearerAuth()
+  @UseInterceptors(FileInterceptor('file'))
+  @ApiConsumes('multipart/form-data')
+  @ApiOperation({ summary: 'Upload file for messaging' })
+  @ApiBody({
+    schema: {
+      type: 'object',
+      properties: {
+        file: {
+          type: 'string',
+          format: 'binary',
+          description: 'File to upload',
+        },
+      },
+      required: ['file'],
+    },
+  })
+  @ApiResponse({
+    status: 201,
+    description: 'File uploaded successfully',
+    schema: {
+      type: 'object',
+      properties: {
+        url: { type: 'string' },
+        filename: { type: 'string' },
+        size: { type: 'number' },
+        mimetype: { type: 'string' },
+      },
+    },
+  })
+  @ApiResponse({ status: 400, description: 'Invalid file' })
+  async uploadFile(@UploadedFile() file: Express.Multer.File) {
+    return sendRpc(this.messagingClient, { cmd: 'upload_file' }, { file });
   }
 }

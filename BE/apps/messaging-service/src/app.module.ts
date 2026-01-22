@@ -1,4 +1,5 @@
-import { DynamicDatabaseModule } from '@app/common';
+import { DynamicDatabaseModule, ITransactionService, TransactionService } from '@app/common';
+import { OutboxEntity, OutboxModule } from '@app/outbox';
 import { HttpModule } from '@nestjs/axios';
 import { Module } from '@nestjs/common';
 import { ConfigModule } from '@nestjs/config';
@@ -18,6 +19,7 @@ import { ConversationParticipant } from './domain/entities/conversation-particip
 import { Conversation } from './domain/entities/conversation.entity';
 import { Message } from './domain/entities/message.entity';
 import { ReadReceipt } from './domain/entities/read-receipt.entity';
+import { GcsStorageService } from './domain/services/gcs-storage.service';
 import { MessagingGateway } from './presentation/gateways/messaging.gateway';
 import { ConversationsController } from './presentation/http/controllers/conversations.controller';
 import { MessagesController } from './presentation/http/controllers/messages.controller';
@@ -51,7 +53,9 @@ export const QueryHandlers = [
       Message,
       ConversationParticipant,
       ReadReceipt,
+      OutboxEntity,
     ]),
+    OutboxModule,
     CqrsModule,
     HttpModule,
     MulterModule.register({
@@ -64,6 +68,12 @@ export const QueryHandlers = [
     UploadController,
     MessagingMicroserviceController,
   ],
-  providers: [MessagingGateway, ...CommandHandlers, ...QueryHandlers],
+  providers: [
+    MessagingGateway,
+    GcsStorageService,
+    { provide: ITransactionService, useClass: TransactionService },
+    ...CommandHandlers,
+    ...QueryHandlers,
+  ],
 })
 export class MessagingModule {}

@@ -6,22 +6,15 @@ import {
   UseInterceptors,
 } from '@nestjs/common';
 import { FileInterceptor } from '@nestjs/platform-express';
-import { randomUUID } from 'crypto';
-import { diskStorage } from 'multer';
-import { extname } from 'path';
+import { GcsStorageService } from '../../../domain/services/gcs-storage.service';
 
-@Controller('upload')
+@Controller('messaging')
 export class UploadController {
-  @Post()
+  constructor(private readonly gcsStorage: GcsStorageService) {}
+
+  @Post('upload')
   @UseInterceptors(
     FileInterceptor('file', {
-      storage: diskStorage({
-        destination: './uploads',
-        filename: (req, file, callback) => {
-          const uniqueName = `${randomUUID()}${extname(file.originalname)}`;
-          callback(null, uniqueName);
-        },
-      }),
       limits: {
         fileSize: 10 * 1024 * 1024, // 10MB
       },
@@ -51,19 +44,21 @@ export class UploadController {
       },
     }),
   )
-  async uploadFile(@UploadedFile() file: any) {
+  async uploadFile(@UploadedFile() file: Express.Multer.File) {
     if (!file) {
       throw new BadRequestException('No file uploaded');
     }
 
-    // In production, you would upload to S3/Cloud Storage and return the public URL
-    // For now, we return a local URL
-    const url = `/uploads/${file.filename}`;
+    // Upload to Google Cloud Storage
+    const result = await this.gcsStorage.uploadFile(file, {
+      folder: 'messaging',
+      makePublic: true,
+    });
 
     return {
-      url,
+      url: result.url,
       filename: file.originalname,
-      size: file.size,
+      size: result.size,
       mimetype: file.mimetype,
     };
   }

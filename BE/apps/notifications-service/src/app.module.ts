@@ -16,6 +16,7 @@ import {
   GetNotificationHistoryHandler,
   ListNotificationHistoriesHandler,
   SendEmailEventHandler,
+  NewMessageEventHandler,
   UpdateNotificationHistoryHandler,
 } from './application';
 import { SeederModule } from './db/seeder.module';
@@ -32,6 +33,7 @@ export const CommandHandlers = [
   UpdateNotificationHistoryHandler,
 
   SendEmailEventHandler,
+  NewMessageEventHandler,
 ];
 
 export const QueryHandlers = [

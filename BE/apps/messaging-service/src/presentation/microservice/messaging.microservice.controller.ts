@@ -1,4 +1,4 @@
-import { Controller } from '@nestjs/common';
+import { BadRequestException, Controller } from '@nestjs/common';
 import { MessagePattern, Payload } from '@nestjs/microservices';
 import { CommandBus, QueryBus } from '@nestjs/cqrs';
 import { PostMessageCommand } from '../../application/commands/PostMessage.command';
@@ -10,12 +10,14 @@ import { GetConversationsForUserQuery } from '../../application/queries/GetConve
 import { GetConversationByIdQuery } from '../../application/queries/GetConversationById.query';
 import { GetMessageByIdQuery } from '../../application/queries/GetMessageById.query';
 import { GetMessagesInConversationQuery } from '../../application/queries/GetMessagesInConversation.query';
+import { GcsStorageService } from '../../domain/services/gcs-storage.service';
 
 @Controller()
 export class MessagingMicroserviceController {
   constructor(
     private readonly commandBus: CommandBus,
     private readonly queryBus: QueryBus,
+    private readonly gcsStorage: GcsStorageService,
   ) {}
 
   @MessagePattern({ cmd: 'get_conversations_for_user' })
@@ -114,5 +116,67 @@ export class MessagingMicroserviceController {
     return this.commandBus.execute(
       new MarkMessageAsReadCommand(data.messageId, data.userId),
     );
+  }
+
+  @MessagePattern({ cmd: 'upload_file' })
+  async uploadFile(@Payload() data: { file: any }) {
+    const file = data.file;
+
+    if (!file) {
+      throw new BadRequestException('No file uploaded');
+    }
+
+    // Handle buffer conversion if needed
+    let buffer = file.buffer;
+    if (!Buffer.isBuffer(buffer)) {
+      if (
+        typeof buffer === 'object' &&
+        buffer !== null &&
+        buffer.type === 'Buffer' &&
+        Array.isArray(buffer.data)
+      ) {
+        buffer = Buffer.from(buffer.data);
+      } else {
+        throw new BadRequestException('Invalid file buffer');
+      }
+    }
+
+    // Validate file type
+    const allowedMimes = [
+      'image/jpeg',
+      'image/png',
+      'image/gif',
+      'image/webp',
+      'video/mp4',
+      'video/webm',
+      'application/pdf',
+      'application/msword',
+      'application/vnd.openxmlformats-officedocument.wordprocessingml.document',
+    ];
+
+    if (!allowedMimes.includes(file.mimetype)) {
+      throw new BadRequestException(
+        'Invalid file type. Only images, videos, and documents are allowed.',
+      );
+    }
+
+    // Validate file size (10MB)
+    if (buffer.length > 10 * 1024 * 1024) {
+      throw new BadRequestException('File size exceeds 10MB limit');
+    }
+
+    // Upload to Google Cloud Storage
+    const result = await this.gcsStorage.uploadBuffer(buffer, {
+      folder: 'messaging',
+      fileName: file.originalname,
+      makePublic: true,
+    });
+
+    return {
+      url: result.url,
+      filename: file.originalname,
+      size: result.size,
+      mimetype: file.mimetype,
+    };
   }
 }
