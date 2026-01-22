@@ -4,21 +4,33 @@ import Link from 'next/link'
 import { useRouter } from 'next/router'
 
 // icons
-import { Plus, MoreHorizontal, Search, Eye, Trash2 } from 'lucide-react'
+import { Plus, MoreHorizontal, Search, Eye, Trash2, Mail, ExternalLink, Edit2, Link2 } from 'lucide-react'
 
 // shared
 import { Button } from '@shared/components/ui/button'
+import {
+    DropdownMenu,
+    DropdownMenuContent,
+    DropdownMenuItem,
+    DropdownMenuTrigger,
+} from '@shared/components/ui/dropdown-menu'
 
 // types & utils
 import type { CheckoutInvoice } from '../types/checkoutTypes'
 import { getAllStoredInvoices, deleteInvoiceFromStorage } from '../utils/checkoutStorage'
 import { formatMoney } from '../utils/pricing'
 
+import { QuickSellSendInvoiceModal } from '../components/modals/QuickSellSendInvoiceModal'
+
 export const QuickSellInvoicesListView = () => {
     const router = useRouter()
     const [invoices, setInvoices] = useState<CheckoutInvoice[]>([])
     const [filter, setFilter] = useState<'ALL' | 'PAID' | 'UNPAID' | 'DRAFT'>('ALL')
     const [isLoading, setIsLoading] = useState(true)
+
+    // Send Modal State
+    const [isSendModalOpen, setIsSendModalOpen] = useState(false)
+    const [selectedInvoice, setSelectedInvoice] = useState<CheckoutInvoice | null>(null)
 
     useEffect(() => {
         // Simulating fetch delay
@@ -41,6 +53,17 @@ export const QuickSellInvoicesListView = () => {
             deleteInvoiceFromStorage(code)
             setInvoices(prev => prev.filter(i => i.invoiceCode !== code))
         }
+    }
+
+    const handleOpenSendModal = (invoice: CheckoutInvoice) => {
+        setSelectedInvoice(invoice)
+        setIsSendModalOpen(true)
+    }
+
+    const handleSendInvoice = (data: { name: string; email: string; message: string }) => {
+        console.log('Sending invoice:', selectedInvoice?.invoiceCode, data)
+        alert(`Invoice sent to ${data.email}!`)
+        // Logic to update invoice status or last sent time could go here
     }
 
     return (
@@ -110,17 +133,33 @@ export const QuickSellInvoicesListView = () => {
                                     key={invoice.invoiceCode}
                                     invoice={invoice}
                                     onDelete={() => handleDelete(invoice.invoiceCode)}
+                                    onSendClick={() => handleOpenSendModal(invoice)}
                                 />
                             ))
                         )}
                     </div>
                 </div>
             </div>
+
+            <QuickSellSendInvoiceModal
+                isOpen={isSendModalOpen}
+                onClose={() => setIsSendModalOpen(false)}
+                invoice={selectedInvoice}
+                onSend={handleSendInvoice}
+            />
         </div>
     )
 }
 
-const InvoiceCard = ({ invoice, onDelete }: { invoice: CheckoutInvoice, onDelete: () => void }) => {
+const InvoiceCard = ({
+    invoice,
+    onDelete,
+    onSendClick
+}: {
+    invoice: CheckoutInvoice,
+    onDelete: () => void,
+    onSendClick: () => void
+}) => {
     const artwork = invoice.items.find(i => i.type === 'artwork')
 
     // Check if paid
@@ -151,20 +190,58 @@ const InvoiceCard = ({ invoice, onDelete }: { invoice: CheckoutInvoice, onDelete
                 </div>
 
                 {/* Actions */}
-                <div className="flex items-center gap-3">
-                    <Link href={`/artist/invoices/checkout/${invoice.invoiceCode}?buyer=true`}>
-                        <Button variant="outline" className="h-[36px] rounded-full border-[#E5E5E5] px-4 text-[13px] font-bold text-[#191414] hover:bg-[#F5F5F5]">
-                            <Eye className="mr-2 h-4 w-4" />
-                            View
-                        </Button>
+                <div className="flex items-center gap-6">
+                    <Button
+                        onClick={onSendClick}
+                        className="h-[36px] gap-2 rounded-full bg-[#0066FF] px-4 text-[13px] font-bold text-white hover:bg-blue-700"
+                    >
+                        <Mail className="h-4 w-4" />
+                        Send Invoice
+                    </Button>
+
+                    <Link
+                        href={`/artist/invoices/checkout/${invoice.invoiceCode}?buyer=true`}
+                        className="flex items-center gap-2 text-[14px] font-bold text-[#191414] transition hover:opacity-70"
+                    >
+                        <ExternalLink className="h-4 w-4" />
+                        View
                     </Link>
 
-                    <button onClick={onDelete} className="p-2 text-[#989898] hover:text-red-500 transition">
-                        <Trash2 className="h-5 w-5" />
-                    </button>
-                    <button className="p-2 text-[#989898] hover:text-[#191414] transition">
-                        <MoreHorizontal className="h-5 w-5" />
-                    </button>
+                    <Link
+                        href={`/artist/invoices/edit/${invoice.invoiceCode}`}
+                        className="flex items-center gap-2 text-[14px] font-bold text-[#191414] transition hover:opacity-70"
+                    >
+                        <Edit2 className="h-4 w-4" />
+                        Edit
+                    </Link>
+
+                    <DropdownMenu>
+                        <DropdownMenuTrigger asChild>
+                            <button className="p-1 text-[#191414] transition hover:opacity-50">
+                                <MoreHorizontal className="h-5 w-5" />
+                            </button>
+                        </DropdownMenuTrigger>
+                        <DropdownMenuContent align="end" className="w-[160px] rounded-xl p-1.5">
+                            <DropdownMenuItem
+                                onClick={() => {
+                                    const url = `${window.location.origin}/artist/invoices/checkout/${invoice.invoiceCode}?buyer=true`
+                                    navigator.clipboard.writeText(url)
+                                    alert('Link copied to clipboard!')
+                                }}
+                                className="cursor-pointer rounded-lg font-bold text-[#191414] focus:bg-[#F5F5F5]"
+                            >
+                                <Link2 className="mr-2 h-4 w-4" />
+                                Copy Link
+                            </DropdownMenuItem>
+                            <DropdownMenuItem
+                                onClick={onDelete}
+                                className="cursor-pointer rounded-lg font-bold text-red-600 focus:bg-[#FFF5F5] focus:text-red-700"
+                            >
+                                <Trash2 className="mr-2 h-4 w-4" />
+                                Delete
+                            </DropdownMenuItem>
+                        </DropdownMenuContent>
+                    </DropdownMenu>
                 </div>
             </div>
 

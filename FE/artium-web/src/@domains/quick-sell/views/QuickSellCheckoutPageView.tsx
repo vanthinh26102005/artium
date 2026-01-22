@@ -13,6 +13,7 @@ import { QuickSellPaidState } from '../components/checkout/QuickSellPaidState'
 
 // shared
 import { Button } from '@shared/components/ui/button'
+import { Dialog, DialogContent } from '@shared/components/ui/dialog'
 
 // types & utils
 import type { CheckoutInvoice, CheckoutDraft, CheckoutBuyerAddress } from '../types/checkoutTypes'
@@ -46,6 +47,7 @@ export const QuickSellCheckoutPageView = ({
     const [isLoading, setIsLoading] = useState(true)
     const [invoice, setInvoice] = useState<CheckoutInvoice | null>(null)
     const [checkoutDraft, setCheckoutDraft] = useState<CheckoutDraft>(defaultCheckoutDraft)
+    const [showCancelModal, setShowCancelModal] = useState(false)
 
     // -- effects --
     useEffect(() => {
@@ -146,6 +148,10 @@ export const QuickSellCheckoutPageView = ({
         alert('Invoice sent!')
     }
 
+    const handleExit = () => {
+        router.push('/artist/invoices')
+    }
+
     // -- LOADING --
     if (isLoading) {
         return <div className="flex min-h-screen items-center justify-center">Loading...</div>
@@ -226,40 +232,75 @@ export const QuickSellCheckoutPageView = ({
 
     // -- BUYER MODE --
     return (
-        <QuickSellCheckoutLayout
-            invoiceCode={invoice.invoiceCode}
-            sidebar={
-                <QuickSellCheckoutSidebar
-                    invoice={invoice}
-                    totals={totals}
-                />
-            }
-            content={
-                <div className="space-y-6">
-                    {/* Payment Failed Banner */}
-                    {redirect_status === 'failed' && (
-                        <div className="rounded-lg border border-red-200 bg-red-50 p-4 mb-4">
-                            <p className="font-medium text-red-900">Payment Failed</p>
-                            <p className="text-sm text-red-700">Please try again or use a different card.</p>
-                        </div>
-                    )}
-
-                    <QuickSellCheckoutMainContent
-                        address={checkoutDraft.address}
-                        onAddressChange={handleAddressChange}
+        <>
+            <QuickSellCheckoutLayout
+                invoiceCode={invoice.invoiceCode}
+                sidebar={
+                    <QuickSellCheckoutSidebar
+                        invoice={invoice}
+                        totals={totals}
                     />
-                </div>
-            }
-            footer={
-                <>
-                    <Button variant="ghost" className="h-[44px] rounded-full text-[14px] font-bold text-[#191414] hover:bg-[#F5F5F5]">
-                        Cancel
-                    </Button>
-                    <Button className="h-[44px] rounded-full bg-[#0066FF] px-8 text-[14px] font-bold text-white hover:bg-blue-700">
-                        Pay Now
-                    </Button>
-                </>
-            }
-        />
+                }
+                content={
+                    <div className="space-y-6">
+                        {/* Payment Failed Banner */}
+                        {redirect_status === 'failed' && (
+                            <div className="rounded-lg border border-red-200 bg-red-50 p-4 mb-4">
+                                <p className="font-medium text-red-900">Payment Failed</p>
+                                <p className="text-sm text-red-700">Please try again or use a different card.</p>
+                            </div>
+                        )}
+
+                        <QuickSellCheckoutMainContent
+                            address={checkoutDraft.address}
+                            onAddressChange={handleAddressChange}
+                        />
+                    </div>
+                }
+                footer={
+                    <>
+                        <Button
+                            variant="ghost"
+                            className="h-[44px] rounded-full text-[14px] font-bold text-[#191414] hover:bg-[#F5F5F5]"
+                            onClick={() => setShowCancelModal(true)}
+                        >
+                            Cancel
+                        </Button>
+                        <Button className="h-[44px] rounded-full bg-[#0066FF] px-8 text-[14px] font-bold text-white hover:bg-blue-700">
+                            Pay Now
+                        </Button>
+                    </>
+                }
+            />
+
+            <Dialog open={showCancelModal} onOpenChange={setShowCancelModal}>
+                <DialogContent size="4xl" className="overflow-hidden rounded-[32px] bg-white p-0">
+                    <div className="px-8 py-6">
+                        <h2 className="text-[22px] font-bold text-[#191414] uppercase">
+                            ARE YOU SURE YOU WANT TO EXIT?
+                        </h2>
+                        <p className="mt-4 text-[18px] text-[#191414]">
+                            If you leave this page, your information won't be saved
+                        </p>
+                    </div>
+                    <div className="grid grid-cols-2 border-t border-black/10 text-[18px] font-semibold">
+                        <button
+                            type="button"
+                            onClick={() => setShowCancelModal(false)}
+                            className="px-6 py-5 text-center text-[#191414] transition hover:bg-black/5"
+                        >
+                            Cancel
+                        </button>
+                        <button
+                            type="button"
+                            onClick={handleExit}
+                            className="border-l border-black/10 px-6 py-5 text-center text-red-500 transition hover:bg-red-50"
+                        >
+                            Yes, exit flow
+                        </button>
+                    </div>
+                </DialogContent>
+            </Dialog>
+        </>
     )
 }

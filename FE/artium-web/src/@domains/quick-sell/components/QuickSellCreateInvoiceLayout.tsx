@@ -14,6 +14,7 @@ type QuickSellCreateInvoiceLayoutProps = {
     onTakePayment?: () => void
     isTakePaymentDisabled?: boolean
     isLoading?: boolean
+    pageTitle?: string
 }
 
 export const QuickSellCreateInvoiceLayout = ({
@@ -25,10 +26,11 @@ export const QuickSellCreateInvoiceLayout = ({
     onTakePayment,
     isTakePaymentDisabled = false,
     isLoading = false,
+    pageTitle = 'Create Invoice',
 }: QuickSellCreateInvoiceLayoutProps) => {
     return (
         <div className="flex min-h-screen flex-col bg-white text-[#191414]">
-            <QuickSellHeader title="Create Invoice" />
+            <QuickSellHeader title={pageTitle} />
 
             {/* Main content area - fixed height between header and footer */}
             <main className="fixed top-[60px] right-0 bottom-[60px] left-0 flex lg:top-[80px] lg:bottom-[80px]">
@@ -49,6 +51,7 @@ export const QuickSellCreateInvoiceLayout = ({
                 onSendToBuyer={onSendToBuyer}
                 onTakePayment={onTakePayment}
                 isTakePaymentDisabled={isTakePaymentDisabled}
+                isSaveDisabled={isTakePaymentDisabled} // Using same validation flag logic for now, or add specific prop
                 isLoading={isLoading}
             />
         </div>
