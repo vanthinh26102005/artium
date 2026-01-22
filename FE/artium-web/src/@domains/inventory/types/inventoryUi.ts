@@ -1,1 +1,1 @@
-export type InventoryViewMode = "grid" | "list";
+export type InventoryViewMode = 'grid' | 'list'

@@ -1,19 +1,19 @@
-import Link from "next/link";
-import { Button } from "@shared/components/ui/button";
-import { cn } from "@shared/lib/utils";
+import Link from 'next/link'
+import { Button } from '@shared/components/ui/button'
+import { cn } from '@shared/lib/utils'
 
 // @shared - landing page
-import LandingPageSection from "./LandingPageSection";
-import { Heading, Text } from "./typography";
-import HeroParticles from "./HeroParticles";
+import LandingPageSection from './LandingPageSection'
+import { Heading, Text } from './typography'
+import HeroParticles from './HeroParticles'
 
 type BannerProps = {
-  className?: string;
-};
+  className?: string
+}
 
 const Banner = ({ className }: BannerProps) => {
   return (
-    <section className={cn("relative isolate w-full overflow-hidden bg-black", className)}>
+    <section className={cn('relative isolate w-full overflow-hidden bg-black', className)}>
       {/* -- particles background -- */}
       <HeroParticles />
 
@@ -34,9 +34,9 @@ const Banner = ({ className }: BannerProps) => {
 
           <div className="flex flex-col gap-6 lg:w-[34%]">
             <Text className="text-sm text-white/80 lg:text-lg xl:text-xl">
-              Connect with collectors through AI-powered discovery while running your
-              gallery or artist studio with professional tools for inventory, payments,
-              website hosting, emails, and client management.
+              Connect with collectors through AI-powered discovery while running your gallery or
+              artist studio with professional tools for inventory, payments, website hosting,
+              emails, and client management.
             </Text>
 
             <div className="flex flex-wrap gap-3">
@@ -53,7 +53,7 @@ const Banner = ({ className }: BannerProps) => {
         </div>
       </LandingPageSection>
     </section>
-  );
-};
+  )
+}
 
-export default Banner;
+export default Banner

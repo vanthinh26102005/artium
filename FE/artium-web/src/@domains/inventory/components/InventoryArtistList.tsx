@@ -1,9 +1,9 @@
 // @domains - inventory
-import { type InventoryArtist } from "@domains/inventory/types/inventoryArtist";
+import { type InventoryArtist } from '@domains/inventory/types/inventoryArtist'
 
 type InventoryArtistListProps = {
-  artists: InventoryArtist[];
-};
+  artists: InventoryArtist[]
+}
 
 export const InventoryArtistList = ({ artists }: InventoryArtistListProps) => {
   if (artists.length === 0) {
@@ -11,7 +11,7 @@ export const InventoryArtistList = ({ artists }: InventoryArtistListProps) => {
       <div className="rounded-2xl border border-black/10 bg-white py-10 text-center text-base text-slate-500">
         No artists found.
       </div>
-    );
+    )
   }
 
   return (
@@ -37,9 +37,7 @@ export const InventoryArtistList = ({ artists }: InventoryArtistListProps) => {
             </div>
             <div>
               <div className="flex items-center gap-2">
-                <p className="text-lg font-semibold text-slate-900">
-                  {artist.name}
-                </p>
+                <p className="text-lg font-semibold text-slate-900">{artist.name}</p>
                 {artist.isVerified ? (
                   <img
                     src="/images/discover/verified-icon.svg"
@@ -49,12 +47,12 @@ export const InventoryArtistList = ({ artists }: InventoryArtistListProps) => {
                 ) : null}
               </div>
               <p className="text-base text-slate-500">
-                {artist.artworkCount} artwork{artist.artworkCount !== 1 ? "s" : ""}
+                {artist.artworkCount} artwork{artist.artworkCount !== 1 ? 's' : ''}
               </p>
             </div>
           </div>
         </div>
       ))}
     </div>
-  );
-};
+  )
+}

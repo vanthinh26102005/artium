@@ -1,90 +1,86 @@
 // third-party
-import { useController, Control } from "react-hook-form";
+import { useController, Control } from 'react-hook-form'
 
 // @domains - profile
-import { getChipClasses } from "@domains/profile/components/edit-profile/editProfileStyles";
-import { FormValues } from "@domains/profile/types/editProfile";
+import { getChipClasses } from '@domains/profile/components/edit-profile/editProfileStyles'
+import { FormValues } from '@domains/profile/types/editProfile'
 
 const INSPIRE_VIBES_OPTIONS = [
-  "Joyful",
-  "Vibrant",
-  "Dreamy",
-  "Peaceful",
-  "Expressive",
-  "Romantic",
-  "Moody",
-  "Vintage",
-  "Natural",
-  "Bold",
-  "Avant Garde",
-  "Minimalist",
-  "Classic",
-];
+  'Joyful',
+  'Vibrant',
+  'Dreamy',
+  'Peaceful',
+  'Expressive',
+  'Romantic',
+  'Moody',
+  'Vintage',
+  'Natural',
+  'Bold',
+  'Avant Garde',
+  'Minimalist',
+  'Classic',
+]
 const INSPIRE_VALUES_OPTIONS = [
-  "Pride",
-  "Cultural Heritage",
-  "Equity",
-  "Futurism",
-  "Environment",
-  "Feminism",
-  "Human Experiences",
-  "Escapism",
-  "Social Awareness",
-];
+  'Pride',
+  'Cultural Heritage',
+  'Equity',
+  'Futurism',
+  'Environment',
+  'Feminism',
+  'Human Experiences',
+  'Escapism',
+  'Social Awareness',
+]
 const INSPIRE_MEDIUM_OPTIONS = [
-  "Painting",
-  "Drawing",
-  "Illustration",
-  "Immersive",
-  "Digital",
-  "Prints",
-  "Video",
-  "Photography",
-  "Sculpture",
-  "Installation",
-  "Public Art",
-  "Collage",
-  "Mixed Media",
-  "Performance Art",
-];
+  'Painting',
+  'Drawing',
+  'Illustration',
+  'Immersive',
+  'Digital',
+  'Prints',
+  'Video',
+  'Photography',
+  'Sculpture',
+  'Installation',
+  'Public Art',
+  'Collage',
+  'Mixed Media',
+  'Performance Art',
+]
 
 type WhatInspiresMeSectionProps = {
-  control: Control<FormValues>;
-};
+  control: Control<FormValues>
+}
 
-export const WhatInspiresMeSection = ({
-  control,
-}: WhatInspiresMeSectionProps) => {
-  const { field: inspireVibesField } = useController({ control, name: "inspireVibes" });
-  const { field: inspireValuesField } = useController({ control, name: "inspireValues" });
-  const { field: inspireMediumsField } = useController({ control, name: "inspireMediums" });
-  const inspireVibes = inspireVibesField.value ?? [];
-  const inspireValues = inspireValuesField.value ?? [];
-  const inspireMediums = inspireMediumsField.value ?? [];
+export const WhatInspiresMeSection = ({ control }: WhatInspiresMeSectionProps) => {
+  const { field: inspireVibesField } = useController({ control, name: 'inspireVibes' })
+  const { field: inspireValuesField } = useController({ control, name: 'inspireValues' })
+  const { field: inspireMediumsField } = useController({ control, name: 'inspireMediums' })
+  const inspireVibes = inspireVibesField.value ?? []
+  const inspireValues = inspireValuesField.value ?? []
+  const inspireMediums = inspireMediumsField.value ?? []
   const toggleSelection = (current: string[] | undefined, value: string) => {
-    const safeCurrent = current ?? [];
+    const safeCurrent = current ?? []
     return safeCurrent.includes(value)
       ? safeCurrent.filter((item) => item !== value)
-      : [...safeCurrent, value];
-  };
+      : [...safeCurrent, value]
+  }
 
   return (
     <section className="rounded-3xl border border-slate-200 bg-white p-6 shadow-sm">
-      <h2 className="text-sm font-semibold uppercase tracking-[0.2em] text-slate-400">
+      <h2 className="text-sm font-semibold tracking-[0.2em] text-slate-400 uppercase">
         What Inspires Me
       </h2>
 
       <div className="mt-6 space-y-6">
         <div>
-          <p className="text-xs font-semibold uppercase tracking-[0.2em] text-slate-400">Vibes</p>
+          <p className="text-xs font-semibold tracking-[0.2em] text-slate-400 uppercase">Vibes</p>
           <div className="mt-3 flex flex-wrap gap-2">
             {INSPIRE_VIBES_OPTIONS.map((option) => (
               <button
                 key={option}
                 type="button"
-                onClick={() =>
-                  inspireVibesField.onChange(toggleSelection(inspireVibes, option))
-                }
+                onClick={() => inspireVibesField.onChange(toggleSelection(inspireVibes, option))}
                 className={getChipClasses(inspireVibes.includes(option))}
               >
                 {option}
@@ -94,15 +90,13 @@ export const WhatInspiresMeSection = ({
         </div>
 
         <div>
-          <p className="text-xs font-semibold uppercase tracking-[0.2em] text-slate-400">Values</p>
+          <p className="text-xs font-semibold tracking-[0.2em] text-slate-400 uppercase">Values</p>
           <div className="mt-3 flex flex-wrap gap-2">
             {INSPIRE_VALUES_OPTIONS.map((option) => (
               <button
                 key={option}
                 type="button"
-                onClick={() =>
-                  inspireValuesField.onChange(toggleSelection(inspireValues, option))
-                }
+                onClick={() => inspireValuesField.onChange(toggleSelection(inspireValues, option))}
                 className={getChipClasses(inspireValues.includes(option))}
               >
                 {option}
@@ -112,18 +106,14 @@ export const WhatInspiresMeSection = ({
         </div>
 
         <div>
-          <p className="text-xs font-semibold uppercase tracking-[0.2em] text-slate-400">
-            Medium
-          </p>
+          <p className="text-xs font-semibold tracking-[0.2em] text-slate-400 uppercase">Medium</p>
           <div className="mt-3 flex flex-wrap gap-2">
             {INSPIRE_MEDIUM_OPTIONS.map((option) => (
               <button
                 key={option}
                 type="button"
                 onClick={() =>
-                  inspireMediumsField.onChange(
-                    toggleSelection(inspireMediums, option),
-                  )
+                  inspireMediumsField.onChange(toggleSelection(inspireMediums, option))
                 }
                 className={getChipClasses(inspireMediums.includes(option))}
               >
@@ -134,5 +124,5 @@ export const WhatInspiresMeSection = ({
         </div>
       </div>
     </section>
-  );
-};
+  )
+}

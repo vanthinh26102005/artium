@@ -1,10 +1,10 @@
 // third-party
-import { CheckCircle2, X } from "lucide-react";
+import { CheckCircle2, X } from 'lucide-react'
 
 type InventoryToastProps = {
-  message: string;
-  onClose: () => void;
-};
+  message: string
+  onClose: () => void
+}
 
 export const InventoryToast = ({ message, onClose }: InventoryToastProps) => {
   // -- state --
@@ -27,5 +27,5 @@ export const InventoryToast = ({ message, onClose }: InventoryToastProps) => {
         <X className="h-4 w-4" />
       </button>
     </div>
-  );
-};
+  )
+}

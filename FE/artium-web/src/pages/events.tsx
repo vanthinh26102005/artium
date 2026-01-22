@@ -1,6 +1,6 @@
-import { SidebarLayout } from "@shared/components/layout/SidebarLayout";
-import type { NextPageWithLayout } from "@shared/types/next";
-import { Metadata } from "@/components/SEO/Metadata";
+import { SidebarLayout } from '@shared/components/layout/SidebarLayout'
+import type { NextPageWithLayout } from '@shared/types/next'
+import { Metadata } from '@/components/SEO/Metadata'
 
 const EventsPage: NextPageWithLayout = () => {
   return (
@@ -13,9 +13,9 @@ const EventsPage: NextPageWithLayout = () => {
         </p>
       </div>
     </>
-  );
-};
+  )
+}
 
-EventsPage.getLayout = (page) => <SidebarLayout>{page}</SidebarLayout>;
+EventsPage.getLayout = (page) => <SidebarLayout>{page}</SidebarLayout>
 
-export default EventsPage;
+export default EventsPage

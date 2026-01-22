@@ -19,10 +19,7 @@ const formatDate = (value: string) =>
     day: '2-digit',
   }).format(new Date(value))
 
-export const EditorialAllList = ({
-  items,
-  title = 'All Articles',
-}: EditorialAllListProps) => {
+export const EditorialAllList = ({ items, title = 'All Articles' }: EditorialAllListProps) => {
   return (
     <section className="space-y-3 px-6 sm:px-10 lg:px-14">
       {/* header */}
@@ -35,10 +32,7 @@ export const EditorialAllList = ({
             key={item.id}
             className="group flex h-[178px] w-[677px] max-w-full items-stretch overflow-hidden rounded-md bg-white transition"
           >
-            <Link
-              href={`/editorial/${item.id}`}
-              className="flex h-full w-full items-stretch"
-            >
+            <Link href={`/editorial/${item.id}`} className="flex h-full w-full items-stretch">
               {/* image */}
               <div className="relative h-full w-[289px] shrink-0 overflow-hidden rounded-none bg-slate-100">
                 <Image
@@ -53,15 +47,15 @@ export const EditorialAllList = ({
               {/* content */}
               <div className="flex h-full min-w-0 flex-col justify-between gap-2 p-3">
                 <div className="space-y-2">
-                  <p className="line-clamp-1 text-[12px] font-semibold leading-tight text-[#191414]">
+                  <p className="line-clamp-1 text-[12px] leading-tight font-semibold text-[#191414]">
                     {item.category}
                   </p>
-                  <h3 className="line-clamp-2 text-[18px] font-semibold leading-tight text-slate-900 group-hover:underline">
+                  <h3 className="line-clamp-2 text-[18px] leading-tight font-semibold text-slate-900 group-hover:underline">
                     {item.title}
                   </h3>
 
-                  <div className="flex flex-wrap items-center gap-2 text-[12px] font-semibold leading-tight text-[#191414]">
-                    <span className="inline-flex h-7 w-7 items-center justify-center rounded-full bg-slate-800 text-[11px] font-semibold uppercase text-white">
+                  <div className="flex flex-wrap items-center gap-2 text-[12px] leading-tight font-semibold text-[#191414]">
+                    <span className="inline-flex h-7 w-7 items-center justify-center rounded-full bg-slate-800 text-[11px] font-semibold text-white uppercase">
                       {item.author.charAt(0)}
                     </span>
                     <span>{item.author}</span>
@@ -74,7 +68,7 @@ export const EditorialAllList = ({
                     </span>
                   </div>
 
-                  <p className="line-clamp-2 text-[16px] font-normal leading-normal text-slate-700">
+                  <p className="line-clamp-2 text-[16px] leading-normal font-normal text-slate-700">
                     {item.excerpt}
                   </p>
                 </div>

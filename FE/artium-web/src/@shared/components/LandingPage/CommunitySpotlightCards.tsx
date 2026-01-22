@@ -1,85 +1,85 @@
-import Image from "next/image";
-import { Card, CardContent } from "@shared/components/ui/card";
-import { cn } from "@shared/lib/utils";
-import { Heading, Text } from "./typography";
-import { SpotlightBlock, SpotlightItem } from "./constants";
+import Image from 'next/image'
+import { Card, CardContent } from '@shared/components/ui/card'
+import { cn } from '@shared/lib/utils'
+import { Heading, Text } from './typography'
+import { SpotlightBlock, SpotlightItem } from './constants'
 
-export const CARD_HEIGHT = 420;
-export const SPLIT_WIDTH = 240;
-export const FULL_WIDTH = 320;
-const SPLIT_TOP_LARGE = "70%";
-const SPLIT_TOP_SMALL = "30%";
-const SPLIT_BOTTOM_LARGE = "70%";
-const SPLIT_BOTTOM_SMALL = "30%";
+export const CARD_HEIGHT = 420
+export const SPLIT_WIDTH = 240
+export const FULL_WIDTH = 320
+const SPLIT_TOP_LARGE = '70%'
+const SPLIT_TOP_SMALL = '30%'
+const SPLIT_BOTTOM_LARGE = '70%'
+const SPLIT_BOTTOM_SMALL = '30%'
 
 export const SpotlightBlockCard = ({
   block,
   height,
   className,
 }: {
-  block: SpotlightBlock;
-  height: string;
-  className?: string;
+  block: SpotlightBlock
+  height: string
+  className?: string
 }) => {
-  if (!block.highlightNumber && !block.image) return null;
+  if (!block.highlightNumber && !block.image) return null
 
   if (block.highlightNumber) {
     return (
-      <Card
-        className={cn("border-none bg-transparent shadow-none", className)}
-        style={{ height }}
-      >
+      <Card className={cn('border-none bg-transparent shadow-none', className)} style={{ height }}>
         <div
           className="flex h-full w-full flex-col justify-between rounded-[12px] p-3"
           style={{ backgroundColor: block.highlightBackgroundColor }}
         >
-          <Heading size="h3" className="text-[28px] font-semibold leading-tight lg:text-[40px]">
+          <Heading size="h3" className="text-[28px] leading-tight font-semibold lg:text-[40px]">
             {block.highlightNumber}
           </Heading>
-          <Text className="text-sm font-medium leading-tight text-black lg:text-[18px] lg:font-normal">
+          <Text className="text-sm leading-tight font-medium text-black lg:text-[18px] lg:font-normal">
             {block.highlightText}
           </Text>
         </div>
       </Card>
-    );
+    )
   }
 
-  const imageSrc = block.image;
-  if (!imageSrc) return null;
+  const imageSrc = block.image
+  if (!imageSrc) return null
 
   return (
-    <Card
-      className={cn("border-none bg-transparent shadow-none", className)}
-      style={{ height }}
-    >
+    <Card className={cn('border-none bg-transparent shadow-none', className)} style={{ height }}>
       <CardContent className="relative h-full w-full overflow-hidden rounded-[12px] p-0">
         <Image
           src={imageSrc}
-          alt={block.name || "Spotlight Artist"}
+          alt={block.name || 'Spotlight Artist'}
           fill
           className="object-cover object-center"
           sizes="200px"
         />
         {block.name && (
-          <Text className="absolute bottom-2 left-2 z-10 whitespace-pre-line text-[16px] font-semibold leading-5 text-white drop-shadow">
+          <Text className="absolute bottom-2 left-2 z-10 text-[16px] leading-5 font-semibold whitespace-pre-line text-white drop-shadow">
             {block.name}
           </Text>
         )}
       </CardContent>
     </Card>
-  );
-};
+  )
+}
 
-export const SpotlightCard = ({ artist, className }: { className?: string; artist: SpotlightItem }) => {
-  if (artist.layout === "full") {
-    const full = artist.full;
+export const SpotlightCard = ({
+  artist,
+  className,
+}: {
+  className?: string
+  artist: SpotlightItem
+}) => {
+  if (artist.layout === 'full') {
+    const full = artist.full
 
-    if (!full?.image) return null;
+    if (!full?.image) return null
 
     return (
       <Card
         className={cn(
-          "relative overflow-hidden rounded-[14px] border-none bg-transparent shadow-none",
+          'relative overflow-hidden rounded-[14px] border-none bg-transparent shadow-none',
           className,
         )}
         style={{ height: CARD_HEIGHT, minWidth: FULL_WIDTH, maxWidth: FULL_WIDTH }}
@@ -87,7 +87,7 @@ export const SpotlightCard = ({ artist, className }: { className?: string; artis
         <CardContent className="relative h-full w-full p-0">
           <Image
             src={full.image}
-            alt={full.name || "Spotlight Artist"}
+            alt={full.name || 'Spotlight Artist'}
             fill
             className="object-cover object-center"
             sizes={`${FULL_WIDTH}px`}
@@ -99,22 +99,18 @@ export const SpotlightCard = ({ artist, className }: { className?: string; artis
           )}
         </CardContent>
       </Card>
-    );
+    )
   }
 
-  const top = artist.top;
-  const bottom = artist.bottom;
-  const isLargeTop = artist.layout === "split-large-top";
+  const top = artist.top
+  const bottom = artist.bottom
+  const isLargeTop = artist.layout === 'split-large-top'
 
-  if (!top || !bottom) return null;
+  if (!top || !bottom) return null
 
   return (
     <div
-      className={cn(
-        "flex flex-col gap-3 rounded-xl bg-transparent",
-        className,
-        artist.className,
-      )}
+      className={cn('flex flex-col gap-3 rounded-xl bg-transparent', className, artist.className)}
       style={{ height: CARD_HEIGHT, minWidth: SPLIT_WIDTH, maxWidth: SPLIT_WIDTH }}
     >
       <SpotlightBlockCard
@@ -129,5 +125,5 @@ export const SpotlightCard = ({ artist, className }: { className?: string; artis
         height={isLargeTop ? SPLIT_BOTTOM_SMALL : SPLIT_BOTTOM_LARGE}
       />
     </div>
-  );
-};
+  )
+}

@@ -1,20 +1,17 @@
-import React from "react";
-import { PricingBillingToggle } from "./PricingBillingToggle";
-import { BillingCycle } from "../constants/pricingData";
+import React from 'react'
+import { PricingBillingToggle } from './PricingBillingToggle'
+import { BillingCycle } from '../constants/pricingData'
 
 type PricingHeaderProps = {
-  billingCycle: BillingCycle;
-  setBillingCycle: (cycle: BillingCycle) => void;
-};
+  billingCycle: BillingCycle
+  setBillingCycle: (cycle: BillingCycle) => void
+}
 
-export const PricingHeader: React.FC<PricingHeaderProps> = ({
-  billingCycle,
-  setBillingCycle,
-}) => {
+export const PricingHeader: React.FC<PricingHeaderProps> = ({ billingCycle, setBillingCycle }) => {
   return (
-    <div className="text-center max-w-3xl mx-auto mb-16">
+    <div className="mx-auto mb-16 max-w-3xl text-center">
       {/* -- title -- */}
-      <h2 className="text-5xl font-black text-[#191414] whitespace-nowrap md:text-6xl">
+      <h2 className="text-5xl font-black whitespace-nowrap text-[#191414] md:text-6xl">
         Choose Your Perfect Plan
       </h2>
 
@@ -34,10 +31,7 @@ export const PricingHeader: React.FC<PricingHeaderProps> = ({
       </div>
 
       {/* -- toggle -- */}
-      <PricingBillingToggle
-        billingCycle={billingCycle}
-        onChange={setBillingCycle}
-      />
+      <PricingBillingToggle billingCycle={billingCycle} onChange={setBillingCycle} />
     </div>
-  );
-};
+  )
+}

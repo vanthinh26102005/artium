@@ -1,56 +1,50 @@
 // @shared - components
-import { Button } from "@shared/components/ui/button";
+import { Button } from '@shared/components/ui/button'
 
 // @domains - inventory
-import { useInventorySelectionStore } from "@domains/inventory/stores/useInventorySelectionStore";
+import { useInventorySelectionStore } from '@domains/inventory/stores/useInventorySelectionStore'
 
 type InventoryBulkActionsBarProps = {
-  idsOnPage: string[];
-  onOpenExport: () => void;
-};
+  idsOnPage: string[]
+  onOpenExport: () => void
+}
 
 export const InventoryBulkActionsBar = ({
   idsOnPage,
   onOpenExport,
 }: InventoryBulkActionsBarProps) => {
   // -- state --
-  const selectedIds = useInventorySelectionStore((state) => state.selectedIds);
-  const clear = useInventorySelectionStore((state) => state.clear);
-  const selectAll = useInventorySelectionStore((state) => state.selectAll);
+  const selectedIds = useInventorySelectionStore((state) => state.selectedIds)
+  const clear = useInventorySelectionStore((state) => state.clear)
+  const selectAll = useInventorySelectionStore((state) => state.selectAll)
 
   // -- derived --
-  const selectedCount = selectedIds.length;
-  const isSelectAllDisabled = idsOnPage.length === 0;
+  const selectedCount = selectedIds.length
+  const isSelectAllDisabled = idsOnPage.length === 0
 
   // -- handlers --
   const handleClearSelection = () => {
-    clear();
-  };
+    clear()
+  }
 
   const handleSelectAllOnPage = () => {
-    selectAll(idsOnPage);
-  };
+    selectAll(idsOnPage)
+  }
 
   const handleOpenExport = () => {
-    onOpenExport();
-  };
+    onOpenExport()
+  }
 
   // -- render --
   if (selectedCount === 0) {
-    return null;
+    return null
   }
 
   return (
     <div className="flex flex-col gap-3 border-t border-black/10 px-6 py-4 sm:flex-row sm:items-center sm:justify-between">
-      <p className="text-base font-medium text-slate-900">
-        {selectedCount} selected
-      </p>
+      <p className="text-base font-medium text-slate-900">{selectedCount} selected</p>
       <div className="flex flex-wrap items-center gap-2">
-        <Button
-          variant="outline"
-          size="lg"
-          onClick={handleClearSelection}
-        >
+        <Button variant="outline" size="lg" onClick={handleClearSelection}>
           Unselect
         </Button>
         <Button
@@ -66,5 +60,5 @@ export const InventoryBulkActionsBar = ({
         </Button>
       </div>
     </div>
-  );
-};
+  )
+}

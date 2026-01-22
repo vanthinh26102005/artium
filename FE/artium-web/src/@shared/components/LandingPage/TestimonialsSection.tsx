@@ -1,25 +1,25 @@
-import { useMemo, useState, type CSSProperties } from "react";
-import Marquee from "@shared/components/ui/marquee";
+import { useMemo, useState, type CSSProperties } from 'react'
+import Marquee from '@shared/components/ui/marquee'
 
 // @shared - landing page
-import LandingPageSection from "./LandingPageSection";
-import { Heading } from "./typography";
-import { TestimonialVideoCard, ArtistQuoteCard } from "./TestimonialCards";
-import { ARTIST_DATA } from "./testimonialsData";
+import LandingPageSection from './LandingPageSection'
+import { Heading } from './typography'
+import { TestimonialVideoCard, ArtistQuoteCard } from './TestimonialCards'
+import { ARTIST_DATA } from './testimonialsData'
 
 type TestimonialsSectionProps = {
-  className?: string;
-};
+  className?: string
+}
 
 const TestimonialsSection = ({ className }: TestimonialsSectionProps) => {
   // -- state --
-  const [paused, setPaused] = useState(false);
+  const [paused, setPaused] = useState(false)
 
   // -- derived --
   const style = useMemo<CSSProperties>(
-    () => ({ "--marquee-play": paused ? "paused" : "running" } as CSSProperties),
+    () => ({ '--marquee-play': paused ? 'paused' : 'running' }) as CSSProperties,
     [paused],
-  );
+  )
 
   return (
     <div className={className}>
@@ -29,7 +29,7 @@ const TestimonialsSection = ({ className }: TestimonialsSectionProps) => {
           as="h2"
           size="h2"
           tone="light"
-          className="mx-auto text-center font-monument-grotes text-[24px] font-medium leading-[42px] lg:w-[700px] lg:flex-shrink-0 lg:text-[44px] lg:leading-[56px] lg:tracking-[-0.2px]"
+          className="font-monument-grotes mx-auto text-center text-[24px] leading-[42px] font-medium lg:w-[700px] lg:flex-shrink-0 lg:text-[44px] lg:leading-[56px] lg:tracking-[-0.2px]"
         >
           Meet the Community Using Artium to Scale Their Success
         </Heading>
@@ -49,14 +49,14 @@ const TestimonialsSection = ({ className }: TestimonialsSectionProps) => {
             style={style}
           >
             {ARTIST_DATA.map((artist, idx) =>
-              artist.type === "video" ? (
+              artist.type === 'video' ? (
                 <TestimonialVideoCard key={idx} {...artist} />
               ) : (
                 <ArtistQuoteCard key={idx} {...artist} />
-              )
+              ),
             )}
           </Marquee>
-          
+
           {/* -- fade overlay -- */}
           <div className="pointer-events-none absolute inset-y-0 left-0 w-12 bg-gradient-to-r from-black to-transparent" />
           <div className="pointer-events-none absolute inset-y-0 right-0 w-12 bg-gradient-to-l from-black to-transparent" />
@@ -87,7 +87,7 @@ const TestimonialsSection = ({ className }: TestimonialsSectionProps) => {
         }
       `}</style>
     </div>
-  );
-};
+  )
+}
 
-export default TestimonialsSection;
+export default TestimonialsSection

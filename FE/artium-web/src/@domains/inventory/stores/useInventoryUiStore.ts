@@ -1,31 +1,31 @@
 // third-party
-import { create } from "zustand";
-import { persist } from "zustand/middleware";
+import { create } from 'zustand'
+import { persist } from 'zustand/middleware'
 
 // @domains - inventory
-import { type InventoryViewMode } from "@domains/inventory/types/inventoryUi";
+import { type InventoryViewMode } from '@domains/inventory/types/inventoryUi'
 
-type InventoryTab = "artworks" | "artists";
+type InventoryTab = 'artworks' | 'artists'
 
 type InventoryUiState = {
-  viewMode: InventoryViewMode;
-  activeTab: InventoryTab;
-  setViewMode: (viewMode: InventoryViewMode) => void;
-  setActiveTab: (tab: InventoryTab) => void;
-};
+  viewMode: InventoryViewMode
+  activeTab: InventoryTab
+  setViewMode: (viewMode: InventoryViewMode) => void
+  setActiveTab: (tab: InventoryTab) => void
+}
 
 export const useInventoryUiStore = create<InventoryUiState>()(
   persist(
     (set) => ({
-      viewMode: "grid",
-      activeTab: "artworks",
+      viewMode: 'grid',
+      activeTab: 'artworks',
       setViewMode: (viewMode) => set({ viewMode }),
       setActiveTab: (activeTab) => set({ activeTab }),
     }),
     {
-      name: "inventory-ui-storage",
-    }
-  )
-);
+      name: 'inventory-ui-storage',
+    },
+  ),
+)
 
-export type { InventoryTab };
+export type { InventoryTab }

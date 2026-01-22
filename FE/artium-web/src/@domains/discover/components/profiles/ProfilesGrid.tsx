@@ -1,24 +1,19 @@
 // react
-import { useState } from "react";
+import { useState } from 'react'
 
 // @domains - discover
-import { ProfileCard } from "@domains/discover/components/cards/ProfileCard";
-import {
-  mockProfiles,
-  type DiscoverProfile,
-} from "@domains/discover/mock/mockProfiles";
+import { ProfileCard } from '@domains/discover/components/cards/ProfileCard'
+import { mockProfiles, type DiscoverProfile } from '@domains/discover/mock/mockProfiles'
 
 const buildInitialFollowState = (profiles: DiscoverProfile[]) =>
   profiles.reduce<Record<string, boolean>>((acc, profile) => {
-    acc[profile.id] = Boolean(profile.isFollowing);
-    return acc;
-  }, {});
+    acc[profile.id] = Boolean(profile.isFollowing)
+    return acc
+  }, {})
 
 export const ProfilesGrid = () => {
   // -- state --
-  const [followingById, setFollowingById] = useState(() =>
-    buildInitialFollowState(mockProfiles),
-  );
+  const [followingById, setFollowingById] = useState(() => buildInitialFollowState(mockProfiles))
 
   // -- derived --
 
@@ -27,8 +22,8 @@ export const ProfilesGrid = () => {
     setFollowingById((prev) => ({
       ...prev,
       [profileId]: !prev[profileId],
-    }));
-  };
+    }))
+  }
 
   // -- render --
   return (
@@ -45,5 +40,5 @@ export const ProfilesGrid = () => {
         ))}
       </div>
     </section>
-  );
-};
+  )
+}

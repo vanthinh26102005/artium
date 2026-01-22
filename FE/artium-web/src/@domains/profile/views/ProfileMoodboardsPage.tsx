@@ -1,24 +1,26 @@
 // internal - components
-import { Metadata } from "@/components/SEO/Metadata";
+import { Metadata } from '@/components/SEO/Metadata'
 
 // @domains - profile
-import { MoodboardsSection } from "@domains/profile/components/MoodboardsSection";
-import { ProfileHero } from "@domains/profile/components/ProfileHero";
-import { ProfileTabs } from "@domains/profile/components/ProfileTabs";
-import { profileOverviewData } from "@domains/profile/constants/mockProfileData";
-import { PROFILE_TABS } from "@domains/profile/constants/profileTabs";
-import { useProfileDraftData } from "@domains/profile/hooks/useProfileDraftData";
+import { MoodboardsSection } from '@domains/profile/components/MoodboardsSection'
+import { ProfileHero } from '@domains/profile/components/ProfileHero'
+import { ProfileTabs } from '@domains/profile/components/ProfileTabs'
+import { profileOverviewData } from '@domains/profile/constants/mockProfileData'
+import { PROFILE_TABS } from '@domains/profile/constants/profileTabs'
+import { useProfileDraftData } from '@domains/profile/hooks/useProfileDraftData'
 
 type ProfileMoodboardsPageViewProps = {
-  username?: string | string[];
-};
+  username?: string | string[]
+}
 
-export const ProfileMoodboardsPageView = ({ username: _username }: ProfileMoodboardsPageViewProps) => {
-  const profileData = useProfileDraftData(profileOverviewData);
-  const usernameFromRoute = Array.isArray(_username) ? _username[0] : _username;
-  const resolvedUsername = usernameFromRoute || profileData.user.username;
-  const pageTitle = `${profileData.user.displayName} (@${resolvedUsername}) | Moodboards`;
-  const baseHref = `/profile/${resolvedUsername}`;
+export const ProfileMoodboardsPageView = ({
+  username: _username,
+}: ProfileMoodboardsPageViewProps) => {
+  const profileData = useProfileDraftData(profileOverviewData)
+  const usernameFromRoute = Array.isArray(_username) ? _username[0] : _username
+  const resolvedUsername = usernameFromRoute || profileData.user.username
+  const pageTitle = `${profileData.user.displayName} (@${resolvedUsername}) | Moodboards`
+  const baseHref = `/profile/${resolvedUsername}`
 
   return (
     <>
@@ -40,9 +42,9 @@ export const ProfileMoodboardsPageView = ({ username: _username }: ProfileMoodbo
           />
         </div>
         <div className="container py-6">
-          <div className="flex items-center justify-between gap-3 mb-6">
+          <div className="mb-6 flex items-center justify-between gap-3">
             <div>
-              <h2 className="text-[20px] font-semibold leading-[1.2] text-kokushoku-black lg:text-[28px]">
+              <h2 className="text-kokushoku-black text-[20px] leading-[1.2] font-semibold lg:text-[28px]">
                 Moodboards
               </h2>
               <p className="text-sm text-slate-500">All moodboards by this artist</p>
@@ -62,5 +64,5 @@ export const ProfileMoodboardsPageView = ({ username: _username }: ProfileMoodbo
         </div>
       </div>
     </>
-  );
-};
+  )
+}

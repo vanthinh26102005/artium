@@ -1,11 +1,11 @@
 // react
-import { useState } from "react";
+import { useState } from 'react'
 
 // next
-import Link from "next/link";
+import Link from 'next/link'
 
 // third-party
-import { EyeOff, Folder, GripVertical, MoreHorizontal, Pencil, Trash2 } from "lucide-react";
+import { EyeOff, Folder, GripVertical, MoreHorizontal, Pencil, Trash2 } from 'lucide-react'
 
 // @shared - components
 import {
@@ -13,25 +13,25 @@ import {
   DropdownMenuContent,
   DropdownMenuItem,
   DropdownMenuTrigger,
-} from "@shared/components/ui/dropdown-menu";
+} from '@shared/components/ui/dropdown-menu'
 
 // @domains - inventory
-import { InventoryArtworkListViewItem } from "@domains/inventory/components/InventoryArtworkListViewItem";
-import { useInventoryDataStore } from "@domains/inventory/stores/useInventoryDataStore";
-import { type InventoryArtwork } from "@domains/inventory/types/inventoryArtwork";
-import { type InventoryFolder } from "@domains/inventory/types/inventoryFolder";
+import { InventoryArtworkListViewItem } from '@domains/inventory/components/InventoryArtworkListViewItem'
+import { useInventoryDataStore } from '@domains/inventory/stores/useInventoryDataStore'
+import { type InventoryArtwork } from '@domains/inventory/types/inventoryArtwork'
+import { type InventoryFolder } from '@domains/inventory/types/inventoryFolder'
 
 type InventoryArtworkListProps = {
-  artworks: InventoryArtwork[];
-  folders?: Array<InventoryFolder & { itemCount: number }>;
-  onEdit: (artwork: InventoryArtwork) => void;
-  onDelete: (artwork: InventoryArtwork) => void;
-  onMove: (artwork: InventoryArtwork) => void;
-  onOpenDetails: (artwork: InventoryArtwork) => void;
-  onRenameFolder?: (folder: InventoryFolder) => void;
-  onDeleteFolder?: (folder: InventoryFolder) => void;
-  onHideFolder?: (folder: InventoryFolder) => void;
-};
+  artworks: InventoryArtwork[]
+  folders?: Array<InventoryFolder & { itemCount: number }>
+  onEdit: (artwork: InventoryArtwork) => void
+  onDelete: (artwork: InventoryArtwork) => void
+  onMove: (artwork: InventoryArtwork) => void
+  onOpenDetails: (artwork: InventoryArtwork) => void
+  onRenameFolder?: (folder: InventoryFolder) => void
+  onDeleteFolder?: (folder: InventoryFolder) => void
+  onHideFolder?: (folder: InventoryFolder) => void
+}
 
 export const InventoryArtworkList = ({
   artworks,
@@ -45,41 +45,41 @@ export const InventoryArtworkList = ({
   onHideFolder,
 }: InventoryArtworkListProps) => {
   // -- state --
-  const [draggedIndex, setDraggedIndex] = useState<number | null>(null);
-  const [dragOverIndex, setDragOverIndex] = useState<number | null>(null);
-  const reorderFolders = useInventoryDataStore((state) => state.reorderFolders);
+  const [draggedIndex, setDraggedIndex] = useState<number | null>(null)
+  const [dragOverIndex, setDragOverIndex] = useState<number | null>(null)
+  const reorderFolders = useInventoryDataStore((state) => state.reorderFolders)
 
   // -- handlers --
   const handleDragStart = (index: number) => (e: React.DragEvent) => {
-    setDraggedIndex(index);
-    e.dataTransfer.effectAllowed = "move";
-  };
+    setDraggedIndex(index)
+    e.dataTransfer.effectAllowed = 'move'
+  }
 
   const handleDragOver = (index: number) => (e: React.DragEvent) => {
-    e.preventDefault();
-    e.dataTransfer.dropEffect = "move";
+    e.preventDefault()
+    e.dataTransfer.dropEffect = 'move'
     if (draggedIndex !== null && draggedIndex !== index) {
-      setDragOverIndex(index);
+      setDragOverIndex(index)
     }
-  };
+  }
 
   const handleDragLeave = () => {
-    setDragOverIndex(null);
-  };
+    setDragOverIndex(null)
+  }
 
   const handleDrop = (index: number) => (e: React.DragEvent) => {
-    e.preventDefault();
+    e.preventDefault()
     if (draggedIndex !== null && draggedIndex !== index) {
-      reorderFolders(draggedIndex, index);
+      reorderFolders(draggedIndex, index)
     }
-    setDraggedIndex(null);
-    setDragOverIndex(null);
-  };
+    setDraggedIndex(null)
+    setDragOverIndex(null)
+  }
 
   const handleDragEnd = () => {
-    setDraggedIndex(null);
-    setDragOverIndex(null);
-  };
+    setDraggedIndex(null)
+    setDragOverIndex(null)
+  }
 
   // -- render --
   return (
@@ -94,10 +94,8 @@ export const InventoryArtworkList = ({
           onDrop={handleDrop(index)}
           onDragEnd={handleDragEnd}
           className={`flex items-center justify-between rounded-2xl border border-black/10 bg-white px-4 py-4 transition-all ${
-            draggedIndex === index ? "opacity-50" : ""
-          } ${
-            dragOverIndex === index ? "border-blue-500 bg-blue-50" : ""
-          }`}
+            draggedIndex === index ? 'opacity-50' : ''
+          } ${dragOverIndex === index ? 'border-blue-500 bg-blue-50' : ''}`}
         >
           <div className="flex items-center gap-4">
             <button
@@ -169,5 +167,5 @@ export const InventoryArtworkList = ({
         />
       ))}
     </div>
-  );
-};
+  )
+}

@@ -1,33 +1,34 @@
-import { cn } from "@shared/lib/utils";
+import { cn } from '@shared/lib/utils'
 
 // @shared - landing page
-import LandingPageSection from "./LandingPageSection";
-import { Heading, Text } from "./typography";
-import { JOURNEY_ITEMS } from "./constants";
-import { JourneyCard } from "./JourneyCard";
+import LandingPageSection from './LandingPageSection'
+import { Heading, Text } from './typography'
+import { JOURNEY_ITEMS } from './constants'
+import { JourneyCard } from './JourneyCard'
 
 type JourneySectionProps = {
-  className?: string;
-};
+  className?: string
+}
 
 const JourneySection = ({ className }: JourneySectionProps) => {
   return (
-    <LandingPageSection className={cn("space-y-[24px] lg:space-y-[30px]", className)}>
+    <LandingPageSection className={cn('space-y-[24px] lg:space-y-[30px]', className)}>
       {/* -- header -- */}
       <Heading
         as="h2"
         size="h2"
         tone="light"
-        className="text-center text-[24px] font-medium leading-[130%] tracking-[-1.4px] lg:!text-[70px] lg:leading-none"
+        className="text-center text-[24px] leading-[130%] font-medium tracking-[-1.4px] lg:!text-[70px] lg:leading-none"
       >
-        <span className="inline lg:block">Designed for Every</span>{" "}
+        <span className="inline lg:block">Designed for Every</span>{' '}
         <span className="inline lg:block">Stage of the Art Journey</span>
       </Heading>
 
       <Text className="!mt-2 text-center text-[14px] leading-[16px] text-white/80 lg:!mt-[30px] lg:text-[24px] lg:leading-[130%]">
-        No matter your role in the art world,{" "}
+        No matter your role in the art world,{' '}
         <span className="font-bold">
-          Artium brings <br className="hidden lg:inline" /> everything you need into one seamless platform.
+          Artium brings <br className="hidden lg:inline" /> everything you need into one seamless
+          platform.
         </span>
       </Text>
 
@@ -38,7 +39,7 @@ const JourneySection = ({ className }: JourneySectionProps) => {
         ))}
       </div>
     </LandingPageSection>
-  );
-};
+  )
+}
 
-export default JourneySection;
+export default JourneySection

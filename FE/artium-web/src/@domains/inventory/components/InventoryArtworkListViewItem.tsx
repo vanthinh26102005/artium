@@ -1,28 +1,39 @@
 // third-party
-import { Copy, Eye, EyeOff, Folder, Info, Link2, MoreHorizontal, Pencil, Repeat2, Trash2 } from "lucide-react";
+import {
+  Copy,
+  Eye,
+  EyeOff,
+  Folder,
+  Info,
+  Link2,
+  MoreHorizontal,
+  Pencil,
+  Repeat2,
+  Trash2,
+} from 'lucide-react'
 
 // @shared - components
-import { Checkbox } from "@shared/components/ui/checkbox";
+import { Checkbox } from '@shared/components/ui/checkbox'
 import {
   DropdownMenu,
   DropdownMenuContent,
   DropdownMenuItem,
   DropdownMenuTrigger,
-} from "@shared/components/ui/dropdown-menu";
+} from '@shared/components/ui/dropdown-menu'
 
 // @domains - inventory
-import { type InventoryArtwork } from "@domains/inventory/types/inventoryArtwork";
-import { useInventorySelectionStore } from "@domains/inventory/stores/useInventorySelectionStore";
+import { type InventoryArtwork } from '@domains/inventory/types/inventoryArtwork'
+import { useInventorySelectionStore } from '@domains/inventory/stores/useInventorySelectionStore'
 
 type InventoryArtworkListViewItemProps = {
-  artwork: InventoryArtwork;
-  onEdit: (artwork: InventoryArtwork) => void;
-  onDelete: (artwork: InventoryArtwork) => void;
-  onMove: (artwork: InventoryArtwork) => void;
-  onOpenDetails: (artwork: InventoryArtwork) => void;
-};
+  artwork: InventoryArtwork
+  onEdit: (artwork: InventoryArtwork) => void
+  onDelete: (artwork: InventoryArtwork) => void
+  onMove: (artwork: InventoryArtwork) => void
+  onOpenDetails: (artwork: InventoryArtwork) => void
+}
 
-const DIMENSIONS_PLACEHOLDER = "36 × 24 × 1.9 in";
+const DIMENSIONS_PLACEHOLDER = '36 × 24 × 1.9 in'
 
 export const InventoryArtworkListViewItem = ({
   artwork,
@@ -32,70 +43,67 @@ export const InventoryArtworkListViewItem = ({
   onOpenDetails,
 }: InventoryArtworkListViewItemProps) => {
   // -- state --
-  const selectedIds = useInventorySelectionStore((state) => state.selectedIds);
-  const toggle = useInventorySelectionStore((state) => state.toggle);
+  const selectedIds = useInventorySelectionStore((state) => state.selectedIds)
+  const toggle = useInventorySelectionStore((state) => state.toggle)
 
   // -- derived --
-  const isSelected = selectedIds.includes(artwork.id);
+  const isSelected = selectedIds.includes(artwork.id)
   const priceLabel =
-    typeof artwork.price === "number"
-      ? `US$${artwork.price.toLocaleString("en-US")}`
-      : "";
-  const subtitleParts = [priceLabel, artwork.creatorName].filter(Boolean);
-  const subtitleLabel = subtitleParts.join(" • ");
-  const visibilityLabel =
-    artwork.status === "Hidden" ? "Hidden in profile" : "Draft";
+    typeof artwork.price === 'number' ? `US$${artwork.price.toLocaleString('en-US')}` : ''
+  const subtitleParts = [priceLabel, artwork.creatorName].filter(Boolean)
+  const subtitleLabel = subtitleParts.join(' • ')
+  const visibilityLabel = artwork.status === 'Hidden' ? 'Hidden in profile' : 'Draft'
 
   // -- handlers --
   const handleToggleSelection = () => {
-    toggle(artwork.id);
-  };
+    toggle(artwork.id)
+  }
 
   const handleEdit = () => {
-    onEdit(artwork);
-  };
+    onEdit(artwork)
+  }
 
   const handleDelete = () => {
-    onDelete(artwork);
-  };
+    onDelete(artwork)
+  }
 
   const handleMove = () => {
-    onMove(artwork);
-  };
+    onMove(artwork)
+  }
 
   const handleOpenDetails = () => {
-    onOpenDetails(artwork);
-  };
+    onOpenDetails(artwork)
+  }
 
   const handleDuplicate = () => {
-    if (typeof window !== "undefined") {
-      window.alert(`Duplicate "${artwork.title}" (stub)`);
+    if (typeof window !== 'undefined') {
+      window.alert(`Duplicate "${artwork.title}" (stub)`)
     }
-  };
+  }
 
   const handleCopyLink = () => {
-    if (typeof window !== "undefined") {
-      window.alert(`Copy link for "${artwork.title}" (stub)`);
+    if (typeof window !== 'undefined') {
+      window.alert(`Copy link for "${artwork.title}" (stub)`)
     }
-  };
+  }
 
   const handleChangeToDraft = () => {
-    if (typeof window !== "undefined") {
-      window.alert(`Change "${artwork.title}" to Draft (stub)`);
+    if (typeof window !== 'undefined') {
+      window.alert(`Change "${artwork.title}" to Draft (stub)`)
     }
-  };
+  }
 
   const handleToggleVisibility = () => {
-    if (typeof window !== "undefined") {
-      window.alert(`Show "${artwork.title}" on profile (stub)`);
+    if (typeof window !== 'undefined') {
+      window.alert(`Show "${artwork.title}" on profile (stub)`)
     }
-  };
+  }
 
   // -- render --
   return (
     <div
       className={`cursor-pointer rounded-2xl border border-black/10 bg-white px-4 py-4 ${
-        isSelected ? "ring-1 ring-blue-200" : ""
+        isSelected ? 'ring-1 ring-blue-200' : ''
       }`}
       onClick={handleOpenDetails}
     >
@@ -116,22 +124,16 @@ export const InventoryArtworkListViewItem = ({
             />
           </div>
           <div className="min-w-0">
-            <p className="truncate text-lg font-semibold text-slate-900">
-              {artwork.title}
-            </p>
+            <p className="truncate text-lg font-semibold text-slate-900">{artwork.title}</p>
             {subtitleLabel ? (
-              <p className="truncate text-base text-slate-500">
-                {subtitleLabel}
-              </p>
+              <p className="truncate text-base text-slate-500">{subtitleLabel}</p>
             ) : null}
           </div>
         </div>
         <div className="flex items-center gap-3">
           <div className="flex items-center gap-2">
-            {artwork.status === "Hidden" && (
-              <EyeOff className="h-4 w-4 text-slate-400" />
-            )}
-            <span className="text-sm font-semibold uppercase text-slate-500">
+            {artwork.status === 'Hidden' && <EyeOff className="h-4 w-4 text-slate-400" />}
+            <span className="text-sm font-semibold text-slate-500 uppercase">
               {visibilityLabel}
             </span>
           </div>
@@ -218,9 +220,7 @@ export const InventoryArtworkListViewItem = ({
                 <span className="text-sm text-slate-400">Dimensions</span>
                 <Info className="h-3 w-3 text-slate-400" />
               </div>
-              <span className="text-base font-medium text-slate-900">
-                {DIMENSIONS_PLACEHOLDER}
-              </span>
+              <span className="text-base font-medium text-slate-900">{DIMENSIONS_PLACEHOLDER}</span>
             </div>
           </div>
           <div className="flex min-w-0 flex-1 flex-col gap-2">
@@ -236,5 +236,5 @@ export const InventoryArtworkListViewItem = ({
         </div>
       </div>
     </div>
-  );
-};
+  )
+}

@@ -1,34 +1,34 @@
 // react
-import { useEffect, useState } from "react";
+import { useEffect, useState } from 'react'
 
 // third-party
-import { Folder } from "lucide-react";
+import { Folder } from 'lucide-react'
 
 // @shared - components
-import { Button } from "@shared/components/ui/button";
+import { Button } from '@shared/components/ui/button'
 import {
   Dialog,
   DialogContent,
   DialogFooter,
   DialogHeader,
   DialogTitle,
-} from "@shared/components/ui/dialog";
-import { RadioGroup, RadioGroupItem } from "@shared/components/ui/radio-group";
-import { ScrollArea } from "@shared/components/ui/scroll-area";
+} from '@shared/components/ui/dialog'
+import { RadioGroup, RadioGroupItem } from '@shared/components/ui/radio-group'
+import { ScrollArea } from '@shared/components/ui/scroll-area'
 
 // @domains - inventory
-import { type InventoryArtwork } from "@domains/inventory/types/inventoryArtwork";
-import { type InventoryFolder } from "@domains/inventory/types/inventoryFolder";
+import { type InventoryArtwork } from '@domains/inventory/types/inventoryArtwork'
+import { type InventoryFolder } from '@domains/inventory/types/inventoryFolder'
 
-const INVENTORY_DESTINATION_ID = "inventory-root";
+const INVENTORY_DESTINATION_ID = 'inventory-root'
 
 type MoveArtworkModalProps = {
-  isOpen: boolean;
-  artwork: InventoryArtwork | null;
-  folders: InventoryFolder[];
-  onClose: () => void;
-  onMove: (folderId?: string) => void;
-};
+  isOpen: boolean
+  artwork: InventoryArtwork | null
+  folders: InventoryFolder[]
+  onClose: () => void
+  onMove: (folderId?: string) => void
+}
 
 export const MoveArtworkModal = ({
   isOpen,
@@ -38,37 +38,31 @@ export const MoveArtworkModal = ({
   onMove,
 }: MoveArtworkModalProps) => {
   // -- state --
-  const [selectedDestination, setSelectedDestination] = useState(
-    INVENTORY_DESTINATION_ID,
-  );
+  const [selectedDestination, setSelectedDestination] = useState(INVENTORY_DESTINATION_ID)
 
   // -- derived --
-  const titleLabel = artwork ? `Move "${artwork.title}"` : "Move artwork";
+  const titleLabel = artwork ? `Move "${artwork.title}"` : 'Move artwork'
 
   // -- handlers --
   const handleOpenChange = (open: boolean) => {
     if (!open) {
-      onClose();
+      onClose()
     }
-  };
+  }
 
   const handleMove = () => {
     const destination =
-      selectedDestination === INVENTORY_DESTINATION_ID
-        ? undefined
-        : selectedDestination;
-    onMove(destination);
-  };
+      selectedDestination === INVENTORY_DESTINATION_ID ? undefined : selectedDestination
+    onMove(destination)
+  }
 
   useEffect(() => {
     if (!isOpen) {
-      return;
+      return
     }
 
-    setSelectedDestination(
-      artwork?.folderId ?? INVENTORY_DESTINATION_ID,
-    );
-  }, [artwork?.folderId, isOpen]);
+    setSelectedDestination(artwork?.folderId ?? INVENTORY_DESTINATION_ID)
+  }, [artwork?.folderId, isOpen])
 
   // -- render --
   return (
@@ -77,8 +71,8 @@ export const MoveArtworkModal = ({
         size="3xl"
         className="overflow-hidden rounded-3xl border border-white/30 bg-white/95 p-0 shadow-[0_8px_32px_0_rgba(31,38,135,0.37)] backdrop-blur-xl"
         style={{
-          backdropFilter: "blur(20px) saturate(180%)",
-          WebkitBackdropFilter: "blur(20px) saturate(180%)",
+          backdropFilter: 'blur(20px) saturate(180%)',
+          WebkitBackdropFilter: 'blur(20px) saturate(180%)',
         }}
       >
         <div className="flex flex-col">
@@ -94,7 +88,7 @@ export const MoveArtworkModal = ({
           {/* Content */}
           <div className="px-6 py-6">
             <div className="space-y-3">
-              <p className="text-sm font-bold uppercase tracking-wider text-slate-500 lg:text-base">
+              <p className="text-sm font-bold tracking-wider text-slate-500 uppercase lg:text-base">
                 Select destination
               </p>
               <div className="overflow-hidden rounded-2xl border border-black/10 bg-white">
@@ -153,7 +147,7 @@ export const MoveArtworkModal = ({
                 size="lg"
                 onClick={handleMove}
                 disabled={!artwork}
-                className="h-11 rounded-full px-8 text-base font-semibold hover:shadow-lg disabled:bg-muted disabled:text-muted-foreground"
+                className="disabled:bg-muted disabled:text-muted-foreground h-11 rounded-full px-8 text-base font-semibold hover:shadow-lg"
               >
                 Move
               </Button>
@@ -162,5 +156,5 @@ export const MoveArtworkModal = ({
         </div>
       </DialogContent>
     </Dialog>
-  );
-};
+  )
+}

@@ -1,30 +1,30 @@
-import { useMemo, useState, type CSSProperties } from "react";
-import Marquee from "@shared/components/ui/marquee";
-import { cn } from "@shared/lib/utils";
+import { useMemo, useState, type CSSProperties } from 'react'
+import Marquee from '@shared/components/ui/marquee'
+import { cn } from '@shared/lib/utils'
 
 // @shared - landing page
-import LandingPageSection from "./LandingPageSection";
-import { SPOTLIGHT_ARTISTS } from "./constants";
-import { SpotlightCard } from "./CommunitySpotlightCards";
+import LandingPageSection from './LandingPageSection'
+import { SPOTLIGHT_ARTISTS } from './constants'
+import { SpotlightCard } from './CommunitySpotlightCards'
 
 type CommunitySpotlightSectionProps = {
-  className?: string;
-};
+  className?: string
+}
 
-const MARQUEE_DURATION_SECONDS = 40;
+const MARQUEE_DURATION_SECONDS = 40
 
 const CommunitySpotlight = ({ className }: CommunitySpotlightSectionProps) => {
   // -- state --
-  const [paused, setPaused] = useState(false);
+  const [paused, setPaused] = useState(false)
 
   // -- derived --
   const marqueeStyle = useMemo<CSSProperties>(
-    () => ({ "--marquee-play": paused ? "paused" : "running" } as CSSProperties),
+    () => ({ '--marquee-play': paused ? 'paused' : 'running' }) as CSSProperties,
     [paused],
-  );
+  )
 
   return (
-    <div className={cn("bg-black", className)}>
+    <div className={cn('bg-black', className)}>
       <LandingPageSection className="!max-w-full !px-0 lg:!px-0">
         <div
           className="group relative overflow-hidden py-4"
@@ -32,7 +32,12 @@ const CommunitySpotlight = ({ className }: CommunitySpotlightSectionProps) => {
           onMouseLeave={() => setPaused(false)}
         >
           {/* -- marquee content -- */}
-          <Marquee className="landing-marquee !p-0 [--gap:18px]" pauseOnHover repeat={3} style={marqueeStyle}>
+          <Marquee
+            className="landing-marquee !p-0 [--gap:18px]"
+            pauseOnHover
+            repeat={3}
+            style={marqueeStyle}
+          >
             {SPOTLIGHT_ARTISTS.map((artist, index) => (
               <SpotlightCard key={`spotlight-${index}`} artist={artist} />
             ))}
@@ -82,7 +87,7 @@ const CommunitySpotlight = ({ className }: CommunitySpotlightSectionProps) => {
         }
       `}</style>
     </div>
-  );
-};
+  )
+}
 
-export default CommunitySpotlight;
+export default CommunitySpotlight

@@ -1,79 +1,67 @@
 // react
-import { useEffect, useState } from "react";
+import { useEffect, useState } from 'react'
 
 // third-party
-import {
-  FileDown,
-  Folder,
-  LayoutGrid,
-  List,
-  Lock,
-  SlidersHorizontal,
-  X,
-} from "lucide-react";
+import { FileDown, Folder, LayoutGrid, List, Lock, SlidersHorizontal, X } from 'lucide-react'
 
 // @shared - components
-import { Button } from "@shared/components/ui/button";
-import {
-  Popover,
-  PopoverContent,
-  PopoverTrigger,
-} from "@shared/components/ui/popover";
+import { Button } from '@shared/components/ui/button'
+import { Popover, PopoverContent, PopoverTrigger } from '@shared/components/ui/popover'
 
 // @domains - inventory
-import { InventorySearchBox } from "@domains/inventory/components/InventorySearchBox";
-import { useInventorySelectionStore } from "@domains/inventory/stores/useInventorySelectionStore";
-import { useInventoryUiStore } from "@domains/inventory/stores/useInventoryUiStore";
+import { InventorySearchBox } from '@domains/inventory/components/InventorySearchBox'
+import { useInventorySelectionStore } from '@domains/inventory/stores/useInventorySelectionStore'
+import { useInventoryUiStore } from '@domains/inventory/stores/useInventoryUiStore'
 import {
   DEFAULT_INVENTORY_FILTERS,
   type InventoryFilters,
-} from "@domains/inventory/types/inventoryFilters";
-import { type InventoryViewMode } from "@domains/inventory/types/inventoryUi";
+} from '@domains/inventory/types/inventoryFilters'
+import { type InventoryViewMode } from '@domains/inventory/types/inventoryUi'
 
 type InventoryToolbarProps = {
-  searchName: string;
-  onSearchChange: (value: string) => void;
-  viewMode: InventoryViewMode;
-  onViewModeChange: (viewMode: InventoryViewMode) => void;
-  filteredCount: number;
-  totalCount: number;
-  idsOnPage: string[];
-  onMoveSelected: () => void;
-  onOpenExport: () => void;
-  filters: InventoryFilters;
-  onApplyFilters: (filters: InventoryFilters) => void;
-};
+  searchName: string
+  onSearchChange: (value: string) => void
+  viewMode: InventoryViewMode
+  onViewModeChange: (viewMode: InventoryViewMode) => void
+  filteredCount: number
+  totalCount: number
+  idsOnPage: string[]
+  onMoveSelected: () => void
+  onOpenExport: () => void
+  filters: InventoryFilters
+  onApplyFilters: (filters: InventoryFilters) => void
+}
 
 type DraftFilters = {
-  status: string;
-  minPrice: string;
-  maxPrice: string;
-};
+  status: string
+  minPrice: string
+  maxPrice: string
+}
 
 const STATUS_OPTIONS = [
-  { value: "", label: "All statuses" },
-  { value: "ACTIVE", label: "Active" },
-  { value: "DRAFT", label: "Draft" },
-  { value: "SOLD", label: "Sold" },
-  { value: "RESERVED", label: "Reserved" },
-  { value: "INACTIVE", label: "Inactive" },
-  { value: "PENDING_REVIEW", label: "Pending review" },
-  { value: "DELETED", label: "Deleted" },
-];
+  { value: '', label: 'All statuses' },
+  { value: 'ACTIVE', label: 'Active' },
+  { value: 'DRAFT', label: 'Draft' },
+  { value: 'SOLD', label: 'Sold' },
+  { value: 'RESERVED', label: 'Reserved' },
+  { value: 'INACTIVE', label: 'Inactive' },
+  { value: 'PENDING_REVIEW', label: 'Pending review' },
+  { value: 'DELETED', label: 'Deleted' },
+]
 
 const buildDraftFilters = (filters: InventoryFilters): DraftFilters => ({
-  status: filters.status ?? "",
-  minPrice: filters.minPrice !== undefined ? String(filters.minPrice) : "",
-  maxPrice: filters.maxPrice !== undefined ? String(filters.maxPrice) : "",
-});
+  status: filters.status ?? '',
+  minPrice: filters.minPrice !== undefined ? String(filters.minPrice) : '',
+  maxPrice: filters.maxPrice !== undefined ? String(filters.maxPrice) : '',
+})
 
 const parseNumeric = (value: string) => {
   if (!value) {
-    return undefined;
+    return undefined
   }
-  const parsed = Number(value);
-  return Number.isFinite(parsed) ? parsed : undefined;
-};
+  const parsed = Number(value)
+  return Number.isFinite(parsed) ? parsed : undefined
+}
 
 export const InventoryToolbar = ({
   searchName,
@@ -89,81 +77,79 @@ export const InventoryToolbar = ({
   onApplyFilters,
 }: InventoryToolbarProps) => {
   // -- state --
-  const activeTab = useInventoryUiStore((state) => state.activeTab);
-  const setActiveTab = useInventoryUiStore((state) => state.setActiveTab);
-  const selectedIds = useInventorySelectionStore((state) => state.selectedIds);
-  const clear = useInventorySelectionStore((state) => state.clear);
-  const selectAll = useInventorySelectionStore((state) => state.selectAll);
-  const [isFilterOpen, setIsFilterOpen] = useState(false);
-  const [draftFilters, setDraftFilters] = useState<DraftFilters>(() =>
-    buildDraftFilters(filters),
-  );
+  const activeTab = useInventoryUiStore((state) => state.activeTab)
+  const setActiveTab = useInventoryUiStore((state) => state.setActiveTab)
+  const selectedIds = useInventorySelectionStore((state) => state.selectedIds)
+  const clear = useInventorySelectionStore((state) => state.clear)
+  const selectAll = useInventorySelectionStore((state) => state.selectAll)
+  const [isFilterOpen, setIsFilterOpen] = useState(false)
+  const [draftFilters, setDraftFilters] = useState<DraftFilters>(() => buildDraftFilters(filters))
 
   // -- derived --
-  const selectedCount = selectedIds.length;
-  const isSelectionMode = selectedCount > 0;
-  const isSelectAllDisabled = idsOnPage.length === 0;
+  const selectedCount = selectedIds.length
+  const isSelectionMode = selectedCount > 0
+  const isSelectAllDisabled = idsOnPage.length === 0
   const searchPlaceholder =
-    activeTab === "artists" ? "Search by artist name" : "Search by artwork title";
-  const showFilterButton = activeTab !== "artists";
+    activeTab === 'artists' ? 'Search by artist name' : 'Search by artwork title'
+  const showFilterButton = activeTab !== 'artists'
 
   useEffect(() => {
     if (isFilterOpen) {
-      setDraftFilters(buildDraftFilters(filters));
+      setDraftFilters(buildDraftFilters(filters))
     }
-  }, [filters, isFilterOpen]);
+  }, [filters, isFilterOpen])
 
   // -- handlers --
   const handleClearSelection = () => {
-    clear();
-  };
+    clear()
+  }
 
   const handleSelectAllOnPage = () => {
     if (isSelectAllDisabled) {
-      return;
+      return
     }
 
-    selectAll(idsOnPage);
-  };
+    selectAll(idsOnPage)
+  }
 
   const handleMoveToFolder = () => {
-    onMoveSelected();
-  };
+    onMoveSelected()
+  }
 
   const handleOpenExport = () => {
-    onOpenExport();
-  };
+    onOpenExport()
+  }
 
   const handleCreatePrivateView = () => {
-    if (typeof window !== "undefined") {
-      window.alert("Create private view (stub)");
+    if (typeof window !== 'undefined') {
+      window.alert('Create private view (stub)')
     }
-  };
+  }
 
   const handleDraftChange = (key: keyof DraftFilters, value: string) => {
-    setDraftFilters((prev) => ({ ...prev, [key]: value }));
-  };
+    setDraftFilters((prev) => ({ ...prev, [key]: value }))
+  }
 
   const handleCloseFilter = () => {
-    setIsFilterOpen(false);
-    setDraftFilters(buildDraftFilters(filters));
-  };
+    setIsFilterOpen(false)
+    setDraftFilters(buildDraftFilters(filters))
+  }
 
   const handleApplyFilter = () => {
     onApplyFilters({
       status: draftFilters.status || undefined,
       minPrice: parseNumeric(draftFilters.minPrice),
       maxPrice: parseNumeric(draftFilters.maxPrice),
-    });
-    setIsFilterOpen(false);
-  };
+    })
+    setIsFilterOpen(false)
+  }
 
   const handleResetFilters = () => {
-    const resetDraft = buildDraftFilters(DEFAULT_INVENTORY_FILTERS);
-    setDraftFilters(resetDraft);
-    onApplyFilters(DEFAULT_INVENTORY_FILTERS);
-    setIsFilterOpen(false);
-  };
+    const resetDraft = buildDraftFilters(DEFAULT_INVENTORY_FILTERS)
+    setDraftFilters(resetDraft)
+    onApplyFilters(DEFAULT_INVENTORY_FILTERS)
+    setIsFilterOpen(false)
+  }
 
   // -- render --
   return (
@@ -217,22 +203,22 @@ export const InventoryToolbar = ({
         <div className="flex items-center gap-2">
           <button
             type="button"
-            onClick={() => setActiveTab("artworks")}
+            onClick={() => setActiveTab('artworks')}
             className={`cursor-pointer rounded-full px-4 py-2 text-lg font-semibold transition ${
-              activeTab === "artworks"
-                ? "bg-slate-100 text-slate-900"
-                : "text-slate-700 hover:text-slate-900"
+              activeTab === 'artworks'
+                ? 'bg-slate-100 text-slate-900'
+                : 'text-slate-700 hover:text-slate-900'
             }`}
           >
             Artworks
           </button>
           <button
             type="button"
-            onClick={() => setActiveTab("artists")}
+            onClick={() => setActiveTab('artists')}
             className={`cursor-pointer rounded-full px-4 py-2 text-lg font-semibold transition ${
-              activeTab === "artists"
-                ? "bg-slate-100 text-slate-900"
-                : "text-slate-700 hover:text-slate-900"
+              activeTab === 'artists'
+                ? 'bg-slate-100 text-slate-900'
+                : 'text-slate-700 hover:text-slate-900'
             }`}
           >
             Artists
@@ -251,12 +237,12 @@ export const InventoryToolbar = ({
         <div className="flex items-center overflow-hidden rounded-xl border border-slate-200 bg-white">
           <button
             type="button"
-            onClick={() => onViewModeChange("list")}
-            aria-pressed={viewMode === "list"}
+            onClick={() => onViewModeChange('list')}
+            aria-pressed={viewMode === 'list'}
             className={`inline-flex h-10 w-10 cursor-pointer items-center justify-center transition ${
-              viewMode === "list"
-                ? "bg-slate-100 text-slate-900"
-                : "text-slate-600 hover:bg-slate-50"
+              viewMode === 'list'
+                ? 'bg-slate-100 text-slate-900'
+                : 'text-slate-600 hover:bg-slate-50'
             }`}
             aria-label="List view"
           >
@@ -264,12 +250,12 @@ export const InventoryToolbar = ({
           </button>
           <button
             type="button"
-            onClick={() => onViewModeChange("grid")}
-            aria-pressed={viewMode === "grid"}
+            onClick={() => onViewModeChange('grid')}
+            aria-pressed={viewMode === 'grid'}
             className={`inline-flex h-10 w-10 cursor-pointer items-center justify-center border-l border-slate-200 transition ${
-              viewMode === "grid"
-                ? "bg-slate-100 text-slate-900"
-                : "text-slate-600 hover:bg-slate-50"
+              viewMode === 'grid'
+                ? 'bg-slate-100 text-slate-900'
+                : 'text-slate-600 hover:bg-slate-50'
             }`}
             aria-label="Grid view"
           >
@@ -279,11 +265,7 @@ export const InventoryToolbar = ({
         {showFilterButton ? (
           <Popover open={isFilterOpen} onOpenChange={setIsFilterOpen}>
             <PopoverTrigger asChild>
-              <Button
-                variant="outline"
-                size="lg"
-                className="gap-2 rounded-xl font-semibold"
-              >
+              <Button variant="outline" size="lg" className="gap-2 rounded-xl font-semibold">
                 <SlidersHorizontal className="h-4 w-4" />
                 Filter
               </Button>
@@ -308,9 +290,7 @@ export const InventoryToolbar = ({
                   Status
                   <select
                     value={draftFilters.status}
-                    onChange={(event) =>
-                      handleDraftChange("status", event.target.value)
-                    }
+                    onChange={(event) => handleDraftChange('status', event.target.value)}
                     className="mt-2 h-11 w-full rounded-xl border border-black/10 bg-white px-3 text-base text-slate-700"
                   >
                     {STATUS_OPTIONS.map((option) => (
@@ -322,9 +302,7 @@ export const InventoryToolbar = ({
                 </label>
 
                 <div>
-                  <p className="text-sm font-semibold text-slate-600">
-                    Price range
-                  </p>
+                  <p className="text-sm font-semibold text-slate-600">Price range</p>
                   <div className="mt-2 grid grid-cols-2 gap-3">
                     <input
                       type="number"
@@ -332,9 +310,7 @@ export const InventoryToolbar = ({
                       inputMode="decimal"
                       placeholder="Min"
                       value={draftFilters.minPrice}
-                      onChange={(event) =>
-                        handleDraftChange("minPrice", event.target.value)
-                      }
+                      onChange={(event) => handleDraftChange('minPrice', event.target.value)}
                       className="h-11 rounded-xl border border-black/10 px-3 text-base text-slate-700"
                     />
                     <input
@@ -343,9 +319,7 @@ export const InventoryToolbar = ({
                       inputMode="decimal"
                       placeholder="Max"
                       value={draftFilters.maxPrice}
-                      onChange={(event) =>
-                        handleDraftChange("maxPrice", event.target.value)
-                      }
+                      onChange={(event) => handleDraftChange('maxPrice', event.target.value)}
                       className="h-11 rounded-xl border border-black/10 px-3 text-base text-slate-700"
                     />
                   </div>
@@ -373,5 +347,5 @@ export const InventoryToolbar = ({
         ) : null}
       </div>
     </div>
-  );
-};
+  )
+}

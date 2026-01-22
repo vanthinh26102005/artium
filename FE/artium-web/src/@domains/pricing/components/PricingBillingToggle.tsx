@@ -1,10 +1,10 @@
-import React from "react";
-import { cn } from "@shared/lib/utils";
-import { BillingCycle, BILLING_CYCLES } from "../constants/pricingData";
+import React from 'react'
+import { cn } from '@shared/lib/utils'
+import { BillingCycle, BILLING_CYCLES } from '../constants/pricingData'
 
 interface PricingBillingToggleProps {
-  billingCycle: BillingCycle;
-  onChange: (cycle: BillingCycle) => void;
+  billingCycle: BillingCycle
+  onChange: (cycle: BillingCycle) => void
 }
 
 export const PricingBillingToggle: React.FC<PricingBillingToggleProps> = ({
@@ -12,15 +12,15 @@ export const PricingBillingToggle: React.FC<PricingBillingToggleProps> = ({
   onChange,
 }) => {
   return (
-    <div className="mb-4 mt-6 flex justify-center">
+    <div className="mt-6 mb-4 flex justify-center">
       <div className="inline-flex h-[42px] w-[130px] rounded-full bg-white p-1 ring-1 ring-slate-200">
         <button
           onClick={() => onChange(BILLING_CYCLES.MONTHLY)}
           className={cn(
-            "flex-1 h-full rounded-full text-xs font-semibold leading-[125%] transition-all duration-300",
+            'h-full flex-1 rounded-full text-xs leading-[125%] font-semibold transition-all duration-300',
             billingCycle === BILLING_CYCLES.MONTHLY
-              ? "bg-blue-600 text-white shadow-md"
-              : "text-slate-600 hover:text-slate-900"
+              ? 'bg-blue-600 text-white shadow-md'
+              : 'text-slate-600 hover:text-slate-900',
           )}
         >
           Monthly
@@ -28,15 +28,15 @@ export const PricingBillingToggle: React.FC<PricingBillingToggleProps> = ({
         <button
           onClick={() => onChange(BILLING_CYCLES.YEARLY)}
           className={cn(
-            "flex-1 h-full rounded-full text-xs font-semibold leading-[125%] transition-all duration-300",
+            'h-full flex-1 rounded-full text-xs leading-[125%] font-semibold transition-all duration-300',
             billingCycle === BILLING_CYCLES.YEARLY
-              ? "bg-blue-600 text-white shadow-md"
-              : "text-slate-600 hover:text-slate-900"
+              ? 'bg-blue-600 text-white shadow-md'
+              : 'text-slate-600 hover:text-slate-900',
           )}
         >
           Yearly
         </button>
       </div>
     </div>
-  );
-};
+  )
+}

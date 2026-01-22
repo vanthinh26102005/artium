@@ -1,14 +1,8 @@
 // next
-import Link from "next/link";
+import Link from 'next/link'
 
 // third-party
-import {
-  EyeOff,
-  Folder,
-  MoreHorizontal,
-  Pencil,
-  Trash2,
-} from "lucide-react";
+import { EyeOff, Folder, MoreHorizontal, Pencil, Trash2 } from 'lucide-react'
 
 // @shared - components
 import {
@@ -16,19 +10,19 @@ import {
   DropdownMenuContent,
   DropdownMenuItem,
   DropdownMenuTrigger,
-} from "@shared/components/ui/dropdown-menu";
+} from '@shared/components/ui/dropdown-menu'
 
 // @domains - inventory
-import { type InventoryFolder } from "@domains/inventory/types/inventoryFolder";
+import { type InventoryFolder } from '@domains/inventory/types/inventoryFolder'
 
-type FolderWithCount = InventoryFolder & { itemCount: number };
+type FolderWithCount = InventoryFolder & { itemCount: number }
 
 type InventoryFolderGridProps = {
-  folders: FolderWithCount[];
-  onRename: (folder: InventoryFolder) => void;
-  onDelete: (folder: InventoryFolder) => void;
-  onHide: (folder: InventoryFolder) => void;
-};
+  folders: FolderWithCount[]
+  onRename: (folder: InventoryFolder) => void
+  onDelete: (folder: InventoryFolder) => void
+  onHide: (folder: InventoryFolder) => void
+}
 
 export const InventoryFolderGrid = ({
   folders,
@@ -38,14 +32,14 @@ export const InventoryFolderGrid = ({
 }: InventoryFolderGridProps) => {
   // -- render --
   return (
-    <div className="mb-4 mt-4 grid grid-cols-2 gap-4 lg:grid-cols-5">
+    <div className="mt-4 mb-4 grid grid-cols-2 gap-4 lg:grid-cols-5">
       {folders.map((folder) => (
         <div
           key={folder.id}
           className="group relative flex h-full flex-col overflow-hidden rounded-2xl border border-black/10 bg-white transition-shadow hover:shadow-lg"
         >
           {/* actions */}
-          <div className="absolute right-3 top-3 z-10">
+          <div className="absolute top-3 right-3 z-10">
             <DropdownMenu>
               <DropdownMenuTrigger asChild>
                 <button
@@ -86,24 +80,17 @@ export const InventoryFolderGrid = ({
           </div>
 
           {/* link content */}
-          <Link
-            href={`/inventory/folder/${folder.id}`}
-            className="flex h-full flex-col"
-          >
+          <Link href={`/inventory/folder/${folder.id}`} className="flex h-full flex-col">
             <div className="flex h-[150px] items-center justify-center bg-[#F5F5F5]">
               <Folder className="h-8 w-8 text-slate-400" />
             </div>
-            <div className="flex min-h-[100px] flex-1 flex-col gap-1 px-3 pb-3 pt-3">
-              <p className="text-base font-medium text-slate-900">
-                {folder.name}
-              </p>
-              <p className="text-sm text-[#898788]">
-                {folder.itemCount} items
-              </p>
+            <div className="flex min-h-[100px] flex-1 flex-col gap-1 px-3 pt-3 pb-3">
+              <p className="text-base font-medium text-slate-900">{folder.name}</p>
+              <p className="text-sm text-[#898788]">{folder.itemCount} items</p>
             </div>
           </Link>
         </div>
       ))}
     </div>
-  );
-};
+  )
+}

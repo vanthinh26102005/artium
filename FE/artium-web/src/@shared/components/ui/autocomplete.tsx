@@ -1,18 +1,13 @@
-import {
-  CommandGroup,
-  CommandItem,
-  CommandList,
-  CommandInput,
-} from "@shared/components/ui/command"
-import { Command as CommandPrimitive } from "cmdk"
-import { useState, useRef, useCallback, type KeyboardEvent } from "react"
+import { CommandGroup, CommandItem, CommandList, CommandInput } from '@shared/components/ui/command'
+import { Command as CommandPrimitive } from 'cmdk'
+import { useState, useRef, useCallback, type KeyboardEvent } from 'react'
 
-import { Skeleton } from "@shared/components/ui/skeleton"
+import { Skeleton } from '@shared/components/ui/skeleton'
 
-import { Check } from "lucide-react"
-import { cn } from "@shared/lib/utils"
+import { Check } from 'lucide-react'
+import { cn } from '@shared/lib/utils'
 
-export type Option = Record<"value" | "label", string> & Record<string, string>
+export type Option = Record<'value' | 'label', string> & Record<string, string>
 
 type AutoCompleteProps = {
   options: Option[]
@@ -37,7 +32,7 @@ export const AutoComplete = ({
 
   const [isOpen, setOpen] = useState(false)
   const [selected, setSelected] = useState<Option>(value as Option)
-  const [inputValue, setInputValue] = useState<string>(value?.label || "")
+  const [inputValue, setInputValue] = useState<string>(value?.label || '')
 
   const handleKeyDown = useCallback(
     (event: KeyboardEvent<HTMLDivElement>) => {
@@ -52,17 +47,15 @@ export const AutoComplete = ({
       }
 
       // This is not a default behaviour of the <input /> field
-      if (event.key === "Enter" && input.value !== "") {
-        const optionToSelect = options.find(
-          (option) => option.label === input.value,
-        )
+      if (event.key === 'Enter' && input.value !== '') {
+        const optionToSelect = options.find((option) => option.label === input.value)
         if (optionToSelect) {
           setSelected(optionToSelect)
           onValueChange?.(optionToSelect)
         }
       }
 
-      if (event.key === "Escape") {
+      if (event.key === 'Escape') {
         input.blur()
       }
     },
@@ -107,8 +100,8 @@ export const AutoComplete = ({
       <div className="relative mt-1">
         <div
           className={cn(
-            "animate-in fade-in-0 zoom-in-95 absolute top-0 z-10 w-full rounded-xl bg-white outline-none",
-            isOpen ? "block" : "hidden",
+            'animate-in fade-in-0 zoom-in-95 absolute top-0 z-10 w-full rounded-xl bg-white outline-none',
+            isOpen ? 'block' : 'hidden',
           )}
         >
           <CommandList className="rounded-lg ring-1 ring-slate-200">
@@ -132,10 +125,7 @@ export const AutoComplete = ({
                         event.stopPropagation()
                       }}
                       onSelect={() => handleSelectOption(option)}
-                      className={cn(
-                        "flex w-full items-center gap-2",
-                        !isSelected ? "pl-8" : null,
-                      )}
+                      className={cn('flex w-full items-center gap-2', !isSelected ? 'pl-8' : null)}
                     >
                       {isSelected ? <Check className="w-4" /> : null}
                       {option.label}
@@ -145,7 +135,7 @@ export const AutoComplete = ({
               </CommandGroup>
             ) : null}
             {!isLoading ? (
-              <CommandPrimitive.Empty className="select-none rounded-sm px-2 py-3 text-center text-sm">
+              <CommandPrimitive.Empty className="rounded-sm px-2 py-3 text-center text-sm select-none">
                 {emptyMessage}
               </CommandPrimitive.Empty>
             ) : null}

@@ -1,13 +1,13 @@
 // @shared - components
-import { Button } from "@shared/components/ui/button";
+import { Button } from '@shared/components/ui/button'
 
 type UploadArtworkMenuProps = {
-  triggerLabel?: string;
-  onClick?: () => void;
-};
+  triggerLabel?: string
+  onClick?: () => void
+}
 
 export const UploadArtworkMenu = ({
-  triggerLabel = "Upload Artwork",
+  triggerLabel = 'Upload Artwork',
   onClick,
 }: UploadArtworkMenuProps) => {
   // -- state --
@@ -16,18 +16,18 @@ export const UploadArtworkMenu = ({
 
   // -- handlers --
   const handleClick = () => {
-    onClick?.();
-  };
+    onClick?.()
+  }
 
   // -- render --
   return (
     <Button
       variant="outline"
       size="lg"
-      className="border-primary! font-bold! text-primary! hover:bg-primary/10!"
+      className="border-primary! text-primary! hover:bg-primary/10! font-bold!"
       onClick={handleClick}
     >
       {triggerLabel}
     </Button>
-  );
-};
+  )
+}

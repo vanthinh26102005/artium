@@ -1,73 +1,69 @@
 // react
-import { useEffect, useRef, useState } from "react";
+import { useEffect, useRef, useState } from 'react'
 
 // next
-import { useRouter } from "next/router";
+import { useRouter } from 'next/router'
 
 // @shared - seo
-import { Metadata } from "@/components/SEO/Metadata";
+import { Metadata } from '@/components/SEO/Metadata'
 
 // @shared - components
-import { Dialog, DialogContent } from "@shared/components/ui/dialog";
+import { Dialog, DialogContent } from '@shared/components/ui/dialog'
 
 // @domains - inventory upload
-import { UploadWizardShell } from "@domains/inventory-upload/components/layout/UploadWizardShell";
-import { Step1Layout } from "@domains/inventory-upload/components/step-1/Step1Layout";
-import { Step2Layout } from "@domains/inventory-upload/components/step-2/Step2Layout";
-import { useUploadArtworkStore } from "@domains/inventory-upload/stores/useUploadArtworkStore";
+import { UploadWizardShell } from '@domains/inventory-upload/components/layout/UploadWizardShell'
+import { Step1Layout } from '@domains/inventory-upload/components/step-1/Step1Layout'
+import { Step2Layout } from '@domains/inventory-upload/components/step-2/Step2Layout'
+import { useUploadArtworkStore } from '@domains/inventory-upload/stores/useUploadArtworkStore'
 
-const TOTAL_STEPS = 2;
+const TOTAL_STEPS = 2
 
 const createDraftArtworkId = () => {
-  if (typeof crypto !== "undefined" && "randomUUID" in crypto) {
-    return crypto.randomUUID();
+  if (typeof crypto !== 'undefined' && 'randomUUID' in crypto) {
+    return crypto.randomUUID()
   }
 
-  return `draft-${Date.now().toString(36)}-${Math.random()
-    .toString(36)
-    .slice(2, 10)}`;
-};
+  return `draft-${Date.now().toString(36)}-${Math.random().toString(36).slice(2, 10)}`
+}
 
 export const UploadPage = () => {
   // -- router --
-  const router = useRouter();
+  const router = useRouter()
 
   // -- state --
-  const step = useUploadArtworkStore((state) => state.step);
-  const draftId = useUploadArtworkStore((state) => state.draftId);
-  const isHydrated = useUploadArtworkStore((state) => state.isHydrated);
-  const media = useUploadArtworkStore((state) => state.media);
-  const story = useUploadArtworkStore((state) => state.story);
-  const isDirty = useUploadArtworkStore((state) => state.isDirty);
-  const hydrateFromQuery = useUploadArtworkStore((state) => state.hydrateFromQuery);
-  const resetDraft = useUploadArtworkStore((state) => state.resetDraft);
-  const nextStep = useUploadArtworkStore((state) => state.nextStep);
-  const prevStep = useUploadArtworkStore((state) => state.prevStep);
-  const getStepStatus = useUploadArtworkStore((state) => state.getStepStatus);
-  const clearDirty = useUploadArtworkStore((state) => state.clearDirty);
-  const validateStep = useUploadArtworkStore((state) => state.validateStep);
-  const revokeMediaPreviews = useUploadArtworkStore(
-    (state) => state.revokeMediaPreviews,
-  );
+  const step = useUploadArtworkStore((state) => state.step)
+  const draftId = useUploadArtworkStore((state) => state.draftId)
+  const isHydrated = useUploadArtworkStore((state) => state.isHydrated)
+  const media = useUploadArtworkStore((state) => state.media)
+  const story = useUploadArtworkStore((state) => state.story)
+  const isDirty = useUploadArtworkStore((state) => state.isDirty)
+  const hydrateFromQuery = useUploadArtworkStore((state) => state.hydrateFromQuery)
+  const resetDraft = useUploadArtworkStore((state) => state.resetDraft)
+  const nextStep = useUploadArtworkStore((state) => state.nextStep)
+  const prevStep = useUploadArtworkStore((state) => state.prevStep)
+  const getStepStatus = useUploadArtworkStore((state) => state.getStepStatus)
+  const clearDirty = useUploadArtworkStore((state) => state.clearDirty)
+  const validateStep = useUploadArtworkStore((state) => state.validateStep)
+  const revokeMediaPreviews = useUploadArtworkStore((state) => state.revokeMediaPreviews)
 
-  const [isExitOpen, setIsExitOpen] = useState(false);
-  const allowNavigationRef = useRef(false);
+  const [isExitOpen, setIsExitOpen] = useState(false)
+  const allowNavigationRef = useRef(false)
 
-  const stepStatus = getStepStatus(step);
+  const stepStatus = getStepStatus(step)
 
   // -- effects --
   useEffect(() => {
     if (!router.isReady) {
-      return;
+      return
     }
 
     const draftArtworkIdParam = Array.isArray(router.query.draftArtworkId)
       ? router.query.draftArtworkId[0]
-      : router.query.draftArtworkId;
+      : router.query.draftArtworkId
 
     if (!draftArtworkIdParam) {
-      const nextDraftId = createDraftArtworkId();
-      allowNavigationRef.current = true;
+      const nextDraftId = createDraftArtworkId()
+      allowNavigationRef.current = true
       router
         .replace(
           {
@@ -78,93 +74,86 @@ export const UploadPage = () => {
           { shallow: true },
         )
         .finally(() => {
-          allowNavigationRef.current = false;
-        });
-      hydrateFromQuery(nextDraftId);
-      return;
+          allowNavigationRef.current = false
+        })
+      hydrateFromQuery(nextDraftId)
+      return
     }
 
-    hydrateFromQuery(draftArtworkIdParam);
-  }, [
-    router.isReady,
-    router.pathname,
-    router.query,
-    router.replace,
-    router,
-    hydrateFromQuery,
-  ]);
+    hydrateFromQuery(draftArtworkIdParam)
+  }, [router.isReady, router.pathname, router.query, router.replace, router, hydrateFromQuery])
 
   useEffect(() => {
-    return () => revokeMediaPreviews();
-  }, [revokeMediaPreviews]);
+    return () => revokeMediaPreviews()
+  }, [revokeMediaPreviews])
 
   useEffect(() => {
-    validateStep(step);
-  }, [step, validateStep]);
+    validateStep(step)
+  }, [step, validateStep])
 
   useEffect(() => {
     const handleBeforeUnload = (event: BeforeUnloadEvent) => {
       if (!isDirty) {
-        return;
+        return
       }
-      event.preventDefault();
-      event.returnValue = "";
-    };
+      event.preventDefault()
+      event.returnValue = ''
+    }
 
     const handleRouteChangeStart = () => {
       if (!isDirty || allowNavigationRef.current) {
-        return;
+        return
       }
       const shouldLeave = window.confirm(
-        "You have unsaved changes. Are you sure you want to leave this page?",
-      );
+        'You have unsaved changes. Are you sure you want to leave this page?',
+      )
       if (shouldLeave) {
-        clearDirty();
-        return;
+        clearDirty()
+        return
       }
-      router.events.emit("routeChangeError");
-      throw new Error("Route change aborted.");
-    };
+      router.events.emit('routeChangeError')
+      throw new Error('Route change aborted.')
+    }
 
-    window.addEventListener("beforeunload", handleBeforeUnload);
-    router.events.on("routeChangeStart", handleRouteChangeStart);
+    window.addEventListener('beforeunload', handleBeforeUnload)
+    router.events.on('routeChangeStart', handleRouteChangeStart)
 
     return () => {
-      window.removeEventListener("beforeunload", handleBeforeUnload);
-      router.events.off("routeChangeStart", handleRouteChangeStart);
-    };
-  }, [clearDirty, isDirty, router.events]);
+      window.removeEventListener('beforeunload', handleBeforeUnload)
+      router.events.off('routeChangeStart', handleRouteChangeStart)
+    }
+  }, [clearDirty, isDirty, router.events])
 
   // -- handlers --
   const handlePrevStep = () => {
-    prevStep();
-  };
+    prevStep()
+  }
 
   const handleNextStep = () => {
-    nextStep();
-  };
+    nextStep()
+  }
 
   const handleClose = () => {
     if (step === 1) {
-      setIsExitOpen(true);
-      return;
+      setIsExitOpen(true)
+      return
     }
-    router.push("/inventory");
-  };
+    router.push('/inventory')
+  }
 
   const handleExitDraft = () => {
-    setIsExitOpen(false);
-    allowNavigationRef.current = true;
-    clearDirty();
-    router.push("/inventory");
-  };
+    setIsExitOpen(false)
+    allowNavigationRef.current = true
+    clearDirty()
+    router.push('/inventory')
+  }
 
   const handleDeleteDraft = () => {
-    allowNavigationRef.current = true;
-    resetDraft();
-    setIsExitOpen(false);
-    router.push("/inventory");
-  };
+    allowNavigationRef.current = true
+    resetDraft()
+    setIsExitOpen(false)
+    router.push('/inventory')
+  }
 
   // -- render --
   return (
@@ -184,12 +173,9 @@ export const UploadPage = () => {
       <Dialog open={isExitOpen} onOpenChange={setIsExitOpen}>
         <DialogContent size="4xl" className="overflow-hidden rounded-[32px] bg-white p-0">
           <div className="px-8 py-6">
-            <h2 className="text-[22px] font-bold uppercase text-[#191414]">
-              Exit Draft?
-            </h2>
+            <h2 className="text-[22px] font-bold text-[#191414] uppercase">Exit Draft?</h2>
             <p className="mt-4 text-[18px] text-[#191414]">
-              Your progress has been saved automatically, you can exit or discard
-              your progress
+              Your progress has been saved automatically, you can exit or discard your progress
             </p>
           </div>
           <div className="grid grid-cols-2 border-t border-black/10 text-[18px] font-semibold">
@@ -211,5 +197,5 @@ export const UploadPage = () => {
         </DialogContent>
       </Dialog>
     </>
-  );
-};
+  )
+}

@@ -1,4 +1,4 @@
-import React from "react";
+import React from 'react'
 import {
   Table,
   TableBody,
@@ -6,56 +6,52 @@ import {
   TableHead,
   TableHeader,
   TableRow,
-} from "@shared/components/ui/table";
-import { Check, Minus } from "lucide-react";
-import { PRICING_PLANS, COMPARISON_FEATURES } from "../constants/pricingData";
+} from '@shared/components/ui/table'
+import { Check, Minus } from 'lucide-react'
+import { PRICING_PLANS, COMPARISON_FEATURES } from '../constants/pricingData'
 
-type PlanId = "basic" | "pro" | "growth" | "premier" | string;
-type PricingPlan = (typeof PRICING_PLANS)[number];
-type ComparisonSection = (typeof COMPARISON_FEATURES)[number];
-type ComparisonItem = ComparisonSection["items"][number];
+type PlanId = 'basic' | 'pro' | 'growth' | 'premier' | string
+type PricingPlan = (typeof PRICING_PLANS)[number]
+type ComparisonSection = (typeof COMPARISON_FEATURES)[number]
+type ComparisonItem = ComparisonSection['items'][number]
 
 type PlanMeta = {
-  id: PlanId;
-  name: string;
-  priceAmountText: string;
-  pricePeriodText: string;
-  showCta: boolean;
-};
+  id: PlanId
+  name: string
+  priceAmountText: string
+  pricePeriodText: string
+  showCta: boolean
+}
 
 export const PricingComparisonTable: React.FC = () => {
   const plans: PlanMeta[] = PRICING_PLANS.map((p: PricingPlan) => {
-    const id = (p?.id ?? "") as PlanId;
-    const name = (p?.name ?? "") as string;
+    const id = (p?.id ?? '') as PlanId
+    const name = (p?.name ?? '') as string
 
-    const monthlyPrice = p?.price?.monthly;
+    const monthlyPrice = p?.price?.monthly
 
-    const priceAmountText =
-      typeof monthlyPrice === "number" ? `$${monthlyPrice}` : "";
+    const priceAmountText = typeof monthlyPrice === 'number' ? `$${monthlyPrice}` : ''
 
-    const pricePeriodText = priceAmountText ? "/ month" : "";
+    const pricePeriodText = priceAmountText ? '/ month' : ''
 
-    const showCta = id !== "basic";
+    const showCta = id !== 'basic'
 
-    return { id, name, priceAmountText, pricePeriodText, showCta };
-  });
+    return { id, name, priceAmountText, pricePeriodText, showCta }
+  })
 
   const renderValue = (val: string | boolean | undefined) => {
-    if (val === true)
-      return <Check className="mx-auto h-5 w-5 text-emerald-600" />;
+    if (val === true) return <Check className="mx-auto h-5 w-5 text-emerald-600" />
     if (val === false || val === undefined)
-      return <Minus className="mx-auto h-5 w-5 text-slate-300" />;
-    return <span className="font-medium text-slate-700">{val}</span>;
-  };
+      return <Minus className="mx-auto h-5 w-5 text-slate-300" />
+    return <span className="font-medium text-slate-700">{val}</span>
+  }
 
   return (
     <section className="mx-auto max-w-7xl px-4 py-16 lg:px-10">
       <div className="grid grid-cols-1 items-start gap-8 md:grid-cols-[340px_1fr] lg:grid-cols-[360px_1fr]">
         {/* Left */}
         <div className="md:max-w-[340px]">
-          <h2 className="text-4xl font-semibold text-slate-900">
-            Compare plans
-          </h2>
+          <h2 className="text-4xl font-semibold text-slate-900">Compare plans</h2>
           <p className="mt-3 text-slate-600">
             Choose the plan that&apos;s right for you.
             <br />
@@ -65,10 +61,10 @@ export const PricingComparisonTable: React.FC = () => {
           <div className="mt-24">
             {COMPARISON_FEATURES.map((section: ComparisonSection, idx) => (
               <div key={section?.category ?? idx}>
-                <div className="h-12 flex items-end">
+                <div className="flex h-12 items-end">
                   <h3
                     className={`text-2xl font-semibold text-slate-900 ${
-                      idx === 0 ? "translate-y-10" : ""
+                      idx === 0 ? 'translate-y-10' : ''
                     }`}
                   >
                     {section.category}
@@ -77,20 +73,16 @@ export const PricingComparisonTable: React.FC = () => {
 
                 <div
                   className={
-                    idx === 0
-                      ? "mt-14 divide-y divide-slate-300"
-                      : "divide-y divide-slate-300"
+                    idx === 0 ? 'mt-14 divide-y divide-slate-300' : 'divide-y divide-slate-300'
                   }
                 >
                   {section.items.map((item: ComparisonItem, itemIdx) => (
                     <div
                       key={`${section.category}-${item?.name ?? itemIdx}`}
-                      className="h-14 flex items-center justify-between"
+                      className="flex h-14 items-center justify-between"
                     >
                       <div className="flex items-center gap-3">
-                        <span className="text-slate-800 whitespace-nowrap">
-                          {item.name}
-                        </span>
+                        <span className="whitespace-nowrap text-slate-800">{item.name}</span>
                       </div>
                       <span className="text-slate-300">›</span>
                     </div>
@@ -103,7 +95,7 @@ export const PricingComparisonTable: React.FC = () => {
 
         {/* Right */}
         <div className="min-w-0 overflow-hidden rounded-2xl border border-blue-300 bg-white shadow-sm">
-          <div className="flex h-12 items-center justify-center bg-blue-400 font-medium text-white text-base">
+          <div className="flex h-12 items-center justify-center bg-blue-400 text-base font-medium text-white">
             Artitum
           </div>
           <div className="overflow-x-auto">
@@ -111,23 +103,14 @@ export const PricingComparisonTable: React.FC = () => {
               <TableHeader>
                 <TableRow>
                   {plans.map((plan) => (
-                    <TableHead
-                      key={plan.id}
-                      className="px-6 py-6 text-center align-top"
-                    >
+                    <TableHead key={plan.id} className="px-6 py-6 text-center align-top">
                       <div className="flex flex-col items-center">
-                        <div className="text-xl font-semibold text-slate-900">
-                          {plan.name}
-                        </div>
+                        <div className="text-xl font-semibold text-slate-900">{plan.name}</div>
 
                         {plan.priceAmountText ? (
                           <div className="mt-3 inline-flex items-baseline justify-center rounded-xl bg-slate-100 px-4 py-3 text-blue-600">
-                            <span className="text-lg font-semibold">
-                              {plan.priceAmountText}
-                            </span>
-                            <span className="ml-1 text-xs font-medium">
-                              {plan.pricePeriodText}
-                            </span>
+                            <span className="text-lg font-semibold">{plan.priceAmountText}</span>
+                            <span className="ml-1 text-xs font-medium">{plan.pricePeriodText}</span>
                           </div>
                         ) : null}
 
@@ -138,12 +121,12 @@ export const PricingComparisonTable: React.FC = () => {
                               <button className="inline-flex items-center justify-center rounded-full bg-blue-600 px-6 py-3 text-sm font-semibold text-white hover:bg-blue-700">
                                 Subscribe Now
                               </button>
-                              <div className="text-sm font-semibold text-blue-600 text-center">
+                              <div className="text-center text-sm font-semibold text-blue-600">
                                 Start Free Trial
                               </div>
                             </>
                           ) : (
-                            <div className="text-sm font-medium text-slate-700 text-center">
+                            <div className="text-center text-sm font-medium text-slate-700">
                               Free Forever
                             </div>
                           )}
@@ -162,16 +145,16 @@ export const PricingComparisonTable: React.FC = () => {
                         key={`${section.category}-${item?.name ?? itemIdx}`}
                         className="h-14"
                       >
-                        <TableCell className="px-6 py-0 text-center align-middle whitespace-nowrap border-b border-slate-300">
+                        <TableCell className="border-b border-slate-300 px-6 py-0 text-center align-middle whitespace-nowrap">
                           {renderValue(item.basic)}
                         </TableCell>
-                        <TableCell className="px-6 py-0 text-center align-middle whitespace-nowrap border-b border-slate-300">
+                        <TableCell className="border-b border-slate-300 px-6 py-0 text-center align-middle whitespace-nowrap">
                           {renderValue(item.pro)}
                         </TableCell>
-                        <TableCell className="px-6 py-0 text-center align-middle whitespace-nowrap border-b border-slate-300">
+                        <TableCell className="border-b border-slate-300 px-6 py-0 text-center align-middle whitespace-nowrap">
                           {renderValue(item.growth)}
                         </TableCell>
-                        <TableCell className="px-6 py-0 text-center align-middle whitespace-nowrap border-b border-slate-300">
+                        <TableCell className="border-b border-slate-300 px-6 py-0 text-center align-middle whitespace-nowrap">
                           {renderValue(item.premier)}
                         </TableCell>
                       </TableRow>
@@ -189,5 +172,5 @@ export const PricingComparisonTable: React.FC = () => {
         </div>
       </div>
     </section>
-  );
-};
+  )
+}

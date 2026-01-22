@@ -1,11 +1,11 @@
 // @shared - layout
-import { AuthLayout } from "@shared/components/layout/AuthLayout";
+import { AuthLayout } from '@shared/components/layout/AuthLayout'
 
 // @shared - types
-import type { NextPageWithLayout } from "@shared/types/next";
+import type { NextPageWithLayout } from '@shared/types/next'
 
 // @domains - auth
-import { SignUpPage } from "@domains/auth/views/SignUpPage";
+import { SignUpPage } from '@domains/auth/views/SignUpPage'
 
 const SignUpRoute: NextPageWithLayout = () => {
   // -- state --
@@ -15,9 +15,9 @@ const SignUpRoute: NextPageWithLayout = () => {
   // -- handlers --
 
   // -- render --
-  return <SignUpPage />;
-};
+  return <SignUpPage />
+}
 
-SignUpRoute.getLayout = (page) => <AuthLayout>{page}</AuthLayout>;
+SignUpRoute.getLayout = (page) => <AuthLayout>{page}</AuthLayout>
 
-export default SignUpRoute;
+export default SignUpRoute

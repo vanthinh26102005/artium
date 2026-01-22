@@ -1,9 +1,9 @@
 export const BILLING_CYCLES = {
   MONTHLY: 'monthly',
   YEARLY: 'yearly',
-} as const;
+} as const
 
-export type BillingCycle = typeof BILLING_CYCLES[keyof typeof BILLING_CYCLES];
+export type BillingCycle = (typeof BILLING_CYCLES)[keyof typeof BILLING_CYCLES]
 
 export const PRICING_PLANS = [
   {
@@ -54,7 +54,7 @@ export const PRICING_PLANS = [
     features: ['Unlimited artworks'],
     isPopular: false,
   },
-];
+]
 
 export const SUPPORT_SERVICES = [
   {
@@ -88,15 +88,27 @@ export const SUPPORT_SERVICES = [
     includedIn: [],
     description: "We'll help you set up your custom website (up to 6 pages).",
   },
-];
+]
 
 export const COMPARISON_FEATURES = [
   {
     category: 'Get Started',
     items: [
-      { name: 'Upload artworks', basic: '1-by-1 only', pro: '1-by-1 only', growth: '+ Bulk upload', premier: '+ Bulk upload' },
+      {
+        name: 'Upload artworks',
+        basic: '1-by-1 only',
+        pro: '1-by-1 only',
+        growth: '+ Bulk upload',
+        premier: '+ Bulk upload',
+      },
       { name: 'Inventory limit', basic: '50', pro: '200', growth: '500', premier: 'unlimited' },
-      { name: 'Inventory management', basic: 'No Folders', pro: 'Folders', growth: 'Folders', premier: 'Folders' },
+      {
+        name: 'Inventory management',
+        basic: 'No Folders',
+        pro: 'Folders',
+        growth: 'Folders',
+        premier: 'Folders',
+      },
       { name: 'Artwork migration', basic: false, pro: false, growth: false, premier: true },
     ],
   },
@@ -142,7 +154,13 @@ export const COMPARISON_FEATURES = [
       { name: 'Affiliate earnings', basic: false, pro: true, growth: true, premier: true },
       { name: 'Messaging', basic: false, pro: true, growth: true, premier: true },
       { name: 'Discount & promo codes', basic: false, pro: false, growth: false, premier: true },
-      { name: 'Email sends per month', basic: '10 emails', pro: '50 emails', growth: '5,000 emails', premier: '30,000 emails' },
+      {
+        name: 'Email sends per month',
+        basic: '10 emails',
+        pro: '50 emails',
+        growth: '5,000 emails',
+        premier: '30,000 emails',
+      },
       { name: 'Email analytics', basic: false, pro: true, growth: true, premier: true },
       { name: 'Private view', basic: '1', pro: '3', growth: '10', premier: 'unlimited' },
     ],
@@ -150,8 +168,14 @@ export const COMPARISON_FEATURES = [
   {
     category: 'Support',
     items: [
-      { name: 'Cohart customer support', basic: false, pro: 'Email', growth: 'Email', premier: 'Email & 1:1 call' },
+      {
+        name: 'Cohart customer support',
+        basic: false,
+        pro: 'Email',
+        growth: 'Email',
+        premier: 'Email & 1:1 call',
+      },
       { name: 'Product training', basic: false, pro: false, growth: false, premier: false },
     ],
   },
-];
+]

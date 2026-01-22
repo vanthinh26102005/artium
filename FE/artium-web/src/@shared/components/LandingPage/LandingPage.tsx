@@ -1,14 +1,14 @@
-import Banner from "./Banner";
-import CommunitySpotlight from "./CommunitySpotlight";
-import FeaturesSection from "./FeaturesSection";
-import Introduction from "./Introduction";
-import JourneySection from "./JourneySection";
-import PartnersSection from "./PartnersSection";
-import TestimonialsSection from "./TestimonialsSection";
+import Banner from './Banner'
+import CommunitySpotlight from './CommunitySpotlight'
+import FeaturesSection from './FeaturesSection'
+import Introduction from './Introduction'
+import JourneySection from './JourneySection'
+import PartnersSection from './PartnersSection'
+import TestimonialsSection from './TestimonialsSection'
 
 type LandingPageProps = {
-  className?: string;
-};
+  className?: string
+}
 
 export const LandingPage = ({ className }: LandingPageProps) => {
   return (
@@ -21,7 +21,7 @@ export const LandingPage = ({ className }: LandingPageProps) => {
       <TestimonialsSection />
       <PartnersSection />
     </div>
-  );
-};
+  )
+}
 
-export default LandingPage;
+export default LandingPage

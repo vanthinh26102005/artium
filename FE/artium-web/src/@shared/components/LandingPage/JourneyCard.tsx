@@ -1,29 +1,29 @@
-import Link from "next/link";
-import Image from "next/image";
-import { Button } from "@shared/components/ui/button";
-import { Card, CardContent } from "@shared/components/ui/card";
-import { cn } from "@shared/lib/utils";
-import { Heading } from "./typography";
+import Link from 'next/link'
+import Image from 'next/image'
+import { Button } from '@shared/components/ui/button'
+import { Card, CardContent } from '@shared/components/ui/card'
+import { cn } from '@shared/lib/utils'
+import { Heading } from './typography'
 
 type JourneyCardProps = {
-  className?: string;
-  title: string;
-  imageSrc: string;
-  href: string;
-  cta?: string;
-};
+  className?: string
+  title: string
+  imageSrc: string
+  href: string
+  cta?: string
+}
 
 export const JourneyCard = ({
   className,
   title,
   imageSrc,
   href,
-  cta = "Learn More",
+  cta = 'Learn More',
 }: JourneyCardProps) => {
   return (
     <Card
       className={cn(
-        "w-full space-y-[20px] rounded-[15px] bg-white p-4 text-black lg:w-[630px] lg:space-y-6 lg:rounded-[20px] lg:p-[20px]",
+        'w-full space-y-[20px] rounded-[15px] bg-white p-4 text-black lg:w-[630px] lg:space-y-6 lg:rounded-[20px] lg:p-[20px]',
         className,
       )}
     >
@@ -37,7 +37,7 @@ export const JourneyCard = ({
         <Heading
           as="h3"
           size="h3"
-          className="font-inter text-[18px] font-semibold leading-[120%] text-black lg:text-[40px] lg:font-medium lg:leading-[36px] lg:tracking-[-0.4px]"
+          className="font-inter text-[18px] leading-[120%] font-semibold text-black lg:text-[40px] lg:leading-[36px] lg:font-medium lg:tracking-[-0.4px]"
         >
           {title}
         </Heading>
@@ -53,5 +53,5 @@ export const JourneyCard = ({
         </Button>
       </CardContent>
     </Card>
-  );
-};
+  )
+}

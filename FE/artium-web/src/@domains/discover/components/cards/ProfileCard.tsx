@@ -1,44 +1,39 @@
 // third-party
-import { MapPin, Tag } from "lucide-react";
+import { MapPin, Tag } from 'lucide-react'
 
 // @domains - discover
-import { type DiscoverProfile } from "@domains/discover/mock/mockProfiles";
+import { type DiscoverProfile } from '@domains/discover/mock/mockProfiles'
 
 type ProfileCardProps = {
-  profile: DiscoverProfile;
-  isFollowing: boolean;
-  onToggleFollow: () => void;
-};
+  profile: DiscoverProfile
+  isFollowing: boolean
+  onToggleFollow: () => void
+}
 
-export const ProfileCard = ({
-  profile,
-  isFollowing,
-  onToggleFollow,
-}: ProfileCardProps) => {
+export const ProfileCard = ({ profile, isFollowing, onToggleFollow }: ProfileCardProps) => {
   // -- state --
 
   // -- derived --
-  const collageImages = profile.collage;
+  const collageImages = profile.collage
   const extendedCollage = [
     ...collageImages,
     ...Array.from(
       { length: Math.max(0, 4 - collageImages.length) },
-      (_, index) =>
-        `https://picsum.photos/seed/profile-${profile.id}-${index}/200/200`,
+      (_, index) => `https://picsum.photos/seed/profile-${profile.id}-${index}/200/200`,
     ),
-  ];
-  const [primaryImage, smallOne, smallTwo, smallThree] = extendedCollage;
+  ]
+  const [primaryImage, smallOne, smallTwo, smallThree] = extendedCollage
 
   // -- handlers --
 
   // -- render --
   return (
-    <div className="relative rounded-2xl border border-slate-200 bg-white px-5 pb-5 pt-12 shadow-[0_6px_16px_rgba(15,23,42,0.08)]">
+    <div className="relative rounded-2xl border border-slate-200 bg-white px-5 pt-12 pb-5 shadow-[0_6px_16px_rgba(15,23,42,0.08)]">
       {/* avatar */}
       <img
         src={profile.avatarUrl}
         alt={profile.fullName}
-        className="absolute left-5 -top-7 h-16 w-16 rounded-full border border-slate-200 bg-white object-cover shadow-sm"
+        className="absolute -top-7 left-5 h-16 w-16 rounded-full border border-slate-200 bg-white object-cover shadow-sm"
       />
 
       {/* follow */}
@@ -46,10 +41,10 @@ export const ProfileCard = ({
         type="button"
         onClick={onToggleFollow}
         aria-pressed={isFollowing}
-        className={`absolute right-5 top-4 inline-flex h-10 items-center gap-2 rounded-full border px-4 text-sm font-semibold transition ${
+        className={`absolute top-4 right-5 inline-flex h-10 items-center gap-2 rounded-full border px-4 text-sm font-semibold transition ${
           isFollowing
-            ? "border-slate-900 bg-slate-900 text-white"
-            : "border-slate-200 bg-white text-slate-800 hover:border-slate-300"
+            ? 'border-slate-900 bg-slate-900 text-white'
+            : 'border-slate-200 bg-white text-slate-800 hover:border-slate-300'
         }`}
       >
         {isFollowing ? null : (
@@ -60,28 +55,19 @@ export const ProfileCard = ({
             aria-hidden="true"
           />
         )}
-        {isFollowing ? "Following" : "Follow"}
+        {isFollowing ? 'Following' : 'Follow'}
       </button>
 
       {/* info */}
       <div className="space-y-2">
         <div className="flex items-center gap-2">
-          <h3 className="text-lg font-semibold text-slate-900">
-            {profile.fullName}
-          </h3>
+          <h3 className="text-lg font-semibold text-slate-900">{profile.fullName}</h3>
           {profile.isVerified ? (
-            <img
-              src="/images/discover/verified-icon.svg"
-              alt="Verified"
-              className="h-4 w-4"
-            />
+            <img src="/images/discover/verified-icon.svg" alt="Verified" className="h-4 w-4" />
           ) : null}
         </div>
         <div className="text-sm text-slate-600">
-          <span className="font-medium text-slate-800">
-            {profile.username}
-          </span>{" "}
-          | {profile.role}
+          <span className="font-medium text-slate-800">{profile.username}</span> | {profile.role}
         </div>
         <div className="flex flex-wrap items-center gap-4 text-sm text-slate-500">
           <span className="inline-flex items-center gap-1">
@@ -139,5 +125,5 @@ export const ProfileCard = ({
         </div>
       </div>
     </div>
-  );
-};
+  )
+}
