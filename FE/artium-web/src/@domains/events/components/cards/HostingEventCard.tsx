@@ -145,15 +145,15 @@ export const HostingEventCard = ({
       </div>
 
       <div className="flex flex-1 flex-col space-y-3 px-4 pb-4 pt-3">
-        <div className="break-words text-[12px] font-normal leading-[18px] text-slate-500">
+        <div className="break-words font-inter text-xs font-normal leading-none text-slate-500">
           {meta}
         </div>
 
-        <h3 className="break-words text-[18px] font-semibold leading-[22px] text-slate-900">
+        <h3 className="break-words font-inter text-lg font-semibold leading-none text-slate-900">
           {event.title}
         </h3>
 
-        <p className="flex flex-wrap items-center gap-1 text-[12px] leading-[18px] text-muted-foreground">
+        <p className="flex flex-wrap items-center gap-1 font-inter text-xs leading-none text-muted-foreground">
           <span>{typeText}</span>
           <span className="text-slate-400">-</span>
           <span className="whitespace-nowrap">{attendeesLabel}</span>

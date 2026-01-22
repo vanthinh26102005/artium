@@ -164,7 +164,7 @@ export const EventsHostingSection = () => {
     <section ref={sectionRef} className="rounded-3xl border border-slate-200 bg-white p-6 font-inter">
       <div className="flex flex-col gap-4">
         <div className="flex flex-wrap items-center justify-between gap-3">
-          <h2 className="text-xl font-semibold text-slate-900">
+          <h2 className="font-inter text-2xl font-semibold leading-none text-slate-900">
             Events You&apos;re Hosting
           </h2>
           {hasEvents ? (

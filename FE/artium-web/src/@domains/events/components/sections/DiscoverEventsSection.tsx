@@ -156,7 +156,7 @@ export const DiscoverEventsSection = () => {
       <div className="flex flex-col gap-4">
         {/* Header */}
         <div className="flex flex-wrap items-center justify-between gap-3">
-          <h2 className="text-xl font-semibold text-slate-900">
+          <h2 className="font-inter text-2xl font-semibold leading-none text-slate-900">
             Discover events
           </h2>
         </div>
