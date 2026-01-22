@@ -23,6 +23,7 @@ import {
     updateInvoiceStatus,
     getCheckoutDraft,
     saveCheckoutDraft,
+    deleteInvoiceFromStorage,
 } from '../utils/checkoutStorage'
 import { calculateMockShipping, calculateMockTax, isAddressValidForPricing } from '../utils/mockPricingServices'
 
@@ -152,6 +153,13 @@ export const QuickSellCheckoutPageView = ({
         router.push('/artist/invoices')
     }
 
+    const handleDelete = useCallback(() => {
+        if (confirm('Are you sure you want to delete this invoice?')) {
+            deleteInvoiceFromStorage(invoiceCode)
+            router.push('/artist/invoices')
+        }
+    }, [invoiceCode, router])
+
     // -- LOADING --
     if (isLoading) {
         return <div className="flex min-h-screen items-center justify-center">Loading...</div>
@@ -195,6 +203,7 @@ export const QuickSellCheckoutPageView = ({
             <QuickSellCheckoutLayout
                 invoiceCode={invoice.invoiceCode}
                 onSendInvoice={handleSendInvoice}
+                onDelete={handleDelete}
                 sidebar={
                     <QuickSellCheckoutSidebar
                         invoice={invoice}

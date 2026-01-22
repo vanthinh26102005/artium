@@ -1,8 +1,9 @@
 // react
 import { ReactNode } from 'react'
+import Link from 'next/link'
 
 // icons
-import { Lock, Edit2, Maximize2, Link2, Trash2, Send } from 'lucide-react'
+import { Lock, Trash2, Edit2, Link2, Mail, QrCode } from 'lucide-react'
 
 // shared
 import { Button } from '@shared/components/ui/button'
@@ -13,6 +14,7 @@ type QuickSellCheckoutLayoutProps = {
     content: ReactNode
     footer?: ReactNode
     onSendInvoice?: () => void
+    onDelete?: () => void
 }
 
 export const QuickSellCheckoutLayout = ({
@@ -21,6 +23,7 @@ export const QuickSellCheckoutLayout = ({
     content,
     footer,
     onSendInvoice,
+    onDelete,
 }: QuickSellCheckoutLayoutProps) => {
     return (
         <div className="flex min-h-screen flex-col bg-[#F2F2F2] font-sans text-[#191414]">
@@ -37,30 +40,43 @@ export const QuickSellCheckoutLayout = ({
                     </div>
 
                     {/* Right: Actions */}
-                    <div className="flex items-center gap-3">
+                    <div className="flex items-center gap-4">
                         {onSendInvoice && (
                             <Button
-                                variant="outline"
                                 onClick={onSendInvoice}
-                                className="hidden h-[36px] gap-2 rounded-full border-[#E5E5E5] bg-transparent px-4 text-[13px] font-semibold text-[#191414] hover:bg-black/5 lg:flex"
+                                className="hidden h-[40px] gap-2 rounded-full bg-[#E5E5E5] px-5 text-[14px] font-bold text-[#191414] hover:bg-[#D4D4D4] lg:flex border-none shadow-none"
                             >
-                                <Send className="h-4 w-4" />
+                                <Mail className="h-4 w-4" />
                                 Send Invoice
                             </Button>
                         )}
-                        <div className="flex items-center gap-1">
-                            <button className="rounded-full p-2 text-[#595959] hover:bg-black/5 hover:text-[#191414] transition">
-                                <Edit2 className="h-5 w-5" />
+                        <div className="flex items-center gap-2">
+                            <Link href={`/artist/invoices/edit/${invoiceCode}`}>
+                                <button className="rounded-full p-2 text-[#191414] hover:bg-black/5 transition">
+                                    <Edit2 className="h-5 w-5" />
+                                </button>
+                            </Link>
+                            <button className="rounded-full p-2 text-[#191414] hover:bg-black/5 transition">
+                                <QrCode className="h-5 w-5" />
                             </button>
-                            <button className="rounded-full p-2 text-[#595959] hover:bg-black/5 hover:text-[#191414] transition">
-                                <Maximize2 className="h-5 w-5" />
-                            </button>
-                            <button className="rounded-full p-2 text-[#595959] hover:bg-black/5 hover:text-[#191414] transition">
+                            <button
+                                onClick={() => {
+                                    const url = `${window.location.origin}/artist/invoices/checkout/${invoiceCode}?buyer=true`
+                                    navigator.clipboard.writeText(url)
+                                    alert('Link copied!')
+                                }}
+                                className="rounded-full p-2 text-[#191414] hover:bg-black/5 transition"
+                            >
                                 <Link2 className="h-5 w-5" />
                             </button>
-                            <button className="rounded-full p-2 text-[#595959] hover:bg-black/5 hover:text-[#191414] transition">
-                                <Trash2 className="h-5 w-5" />
-                            </button>
+                            {onDelete && (
+                                <button
+                                    onClick={onDelete}
+                                    className="rounded-full p-2 text-[#191414] hover:bg-red-50 hover:text-red-500 transition"
+                                >
+                                    <Trash2 className="h-5 w-5" />
+                                </button>
+                            )}
                         </div>
                     </div>
                 </div>
