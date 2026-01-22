@@ -2,6 +2,7 @@ import { Metadata } from '@/components/SEO/Metadata'
 import { MarketingLayout } from '@shared/components/layout/MarketingLayout'
 import type { NextPageWithLayout } from '@shared/types/next'
 import { PricingMain } from '@domains/pricing/components/PricingMain'
+import { PricingFooter } from '@domains/pricing/components/PricingFooter'
 
 const PricingPage: NextPageWithLayout = () => {
   return (
@@ -12,6 +13,8 @@ const PricingPage: NextPageWithLayout = () => {
   )
 }
 
-PricingPage.getLayout = (page) => <MarketingLayout>{page}</MarketingLayout>
+PricingPage.getLayout = (page) => (
+  <MarketingLayout preFooter={<PricingFooter />}>{page}</MarketingLayout>
+)
 
 export default PricingPage

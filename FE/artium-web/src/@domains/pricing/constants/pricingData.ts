@@ -169,7 +169,7 @@ export const COMPARISON_FEATURES = [
     category: 'Support',
     items: [
       {
-        name: 'Cohart customer support',
+        name: 'Artium customer support',
         basic: false,
         pro: 'Email',
         growth: 'Email',
