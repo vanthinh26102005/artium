@@ -1,10 +1,8 @@
-import React from 'react'
+import React, { useEffect, useRef, useState } from 'react'
 import {
   Table,
   TableBody,
   TableCell,
-  TableHead,
-  TableHeader,
   TableRow,
 } from '@shared/components/ui/table'
 import { Check, Minus } from 'lucide-react'
@@ -23,7 +21,14 @@ type PlanMeta = {
   showCta: boolean
 }
 
+// Height of the site header (min-h-20 = 80px)
+const SITE_HEADER_HEIGHT = 80
+
 export const PricingComparisonTable: React.FC = () => {
+  const [isSticky, setIsSticky] = useState(false)
+  const stickyHeaderRef = useRef<HTMLDivElement>(null)
+  const sentinelRef = useRef<HTMLDivElement>(null)
+
   const plans: PlanMeta[] = PRICING_PLANS.map((p: PricingPlan) => {
     const id = (p?.id ?? '') as PlanId
     const name = (p?.name ?? '') as string
@@ -38,6 +43,26 @@ export const PricingComparisonTable: React.FC = () => {
 
     return { id, name, priceAmountText, pricePeriodText, showCta }
   })
+
+  // Detect sticky state using IntersectionObserver
+  useEffect(() => {
+    const sentinel = sentinelRef.current
+    if (!sentinel) return
+
+    const observer = new IntersectionObserver(
+      ([entry]) => {
+        // When sentinel is not visible (scrolled past), header is sticky
+        setIsSticky(!entry.isIntersecting)
+      },
+      {
+        threshold: 0,
+        rootMargin: `-${SITE_HEADER_HEIGHT}px 0px 0px 0px`,
+      }
+    )
+
+    observer.observe(sentinel)
+    return () => observer.disconnect()
+  }, [])
 
   const renderValue = (val: string | boolean | undefined) => {
     if (val === true) return <Check className="mx-auto h-5 w-5 text-emerald-600" />
@@ -58,24 +83,19 @@ export const PricingComparisonTable: React.FC = () => {
             Whether you&apos;re just starting out or scaling up.
           </p>
 
-          <div className="mt-24">
+          {/* Section labels - aligned with table rows */}
+          <div className="mt-[198px]">
             {COMPARISON_FEATURES.map((section: ComparisonSection, idx) => (
-              <div key={section?.category ?? idx}>
-                <div className="flex h-12 items-end">
-                  <h3
-                    className={`text-2xl font-semibold text-slate-900 ${
-                      idx === 0 ? 'translate-y-10' : ''
-                    }`}
-                  >
+              <div key={section?.category ?? idx} className={idx !== 0 ? 'mt-0' : ''}>
+                {/* Section title - aligned with empty row in table */}
+                <div className="flex h-12 items-center">
+                  <h3 className="text-xl font-semibold text-slate-900">
                     {section.category}
                   </h3>
                 </div>
 
-                <div
-                  className={
-                    idx === 0 ? 'mt-14 divide-y divide-slate-300' : 'divide-y divide-slate-300'
-                  }
-                >
+                {/* Section items - aligned with table rows */}
+                <div className="divide-y divide-slate-200">
                   {section.items.map((item: ComparisonItem, itemIdx) => (
                     <div
                       key={`${section.category}-${item?.name ?? itemIdx}`}
@@ -90,84 +110,123 @@ export const PricingComparisonTable: React.FC = () => {
                 </div>
               </div>
             ))}
+
+            {/* Pricing per Month label */}
+            <div className="mt-8">
+              <h3 className="text-2xl font-semibold text-slate-900">Pricing per Month</h3>
+            </div>
           </div>
         </div>
 
         {/* Right */}
-        <div className="min-w-0 overflow-hidden rounded-2xl border border-blue-300 bg-white shadow-sm">
-          <div className="flex h-12 items-center justify-center bg-blue-400 text-base font-medium text-white">
+        <div className="min-w-0 rounded-2xl border border-blue-300 bg-white shadow-sm">
+          {/* Sentinel for detecting sticky state */}
+          <div ref={sentinelRef} className="h-0 w-full" aria-hidden="true" />
+
+          <div className="flex h-12 items-center justify-center rounded-t-2xl bg-blue-400 text-base font-medium text-white">
             Artitum
           </div>
-          <div className="overflow-x-auto">
-            <Table className="min-w-[860px]">
-              <TableHeader>
-                <TableRow>
-                  {plans.map((plan) => (
-                    <TableHead key={plan.id} className="px-6 py-6 text-center align-top">
-                      <div className="flex flex-col items-center">
-                        <div className="text-xl font-semibold text-slate-900">{plan.name}</div>
 
-                        {plan.priceAmountText ? (
-                          <div className="mt-3 inline-flex items-baseline justify-center rounded-xl bg-slate-100 px-4 py-3 text-blue-600">
-                            <span className="text-lg font-semibold">{plan.priceAmountText}</span>
-                            <span className="ml-1 text-xs font-medium">{plan.pricePeriodText}</span>
-                          </div>
-                        ) : null}
+          {/* Sticky header row - only plan names */}
+          <div
+            ref={stickyHeaderRef}
+            className={`sticky z-30 bg-white transition-shadow duration-200 ${isSticky ? 'shadow-[0_4px_12px_rgba(0,0,0,0.1)]' : ''
+              }`}
+            style={{ top: `${SITE_HEADER_HEIGHT}px` }}
+          >
+            <div className="grid grid-cols-4 border-b border-slate-200">
+              {plans.map((plan) => (
+                <div
+                  key={plan.id}
+                  className="flex items-center justify-center px-4 py-4 text-center"
+                >
+                  <span className="text-lg font-semibold text-slate-900">{plan.name}</span>
+                </div>
+              ))}
+            </div>
+          </div>
 
-                        {/* Keep CTA/Free-Forever aligned across all plans */}
-                        <div className="mt-6 flex min-h-[88px] flex-col items-center justify-start gap-2">
-                          {plan.showCta ? (
-                            <>
-                              <button className="inline-flex items-center justify-center rounded-full bg-blue-600 px-6 py-3 text-sm font-semibold text-white hover:bg-blue-700">
-                                Subscribe Now
-                              </button>
-                              <div className="text-center text-sm font-semibold text-blue-600">
-                                Start Free Trial
-                              </div>
-                            </>
-                          ) : (
-                            <div className="text-center text-sm font-medium text-slate-700">
-                              Free Forever
-                            </div>
-                          )}
-                        </div>
-                      </div>
-                    </TableHead>
+          {/* Price and CTA row - below sticky header */}
+          <div className="grid grid-cols-4 border-b border-slate-200">
+            {plans.map((plan) => (
+              <div
+                key={plan.id}
+                className="flex flex-col items-center justify-center px-4 py-6 text-center"
+              >
+                {/* Price badge */}
+                <div className="inline-flex items-baseline justify-center rounded-xl border border-slate-200 bg-slate-50 px-4 py-2">
+                  <span className="text-lg font-semibold text-blue-600">{plan.priceAmountText || '$0'}</span>
+                  <span className="ml-1 text-xs font-medium text-slate-500">{plan.pricePeriodText || '/ month'}</span>
+                </div>
+
+                {/* CTA buttons */}
+                <div className="mt-4 flex flex-col items-center gap-2">
+                  {plan.showCta ? (
+                    <>
+                      <button className="inline-flex items-center justify-center rounded-full bg-blue-600 px-5 py-2.5 text-sm font-semibold text-white hover:bg-blue-700">
+                        Subscribe Now
+                      </button>
+                      <button className="text-sm font-semibold text-blue-600 hover:text-blue-700">
+                        Start Free Trial
+                      </button>
+                    </>
+                  ) : (
+                    <span className="text-sm font-medium text-slate-600">Free Forever</span>
+                  )}
+                </div>
+              </div>
+            ))}
+          </div>
+
+          {/* Table body - feature comparison */}
+          <Table className="w-full table-fixed">
+            <TableBody>
+              {COMPARISON_FEATURES.map((section: ComparisonSection, idx) => (
+                <React.Fragment key={section?.category ?? idx}>
+                  {/* Empty row for section title alignment */}
+                  <TableRow className="h-12">
+                    <TableCell colSpan={4} className="border-b-0 p-0" />
+                  </TableRow>
+
+                  {/* Data rows for each feature item */}
+                  {section.items.map((item: ComparisonItem, itemIdx) => (
+                    <TableRow
+                      key={`${section.category}-${item?.name ?? itemIdx}`}
+                      className="h-14"
+                    >
+                      <TableCell className="w-1/4 border-b border-slate-200 px-4 py-0 text-center align-middle">
+                        {renderValue(item.basic)}
+                      </TableCell>
+                      <TableCell className="w-1/4 border-b border-slate-200 px-4 py-0 text-center align-middle">
+                        {renderValue(item.pro)}
+                      </TableCell>
+                      <TableCell className="w-1/4 border-b border-slate-200 px-4 py-0 text-center align-middle">
+                        {renderValue(item.growth)}
+                      </TableCell>
+                      <TableCell className="w-1/4 border-b border-slate-200 px-4 py-0 text-center align-middle">
+                        {renderValue(item.premier)}
+                      </TableCell>
+                    </TableRow>
                   ))}
-                </TableRow>
-              </TableHeader>
+                </React.Fragment>
+              ))}
 
-              <TableBody>
-                {COMPARISON_FEATURES.map((section: ComparisonSection, idx) => (
-                  <React.Fragment key={section?.category ?? idx}>
-                    {section.items.map((item: ComparisonItem, itemIdx) => (
-                      <TableRow
-                        key={`${section.category}-${item?.name ?? itemIdx}`}
-                        className="h-14"
-                      >
-                        <TableCell className="border-b border-slate-300 px-6 py-0 text-center align-middle whitespace-nowrap">
-                          {renderValue(item.basic)}
-                        </TableCell>
-                        <TableCell className="border-b border-slate-300 px-6 py-0 text-center align-middle whitespace-nowrap">
-                          {renderValue(item.pro)}
-                        </TableCell>
-                        <TableCell className="border-b border-slate-300 px-6 py-0 text-center align-middle whitespace-nowrap">
-                          {renderValue(item.growth)}
-                        </TableCell>
-                        <TableCell className="border-b border-slate-300 px-6 py-0 text-center align-middle whitespace-nowrap">
-                          {renderValue(item.premier)}
-                        </TableCell>
-                      </TableRow>
-                    ))}
-                    {idx !== COMPARISON_FEATURES.length - 1 ? (
-                      <TableRow className="h-12">
-                        <TableCell colSpan={plans.length} className="p-0" />
-                      </TableRow>
-                    ) : null}
-                  </React.Fragment>
-                ))}
-              </TableBody>
-            </Table>
+              {/* Pricing per Month row - at the bottom */}
+              <TableRow className="h-16">
+                <TableCell colSpan={4} className="p-0" />
+              </TableRow>
+            </TableBody>
+          </Table>
+
+          {/* Pricing per Month footer row */}
+          <div className="grid grid-cols-4 rounded-b-2xl border-t border-slate-200 bg-white py-4">
+            {plans.map((plan) => (
+              <div key={plan.id} className="flex items-center justify-center px-4">
+                <span className="rounded-lg bg-blue-50 px-4 py-2 text-lg font-bold text-blue-600">
+                  {plan.priceAmountText || '$0'}
+                </span>
+              </div>
+            ))}
           </div>
         </div>
       </div>
