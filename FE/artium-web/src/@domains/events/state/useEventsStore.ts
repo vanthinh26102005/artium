@@ -1,5 +1,6 @@
 // third-party
 import { create } from "zustand";
+import { useShallow } from "zustand/react/shallow";
 
 // @domains - events
 import { type Event, type EventStatus } from "@domains/events/components/cards/EventCard";
@@ -85,7 +86,7 @@ const generateMockEvents = (): Event[] => {
     return events;
 };
 
-export const useEventsStore = create<EventsState>((set, get) => ({
+export const useEventsStore = create<EventsState>((set) => ({
     allEvents: generateMockEvents(),
 
     updateRsvpStatus: (eventId, status) => {
@@ -97,9 +98,11 @@ export const useEventsStore = create<EventsState>((set, get) => ({
     },
 }));
 
-// Selectors for components to use
-export const useYourEvents = () => useEventsStore((state) =>
-    state.allEvents.filter((event) => event.rsvpStatus !== "rsvp")
+// Selectors for components to use - use useShallow to prevent infinite loops
+export const useYourEvents = () => useEventsStore(
+    useShallow((state) => state.allEvents.filter((event) => event.rsvpStatus !== "rsvp"))
 );
 
-export const useDiscoverEvents = () => useEventsStore((state) => state.allEvents);
+export const useDiscoverEvents = () => useEventsStore(
+    useShallow((state) => state.allEvents)
+);
