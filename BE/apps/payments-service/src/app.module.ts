@@ -11,6 +11,7 @@ import {
   PaymentMethod,
   PaymentTransaction,
   Payout,
+  StripeCustomer,
 } from './domain/entities';
 
 import {
@@ -19,6 +20,7 @@ import {
   IPaymentMethodRepository,
   IPaymentTransactionRepository,
   IPayoutRepository,
+  IStripeCustomerRepository,
 } from './domain/interfaces';
 
 import {
@@ -27,6 +29,7 @@ import {
   PaymentMethodRepository,
   PaymentTransactionRepository,
   PayoutRepository,
+  StripeCustomerRepository,
 } from './infrastructure/repositories';
 
 import {
@@ -45,6 +48,7 @@ import {
   MarkInvoiceAsPaidHandler,
   ProcessPayoutHandler,
   ProcessRefundHandler,
+  SaveInvoiceHandler,
   SavePaymentMethodHandler,
   UpdateInvoiceHandler,
 } from './application';
@@ -73,6 +77,7 @@ export const CommandHandlers = [
   UpdateInvoiceHandler,
   CancelInvoiceHandler,
   MarkInvoiceAsPaidHandler,
+  SaveInvoiceHandler,
 
   CreatePaymentHandler,
   ProcessRefundHandler,
@@ -110,6 +115,7 @@ export const Repositories = [
     useClass: PaymentTransactionRepository,
   },
   { provide: IPayoutRepository, useClass: PayoutRepository },
+  { provide: IStripeCustomerRepository, useClass: StripeCustomerRepository },
 ];
 
 export const Services = [
@@ -144,6 +150,7 @@ export const Controllers = [
       PaymentMethod,
       PaymentTransaction,
       Payout,
+      StripeCustomer,
       OutboxEntity,
     ]),
 

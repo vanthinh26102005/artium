@@ -4,6 +4,7 @@ import { RpcException } from '@nestjs/microservices';
 import { CreateStripePaymentIntentCommand } from '../CreateStripePaymentIntent.command';
 import { StripeService } from '../../../../infrastructure/services/stripe.service';
 import { IPaymentTransactionRepository } from '../../../../domain/interfaces/payment-transaction.repository.interface';
+import { IStripeCustomerRepository } from '../../../../domain/interfaces/stripe-customer.repository.interface';
 import { PaymentTransaction } from '../../../../domain/entities/payment-transaction.entity';
 import {
   PaymentProvider,
@@ -24,6 +25,8 @@ export class CreateStripePaymentIntentHandler implements ICommandHandler<CreateS
     private readonly stripeService: StripeService,
     @Inject(IPaymentTransactionRepository)
     private readonly transactionRepo: IPaymentTransactionRepository,
+    @Inject(IStripeCustomerRepository)
+    private readonly stripeCustomerRepo: IStripeCustomerRepository,
     @Inject(ITransactionService)
     private readonly transactionService: ITransactionService,
     private readonly outboxService: OutboxService,
@@ -46,6 +49,14 @@ export class CreateStripePaymentIntentHandler implements ICommandHandler<CreateS
       throw RpcExceptionHelper.badRequest('Currency must be a 3-letter ISO code');
     }
 
+    // Verify user has a Stripe customer
+    const stripeCustomer = await this.stripeCustomerRepo.findByUserId(data.userId);
+    if (!stripeCustomer) {
+      throw RpcExceptionHelper.badRequest(
+        'User must register as a Stripe customer before making payments. Please call create_stripe_customer first.',
+      );
+    }
+
     try {
       const metadata: Record<string, string> = {
         userId: data.userId,
@@ -59,7 +70,7 @@ export class CreateStripePaymentIntentHandler implements ICommandHandler<CreateS
         data.amount,
         data.currency,
         metadata,
-        data.stripeCustomerId,
+        stripeCustomer.stripeId, // Always use the verified Stripe customer ID
         data.stripePaymentMethodId,
         data.description,
       );
