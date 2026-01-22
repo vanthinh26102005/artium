@@ -1,198 +1,367 @@
 // react
-import { useMemo, useState } from 'react'
+import { useCallback, useEffect, useMemo, useState } from 'react'
+
+// next
+import Link from 'next/link'
+import { useRouter } from 'next/router'
 
 // @domains - quick-sell
 import { QuickSellCheckoutLayout } from '../components/QuickSellCheckoutLayout'
-import { mockInvoice } from '../mocks/mockInvoice'
-import type { Invoice } from '../types/quickSellModels'
+import { QuickSellCheckoutStatusBanner } from '../components/checkout/QuickSellCheckoutStatusBanner'
+import { QuickSellArtistSharePanel } from '../components/checkout/QuickSellArtistSharePanel'
+import { QuickSellBuyerAddressForm, validateBuyerAddress } from '../components/checkout/QuickSellBuyerAddressForm'
+import { QuickSellPaymentSimulator } from '../components/checkout/QuickSellPaymentSimulator'
+import { QuickSellCheckoutOrderSummary } from '../components/checkout/QuickSellCheckoutOrderSummary'
+import type { CheckoutInvoice, CheckoutDraft, CheckoutBuyerAddress, InvoicePaymentStatus } from '../types/checkoutTypes'
+import { defaultBuyerAddress, defaultCheckoutDraft } from '../types/checkoutTypes'
+import {
+    getInvoiceFromStorage,
+    saveInvoiceToStorage,
+    updateInvoiceStatus,
+    getCheckoutDraft,
+    saveCheckoutDraft,
+} from '../utils/checkoutStorage'
+import { calculateMockShipping, calculateMockTax, isAddressValidForPricing } from '../utils/mockPricingServices'
+import { formatMoney } from '../utils/pricing'
 
 type QuickSellCheckoutPageViewProps = {
     invoiceCode: string
+    isBuyerMode?: boolean
+    isPending?: boolean
     quickSellInvoiceJustCreated?: boolean
 }
 
 export const QuickSellCheckoutPageView = ({
     invoiceCode,
-    quickSellInvoiceJustCreated,
+    isBuyerMode = false,
+    isPending = false,
+    quickSellInvoiceJustCreated = false,
 }: QuickSellCheckoutPageViewProps) => {
+    // -- router --
+    const router = useRouter()
+
     // -- state --
-    // TODO PR2: Fetch actual invoice data based on invoiceCode
-    const invoice: Invoice = mockInvoice
-    const [viewMode, setViewMode] = useState<'artist' | 'buyer'>('artist')
+    const [isLoading, setIsLoading] = useState(true)
+    const [invoice, setInvoice] = useState<CheckoutInvoice | null>(null)
+    const [checkoutDraft, setCheckoutDraft] = useState<CheckoutDraft>(defaultCheckoutDraft)
+    const [addressErrors, setAddressErrors] = useState<Record<string, string>>({})
+    const [isProcessingPayment, setIsProcessingPayment] = useState(false)
+
+    // -- effects: hydrate from storage --
+    useEffect(() => {
+        const loadData = () => {
+            const storedInvoice = getInvoiceFromStorage(invoiceCode)
+            const storedDraft = getCheckoutDraft(invoiceCode)
+
+            if (storedInvoice) {
+                setInvoice(storedInvoice)
+            }
+            if (storedDraft) {
+                setCheckoutDraft(storedDraft)
+            }
+
+            setIsLoading(false)
+        }
+
+        // Small delay to simulate loading
+        const timer = setTimeout(loadData, 300)
+        return () => clearTimeout(timer)
+    }, [invoiceCode])
+
+    // -- effect: handle pending state from payment return --
+    useEffect(() => {
+        if (isPending && invoice && invoice.status !== 'PAID') {
+            // Simulate payment confirmation
+            setIsProcessingPayment(true)
+            const updated = updateInvoiceStatus(invoiceCode, 'PENDING')
+            if (updated) setInvoice(updated)
+
+            // Simulate payment success after 2-3 seconds
+            const timer = setTimeout(() => {
+                const paidInvoice = updateInvoiceStatus(invoiceCode, 'PAID')
+                if (paidInvoice) setInvoice(paidInvoice)
+                setIsProcessingPayment(false)
+
+                // Remove pending param from URL
+                router.replace(`/artist/invoices/checkout/${invoiceCode}?buyer=true`, undefined, { shallow: true })
+            }, 2500)
+
+            return () => clearTimeout(timer)
+        }
+    }, [isPending, invoice, invoiceCode, router])
 
     // -- derived --
-    const isArtistView = viewMode === 'artist'
-    const isPaid = invoice.status === 'Paid'
+    const isArtistMode = !isBuyerMode
+    const status = invoice?.status ?? 'UNPAID'
+
+    // Calculate totals with address-based shipping/tax
+    const totals = useMemo(() => {
+        if (!invoice) {
+            return { subtotal: 0, discountTotal: 0, shipping: 0, taxPercent: 0, tax: 0, total: 0 }
+        }
+
+        const subtotal = invoice.subtotal
+        const discountTotal = invoice.discountTotal
+        const subtotalAfterDiscount = subtotal - discountTotal
+
+        let shipping = 0
+        let taxPercent = 0
+        let tax = 0
+
+        if (isAddressValidForPricing(checkoutDraft.address)) {
+            shipping = calculateMockShipping(checkoutDraft.address, subtotalAfterDiscount)
+            const taxResult = calculateMockTax(
+                checkoutDraft.address.postalCode,
+                checkoutDraft.address.state,
+                subtotalAfterDiscount,
+                shipping,
+            )
+            taxPercent = taxResult.ratePercent
+            tax = taxResult.taxAmount
+        }
+
+        const total = subtotalAfterDiscount + shipping + tax
+
+        return { subtotal, discountTotal, shipping, taxPercent, tax, total }
+    }, [invoice, checkoutDraft.address])
+
+    // Form validation
+    const isFormValid = useMemo(() => {
+        if (!checkoutDraft.address) return false
+        const errors = validateBuyerAddress(checkoutDraft.address)
+        return Object.keys(errors).length === 0
+    }, [checkoutDraft.address])
 
     // -- handlers --
+    const handleAddressChange = useCallback(
+        (address: CheckoutBuyerAddress) => {
+            const newDraft = { ...checkoutDraft, address }
 
-    // -- render --
+            // Recalculate shipping/tax if address is valid
+            if (isAddressValidForPricing(address) && invoice) {
+                const subtotalAfterDiscount = invoice.subtotal - invoice.discountTotal
+                const shippingFee = calculateMockShipping(address, subtotalAfterDiscount)
+                const { ratePercent, taxAmount } = calculateMockTax(
+                    address.postalCode,
+                    address.state,
+                    subtotalAfterDiscount,
+                    shippingFee,
+                )
+                newDraft.shippingFee = shippingFee
+                newDraft.taxPercent = ratePercent
+                newDraft.taxAmount = taxAmount
+            }
+
+            setCheckoutDraft(newDraft)
+            saveCheckoutDraft(invoiceCode, newDraft)
+            setAddressErrors({}) // Clear errors on change
+        },
+        [checkoutDraft, invoice, invoiceCode],
+    )
+
+    const handleEnterPaymentForBuyer = useCallback(() => {
+        router.push(`/artist/invoices/checkout/${invoiceCode}?buyer=true`)
+    }, [router, invoiceCode])
+
+    const handlePayNow = useCallback(() => {
+        // Validate form
+        const errors = validateBuyerAddress(checkoutDraft.address)
+        if (Object.keys(errors).length > 0) {
+            setAddressErrors(errors)
+            return
+        }
+
+        // Start payment simulation
+        setIsProcessingPayment(true)
+
+        // Update status to PENDING
+        const pendingInvoice = updateInvoiceStatus(invoiceCode, 'PENDING')
+        if (pendingInvoice) setInvoice(pendingInvoice)
+
+        // Simulate payment success after 2-4 seconds
+        const delay = 2000 + Math.random() * 2000
+        setTimeout(() => {
+            const paidInvoice = updateInvoiceStatus(invoiceCode, 'PAID')
+            if (paidInvoice) setInvoice(paidInvoice)
+            setIsProcessingPayment(false)
+        }, delay)
+    }, [checkoutDraft.address, invoiceCode])
+
+    // -- render: loading --
+    if (isLoading) {
+        return (
+            <QuickSellCheckoutLayout
+                header={
+                    <div className="border-b border-slate-200 bg-white px-6 py-4">
+                        <div className="mx-auto max-w-4xl">
+                            <div className="h-8 w-48 animate-pulse rounded bg-slate-200" />
+                            <div className="mt-2 h-4 w-32 animate-pulse rounded bg-slate-100" />
+                        </div>
+                    </div>
+                }
+                content={
+                    <div className="space-y-6">
+                        <div className="h-24 animate-pulse rounded-lg bg-slate-100" />
+                        <div className="h-64 animate-pulse rounded-lg bg-slate-100" />
+                        <div className="h-48 animate-pulse rounded-lg bg-slate-100" />
+                    </div>
+                }
+            />
+        )
+    }
+
+    // -- render: not found --
+    if (!invoice) {
+        return (
+            <QuickSellCheckoutLayout
+                header={
+                    <div className="border-b border-slate-200 bg-white px-6 py-4">
+                        <div className="mx-auto max-w-4xl">
+                            <h1 className="text-xl font-semibold text-slate-900">Invoice Not Found</h1>
+                        </div>
+                    </div>
+                }
+                content={
+                    <div className="rounded-lg border border-slate-200 bg-white p-8 text-center shadow-sm">
+                        <div className="mb-4 text-5xl">🔍</div>
+                        <h2 className="text-xl font-semibold text-slate-900">
+                            Invoice "{invoiceCode}" not found
+                        </h2>
+                        <p className="mt-2 text-sm text-slate-600">
+                            This invoice may have been deleted or doesn't exist.
+                        </p>
+                        <Link
+                            href="/artist/invoices/create"
+                            className="mt-6 inline-block rounded-md bg-blue-600 px-6 py-3 text-sm font-medium text-white hover:bg-blue-700"
+                        >
+                            Create New Invoice
+                        </Link>
+                    </div>
+                }
+            />
+        )
+    }
+
+    // -- render: header --
     const header = (
         <div className="border-b border-slate-200 bg-white px-6 py-4">
-            <div className="mx-auto flex max-w-4xl items-center justify-between">
-                <div>
-                    <h1 className="text-xl font-semibold text-slate-900 lg:text-2xl">
-                        Invoice {invoice.invoiceCode}
-                    </h1>
-                    <p className="mt-1 text-sm text-slate-600">
-                        Status: <span className="font-medium">{invoice.status}</span>
-                    </p>
+            <div className="mx-auto max-w-4xl">
+                <div className="flex items-center justify-between">
+                    <div>
+                        <h1 className="text-xl font-semibold text-slate-900 lg:text-2xl">
+                            Invoice {invoice.invoiceCode}
+                        </h1>
+                        <p className="mt-1 text-sm text-slate-600">
+                            {isArtistMode ? 'Share this invoice with your buyer' : 'Complete your purchase'}
+                        </p>
+                    </div>
+
+                    {/* Mode indicator */}
+                    <div className="rounded-full bg-slate-100 px-3 py-1 text-xs font-medium text-slate-600">
+                        {isArtistMode ? '👨‍🎨 Artist View' : '🛒 Buyer Checkout'}
+                    </div>
                 </div>
 
-                {/* DEV: View Mode Toggle */}
-                <div className="rounded-lg border border-slate-300 bg-slate-100 p-1">
-                    <button
-                        onClick={() => setViewMode('artist')}
-                        className={`rounded px-3 py-1.5 text-sm font-medium transition-colors ${isArtistView ? 'bg-white text-slate-900 shadow-sm' : 'text-slate-600'
-                            }`}
-                    >
-                        Artist View
-                    </button>
-                    <button
-                        onClick={() => setViewMode('buyer')}
-                        className={`rounded px-3 py-1.5 text-sm font-medium transition-colors ${!isArtistView ? 'bg-white text-slate-900 shadow-sm' : 'text-slate-600'
-                            }`}
-                    >
-                        Buyer View
-                    </button>
-                </div>
-            </div>
-
-            {quickSellInvoiceJustCreated && (
-                <div className="mx-auto mt-3 max-w-4xl rounded-md bg-green-50 p-3">
-                    <p className="text-sm text-green-800">✓ Invoice created successfully!</p>
-                </div>
-            )}
-        </div>
-    )
-
-    const artistViewContent = (
-        <div className="space-y-6">
-            {/* Quick Sell QR Code Section */}
-            <div className="rounded-lg border border-slate-200 bg-white p-6 shadow-sm">
-                <h2 className="mb-4 text-lg font-semibold text-slate-900">Quick Sell</h2>
-                <div className="flex flex-col items-center space-y-4">
-                    <div className="flex h-48 w-48 items-center justify-center rounded-lg border-2 border-dashed border-slate-300 bg-slate-50">
-                        <span className="text-sm text-slate-500">QR Code</span>
+                {quickSellInvoiceJustCreated && (
+                    <div className="mt-3 rounded-md bg-green-50 p-3">
+                        <p className="text-sm text-green-800">✓ Invoice created successfully!</p>
                     </div>
-                    <div className="flex gap-3">
-                        <button className="rounded-md border border-slate-300 px-4 py-2 text-sm font-medium text-slate-700 hover:bg-slate-50">
-                            Copy Link
-                        </button>
-                        <button className="rounded-md bg-blue-600 px-4 py-2 text-sm font-medium text-white hover:bg-blue-700">
-                            Enter Payment for Buyer
-                        </button>
-                    </div>
-                </div>
-                <p className="mt-3 text-center text-sm text-slate-500">QR Modal coming in PR2</p>
-            </div>
-
-            {/* Invoice Summary */}
-            <div className="rounded-lg border border-slate-200 bg-white p-6 shadow-sm">
-                <h2 className="mb-4 text-lg font-semibold text-slate-900">Invoice Information</h2>
-                <div className="space-y-3">
-                    <div className="flex justify-between text-sm">
-                        <span className="text-slate-600">Buyer:</span>
-                        <span className="font-medium text-slate-900">
-                            {invoice.buyer?.name || 'Not specified'}
-                        </span>
-                    </div>
-                    <div className="flex justify-between text-sm">
-                        <span className="text-slate-600">Email:</span>
-                        <span className="font-medium text-slate-900">
-                            {invoice.buyer?.email || 'Not specified'}
-                        </span>
-                    </div>
-                    <div className="flex justify-between text-sm">
-                        <span className="text-slate-600">Items:</span>
-                        <span className="font-medium text-slate-900">{invoice.items.length}</span>
-                    </div>
-                    <div className="border-t border-slate-200 pt-3">
-                        <div className="flex justify-between text-base font-semibold">
-                            <span className="text-slate-900">Total:</span>
-                            <span className="text-slate-900">${invoice.totalAmount.toFixed(2)}</span>
-                        </div>
-                    </div>
-                </div>
+                )}
             </div>
         </div>
     )
 
-    const buyerViewContent = (
-        <div className="space-y-6">
-            {/* Paid State */}
-            {isPaid ? (
-                <div className="rounded-lg border border-green-200 bg-green-50 p-8 text-center">
-                    <div className="mb-4 text-5xl">✓</div>
-                    <h2 className="text-2xl font-semibold text-green-900">Payment Complete</h2>
-                    <p className="mt-2 text-sm text-green-700">This invoice has been paid. Thank you!</p>
-                </div>
-            ) : (
-                <>
-                    {/* Buyer Information Form Placeholder */}
-                    <div className="rounded-lg border border-slate-200 bg-white p-6 shadow-sm">
-                        <h2 className="mb-4 text-lg font-semibold text-slate-900">Contact Information</h2>
-                        <div className="space-y-4">
-                            <div className="h-10 rounded border border-slate-300 bg-slate-50" />
-                            <div className="h-10 rounded border border-slate-300 bg-slate-50" />
-                        </div>
-                        <p className="mt-3 text-sm text-slate-500">Form inputs coming in PR2</p>
-                    </div>
+    // -- render: artist mode --
+    if (isArtistMode) {
+        return (
+            <QuickSellCheckoutLayout
+                header={header}
+                content={
+                    <div className="space-y-6">
+                        <QuickSellCheckoutStatusBanner status={status} invoiceCode={invoice.invoiceCode} />
 
-                    {/* Shipping Address Placeholder */}
-                    <div className="rounded-lg border border-slate-200 bg-white p-6 shadow-sm">
-                        <h2 className="mb-4 text-lg font-semibold text-slate-900">Shipping Address</h2>
-                        <div className="space-y-4">
-                            <div className="h-10 rounded border border-slate-300 bg-slate-50" />
-                            <div className="h-10 rounded border border-slate-300 bg-slate-50" />
-                            <div className="h-10 rounded border border-slate-300 bg-slate-50" />
-                        </div>
-                        <p className="mt-3 text-sm text-slate-500">Shipping form coming in PR2</p>
-                    </div>
+                        <QuickSellArtistSharePanel
+                            invoiceCode={invoice.invoiceCode}
+                            onEnterPaymentForBuyer={handleEnterPaymentForBuyer}
+                        />
 
-                    {/* Payment Form Placeholder */}
-                    <div className="rounded-lg border border-slate-200 bg-white p-6 shadow-sm">
-                        <h2 className="mb-4 text-lg font-semibold text-slate-900">Payment Method</h2>
-                        <div className="space-y-4">
-                            <div className="h-32 rounded border border-slate-300 bg-slate-50" />
-                        </div>
-                        <p className="mt-3 text-sm text-slate-500">Stripe Elements coming in PR2</p>
-                    </div>
-
-                    {/* Order Summary */}
-                    <div className="rounded-lg border border-slate-200 bg-white p-6 shadow-sm">
-                        <h2 className="mb-4 text-lg font-semibold text-slate-900">Order Summary</h2>
-                        <div className="space-y-3">
-                            <div className="flex justify-between text-sm">
-                                <span className="text-slate-600">Subtotal:</span>
-                                <span className="text-slate-900">${invoice.subtotal.toFixed(2)}</span>
-                            </div>
-                            <div className="flex justify-between text-sm">
-                                <span className="text-slate-600">Tax:</span>
-                                <span className="text-slate-900">${invoice.tax.toFixed(2)}</span>
-                            </div>
-                            <div className="flex justify-between text-sm">
-                                <span className="text-slate-600">Shipping:</span>
-                                <span className="text-slate-900">${invoice.shipping.toFixed(2)}</span>
-                            </div>
-                            <div className="border-t border-slate-200 pt-3">
-                                <div className="flex justify-between text-lg font-semibold">
-                                    <span className="text-slate-900">Total:</span>
-                                    <span className="text-slate-900">${invoice.totalAmount.toFixed(2)}</span>
+                        {/* Invoice Summary */}
+                        <div className="rounded-lg border border-slate-200 bg-white p-6 shadow-sm">
+                            <h2 className="mb-4 text-lg font-semibold text-slate-900">Invoice Details</h2>
+                            <div className="space-y-3">
+                                <div className="flex justify-between text-sm">
+                                    <span className="text-slate-600">Buyer:</span>
+                                    <span className="font-medium text-slate-900">
+                                        {invoice.buyer?.name || 'Not specified'}
+                                    </span>
+                                </div>
+                                <div className="flex justify-between text-sm">
+                                    <span className="text-slate-600">Email:</span>
+                                    <span className="font-medium text-slate-900">
+                                        {invoice.buyer?.email || 'Not specified'}
+                                    </span>
+                                </div>
+                                <div className="flex justify-between text-sm">
+                                    <span className="text-slate-600">Items:</span>
+                                    <span className="font-medium text-slate-900">{invoice.items.length}</span>
+                                </div>
+                                <div className="flex justify-between text-sm">
+                                    <span className="text-slate-600">Subtotal:</span>
+                                    <span className="font-medium text-slate-900">
+                                        {formatMoney(invoice.subtotal)}
+                                    </span>
+                                </div>
+                                <div className="border-t border-slate-200 pt-3">
+                                    <div className="flex justify-between text-base font-semibold">
+                                        <span className="text-slate-900">Total:</span>
+                                        <span className="text-slate-900">{formatMoney(invoice.total)}</span>
+                                    </div>
                                 </div>
                             </div>
                         </div>
-
-                        <button className="mt-6 w-full rounded-md bg-blue-600 px-4 py-3 text-sm font-medium text-white hover:bg-blue-700">
-                            Pay Now
-                        </button>
                     </div>
-                </>
-            )}
-        </div>
+                }
+            />
+        )
+    }
+
+    // -- render: buyer mode --
+    return (
+        <QuickSellCheckoutLayout
+            header={header}
+            content={
+                <div className="space-y-6">
+                    <QuickSellCheckoutStatusBanner status={status} invoiceCode={invoice.invoiceCode} />
+
+                    {status !== 'PAID' && (
+                        <>
+                            <QuickSellBuyerAddressForm
+                                address={checkoutDraft.address}
+                                onChange={handleAddressChange}
+                                errors={addressErrors}
+                            />
+
+                            <QuickSellCheckoutOrderSummary
+                                items={invoice.items}
+                                subtotal={totals.subtotal}
+                                discountTotal={totals.discountTotal}
+                                shipping={totals.shipping}
+                                taxPercent={totals.taxPercent}
+                                tax={totals.tax}
+                                total={totals.total}
+                            />
+                        </>
+                    )}
+
+                    <QuickSellPaymentSimulator
+                        status={status}
+                        total={totals.total}
+                        onPayNow={handlePayNow}
+                        isFormValid={isFormValid}
+                        isProcessing={isProcessingPayment}
+                    />
+                </div>
+            }
+        />
     )
-
-    const content = isArtistView ? artistViewContent : buyerViewContent
-
-    return <QuickSellCheckoutLayout header={header} content={content} />
 }
