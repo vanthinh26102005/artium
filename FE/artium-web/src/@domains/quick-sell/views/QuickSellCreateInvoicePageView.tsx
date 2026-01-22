@@ -1,12 +1,17 @@
 // react
-import { useCallback, useMemo } from 'react'
+import { useCallback, useMemo, useState } from 'react'
 
 // next
 import { useRouter } from 'next/router'
 
 // @domains - quick-sell
 import { QuickSellCreateInvoiceLayout } from '../components/QuickSellCreateInvoiceLayout'
-import { mockEmptyInvoice } from '../mocks/mockInvoice'
+import { QuickSellInvoiceForm } from '../components/create/QuickSellInvoiceForm'
+import { QuickSellInvoicePreview } from '../components/create/QuickSellInvoicePreview'
+import { defaultInvoiceDraft } from '../types/quickSellDraft'
+import type { QuickSellInvoiceDraft } from '../types/quickSellDraft'
+import { canSubmitDraft } from '../types/quickSellValidation'
+import { calculateInvoiceTotals } from '../utils/pricing'
 
 type QuickSellCreateInvoicePageViewProps = {
     artworkId?: string
@@ -19,90 +24,53 @@ export const QuickSellCreateInvoicePageView = ({
     const router = useRouter()
 
     // -- state --
-    // TODO PR2: Add form state management with React Hook Form
-    const invoice = mockEmptyInvoice
+    const [draft, setDraft] = useState<QuickSellInvoiceDraft>(defaultInvoiceDraft)
 
     // -- derived --
-    const headerSubtitle = useMemo(() => {
-        if (artworkId) {
-            return `Pre-filling with artwork: ${artworkId}`
-        }
-        return 'Create a new invoice or quote'
-    }, [artworkId])
+    const totals = useMemo(() => calculateInvoiceTotals(draft), [draft])
+    const isValid = useMemo(() => canSubmitDraft(draft), [draft])
 
     // -- handlers --
+    const handleDraftChange = useCallback((newDraft: QuickSellInvoiceDraft) => {
+        setDraft(newDraft)
+    }, [])
+
     const handleCancel = useCallback(() => {
-        router.push('/inventory')
+        router.back()
     }, [router])
 
     const handleSaveDraft = useCallback(() => {
-        // TODO PR2: Save draft logic
-        console.log('Save draft')
-    }, [])
+        // TODO PR3: Save draft to API
+        console.log('Save draft:', draft)
+        alert('Draft saved! (Mock - will integrate API in PR3)')
+    }, [draft])
 
     const handleSendToBuyer = useCallback(() => {
-        // TODO PR2: Send to buyer logic
-        console.log('Send to buyer')
-    }, [])
+        // TODO PR3: Send to buyer via email
+        console.log('Send to buyer:', draft)
+        alert('Sent to buyer! (Mock - will integrate email in PR3)')
+    }, [draft])
 
     const handleTakePayment = useCallback(() => {
-        // TODO PR2: Navigate to checkout
-        console.log('Take payment')
-    }, [])
+        // TODO PR3: Create invoice and navigate to checkout
+        console.log('Take payment:', draft)
+        // Mock navigation to checkout
+        router.push('/artist/invoices/checkout/MOCK-INV-001?quickSellInvoiceJustCreated=true')
+    }, [draft, router])
 
     // -- render --
     const leftColumn = (
-        <>
-            {/* Header Info (below main header) */}
-            <div className="rounded-lg bg-white p-6">
-                <p className="text-sm text-slate-600">{headerSubtitle}</p>
-            </div>
-
-            {/* Buyer Information Placeholder */}
-            <div className="rounded-lg border border-slate-200 bg-white p-6 shadow-sm">
-                <h2 className="mb-4 text-lg font-semibold text-slate-900">Buyer Information</h2>
-                <div className="space-y-4">
-                    <div className="h-10 rounded border border-slate-300 bg-slate-50" />
-                    <div className="h-10 rounded border border-slate-300 bg-slate-50" />
-                    <div className="h-24 rounded border border-slate-300 bg-slate-50" />
-                </div>
-                <p className="mt-3 text-sm text-slate-500">Form inputs coming in PR2</p>
-            </div>
-
-            {/* Artwork/Items Placeholder */}
-            <div className="rounded-lg border border-slate-200 bg-white p-6 shadow-sm">
-                <h2 className="mb-4 text-lg font-semibold text-slate-900">Items</h2>
-                <div className="space-y-4">
-                    <div className="h-32 rounded border border-slate-300 bg-slate-50" />
-                    <button className="h-10 w-full rounded border-2 border-dashed border-slate-300 text-sm text-slate-500 hover:border-slate-400">
-                        + Add Item
-                    </button>
-                </div>
-                <p className="mt-3 text-sm text-slate-500">Item picker coming in PR2</p>
-            </div>
-
-            {/* Tax & Shipping Placeholder */}
-            <div className="rounded-lg border border-slate-200 bg-white p-6 shadow-sm">
-                <h2 className="mb-4 text-lg font-semibold text-slate-900">Tax & Shipping</h2>
-                <div className="space-y-4">
-                    <div className="h-10 rounded border border-slate-300 bg-slate-50" />
-                    <div className="h-10 rounded border border-slate-300 bg-slate-50" />
-                </div>
-                <p className="mt-3 text-sm text-slate-500">Tax/shipping controls coming in PR2</p>
-            </div>
-        </>
+        <QuickSellInvoiceForm
+            draft={draft}
+            onChange={handleDraftChange}
+        />
     )
 
     const rightColumn = (
-        <div className="rounded-lg border border-slate-200 bg-white p-6 shadow-sm">
-            <h2 className="mb-4 text-lg font-semibold text-slate-900">Invoice Preview</h2>
-            <div className="space-y-4">
-                <div className="h-48 rounded border border-slate-300 bg-slate-50" />
-                <div className="h-24 rounded border border-slate-300 bg-slate-50" />
-                <div className="h-32 rounded border border-slate-300 bg-slate-50" />
-            </div>
-            <p className="mt-3 text-sm text-slate-500">Live preview coming in PR2</p>
-        </div>
+        <QuickSellInvoicePreview
+            draft={draft}
+            totals={totals}
+        />
     )
 
     return (
@@ -113,6 +81,7 @@ export const QuickSellCreateInvoicePageView = ({
             onSaveDraft={handleSaveDraft}
             onSendToBuyer={handleSendToBuyer}
             onTakePayment={handleTakePayment}
+            isTakePaymentDisabled={!isValid}
         />
     )
 }
