@@ -27,18 +27,19 @@ export const QuickSellCreateInvoiceLayout = ({
     isLoading = false,
 }: QuickSellCreateInvoiceLayoutProps) => {
     return (
-        <div className="flex min-h-screen flex-col bg-[#FDFDFD] text-[#191414]">
+        <div className="flex min-h-screen flex-col bg-white text-[#191414]">
             <QuickSellHeader title="Create Invoice" />
 
-            <main className="w-full px-4 pt-[80px] pb-[100px] lg:px-8 lg:pt-[100px] lg:pb-[120px]">
-                <div className="mx-auto max-w-7xl">
-                    <div className="grid grid-cols-1 gap-8 lg:grid-cols-2">
-                        {/* Left Column - Form */}
-                        <div className="space-y-6">{leftColumn}</div>
+            {/* Main content area - fixed height between header and footer */}
+            <main className="fixed top-[60px] right-0 bottom-[60px] left-0 flex lg:top-[80px] lg:bottom-[80px]">
+                {/* Left Column - Form (Fixed Width, Independent Scroll) */}
+                <div className="w-full shrink-0 overflow-y-auto scrollbar-hide px-6 py-6 lg:w-[480px] lg:px-8 lg:py-8">
+                    <div className="space-y-6 pb-4">{leftColumn}</div>
+                </div>
 
-                        {/* Right Column - Preview (Sticky) */}
-                        <div className="lg:sticky lg:top-[100px] lg:h-fit">{rightColumn}</div>
-                    </div>
+                {/* Right Column - Preview (Expands to Fill, Centered Content) */}
+                <div className="hidden flex-1 items-start justify-center overflow-y-auto scrollbar-hide border-l border-[#E5E5E5] bg-white px-6 py-6 lg:flex">
+                    {rightColumn}
                 </div>
             </main>
 

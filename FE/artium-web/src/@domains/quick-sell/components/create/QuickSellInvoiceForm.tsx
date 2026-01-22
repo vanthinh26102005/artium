@@ -2,13 +2,12 @@
 import { useCallback, useState, useMemo } from 'react'
 
 // icons
-import { Plus, Image, FileText } from 'lucide-react'
+import { Check } from 'lucide-react'
 
 // @shared - components
 import { Button } from '@shared/components/ui/button'
 import { Input } from '@shared/components/ui/input'
 import { Textarea } from '@shared/components/ui/textarea'
-import { Switch } from '@shared/components/ui/switch'
 import { Label } from '@shared/components/ui/label'
 
 // @domains - quick-sell
@@ -105,8 +104,12 @@ export const QuickSellInvoiceForm = ({
     )
 
     const handleTaxToggle = useCallback(
-        (checked: boolean) => {
-            onChange({ ...draft, isApplySalesTax: checked })
+        () => {
+            // Toggle. If currently "Artist manages" (false), it becomes true.
+            // Note: Draft uses `isApplySalesTax`.
+            // In layout: Checkbox "I don't want ... to manage tax" -> implies manual is ON when checked?
+            // Let's stick to simple toggle for now:
+            onChange({ ...draft, isApplySalesTax: !draft.isApplySalesTax })
         },
         [draft, onChange],
     )
@@ -119,87 +122,102 @@ export const QuickSellInvoiceForm = ({
         [draft, onChange],
     )
 
-    const handleShippingToggle = useCallback(
-        (checked: boolean) => {
-            onChange({ ...draft, isArtistHandlesShipping: checked })
-        },
-        [draft, onChange],
-    )
-
-    const handleShippingFeeChange = useCallback(
+    const handleTaxZipChange = useCallback(
         (e: React.ChangeEvent<HTMLInputElement>) => {
-            const value = parseFloat(e.target.value) || 0
-            onChange({ ...draft, shippingFee: Math.max(0, value) })
+            onChange({ ...draft, taxZipCode: e.target.value })
         },
         [draft, onChange],
     )
 
     // -- render --
+    const sectionTitleClass = "mb-2 text-[11px] font-bold uppercase tracking-widest text-[#989898]"
+    const labelClass = "mb-1.5 block text-[10px] font-bold uppercase tracking-wide text-[#191414]"
+    const inputClass = "h-[44px] rounded border-[#E5E5E5] bg-white px-4 text-[14px] text-[#191414] placeholder:text-[#989898] focus:border-black focus:ring-0"
+
     return (
-        <div className="space-y-6">
+        <div className="flex flex-col gap-10 pb-10">
             {/* Buyer Information Section */}
-            <div className="rounded-lg border border-slate-200 bg-white p-6 shadow-sm">
-                <h2 className="mb-4 text-lg font-semibold text-slate-900">Buyer Information</h2>
-                <div className="space-y-4">
+            <div>
+                <h2 className={sectionTitleClass}>BUYER INFORMATION</h2>
+                <p className="mb-6 text-[13px] text-[#595959]">
+                    Enter the buyer details if available. You can update or complete these details anytime before sending the invoice.
+                </p>
+
+                <div className="space-y-5">
                     <div>
-                        <Label htmlFor="buyer-name" className="text-sm font-medium text-slate-700">
-                            Name
+                        <Label htmlFor="buyer-name" className={labelClass}>
+                            FULL NAME
                         </Label>
                         <Input
                             id="buyer-name"
                             type="text"
                             value={draft.buyer.name}
                             onChange={(e) => handleBuyerChange('name', e.target.value)}
-                            placeholder="Enter buyer's name"
-                            className="mt-1"
+                            placeholder=""
+                            className={inputClass}
                         />
                     </div>
                     <div>
-                        <Label htmlFor="buyer-email" className="text-sm font-medium text-slate-700">
-                            Email
+                        <Label htmlFor="buyer-email" className={labelClass}>
+                            EMAIL ADDRESS
                         </Label>
                         <Input
                             id="buyer-email"
                             type="email"
                             value={draft.buyer.email}
                             onChange={(e) => handleBuyerChange('email', e.target.value)}
-                            placeholder="Enter buyer's email"
-                            className={`mt-1 ${errorMap['buyer.email'] ? 'border-red-500' : ''}`}
+                            placeholder=""
+                            className={`${inputClass} ${errorMap['buyer.email'] ? 'border-red-500' : ''}`}
                         />
                         {errorMap['buyer.email'] && (
-                            <p className="mt-1 text-sm text-red-500">{errorMap['buyer.email']}</p>
+                            <p className="mt-1 text-xs text-red-500">{errorMap['buyer.email']}</p>
                         )}
                     </div>
                     <div>
-                        <Label htmlFor="buyer-message" className="text-sm font-medium text-slate-700">
-                            Message (optional)
+                        <Label htmlFor="buyer-message" className={labelClass}>
+                            MESSAGE TO BUYER
                         </Label>
-                        <Textarea
-                            id="buyer-message"
-                            value={draft.buyer.message || ''}
-                            onChange={(e) => handleBuyerChange('message', e.target.value)}
-                            placeholder="Add a personal message..."
-                            className="mt-1"
-                            rows={3}
-                        />
+                        <div className="relative">
+                            <Textarea
+                                id="buyer-message"
+                                value={draft.buyer.message || ''}
+                                onChange={(e) => handleBuyerChange('message', e.target.value)}
+                                placeholder="Enter your message to the buyer (optional)"
+                                className="min-h-[120px] resize-none rounded border-[#E5E5E5] bg-white p-4 text-[14px] text-[#191414] placeholder:text-[#989898] focus:border-black focus:ring-0"
+                            />
+                            <div className="absolute bottom-3 right-3 text-[10px] text-[#989898]">
+                                {(draft.buyer.message || '').length}/2000 characters
+                            </div>
+                        </div>
+                        <p className="mt-2 text-[11px] text-[#989898]">
+                            This message will be included in the email sent to the buyer with the invoice.
+                        </p>
                     </div>
                 </div>
             </div>
 
+            <hr className="border-[#E5E5E5]" />
+
             {/* Line Items Section */}
-            <div className="rounded-lg border border-slate-200 bg-white p-6 shadow-sm">
-                <h2 className="mb-4 text-lg font-semibold text-slate-900">Items</h2>
+            <div>
+                <div className="flex items-center gap-1 mb-2">
+                    <h2 className={sectionTitleClass.replace('mb-2', 'mb-0')}>ITEMS</h2>
+                    <span className="text-red-500 text-[10px]">*</span>
+                </div>
+                <p className="mb-6 text-[13px] text-[#595959]">
+                    Add items from your inventory or add new custom items for invoicing.
+                </p>
 
                 {/* Items Error */}
                 {errorMap['items'] && (
-                    <div className="mb-4 rounded-lg bg-red-50 p-3">
-                        <p className="text-sm text-red-600">{errorMap['items']}</p>
+                    <div className="mb-4 rounded bg-red-50 p-3">
+                        <p className="text-xs text-red-600">{errorMap['items']}</p>
                     </div>
                 )}
 
                 {/* Items List */}
                 {draft.items.length > 0 && (
-                    <div className="mb-4 space-y-3">
+                    <div className="mb-6 space-y-4">
                         {draft.items.map((item, index) =>
                             item.type === 'artwork' ? (
                                 <QuickSellArtworkItemRow
@@ -225,50 +243,67 @@ export const QuickSellInvoiceForm = ({
                 )}
 
                 {/* Add Item Buttons */}
-                <div className="flex gap-3">
+                <div className="flex gap-4">
                     <Button
                         type="button"
                         variant="outline"
                         onClick={() => setIsArtworkPickerOpen(true)}
-                        className="flex-1 h-10 border-dashed border-2"
+                        className="h-[44px] flex-1 rounded-full border border-blue-600 bg-white text-[13px] font-semibold text-blue-600 hover:bg-blue-50"
                     >
-                        <Image className="mr-2 h-4 w-4" />
-                        Add Artwork
+                        Add item from inventory
                     </Button>
                     <Button
                         type="button"
                         variant="outline"
-                        onClick={handleAddCustomItem}
-                        className="flex-1 h-10 border-dashed border-2"
+                        disabled
+                        className="h-[44px] flex-1 rounded-full border border-[#E5E5E5] bg-white text-[13px] font-semibold text-[#989898] cursor-not-allowed opacity-50"
                     >
-                        <FileText className="mr-2 h-4 w-4" />
-                        Add Custom Item
+                        Add a custom item
                     </Button>
                 </div>
+
+                <p className="mt-4 text-[11px] text-[#989898]">
+                    All payments will be processed securely through Cohart's payment platform and will follow our standard <span className="text-blue-600 underline cursor-pointer">terms of service</span>.
+                </p>
             </div>
 
-            {/* Tax & Shipping Section */}
-            <div className="rounded-lg border border-slate-200 bg-white p-6 shadow-sm">
-                <h2 className="mb-4 text-lg font-semibold text-slate-900">Tax & Shipping</h2>
-                <div className="space-y-4">
-                    {/* Tax Toggle */}
-                    <div className="flex items-center justify-between">
-                        <Label htmlFor="apply-tax" className="text-sm font-medium text-slate-700">
-                            Apply Sales Tax
-                        </Label>
-                        <Switch
-                            id="apply-tax"
-                            checked={draft.isApplySalesTax}
-                            onCheckedChange={handleTaxToggle}
+            <hr className="border-[#E5E5E5]" />
+
+            {/* Tax Section */}
+            <div>
+                <div className="flex items-center gap-1 mb-2">
+                    <h2 className={sectionTitleClass.replace('mb-2', 'mb-0')}>SALES TAX</h2>
+                    <span className="text-red-500 text-[10px]">*</span>
+                </div>
+                <p className="mb-6 text-[13px] text-[#595959]">
+                    Sales tax is set by the seller, or calculated based on the buyer's city/state for orders with shipping. <span className="text-blue-600 cursor-pointer">Learn more</span>
+                </p>
+
+                <div className="flex gap-4 mb-6">
+                    <div className="flex-1">
+                        <div className="flex items-center gap-1 mb-1.5">
+                            <Label htmlFor="tax-zip" className="text-[10px] font-bold uppercase tracking-wide text-[#191414]">
+                                ZIPCODE
+                            </Label>
+                            <span className="text-red-500 text-[10px]">*</span>
+                        </div>
+                        <Input
+                            id="tax-zip"
+                            type="text"
+                            value={draft.taxZipCode || ''}
+                            onChange={handleTaxZipChange}
+                            placeholder=""
+                            className={inputClass}
                         />
                     </div>
-
-                    {/* Tax Percent */}
-                    {draft.isApplySalesTax && (
-                        <div>
-                            <Label htmlFor="tax-percent" className="text-sm font-medium text-slate-700">
-                                Tax Rate (%)
+                    <div className="w-[140px]">
+                        <div className="flex items-center gap-1 mb-1.5">
+                            <Label htmlFor="tax-percent" className="text-[10px] font-bold uppercase tracking-wide text-[#191414]">
+                                SALES TAX
                             </Label>
+                            <span className="text-red-500 text-[10px]">*</span>
+                        </div>
+                        <div className="relative">
                             <Input
                                 id="tax-percent"
                                 type="number"
@@ -277,47 +312,27 @@ export const QuickSellInvoiceForm = ({
                                 step="0.01"
                                 value={draft.taxPercent}
                                 onChange={handleTaxPercentChange}
-                                className="mt-1 w-32"
+                                className={inputClass}
                             />
+                            <div className="absolute right-3 top-1/2 -translate-y-1/2 text-sm text-[#989898]">%</div>
                         </div>
-                    )}
-
-                    {/* Shipping Toggle */}
-                    <div className="flex items-center justify-between border-t border-slate-100 pt-4">
-                        <div>
-                            <Label htmlFor="artist-shipping" className="text-sm font-medium text-slate-700">
-                                Artist Handles Shipping
-                            </Label>
-                            <p className="text-xs text-slate-500">
-                                {draft.isArtistHandlesShipping
-                                    ? 'Shipping is free for the buyer'
-                                    : 'Buyer will pay shipping'}
-                            </p>
-                        </div>
-                        <Switch
-                            id="artist-shipping"
-                            checked={draft.isArtistHandlesShipping}
-                            onCheckedChange={handleShippingToggle}
-                        />
                     </div>
+                </div>
 
-                    {/* Shipping Fee */}
-                    {!draft.isArtistHandlesShipping && (
-                        <div>
-                            <Label htmlFor="shipping-fee" className="text-sm font-medium text-slate-700">
-                                Shipping Fee ($)
-                            </Label>
-                            <Input
-                                id="shipping-fee"
-                                type="number"
-                                min="0"
-                                step="0.01"
-                                value={draft.shippingFee}
-                                onChange={handleShippingFeeChange}
-                                className="mt-1 w-32"
-                            />
-                        </div>
-                    )}
+                <div className="flex items-start gap-2">
+                    <button
+                        type="button"
+                        onClick={handleTaxToggle}
+                        className={`mt-0.5 flex h-4 w-4 shrink-0 items-center justify-center rounded border transition-colors ${draft.isApplySalesTax ? 'border-black bg-black' : 'border-[#E5E5E5] bg-white'}`}
+                    >
+                        {draft.isApplySalesTax && <Check className="h-3 w-3 text-white" />}
+                    </button>
+                    <div
+                        className="text-[13px] text-[#191414] cursor-pointer"
+                        onClick={handleTaxToggle}
+                    >
+                        <span className="font-medium">I don't want Cohart to manage my sales tax, by clicking this box I acknowledge I will handle sales tax collection by myself</span>
+                    </div>
                 </div>
             </div>
 

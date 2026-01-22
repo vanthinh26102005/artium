@@ -1,3 +1,6 @@
+// icons
+import { Save, Send, CreditCard } from 'lucide-react'
+
 // @shared - components
 import { Button } from '@shared/components/ui/button'
 
@@ -19,55 +22,59 @@ export const QuickSellFooter = ({
     isTakePaymentDisabled = false,
 }: QuickSellFooterProps) => {
     return (
-        <footer className="fixed right-0 bottom-0 left-0 z-20 w-full">
-            <div className="flex h-[60px] w-full items-center justify-between gap-4 border-t border-black/10 bg-white px-4 py-4 lg:h-[80px] lg:px-8">
-                {/* Left: Cancel/Save Draft */}
-                <div className="flex flex-1 items-center gap-3">
+        <footer className="fixed right-0 bottom-0 left-0 z-20 w-full bg-white border-t border-[#E5E5E5]">
+            <div className="mx-auto flex h-[60px] w-full max-w-7xl items-center justify-between px-4 lg:h-[80px] lg:px-8">
+                {/* Left: Cancel */}
+                <div>
                     {onCancel && (
                         <Button
                             type="button"
-                            variant="outline"
+                            variant="ghost"
                             onClick={onCancel}
                             disabled={isLoading}
-                            className="h-[40px] rounded-full border-black/10 px-6 text-[14px] font-semibold text-[#191414] hover:shadow disabled:opacity-40 lg:h-[44px]"
+                            className="h-[44px] rounded-full text-[14px] font-semibold text-[#595959] hover:bg-[#F5F5F5] hover:text-[#191414]"
                         >
                             Cancel
                         </Button>
                     )}
+                </div>
+
+                {/* Right: Actions */}
+                <div className="flex items-center gap-3">
                     {onSaveDraft && (
                         <Button
                             type="button"
                             variant="outline"
                             onClick={onSaveDraft}
                             disabled={isLoading}
-                            className="h-[40px] rounded-full border-black/10 px-6 text-[14px] font-semibold text-[#191414] hover:shadow disabled:opacity-40 lg:h-[44px]"
+                            className="h-[44px] gap-2 rounded-full border-[#E5E5E5] px-6 text-[14px] font-semibold text-[#595959] hover:bg-[#F5F5F5] hover:text-[#191414]"
                         >
-                            Save Draft
+                            <Save className="h-4 w-4" />
+                            Save
                         </Button>
                     )}
-                </div>
 
-                {/* Right: Action Buttons */}
-                <div className="flex flex-1 items-center justify-end gap-3">
-                    {onSendToBuyer && (
-                        <Button
-                            type="button"
-                            variant="outline"
-                            onClick={onSendToBuyer}
-                            disabled={isLoading}
-                            className="h-[40px] rounded-full border-black/10 px-6 text-[14px] font-semibold text-[#191414] hover:shadow disabled:opacity-40 lg:h-[44px]"
-                        >
-                            Send to Buyer
-                        </Button>
-                    )}
                     <Button
                         type="button"
                         onClick={onTakePayment}
                         disabled={isLoading || isTakePaymentDisabled || !onTakePayment}
-                        className="flex h-[40px] items-center justify-center rounded-full bg-blue-600 px-6 text-[14px] font-semibold text-white hover:bg-blue-700 hover:shadow disabled:opacity-40 lg:h-[44px]"
+                        className="h-[44px] gap-2 rounded-full bg-[#E8F0FE] px-6 text-[14px] font-semibold text-blue-600 hover:bg-blue-100 disabled:opacity-50"
                     >
-                        Take Payment
+                        <CreditCard className="h-4 w-4" />
+                        Collect Payment
                     </Button>
+
+                    {onSendToBuyer && (
+                        <Button
+                            type="button"
+                            onClick={onSendToBuyer}
+                            disabled={isLoading}
+                            className="h-[44px] gap-2 rounded-full bg-blue-600 px-6 text-[14px] font-semibold text-white hover:bg-blue-700 disabled:opacity-50"
+                        >
+                            Send
+                            <Send className="h-4 w-4" />
+                        </Button>
+                    )}
                 </div>
             </div>
         </footer>
