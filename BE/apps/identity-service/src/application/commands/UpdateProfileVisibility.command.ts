@@ -28,6 +28,6 @@ export class UpdateProfileVisibilityCommand implements ICommand {
     public readonly profileId: string,
     public readonly userId: string,
     public readonly input: UpdateProfileVisibilityInput,
-    public readonly isAdmin: boolean = false
+    public readonly isAdmin: boolean = false,
   ) {}
 }

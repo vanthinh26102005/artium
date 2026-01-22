@@ -6,6 +6,7 @@ import {
   Get,
   HttpCode,
   HttpStatus,
+  HttpException,
   InternalServerErrorException,
   Logger,
   NotFoundException,
@@ -14,10 +15,19 @@ import {
   Put,
   Query,
   Request,
-  UseGuards
+  UseGuards,
 } from '@nestjs/common';
 import { CommandBus, QueryBus } from '@nestjs/cqrs';
-import { ApiBearerAuth, ApiBody, ApiOperation, ApiParam, ApiQuery, ApiResponse, ApiTags } from '@nestjs/swagger';
+import {
+  ApiBearerAuth,
+  ApiBody,
+  ApiOperation,
+  ApiParam,
+  ApiQuery,
+  ApiResponse,
+  ApiTags,
+  ApiUnauthorizedResponse,
+} from '@nestjs/swagger';
 import { v4 as uuidv4 } from 'uuid';
 
 import {
@@ -31,7 +41,7 @@ import {
   CreateSellerProfileResponse,
   UpdateSellerProfileResponse,
   DeleteSellerProfileResponse,
-  ListSellerProfilesInput
+  ListSellerProfilesInput,
 } from '../../../domain';
 import {
   CreateSellerProfileCommand,
@@ -44,14 +54,11 @@ import {
   GetSellerProfileByUserIdQuery,
   GetSellerProfileBySlugQuery,
   ListSellerProfilesQuery,
-  GetFeaturedSellerProfilesQuery
+  GetFeaturedSellerProfilesQuery,
 } from '../../../application';
 import { JwtAuthGuard } from '@app/auth';
+import { ProfileType } from '@app/common';
 
-/**
- * Controller for seller profile management operations
- * Handles REST API endpoints for creating, updating, and retrieving seller profiles
- */
 @ApiTags('seller-profiles')
 @Controller('seller-profiles')
 export class SellerProfilesController {
@@ -60,41 +67,40 @@ export class SellerProfilesController {
   constructor(
     private readonly commandBus: CommandBus,
     private readonly queryBus: QueryBus,
-  ) { }
+  ) {}
 
-  /**
-   * Get seller profile by ID
-   * Retrieves a seller profile by its unique profile ID
-   */
   @Get(':profileId')
   @ApiOperation({
     summary: 'Get seller profile by ID',
-    description: 'Retrieves a seller profile by its unique profile ID'
+    description: 'Retrieves a seller profile by its unique profile ID',
   })
   @ApiParam({
     name: 'profileId',
     description: 'The unique identifier of the seller profile',
-    type: 'string'
+    type: 'string',
   })
   @ApiResponse({
     status: 200,
     description: 'Seller profile retrieved successfully',
-    type: SellerProfilePayload
+    type: SellerProfilePayload,
   })
   @ApiResponse({
     status: 404,
-    description: 'Seller profile not found'
+    description: 'Seller profile not found',
   })
   @ApiResponse({
     status: 400,
-    description: 'Invalid profile ID format'
+    description: 'Invalid profile ID format',
   })
-  async getSellerProfileById(@Param('profileId') profileId: string): Promise<SellerProfilePayload> {
+  async getSellerProfileById(
+    @Param('profileId') profileId: string,
+  ): Promise<SellerProfilePayload> {
     const requestId = uuidv4();
-    this.logger.log(`[SellerProfilesController] [ReqID: ${requestId}] - Getting seller profile by ID: ${profileId}`);
+    this.logger.log(
+      `[SellerProfilesController] [ReqID: ${requestId}] - Getting seller profile by ID: ${profileId}`,
+    );
 
     try {
-      // Input validation
       if (!profileId || profileId.trim() === '') {
         throw new BadRequestException('Profile ID is required');
       }
@@ -103,182 +109,256 @@ export class SellerProfilesController {
         throw new BadRequestException('Invalid profile ID format');
       }
 
-      const profile = await this.queryBus.execute(new GetSellerProfileByIdQuery(profileId));
+      const profile = await this.queryBus.execute(
+        new GetSellerProfileByIdQuery(profileId),
+      );
 
       if (!profile) {
-        this.logger.warn(`[SellerProfilesController] [ReqID: ${requestId}] - Seller profile not found: ${profileId}`);
-        throw new NotFoundException(`Seller profile with ID ${profileId} not found`);
+        this.logger.warn(
+          `[SellerProfilesController] [ReqID: ${requestId}] - Seller profile not found: ${profileId}`,
+        );
+        throw new NotFoundException(
+          `Seller profile with ID ${profileId} not found`,
+        );
       }
 
-      this.logger.log(`[SellerProfilesController] [ReqID: ${requestId}] - Seller profile retrieved successfully: ${profileId}`);
+      this.logger.log(
+        `[SellerProfilesController] [ReqID: ${requestId}] - Seller profile retrieved successfully: ${profileId}`,
+      );
       return profile;
     } catch (error) {
-      // Re-throw known exceptions
-      if (error instanceof BadRequestException || error instanceof NotFoundException) {
+      if (error instanceof HttpException) {
         throw error;
       }
 
-      this.logger.error(`[SellerProfilesController] [ReqID: ${requestId}] - Failed to get seller profile by ID`, {
-        profileId,
-        error: error.message,
-        stack: error.stack
-      });
-      throw new InternalServerErrorException('Failed to retrieve seller profile');
+      this.logger.error(
+        `[SellerProfilesController] [ReqID: ${requestId}] - Unexpected error: get seller profile by ID`,
+        {
+          profileId,
+          error: error.message,
+          stack: error.stack,
+        },
+      );
+      throw new InternalServerErrorException(
+        'Failed to retrieve seller profile',
+      );
     }
   }
 
-  /**
-   * Get seller profile by user ID
-   * Retrieves a seller profile by its associated user ID
-   */
   @Get('user/:userId')
   @ApiOperation({
     summary: 'Get seller profile by user ID',
-    description: 'Retrieves a seller profile by its associated user ID'
+    description: 'Retrieves a seller profile by its associated user ID',
   })
   @ApiParam({
     name: 'userId',
     description: 'The user ID associated with the seller profile',
-    type: 'string'
+    type: 'string',
   })
   @ApiResponse({
     status: 200,
     description: 'Seller profile retrieved successfully',
-    type: SellerProfilePayload
+    type: SellerProfilePayload,
   })
   @ApiResponse({
     status: 404,
-    description: 'Seller profile not found for this user'
+    description: 'Seller profile not found for this user',
   })
   @ApiResponse({
     status: 400,
-    description: 'Invalid user ID format'
+    description: 'Invalid user ID format',
   })
-  async getSellerProfileByUserId(@Param('userId') userId: string): Promise<SellerProfilePayload> {
+  async getSellerProfileByUserId(
+    @Param('userId') userId: string,
+  ): Promise<SellerProfilePayload> {
     const requestId = uuidv4();
-    this.logger.log(`[SellerProfilesController] [ReqID: ${requestId}] - Getting seller profile by user ID: ${userId}`);
+    this.logger.log(
+      `[SellerProfilesController] [ReqID: ${requestId}] - Getting seller profile by user ID: ${userId}`,
+    );
 
     try {
-      // Input validation
       if (!userId || userId.trim() === '') {
         throw new BadRequestException('User ID is required');
       }
 
-      const profile = await this.queryBus.execute(new GetSellerProfileByUserIdQuery(userId));
+      const profile = await this.queryBus.execute(
+        new GetSellerProfileByUserIdQuery(userId),
+      );
 
       if (!profile) {
-        this.logger.warn(`[SellerProfilesController] [ReqID: ${requestId}] - Seller profile not found for user: ${userId}`);
-        throw new NotFoundException(`Seller profile not found for user ID ${userId}`);
+        this.logger.warn(
+          `[SellerProfilesController] [ReqID: ${requestId}] - Seller profile not found for user: ${userId}`,
+        );
+        throw new NotFoundException(
+          `Seller profile not found for user ID ${userId}`,
+        );
       }
 
-      this.logger.log(`[SellerProfilesController] [ReqID: ${requestId}] - Seller profile retrieved successfully for user: ${userId}`);
+      this.logger.log(
+        `[SellerProfilesController] [ReqID: ${requestId}] - Seller profile retrieved successfully for user: ${userId}`,
+      );
       return profile;
     } catch (error) {
-      // Re-throw known exceptions
-      if (error instanceof BadRequestException || error instanceof NotFoundException) {
+      if (error instanceof HttpException) {
         throw error;
       }
 
-      this.logger.error(`[SellerProfilesController] [ReqID: ${requestId}] - Failed to get seller profile by user ID`, {
-        userId,
-        error: error.message,
-        stack: error.stack
-      });
-      throw new InternalServerErrorException('Failed to retrieve seller profile');
+      this.logger.error(
+        `[SellerProfilesController] [ReqID: ${requestId}] - Unexpected error: get seller profile by user ID`,
+        {
+          userId,
+          error: error.message,
+          stack: error.stack,
+        },
+      );
+      throw new InternalServerErrorException(
+        'Failed to retrieve seller profile',
+      );
     }
   }
 
-  /**
-   * Get seller profile by slug
-   * Retrieves a seller profile by its unique slug (for public profile pages)
-   */
   @Get('slug/:slug')
   @ApiOperation({
     summary: 'Get seller profile by slug',
-    description: 'Retrieves a seller profile by its unique slug for public profile pages'
+    description:
+      'Retrieves a seller profile by its unique slug for public profile pages',
   })
   @ApiParam({
     name: 'slug',
     description: 'The unique slug of the seller profile',
-    type: 'string'
+    type: 'string',
   })
   @ApiResponse({
     status: 200,
     description: 'Seller profile retrieved successfully',
-    type: SellerProfilePayload
+    type: SellerProfilePayload,
   })
   @ApiResponse({
     status: 404,
-    description: 'Seller profile not found'
+    description: 'Seller profile not found',
   })
   @ApiResponse({
     status: 400,
-    description: 'Invalid slug format'
+    description: 'Invalid slug format',
   })
-  async getSellerProfileBySlug(@Param('slug') slug: string): Promise<SellerProfilePayload> {
+  async getSellerProfileBySlug(
+    @Param('slug') slug: string,
+  ): Promise<SellerProfilePayload> {
     const requestId = uuidv4();
-    this.logger.log(`[SellerProfilesController] [ReqID: ${requestId}] - Getting seller profile by slug: ${slug}`);
+    this.logger.log(
+      `[SellerProfilesController] [ReqID: ${requestId}] - Getting seller profile by slug: ${slug}`,
+    );
 
     try {
-      // Input validation
       if (!slug || slug.trim() === '') {
         throw new BadRequestException('Slug is required');
       }
 
-      const profile = await this.queryBus.execute(new GetSellerProfileBySlugQuery(slug));
+      const profile = await this.queryBus.execute(
+        new GetSellerProfileBySlugQuery(slug),
+      );
 
       if (!profile) {
-        this.logger.warn(`[SellerProfilesController] [ReqID: ${requestId}] - Seller profile not found for slug: ${slug}`);
-        throw new NotFoundException(`Seller profile with slug ${slug} not found`);
+        this.logger.warn(
+          `[SellerProfilesController] [ReqID: ${requestId}] - Seller profile not found for slug: ${slug}`,
+        );
+        throw new NotFoundException(
+          `Seller profile with slug ${slug} not found`,
+        );
       }
 
-      this.logger.log(`[SellerProfilesController] [ReqID: ${requestId}] - Seller profile retrieved successfully for slug: ${slug}`);
+      this.logger.log(
+        `[SellerProfilesController] [ReqID: ${requestId}] - Seller profile retrieved successfully for slug: ${slug}`,
+      );
       return profile;
     } catch (error) {
-      // Re-throw known exceptions
-      if (error instanceof BadRequestException || error instanceof NotFoundException) {
+      if (error instanceof HttpException) {
         throw error;
       }
 
-      this.logger.error(`[SellerProfilesController] [ReqID: ${requestId}] - Failed to get seller profile by slug`, {
-        slug,
-        error: error.message,
-        stack: error.stack
-      });
-      throw new InternalServerErrorException('Failed to retrieve seller profile');
+      this.logger.error(
+        `[SellerProfilesController] [ReqID: ${requestId}] - Unexpected error: get seller profile by slug`,
+        {
+          slug,
+          error: error.message,
+          stack: error.stack,
+        },
+      );
+      throw new InternalServerErrorException(
+        'Failed to retrieve seller profile',
+      );
     }
   }
 
-  /**
-   * List seller profiles with filters and pagination
-   * Retrieves a paginated list of seller profiles with optional filters
-   */
   @Get()
   @ApiOperation({
     summary: 'List seller profiles',
-    description: 'Retrieves a paginated list of seller profiles with optional filters'
+    description:
+      'Retrieves a paginated list of seller profiles with optional filters',
   })
-  @ApiQuery({ name: 'profileType', required: false, description: 'Filter by profile type' })
-  @ApiQuery({ name: 'isActive', required: false, description: 'Filter by active status' })
-  @ApiQuery({ name: 'isVerified', required: false, description: 'Filter by verified status' })
-  @ApiQuery({ name: 'isFeatured', required: false, description: 'Filter by featured status' })
-  @ApiQuery({ name: 'location', required: false, description: 'Filter by location' })
-  @ApiQuery({ name: 'searchQuery', required: false, description: 'Search query for display name and bio' })
-  @ApiQuery({ name: 'skip', required: false, description: 'Number of records to skip', type: Number })
-  @ApiQuery({ name: 'take', required: false, description: 'Number of records to take', type: Number })
-  @ApiQuery({ name: 'sortBy', required: false, description: 'Field to sort by' })
-  @ApiQuery({ name: 'sortOrder', required: false, description: 'Sort order (ASC or DESC)' })
+  @ApiQuery({
+    name: 'profileType',
+    required: false,
+    description: 'Filter by profile type',
+  })
+  @ApiQuery({
+    name: 'isActive',
+    required: false,
+    description: 'Filter by active status',
+  })
+  @ApiQuery({
+    name: 'isVerified',
+    required: false,
+    description: 'Filter by verified status',
+  })
+  @ApiQuery({
+    name: 'isFeatured',
+    required: false,
+    description: 'Filter by featured status',
+  })
+  @ApiQuery({
+    name: 'location',
+    required: false,
+    description: 'Filter by location',
+  })
+  @ApiQuery({
+    name: 'searchQuery',
+    required: false,
+    description: 'Search query for display name and bio',
+  })
+  @ApiQuery({
+    name: 'skip',
+    required: false,
+    description: 'Number of records to skip',
+    type: Number,
+  })
+  @ApiQuery({
+    name: 'take',
+    required: false,
+    description: 'Number of records to take',
+    type: Number,
+  })
+  @ApiQuery({
+    name: 'sortBy',
+    required: false,
+    description: 'Field to sort by',
+  })
+  @ApiQuery({
+    name: 'sortOrder',
+    required: false,
+    description: 'Sort order (ASC or DESC)',
+  })
   @ApiResponse({
     status: 200,
     description: 'Seller profiles retrieved successfully',
-    type: PaginatedSellerProfilesPayload
+    type: PaginatedSellerProfilesPayload,
   })
   @ApiResponse({
     status: 400,
-    description: 'Invalid query parameters'
+    description: 'Invalid query parameters',
   })
   async listSellerProfiles(
-    @Query('profileType') profileType?: string,
+    @Query('profileType') profileType?: ProfileType,
     @Query('isActive') isActive?: string,
     @Query('isVerified') isVerified?: string,
     @Query('isFeatured') isFeatured?: string,
@@ -287,13 +367,14 @@ export class SellerProfilesController {
     @Query('skip') skip?: string,
     @Query('take') take?: string,
     @Query('sortBy') sortBy?: string,
-    @Query('sortOrder') sortOrder?: 'ASC' | 'DESC'
+    @Query('sortOrder') sortOrder?: 'ASC' | 'DESC',
   ): Promise<PaginatedSellerProfilesPayload> {
     const requestId = uuidv4();
-    this.logger.log(`[SellerProfilesController] [ReqID: ${requestId}] - Listing seller profiles`);
+    this.logger.log(
+      `[SellerProfilesController] [ReqID: ${requestId}] - Listing seller profiles`,
+    );
 
     try {
-      // Parse and validate query parameters
       const skipNum = skip ? parseInt(skip, 10) : 0;
       const takeNum = take ? parseInt(take, 10) : 20;
 
@@ -308,10 +389,12 @@ export class SellerProfilesController {
       const filters = {
         profileType,
         isActive: isActive !== undefined ? isActive === 'true' : undefined,
-        isVerified: isVerified !== undefined ? isVerified === 'true' : undefined,
-        isFeatured: isFeatured !== undefined ? isFeatured === 'true' : undefined,
+        isVerified:
+          isVerified !== undefined ? isVerified === 'true' : undefined,
+        isFeatured:
+          isFeatured !== undefined ? isFeatured === 'true' : undefined,
         location,
-        searchQuery
+        searchQuery,
       };
 
       const result = await this.queryBus.execute(
@@ -320,46 +403,55 @@ export class SellerProfilesController {
           skipNum,
           takeNum,
           sortBy || 'createdAt',
-          sortOrder || 'DESC'
-        )
+          sortOrder || 'DESC',
+        ),
       );
 
-      this.logger.log(`[SellerProfilesController] [ReqID: ${requestId}] - Seller profiles listed successfully`);
+      this.logger.log(
+        `[SellerProfilesController] [ReqID: ${requestId}] - Seller profiles listed successfully`,
+      );
       return result;
     } catch (error) {
-      // Re-throw known exceptions
-      if (error instanceof BadRequestException) {
+      if (error instanceof HttpException) {
         throw error;
       }
 
-      this.logger.error(`[SellerProfilesController] [ReqID: ${requestId}] - Failed to list seller profiles`, {
-        error: error.message,
-        stack: error.stack
-      });
-      throw new InternalServerErrorException('Failed to retrieve seller profiles');
+      this.logger.error(
+        `[SellerProfilesController] [ReqID: ${requestId}] - Unexpected error: list seller profiles`,
+        {
+          error: error.message,
+          stack: error.stack,
+        },
+      );
+      throw new InternalServerErrorException(
+        'Failed to retrieve seller profiles',
+      );
     }
   }
 
-  /**
-   * Get featured seller profiles
-   * Retrieves a list of featured seller profiles for homepage
-   */
   @Get('featured/list')
   @ApiOperation({
     summary: 'Get featured seller profiles',
-    description: 'Retrieves a list of featured seller profiles for homepage'
+    description: 'Retrieves a list of featured seller profiles for homepage',
   })
-  @ApiQuery({ name: 'limit', required: false, description: 'Maximum number of profiles to return', type: Number })
+  @ApiQuery({
+    name: 'limit',
+    required: false,
+    description: 'Maximum number of profiles to return',
+    type: Number,
+  })
   @ApiResponse({
     status: 200,
     description: 'Featured seller profiles retrieved successfully',
-    type: [SellerProfilePayload]
+    type: [SellerProfilePayload],
   })
   async getFeaturedSellerProfiles(
-    @Query('limit') limit?: string
+    @Query('limit') limit?: string,
   ): Promise<SellerProfilePayload[]> {
     const requestId = uuidv4();
-    this.logger.log(`[SellerProfilesController] [ReqID: ${requestId}] - Getting featured seller profiles`);
+    this.logger.log(
+      `[SellerProfilesController] [ReqID: ${requestId}] - Getting featured seller profiles`,
+    );
 
     try {
       const limitNum = limit ? parseInt(limit, 10) : 10;
@@ -368,62 +460,65 @@ export class SellerProfilesController {
         throw new BadRequestException('Limit must be between 1 and 50');
       }
 
-      const profiles = await this.queryBus.execute(new GetFeaturedSellerProfilesQuery(limitNum));
+      const profiles = await this.queryBus.execute(
+        new GetFeaturedSellerProfilesQuery(limitNum),
+      );
 
-      this.logger.log(`[SellerProfilesController] [ReqID: ${requestId}] - Featured seller profiles retrieved successfully`);
+      this.logger.log(
+        `[SellerProfilesController] [ReqID: ${requestId}] - Featured seller profiles retrieved successfully`,
+      );
       return profiles;
     } catch (error) {
-      // Re-throw known exceptions
-      if (error instanceof BadRequestException) {
+      if (error instanceof HttpException) {
         throw error;
       }
 
-      this.logger.error(`[SellerProfilesController] [ReqID: ${requestId}] - Failed to get featured seller profiles`, {
-        error: error.message,
-        stack: error.stack
-      });
-      throw new InternalServerErrorException('Failed to retrieve featured seller profiles');
+      this.logger.error(
+        `[SellerProfilesController] [ReqID: ${requestId}] - Unexpected error: get featured seller profiles`,
+        {
+          error: error.message,
+          stack: error.stack,
+        },
+      );
+      throw new InternalServerErrorException(
+        'Failed to retrieve featured seller profiles',
+      );
     }
   }
 
-  /**
-   * Create a new seller profile
-   * Creates a new seller profile for the authenticated user
-   */
   @Post()
-  @UseGuards(JwtAuthGuard)
   @ApiBearerAuth()
   @ApiOperation({
     summary: 'Create seller profile',
-    description: 'Creates a new seller profile for the authenticated user'
+    description: 'Creates a new seller profile for the authenticated user',
   })
   @ApiBody({
     type: CreateSellerProfileInputType,
-    description: 'Seller profile creation data'
+    description: 'Seller profile creation data',
   })
   @ApiResponse({
     status: 201,
     description: 'Seller profile created successfully',
-    type: CreateSellerProfileResponse
+    type: CreateSellerProfileResponse,
   })
   @ApiResponse({
     status: 400,
-    description: 'Invalid input or user already has a seller profile'
+    description: 'Invalid input or user already has a seller profile',
   })
-  @ApiResponse({
-    status: 401,
-    description: 'Unauthorized'
+  @ApiUnauthorizedResponse({
+    description: 'Unauthorized - Invalid or missing JWT token',
   })
   async createSellerProfile(
     @Request() req: any,
-    @Body() input: CreateSellerProfileInputType
+    @Body() input: CreateSellerProfileInputType,
   ): Promise<CreateSellerProfileResponse> {
     const requestId = uuidv4();
     const userId = req.user.id;
-    this.logger.log(`[SellerProfilesController] [ReqID: ${requestId}] - Creating seller profile for user: ${userId}`);
+    this.logger.log(
+      `[SellerProfilesController] [ReqID: ${requestId}] - Creating seller profile for user: ${userId}`,
+    );
 
     try {
-      // Input validation
       if (!input) {
         throw new BadRequestException('Seller profile input is required');
       }
@@ -436,9 +531,10 @@ export class SellerProfilesController {
         throw new BadRequestException('Slug is required');
       }
 
-      // Slug format validation
       if (!/^[a-z0-9-]+$/.test(input.slug)) {
-        throw new BadRequestException('Slug must contain only lowercase letters, numbers, and hyphens');
+        throw new BadRequestException(
+          'Slug must contain only lowercase letters, numbers, and hyphens',
+        );
       }
 
       const defaultInput = {
@@ -452,84 +548,88 @@ export class SellerProfilesController {
         isVerified: false,
         verifiedAt: null,
         isFeatured: false,
-      }
+      };
 
-      const result = await this.commandBus.execute(new CreateSellerProfileCommand(defaultInput));
+      const result = await this.commandBus.execute(
+        new CreateSellerProfileCommand(defaultInput),
+      );
 
-      this.logger.log(`[SellerProfilesController] [ReqID: ${requestId}] - Seller profile created successfully for user: ${userId}`);
+      this.logger.log(
+        `[SellerProfilesController] [ReqID: ${requestId}] - Seller profile created successfully for user: ${userId}`,
+      );
 
       return {
         success: true,
         message: 'Seller profile created successfully',
-        sellerProfile: result.sellerProfile
+        sellerProfile: result.sellerProfile,
       };
     } catch (error) {
-      // Re-throw known exceptions
-      if (error instanceof BadRequestException) {
+      if (error instanceof HttpException) {
         throw error;
       }
 
-      this.logger.error(`[SellerProfilesController] [ReqID: ${requestId}] - Failed to create seller profile`, {
-        userId,
-        error: error.message,
-        stack: error.stack
-      });
-      throw new InternalServerErrorException('Failed to create seller profile. Please try again later.');
+      this.logger.error(
+        `[SellerProfilesController] [ReqID: ${requestId}] - Unexpected error: create seller profile`,
+        {
+          userId,
+          error: error.message,
+          stack: error.stack,
+        },
+      );
+      throw new InternalServerErrorException(
+        'Failed to create seller profile. Please try again later.',
+      );
     }
   }
 
-  /**
-   * Update seller profile
-   * Updates an existing seller profile
-   */
   @Put(':profileId')
-  @UseGuards(JwtAuthGuard)
   @ApiBearerAuth()
   @ApiOperation({
     summary: 'Update seller profile',
-    description: 'Updates an existing seller profile (user must own the profile)'
+    description:
+      'Updates an existing seller profile (user must own the profile)',
   })
   @ApiParam({
     name: 'profileId',
     description: 'The unique identifier of the seller profile',
-    type: 'string'
+    type: 'string',
   })
   @ApiBody({
     type: UpdateSellerProfileInputType,
-    description: 'Seller profile update data'
+    description: 'Seller profile update data',
   })
   @ApiResponse({
     status: 200,
     description: 'Seller profile updated successfully',
-    type: UpdateSellerProfileResponse
+    type: UpdateSellerProfileResponse,
   })
   @ApiResponse({
     status: 400,
-    description: 'Invalid input'
+    description: 'Invalid input',
   })
-  @ApiResponse({
-    status: 401,
-    description: 'Unauthorized'
+  @ApiUnauthorizedResponse({
+    description: 'Unauthorized - Invalid or missing JWT token',
   })
   @ApiResponse({
     status: 403,
-    description: 'Forbidden - user does not own this profile'
+    description: 'Forbidden - user does not own this profile',
   })
   @ApiResponse({
     status: 404,
-    description: 'Seller profile not found'
+    description: 'Seller profile not found',
   })
   async updateSellerProfile(
     @Param('profileId') profileId: string,
     @Request() req: any,
-    @Body() input: UpdateSellerProfileInputType
+    @Body() input: UpdateSellerProfileInputType,
   ): Promise<UpdateSellerProfileResponse> {
     const requestId = uuidv4();
     const userId = req.user.id;
-    this.logger.log(`[SellerProfilesController] [ReqID: ${requestId}] - Updating seller profile: ${profileId}`);
+    this.logger.log(
+      `[SellerProfilesController] [ReqID: ${requestId}] - Updating seller profile: ${profileId}`,
+    );
 
     try {
-      // Input validation
       if (!profileId || profileId.trim() === '') {
         throw new BadRequestException('Profile ID is required');
       }
@@ -538,93 +638,95 @@ export class SellerProfilesController {
         throw new BadRequestException('Update input is required');
       }
 
-      // Slug format validation if provided
       if (input.slug && !/^[a-z0-9-]+$/.test(input.slug)) {
-        throw new BadRequestException('Slug must contain only lowercase letters, numbers, and hyphens');
+        throw new BadRequestException(
+          'Slug must contain only lowercase letters, numbers, and hyphens',
+        );
       }
 
       const result = await this.commandBus.execute(
-        new UpdateSellerProfileCommand(profileId, userId, input)
+        new UpdateSellerProfileCommand(profileId, userId, input),
       );
 
-      this.logger.log(`[SellerProfilesController] [ReqID: ${requestId}] - Seller profile updated successfully: ${profileId}`);
+      this.logger.log(
+        `[SellerProfilesController] [ReqID: ${requestId}] - Seller profile updated successfully: ${profileId}`,
+      );
 
       return {
         success: true,
         message: 'Seller profile updated successfully',
-        sellerProfile: result.sellerProfile
+        sellerProfile: result.sellerProfile,
       };
     } catch (error) {
-      // Re-throw known exceptions
-      if (error instanceof BadRequestException || error instanceof NotFoundException) {
+      if (error instanceof HttpException) {
         throw error;
       }
 
-      this.logger.error(`[SellerProfilesController] [ReqID: ${requestId}] - Failed to update seller profile`, {
-        profileId,
-        userId,
-        error: error.message,
-        stack: error.stack
-      });
-      throw new InternalServerErrorException('Failed to update seller profile. Please try again later.');
+      this.logger.error(
+        `[SellerProfilesController] [ReqID: ${requestId}] - Unexpected error: update seller profile`,
+        {
+          profileId,
+          userId,
+          error: error.message,
+          stack: error.stack,
+        },
+      );
+      throw new InternalServerErrorException(
+        'Failed to update seller profile. Please try again later.',
+      );
     }
   }
 
-  /**
-   * Delete seller profile
-   * Deletes an existing seller profile (soft delete by default)
-   */
   @Delete(':profileId')
-  @UseGuards(JwtAuthGuard)
   @ApiBearerAuth()
   @HttpCode(HttpStatus.OK)
   @ApiOperation({
     summary: 'Delete seller profile',
-    description: 'Deletes an existing seller profile (soft delete by default)'
+    description: 'Deletes an existing seller profile (soft delete by default)',
   })
   @ApiParam({
     name: 'profileId',
     description: 'The unique identifier of the seller profile',
-    type: 'string'
+    type: 'string',
   })
   @ApiQuery({
     name: 'hardDelete',
     required: false,
     description: 'Whether to permanently delete the profile',
-    type: Boolean
+    type: Boolean,
   })
   @ApiResponse({
     status: 200,
     description: 'Seller profile deleted successfully',
-    type: DeleteSellerProfileResponse
+    type: DeleteSellerProfileResponse,
   })
   @ApiResponse({
     status: 400,
-    description: 'Invalid profile ID'
+    description: 'Invalid profile ID',
   })
-  @ApiResponse({
-    status: 401,
-    description: 'Unauthorized'
+  @ApiUnauthorizedResponse({
+    description: 'Unauthorized - Invalid or missing JWT token',
   })
   @ApiResponse({
     status: 403,
-    description: 'Forbidden - user does not own this profile'
+    description: 'Forbidden - user does not own this profile',
   })
   @ApiResponse({
     status: 404,
-    description: 'Seller profile not found'
+    description: 'Seller profile not found',
   })
   async deleteSellerProfile(
     @Param('profileId') profileId: string,
     @Request() req: any,
-    @Query('hardDelete') hardDelete?: string
+    @Query('hardDelete') hardDelete?: string,
   ): Promise<DeleteSellerProfileResponse> {
     const requestId = uuidv4();
     const userId = req.user.id;
-    this.logger.log(`[SellerProfilesController] [ReqID: ${requestId}] - Deleting seller profile: ${profileId}`);
+    this.logger.log(
+      `[SellerProfilesController] [ReqID: ${requestId}] - Deleting seller profile: ${profileId}`,
+    );
 
     try {
-      // Input validation
       if (!profileId || profileId.trim() === '') {
         throw new BadRequestException('Profile ID is required');
       }
@@ -632,80 +734,82 @@ export class SellerProfilesController {
       const hardDeleteBool = hardDelete === 'true';
 
       const result = await this.commandBus.execute(
-        new DeleteSellerProfileCommand(profileId, userId, hardDeleteBool)
+        new DeleteSellerProfileCommand(profileId, userId, hardDeleteBool),
       );
 
-      this.logger.log(`[SellerProfilesController] [ReqID: ${requestId}] - Seller profile deleted successfully: ${profileId}`);
+      this.logger.log(
+        `[SellerProfilesController] [ReqID: ${requestId}] - Seller profile deleted successfully: ${profileId}`,
+      );
 
       return result;
     } catch (error) {
-      // Re-throw known exceptions
-      if (error instanceof BadRequestException || error instanceof NotFoundException) {
+      if (error instanceof HttpException) {
         throw error;
       }
 
-      this.logger.error(`[SellerProfilesController] [ReqID: ${requestId}] - Failed to delete seller profile`, {
-        profileId,
-        userId,
-        error: error.message,
-        stack: error.stack
-      });
-      throw new InternalServerErrorException('Failed to delete seller profile. Please try again later.');
+      this.logger.error(
+        `[SellerProfilesController] [ReqID: ${requestId}] - Unexpected error: delete seller profile`,
+        {
+          profileId,
+          userId,
+          error: error.message,
+          stack: error.stack,
+        },
+      );
+      throw new InternalServerErrorException(
+        'Failed to delete seller profile. Please try again later.',
+      );
     }
   }
 
-  /**
-   * Update verification status
-   * Updates the verification status of a seller profile (admin only)
-   */
   @Put(':profileId/verification')
-  @UseGuards(JwtAuthGuard)
   @ApiBearerAuth()
   @ApiOperation({
     summary: 'Update verification status (admin only)',
-    description: 'Updates the verification status of a seller profile. Restricted to admin users only.'
+    description:
+      'Updates the verification status of a seller profile. Restricted to admin users only.',
   })
   @ApiParam({
     name: 'profileId',
     description: 'The unique identifier of the seller profile',
-    type: 'string'
+    type: 'string',
   })
   @ApiBody({
     type: UpdateVerificationStatusInput,
-    description: 'Verification status update data'
+    description: 'Verification status update data',
   })
   @ApiResponse({
     status: 200,
     description: 'Verification status updated successfully',
-    type: UpdateSellerProfileResponse
+    type: UpdateSellerProfileResponse,
   })
   @ApiResponse({
     status: 400,
-    description: 'Invalid input'
+    description: 'Invalid input',
   })
-  @ApiResponse({
-    status: 401,
-    description: 'Unauthorized'
+  @ApiUnauthorizedResponse({
+    description: 'Unauthorized - Invalid or missing JWT token',
   })
   @ApiResponse({
     status: 403,
-    description: 'Forbidden - admin access required'
+    description: 'Forbidden - admin access required',
   })
   @ApiResponse({
     status: 404,
-    description: 'Seller profile not found'
+    description: 'Seller profile not found',
   })
   async updateVerificationStatus(
     @Param('profileId') profileId: string,
     @Request() req: any,
-    @Body() input: UpdateVerificationStatusInput
+    @Body() input: UpdateVerificationStatusInput,
   ): Promise<UpdateSellerProfileResponse> {
     const requestId = uuidv4();
     const adminUserId = req.user.id;
-    this.logger.log(`[SellerProfilesController] [ReqID: ${requestId}] - Updating verification status for profile: ${profileId}`);
+    this.logger.log(
+      `[SellerProfilesController] [ReqID: ${requestId}] - Updating verification status for profile: ${profileId}`,
+    );
 
     try {
-      // Input validation
       if (!profileId || profileId.trim() === '') {
         throw new BadRequestException('Profile ID is required');
       }
@@ -719,85 +823,87 @@ export class SellerProfilesController {
       }
 
       const result = await this.commandBus.execute(
-        new UpdateVerificationStatusCommand(profileId, adminUserId, input)
+        new UpdateVerificationStatusCommand(profileId, adminUserId, input),
       );
 
-      this.logger.log(`[SellerProfilesController] [ReqID: ${requestId}] - Verification status updated successfully: ${profileId}`);
+      this.logger.log(
+        `[SellerProfilesController] [ReqID: ${requestId}] - Verification status updated successfully: ${profileId}`,
+      );
 
       return {
         success: true,
         message: 'Verification status updated successfully',
-        sellerProfile: result.sellerProfile
+        sellerProfile: result.sellerProfile,
       };
     } catch (error) {
-      // Re-throw known exceptions
-      if (error instanceof BadRequestException || error instanceof NotFoundException) {
+      if (error instanceof HttpException) {
         throw error;
       }
 
-      this.logger.error(`[SellerProfilesController] [ReqID: ${requestId}] - Failed to update verification status`, {
-        profileId,
-        adminUserId,
-        error: error.message,
-        stack: error.stack
-      });
-      throw new InternalServerErrorException('Failed to update verification status. Please try again later.');
+      this.logger.error(
+        `[SellerProfilesController] [ReqID: ${requestId}] - Unexpected error: update verification status`,
+        {
+          profileId,
+          adminUserId,
+          error: error.message,
+          stack: error.stack,
+        },
+      );
+      throw new InternalServerErrorException(
+        'Failed to update verification status. Please try again later.',
+      );
     }
   }
 
-  /**
-   * Update profile visibility
-   * Updates the visibility settings of a seller profile
-   */
   @Put(':profileId/visibility')
-  @UseGuards(JwtAuthGuard)
   @ApiBearerAuth()
   @ApiOperation({
     summary: 'Update profile visibility',
-    description: 'Updates the visibility settings (active/featured status) of a seller profile'
+    description:
+      'Updates the visibility settings (active/featured status) of a seller profile',
   })
   @ApiParam({
     name: 'profileId',
     description: 'The unique identifier of the seller profile',
-    type: 'string'
+    type: 'string',
   })
   @ApiBody({
     type: UpdateProfileVisibilityInput,
-    description: 'Profile visibility update data'
+    description: 'Profile visibility update data',
   })
   @ApiResponse({
     status: 200,
     description: 'Profile visibility updated successfully',
-    type: UpdateSellerProfileResponse
+    type: UpdateSellerProfileResponse,
   })
   @ApiResponse({
     status: 400,
-    description: 'Invalid input'
+    description: 'Invalid input',
   })
-  @ApiResponse({
-    status: 401,
-    description: 'Unauthorized'
+  @ApiUnauthorizedResponse({
+    description: 'Unauthorized - Invalid or missing JWT token',
   })
   @ApiResponse({
     status: 403,
-    description: 'Forbidden - user does not own this profile or is not admin'
+    description: 'Forbidden - user does not own this profile or is not admin',
   })
   @ApiResponse({
     status: 404,
-    description: 'Seller profile not found'
+    description: 'Seller profile not found',
   })
   async updateProfileVisibility(
     @Param('profileId') profileId: string,
     @Request() req: any,
-    @Body() input: UpdateProfileVisibilityInput
+    @Body() input: UpdateProfileVisibilityInput,
   ): Promise<UpdateSellerProfileResponse> {
     const requestId = uuidv4();
     const userId = req.user.id;
-    const isAdmin = req.user.role === 'ADMIN'; // Adjust based on your auth implementation
-    this.logger.log(`[SellerProfilesController] [ReqID: ${requestId}] - Updating profile visibility for: ${profileId}`);
+    const isAdmin = req.user.role === 'ADMIN';
+    this.logger.log(
+      `[SellerProfilesController] [ReqID: ${requestId}] - Updating profile visibility for: ${profileId}`,
+    );
 
     try {
-      // Input validation
       if (!profileId || profileId.trim() === '') {
         throw new BadRequestException('Profile ID is required');
       }
@@ -811,82 +917,84 @@ export class SellerProfilesController {
       }
 
       const result = await this.commandBus.execute(
-        new UpdateProfileVisibilityCommand(profileId, userId, input, isAdmin)
+        new UpdateProfileVisibilityCommand(profileId, userId, input, isAdmin),
       );
 
-      this.logger.log(`[SellerProfilesController] [ReqID: ${requestId}] - Profile visibility updated successfully: ${profileId}`);
+      this.logger.log(
+        `[SellerProfilesController] [ReqID: ${requestId}] - Profile visibility updated successfully: ${profileId}`,
+      );
 
       return {
         success: true,
         message: 'Profile visibility updated successfully',
-        sellerProfile: result.sellerProfile
+        sellerProfile: result.sellerProfile,
       };
     } catch (error) {
-      // Re-throw known exceptions
-      if (error instanceof BadRequestException || error instanceof NotFoundException) {
+      if (error instanceof HttpException) {
         throw error;
       }
 
-      this.logger.error(`[SellerProfilesController] [ReqID: ${requestId}] - Failed to update profile visibility`, {
-        profileId,
-        userId,
-        error: error.message,
-        stack: error.stack
-      });
-      throw new InternalServerErrorException('Failed to update profile visibility. Please try again later.');
+      this.logger.error(
+        `[SellerProfilesController] [ReqID: ${requestId}] - Unexpected error: update profile visibility`,
+        {
+          profileId,
+          userId,
+          error: error.message,
+          stack: error.stack,
+        },
+      );
+      throw new InternalServerErrorException(
+        'Failed to update profile visibility. Please try again later.',
+      );
     }
   }
 
-  /**
-   * Update payment onboarding status
-   * Updates the payment provider onboarding status (system/admin only)
-   */
   @Put(':profileId/payment-onboarding')
-  @UseGuards(JwtAuthGuard)
   @ApiBearerAuth()
   @ApiOperation({
     summary: 'Update payment onboarding status (system/admin only)',
-    description: 'Updates the payment provider onboarding status. Used by payment webhooks or admin tools.'
+    description:
+      'Updates the payment provider onboarding status. Used by payment webhooks or admin tools.',
   })
   @ApiParam({
     name: 'profileId',
     description: 'The unique identifier of the seller profile',
-    type: 'string'
+    type: 'string',
   })
   @ApiBody({
     type: UpdatePaymentOnboardingInput,
-    description: 'Payment onboarding update data'
+    description: 'Payment onboarding update data',
   })
   @ApiResponse({
     status: 200,
     description: 'Payment onboarding status updated successfully',
-    type: UpdateSellerProfileResponse
+    type: UpdateSellerProfileResponse,
   })
   @ApiResponse({
     status: 400,
-    description: 'Invalid input'
+    description: 'Invalid input',
   })
-  @ApiResponse({
-    status: 401,
-    description: 'Unauthorized'
+  @ApiUnauthorizedResponse({
+    description: 'Unauthorized - Invalid or missing JWT token',
   })
   @ApiResponse({
     status: 403,
-    description: 'Forbidden - system/admin access required'
+    description: 'Forbidden - system/admin access required',
   })
   @ApiResponse({
     status: 404,
-    description: 'Seller profile not found'
+    description: 'Seller profile not found',
   })
   async updatePaymentOnboarding(
     @Param('profileId') profileId: string,
-    @Body() input: UpdatePaymentOnboardingInput
+    @Body() input: UpdatePaymentOnboardingInput,
   ): Promise<UpdateSellerProfileResponse> {
     const requestId = uuidv4();
-    this.logger.log(`[SellerProfilesController] [ReqID: ${requestId}] - Updating payment onboarding for profile: ${profileId}`);
+    this.logger.log(
+      `[SellerProfilesController] [ReqID: ${requestId}] - Updating payment onboarding for profile: ${profileId}`,
+    );
 
     try {
-      // Input validation
       if (!profileId || profileId.trim() === '') {
         throw new BadRequestException('Profile ID is required');
       }
@@ -896,28 +1004,34 @@ export class SellerProfilesController {
       }
 
       const result = await this.commandBus.execute(
-        new UpdatePaymentOnboardingCommand(profileId, input)
+        new UpdatePaymentOnboardingCommand(profileId, input),
       );
 
-      this.logger.log(`[SellerProfilesController] [ReqID: ${requestId}] - Payment onboarding updated successfully: ${profileId}`);
+      this.logger.log(
+        `[SellerProfilesController] [ReqID: ${requestId}] - Payment onboarding updated successfully: ${profileId}`,
+      );
 
       return {
         success: true,
         message: 'Payment onboarding status updated successfully',
-        sellerProfile: result.sellerProfile
+        sellerProfile: result.sellerProfile,
       };
     } catch (error) {
-      // Re-throw known exceptions
-      if (error instanceof BadRequestException || error instanceof NotFoundException) {
+      if (error instanceof HttpException) {
         throw error;
       }
 
-      this.logger.error(`[SellerProfilesController] [ReqID: ${requestId}] - Failed to update payment onboarding`, {
-        profileId,
-        error: error.message,
-        stack: error.stack
-      });
-      throw new InternalServerErrorException('Failed to update payment onboarding status. Please try again later.');
+      this.logger.error(
+        `[SellerProfilesController] [ReqID: ${requestId}] - Unexpected error: update payment onboarding`,
+        {
+          profileId,
+          error: error.message,
+          stack: error.stack,
+        },
+      );
+      throw new InternalServerErrorException(
+        'Failed to update payment onboarding status. Please try again later.',
+      );
     }
   }
 }

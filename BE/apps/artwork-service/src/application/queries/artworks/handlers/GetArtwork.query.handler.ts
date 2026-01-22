@@ -7,7 +7,9 @@ import { IArtworkRepository } from 'apps/artwork-service/src/domain';
 export class GetArtworkHandler implements IQueryHandler<GetArtworkQuery> {
   private readonly logger = new Logger(GetArtworkHandler.name);
 
-  constructor(@Inject(IArtworkRepository) private readonly repo: IArtworkRepository) {}
+  constructor(
+    @Inject(IArtworkRepository) private readonly repo: IArtworkRepository,
+  ) {}
 
   async execute(query: GetArtworkQuery) {
     const reqId = `q:get:${Date.now()}`;

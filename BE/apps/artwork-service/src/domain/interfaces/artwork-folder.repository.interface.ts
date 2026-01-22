@@ -1,54 +1,57 @@
-import { IRepository } from "@app/common";
-import { ArtworkFolder } from "../entities/artwork-folder.entity";
-import { Artwork } from "../entities/artworks.entity";
-import { EntityManager } from "typeorm";
+import { IRepository } from '@app/common';
+import { ArtworkFolder } from '../entities/artwork-folder.entity';
+import { Artwork } from '../entities/artworks.entity';
+import { EntityManager } from 'typeorm';
 
-export const IArtworkFolderRepository = Symbol("IArtworkFolderRepository");
+export const IArtworkFolderRepository = Symbol('IArtworkFolderRepository');
 
-export interface IArtworkFolderRepository extends IRepository<ArtworkFolder, string> {
+export interface IArtworkFolderRepository extends IRepository<
+  ArtworkFolder,
+  string
+> {
   findRootFolders(
     sellerId: string,
-    transactionManager?: EntityManager
+    transactionManager?: EntityManager,
   ): Promise<ArtworkFolder[]>;
 
   findFolderTree(
     sellerId: string,
-    transactionManager?: EntityManager
+    transactionManager?: EntityManager,
   ): Promise<ArtworkFolder[]>;
 
   findChildren(
     parentId: string,
-    transactionManager?: EntityManager
+    transactionManager?: EntityManager,
   ): Promise<ArtworkFolder[]>;
 
   moveFolder(
     folderId: string,
     newParentId: string | null,
-    transactionManager?: EntityManager
-  ): Promise<Boolean>;
+    transactionManager?: EntityManager,
+  ): Promise<boolean>;
 
   deleteFolderTree(
     folderId: string,
-    transactionManager?: EntityManager
+    transactionManager?: EntityManager,
   ): Promise<void>;
 
   findArtworksInFolder(
     folderId: string,
-    transactionManager?: EntityManager
-  ): Promise<Artwork[]>;
+    transactionManager?: EntityManager,
+  ): Promise<Artwork[] | null>;
 
   countArtworksRecursive(
     folderId: string,
-    transactionManager?: EntityManager
+    transactionManager?: EntityManager,
   ): Promise<number>;
 
   createDefaultRootFolder(
     sellerId: string,
-    transactionManager?: EntityManager
+    transactionManager?: EntityManager,
   ): Promise<ArtworkFolder>;
 
   findDefaultRootFolder(
     sellerId: string,
-    transactionManager?: EntityManager
+    transactionManager?: EntityManager,
   ): Promise<ArtworkFolder | null>;
 }

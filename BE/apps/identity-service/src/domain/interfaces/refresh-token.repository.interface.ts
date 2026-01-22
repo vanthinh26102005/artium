@@ -7,11 +7,15 @@ export interface IRefreshTokenRepository {
   findByToken(token: string): Promise<RefreshToken | null>;
   findByUserId(userId: string): Promise<RefreshToken[]>;
   save(refreshToken: RefreshToken): Promise<RefreshToken>;
-  
+
   create(data: Partial<RefreshToken>, manager?: EntityManager): RefreshToken;
-  
-  update(criteria: Partial<RefreshToken>, data: Partial<RefreshToken>, manager?: EntityManager): Promise<void>;
-  
+
+  update(
+    criteria: Partial<RefreshToken>,
+    data: Partial<RefreshToken>,
+    manager?: EntityManager,
+  ): Promise<void>;
+
   revokeByToken(token: string, manager?: EntityManager): Promise<void>;
   revokeByUser(userId: string, manager?: EntityManager): Promise<void>;
 

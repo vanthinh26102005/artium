@@ -1,4 +1,10 @@
-import { FindManyOptions, FindOneOptions, WhereOperator, mapToTypeOrmWhere, TagStatus } from '@app/common';
+import {
+  FindManyOptions,
+  FindOneOptions,
+  WhereOperator,
+  mapToTypeOrmWhere,
+  TagStatus,
+} from '@app/common';
 import { Injectable, Logger } from '@nestjs/common';
 import { InjectRepository } from '@nestjs/typeorm';
 import {
@@ -8,7 +14,7 @@ import {
   Like,
   Repository,
   FindManyOptions as TypeOrmFindManyOptions,
-  FindOneOptions as TypeOrmFindOneOptions
+  FindOneOptions as TypeOrmFindOneOptions,
 } from 'typeorm';
 import { ITagRepository, Tag } from '../../domain';
 
@@ -139,7 +145,7 @@ export class TagRepository implements ITagRepository {
     const result = await this.getRepo(transactionManager).delete(typeOrmWhere);
     return result.affected ?? 0;
   }
-  
+
   async findByName(
     name: string,
     transactionManager?: EntityManager,
@@ -156,14 +162,17 @@ export class TagRepository implements ITagRepository {
       return [];
     }
 
-    const existingTags = await this.findManyByNames(tagNames, transactionManager);
-    const existingTagNames = new Set(existingTags.map(tag => tag.name));
+    const existingTags = await this.findManyByNames(
+      tagNames,
+      transactionManager,
+    );
+    const existingTagNames = new Set(existingTags.map((tag) => tag.name));
 
-    const newTagNames = tagNames.filter(name => !existingTagNames.has(name));
+    const newTagNames = tagNames.filter((name) => !existingTagNames.has(name));
 
     let newTags: Tag[] = [];
     if (newTagNames.length > 0) {
-      const tagsToCreate = newTagNames.map(name => ({
+      const tagsToCreate = newTagNames.map((name) => ({
         name,
         sellerId,
         status: TagStatus.CUSTOM,
@@ -186,8 +195,8 @@ export class TagRepository implements ITagRepository {
     const typeOrmOptions: TypeOrmFindManyOptions<Tag> = {
       ...options,
       where: [
-        { ...baseWhere, sellerId: sellerId }, 
-        { ...baseWhere, status: TagStatus.SYSTEM } 
+        { ...baseWhere, sellerId: sellerId },
+        { ...baseWhere, status: TagStatus.SYSTEM },
       ],
       order: options.orderBy as FindOptionsOrder<Tag>,
     };
@@ -200,8 +209,11 @@ export class TagRepository implements ITagRepository {
     transactionManager?: EntityManager,
   ): Promise<Tag[]> {
     const existingWhere = options.where || {};
-    const mergedWhere = { ...existingWhere, status: TagStatus.SYSTEM } as WhereOperator<Tag>;
-    
+    const mergedWhere = {
+      ...existingWhere,
+      status: TagStatus.SYSTEM,
+    } as WhereOperator<Tag>;
+
     return this.find({ ...options, where: mergedWhere }, transactionManager);
   }
 
@@ -213,11 +225,11 @@ export class TagRepository implements ITagRepository {
   ): Promise<Tag[]> {
     const repo = this.getRepo(transactionManager);
     const searchQuery = `%${query}%`;
-    
+
     return repo.find({
       where: [
         { sellerId: sellerId, name: Like(searchQuery) },
-        { status: TagStatus.SYSTEM, name: Like(searchQuery) }
+        { status: TagStatus.SYSTEM, name: Like(searchQuery) },
       ],
       order: { name: 'ASC' },
       take: limit,

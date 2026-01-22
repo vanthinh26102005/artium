@@ -1,4 +1,4 @@
-import { UserRole } from "@app/common";
+import { UserRole } from '@app/common';
 import { SetMetadata } from '@nestjs/common';
 
 export const ROLES_KEY = 'roles';

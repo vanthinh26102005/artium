@@ -20,9 +20,7 @@ export interface IPayoutRepository extends IRepository<Payout, string> {
     transactionManager?: EntityManager,
   ): Promise<Payout[]>;
 
-  findScheduledPayouts(
-    transactionManager?: EntityManager,
-  ): Promise<Payout[]>;
+  findScheduledPayouts(transactionManager?: EntityManager): Promise<Payout[]>;
 
   markAsProcessed(
     payoutId: string,

@@ -3,16 +3,39 @@ services:
   # ---------------------------
   # PostgreSQL Databases
   # ---------------------------
+  db-shared:
+    image: postgres:17
+    container_name: db-shared
+    profiles: ["shared"]
+    environment:
+      POSTGRES_USER: postgres
+      POSTGRES_PASSWORD: "1"
+      POSTGRES_DB: artium_global
+      TZ: Asia/Ho_Chi_Minh
+    ports:
+      - "5454:5432"
+    volumes:
+      - postgres_shared_data:/var/lib/postgresql/data
+    healthcheck:
+      test: ["CMD-SHELL", "pg_isready -U postgres -d artium_global"]
+      interval: 10s
+      timeout: 5s
+      retries: 5
+    restart: unless-stopped
+    networks:
+      - infra_network
+
   db-identity:
     image: postgres:17
     container_name: db-identity
+    profiles: ["isolated"]
     environment:
       POSTGRES_USER: identity_user
       POSTGRES_PASSWORD: "1"
       POSTGRES_DB: identity_db
       TZ: Asia/Ho_Chi_Minh
     ports:
-      - "5432:5432"
+      - "5437:5432"
     volumes:
       - postgres_identity_data:/var/lib/postgresql/data
     healthcheck:
@@ -35,6 +58,7 @@ services:
   db-notifications:
     image: postgres:17
     container_name: db-notifications
+    profiles: ["isolated"]
     environment:
       POSTGRES_USER: notifications_user
       POSTGRES_PASSWORD: "1"
@@ -64,6 +88,7 @@ services:
   db-artwork:
     image: postgres:17
     container_name: db-artwork
+    profiles: ["isolated"]
     environment:
       POSTGRES_USER: artwork_user
       POSTGRES_PASSWORD: "1"
@@ -93,6 +118,7 @@ services:
   db-messaging:
     image: postgres:17
     container_name: db-messaging
+    profiles: ["isolated"]
     environment:
       POSTGRES_USER: messaging_user
       POSTGRES_PASSWORD: "1"
@@ -122,6 +148,7 @@ services:
   db-payments:
     image: postgres:17
     container_name: db-payments
+    profiles: ["isolated"]
     environment:
       POSTGRES_USER: payments_user
       POSTGRES_PASSWORD: "1"
@@ -215,6 +242,49 @@ services:
     networks:
       - infra_network
 
+  api-gateway:
+    container_name: api-gateway
+    build:
+      context: .
+      dockerfile: ./apps/api-gateway/Dockerfile
+    image: dgpthinh/api-gateway:v1
+    command: yarn dev:gateway
+    ports:
+      - "8081:8081"
+    environment:
+      PORT: 8081
+      IDENTITY_SERVICE_HOST: identity-service
+      IDENTITY_SERVICE_PORT: 3101
+      ARTWORK_SERVICE_HOST: artwork-service
+      ARTWORK_SERVICE_PORT: 3102
+      PAYMENTS_SERVICE_HOST: payments-service
+      PAYMENTS_SERVICE_PORT: 3103
+      MESSAGING_SERVICE_HOST: messaging-service
+      MESSAGING_SERVICE_PORT: 3105
+      NOTIFICATIONS_SERVICE_HOST: notifications-service
+      NOTIFICATIONS_SERVICE_PORT: 3106
+      JWT_SECRET: REMOVED_SECRET
+      TZ: Asia/Ho_Chi_Minh
+    volumes:
+      - .:/app
+      - gateway_node_modules:/app/node_modules
+    depends_on:
+      - identity-service
+      - artwork-service
+      - payments-service
+      - messaging-service
+      - notifications-service
+    deploy:
+      resources:
+        limits:
+          cpus: "0.30"
+          memory: "384M"
+        reservations:
+          cpus: "0.25"
+          memory: "256M"
+    networks:
+      - services_network
+
   # ---------------------------
   # Microservices
   # ---------------------------
@@ -224,10 +294,20 @@ services:
       context: .
       dockerfile: ./apps/identity-service/Dockerfile
     image: dgpthinh/identity-service:v1
-    command: yarn start
+    command: yarn dev:identity
     ports:
       - "3001:3001"
     environment:
+      PORT: 3001
+      MICROSERVICE_PORT: 3101
+      MICROSERVICE_HOST: 0.0.0.0
+      DB_STRATEGY: ${DB_STRATEGY:-SHARED}
+      DB_SYNCHRONIZE: "true"
+      SHARED_DB_HOST: db-shared
+      SHARED_DB_PORT: 5432
+      SHARED_DB_USERNAME: postgres
+      SHARED_DB_PASSWORD: "1"
+      SHARED_DB_NAME: artium_global
       DB_HOST: db-identity
       DB_PORT: 5432
       DB_USER: identity_user
@@ -242,10 +322,9 @@ services:
       RABBITMQ_URI: amqp://myuser:mypassword@rabbitmq:5672
       TZ: Asia/Ho_Chi_Minh
     volumes:
-      - ./apps/identity-service:/app
+      - .:/app
       - identity_node_modules:/app/node_modules
     depends_on:
-      - db-identity
       - rabbitmq
       - redis
     deploy:
@@ -266,12 +345,22 @@ services:
       context: .
       dockerfile: ./apps/notifications-service/Dockerfile
     image: dgpthinh/notifications-service:v1
-    command: yarn start
+    command: yarn dev:notifications
     ports:
       - "3002:3002"
     environment:
+      PORT: 3002
+      MICROSERVICE_PORT: 3106
+      MICROSERVICE_HOST: 0.0.0.0
+      DB_STRATEGY: ${DB_STRATEGY:-SHARED}
+      DB_SYNCHRONIZE: "true"
+      SHARED_DB_HOST: db-shared
+      SHARED_DB_PORT: 5432
+      SHARED_DB_USERNAME: postgres
+      SHARED_DB_PASSWORD: "1"
+      SHARED_DB_NAME: artium_global
       DB_HOST: db-notifications
-      DB_PORT: 5433
+      DB_PORT: 5432
       DB_USER: notifications_user
       DB_PASS: "1"
       DB_NAME: notifications_db
@@ -280,16 +369,21 @@ services:
       GOOGLE_CLIENT_ID: 873456140774-gi4pt3aq0m3gpd5f10uv4ivv59lvbgej.apps.googleusercontent.com
       GOOGLE_CLIENT_SECRET: REMOVED_SECRET
       RABBITMQ_URI: amqp://myuser:mypassword@rabbitmq:5672
+      SMTP_HOST: mailhog
+      SMTP_PORT: 1025
+      SMTP_USER: ""
+      SMTP_PASS: ""
+      SMTP_FROM: noreply@artium.com
       TZ: Asia/Ho_Chi_Minh
     volumes:
-      - ./apps/notifications-service:/app
+      - .:/app
       - notifications_node_modules:/app/node_modules
     depends_on:
-      db-identity:
-        condition: service_healthy
       rabbitmq:
         condition: service_healthy
       redis:
+        condition: service_started
+      mailhog:
         condition: service_started
     deploy:
       resources:
@@ -309,12 +403,23 @@ services:
       context: .
       dockerfile: ./apps/artwork-service/Dockerfile
     image: dgpthinh/artwork-service:v1
-    command: yarn start
+    command: yarn dev:artwork
     ports:
       - "3003:3003"
+      # TCP microservice port (internal only for API Gateway)
     environment:
+      PORT: 3003
+      MICROSERVICE_PORT: 3102
+      MICROSERVICE_HOST: 0.0.0.0
+      DB_STRATEGY: ${DB_STRATEGY:-SHARED}
+      DB_SYNCHRONIZE: "true"
+      SHARED_DB_HOST: db-shared
+      SHARED_DB_PORT: 5432
+      SHARED_DB_USERNAME: postgres
+      SHARED_DB_PASSWORD: "1"
+      SHARED_DB_NAME: artium_global
       DB_HOST: db-artwork
-      DB_PORT: 5434
+      DB_PORT: 5432
       DB_USER: artwork_user
       DB_PASS: "1"
       DB_NAME: artwork_db
@@ -322,12 +427,19 @@ services:
       REDIS_PORT: 6379
       RABBITMQ_URI: amqp://myuser:mypassword@rabbitmq:5672
       TZ: Asia/Ho_Chi_Minh
+      GCS_PROJECT_ID: artworkmanagement
+      GCS_BUCKET_NAME: artwork_uit
+      GCS_KEY_FILE: /app/config/gcs-service-account.json
+      MAX_FILE_SIZE_MB: 10
+      ALLOWED_IMAGE_TYPES: image/jpeg,image/png,image/webp,image/jpg
+      IMAGE_QUALITY: 85
+      IMAGE_MAX_WIDTH: 2000
+      IMAGE_MAX_HEIGHT: 2000
     volumes:
-      - ./apps/artwork-service:/app
+      - .:/app
       - artwork_node_modules:/app/node_modules
+      - ./config/gcs-service-account.json:/app/config/gcs-service-account.json:ro
     depends_on:
-      db-artwork:
-        condition: service_healthy
       rabbitmq:
         condition: service_healthy
       redis:
@@ -350,12 +462,23 @@ services:
       context: .
       dockerfile: ./apps/messaging-service/Dockerfile
     image: dgpthinh/messaging-service:v1
-    command: yarn start
+    command: yarn dev:messaging
     ports:
       - "3004:3004"
+      # TCP microservice port (internal only for API Gateway)
     environment:
+      PORT: 3004
+      MICROSERVICE_PORT: 3105
+      MICROSERVICE_HOST: 0.0.0.0
+      DB_STRATEGY: ${DB_STRATEGY:-SHARED}
+      DB_SYNCHRONIZE: "true"
+      SHARED_DB_HOST: db-shared
+      SHARED_DB_PORT: 5432
+      SHARED_DB_USERNAME: postgres
+      SHARED_DB_PASSWORD: "1"
+      SHARED_DB_NAME: artium_global
       DB_HOST: db-messaging
-      DB_PORT: 5435
+      DB_PORT: 5432
       DB_USER: messaging_user
       DB_PASS: "1"
       DB_NAME: messaging_db
@@ -364,11 +487,9 @@ services:
       RABBITMQ_URI: amqp://myuser:mypassword@rabbitmq:5672
       TZ: Asia/Ho_Chi_Minh
     volumes:
-      - ./apps/messaging-service:/app
+      - .:/app
       - messaging_node_modules:/app/node_modules
     depends_on:
-      db-messaging:
-        condition: service_healthy
       rabbitmq:
         condition: service_healthy
       redis:
@@ -391,25 +512,35 @@ services:
       context: .
       dockerfile: ./apps/payments-service/Dockerfile
     image: dgpthinh/payments-service:v1
-    command: yarn start
+    command: yarn dev:payments
     ports:
       - "3005:3005"
     environment:
+      PORT: 3005
+      MICROSERVICE_PORT: 3103
+      MICROSERVICE_HOST: 0.0.0.0
+      DB_STRATEGY: ${DB_STRATEGY:-SHARED}
+      DB_SYNCHRONIZE: "true"
+      SHARED_DB_HOST: db-shared
+      SHARED_DB_PORT: 5432
+      SHARED_DB_USERNAME: postgres
+      SHARED_DB_PASSWORD: "1"
+      SHARED_DB_NAME: artium_global
       DB_HOST: db-payments
-      DB_PORT: 5436
+      DB_PORT: 5432
       DB_USER: payments_user
       DB_PASS: "1"
       DB_NAME: payments_db
       REDIS_HOST: redis
       REDIS_PORT: 6379
       RABBITMQ_URI: amqp://myuser:mypassword@rabbitmq:5672
+      STRIPE_API_KEY: ${STRIPE_API_KEY:-REMOVED_SECRET}
+      STRIPE_WEBHOOK_SECRET: ${STRIPE_WEBHOOK_SECRET:-whsec_example}
       TZ: Asia/Ho_Chi_Minh
     volumes:
-      - ./apps/payments-service:/app
+      - .:/app
       - payments_node_modules:/app/node_modules
     depends_on:
-      db-payments:
-        condition: service_healthy
       rabbitmq:
         condition: service_healthy
       redis:
@@ -427,12 +558,14 @@ services:
       - services_network
 
 volumes:
+  postgres_shared_data:
   postgres_identity_data:
   postgres_notifications_data:
   postgres_artwork_data:
   postgres_messaging_data:
   postgres_payments_data:
 
+  gateway_node_modules:
   identity_node_modules:
   notifications_node_modules:
   artwork_node_modules:

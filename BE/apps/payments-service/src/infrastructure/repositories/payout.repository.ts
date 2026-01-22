@@ -1,6 +1,11 @@
 import { Injectable } from '@nestjs/common';
 import { InjectRepository } from '@nestjs/typeorm';
-import { Repository, EntityManager, LessThanOrEqual, FindOptionsOrder } from 'typeorm';
+import {
+  Repository,
+  EntityManager,
+  LessThanOrEqual,
+  FindOptionsOrder,
+} from 'typeorm';
 import { Payout } from '../../domain/entities';
 import { IPayoutRepository } from '../../domain/interfaces';
 import {

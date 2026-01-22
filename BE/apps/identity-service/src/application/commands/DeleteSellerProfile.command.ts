@@ -24,6 +24,6 @@ export class DeleteSellerProfileCommand implements ICommand {
   constructor(
     public readonly profileId: string,
     public readonly userId: string,
-    public readonly hardDelete: boolean = false
+    public readonly hardDelete: boolean = false,
   ) {}
 }

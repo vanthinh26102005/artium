@@ -42,7 +42,9 @@ export class UploadController {
           callback(null, true);
         } else {
           callback(
-            new BadRequestException('Invalid file type. Only images, videos, and documents are allowed.'),
+            new BadRequestException(
+              'Invalid file type. Only images, videos, and documents are allowed.',
+            ),
             false,
           );
         }

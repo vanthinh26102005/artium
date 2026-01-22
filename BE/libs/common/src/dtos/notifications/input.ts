@@ -6,11 +6,21 @@ import {
   IsObject,
   IsOptional,
   IsString,
-  IsUUID
+  IsUUID,
 } from 'class-validator';
 import { Field, InputType } from '@nestjs/graphql';
-import { NotificationChannel, NotificationStatus, NotificationTriggerEvent, SortDirection } from '../../enums';
-import { BaseOrderByInput, BaseQueryOptionsInput, BaseWhereInput, GraphQLJSONObject } from '../../graphql';
+import {
+  NotificationChannel,
+  NotificationStatus,
+  NotificationTriggerEvent,
+  SortDirection,
+} from '../../enums';
+import {
+  BaseOrderByInput,
+  BaseQueryOptionsInput,
+  BaseWhereInput,
+  GraphQLJSONObject,
+} from '../../graphql';
 
 export class SendEmailInput {
   readonly recipientEmail: string;
@@ -169,7 +179,10 @@ export class NotificationHistoryWhereInput extends BaseWhereInput {
   @Field(() => NotificationChannel, { nullable: true })
   channel?: NotificationChannel;
 
-  @Field(() => [NotificationChannel], { nullable: true, description: 'Lọc theo một trong các kênh' })
+  @Field(() => [NotificationChannel], {
+    nullable: true,
+    description: 'Lọc theo một trong các kênh',
+  })
   channel_in?: NotificationChannel[];
 
   @Field(() => NotificationTriggerEvent, { nullable: true })
@@ -178,15 +191,24 @@ export class NotificationHistoryWhereInput extends BaseWhereInput {
   @Field(() => NotificationStatus, { nullable: true })
   status?: NotificationStatus;
 
-  @Field(() => [NotificationStatus], { nullable: true, description: 'Lọc theo một trong các trạng thái' })
+  @Field(() => [NotificationStatus], {
+    nullable: true,
+    description: 'Lọc theo một trong các trạng thái',
+  })
   status_in?: NotificationStatus[];
 }
 
 @InputType()
 export class ListNotificationHistoriesOptionsInput extends BaseQueryOptionsInput {
-  @Field(() => NotificationHistoryWhereInput, { nullable: true, description: 'Các điều kiện lọc.' })
+  @Field(() => NotificationHistoryWhereInput, {
+    nullable: true,
+    description: 'Các điều kiện lọc.',
+  })
   where?: NotificationHistoryWhereInput;
 
-  @Field(() => NotificationHistoryOrderByInput, { nullable: true, description: 'Thứ tự sắp xếp.' })
+  @Field(() => NotificationHistoryOrderByInput, {
+    nullable: true,
+    description: 'Thứ tự sắp xếp.',
+  })
   orderBy?: NotificationHistoryOrderByInput;
 }

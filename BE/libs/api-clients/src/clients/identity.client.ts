@@ -1,15 +1,24 @@
 import { Injectable, Logger } from '@nestjs/common';
-import axios, { AxiosInstance, AxiosResponse, InternalAxiosRequestConfig } from 'axios';
+import axios, {
+  AxiosInstance,
+  AxiosResponse,
+  InternalAxiosRequestConfig,
+} from 'axios';
 import { v4 as uuidv4 } from 'uuid';
 
-import { ApiClient, Logging, Retry, Timeout } from '../decorators/api-client.decorator';
+import {
+  ApiClient,
+  Logging,
+  Retry,
+  Timeout,
+} from '../decorators/api-client.decorator';
 import {
   ApiClientException,
   ApiTimeoutException,
   NetworkException,
   ServiceUnavailableException,
   BadRequestException,
-  createApiException
+  createApiException,
 } from '../exceptions/api-client.exception';
 import {
   ApiClientOptions,
@@ -17,7 +26,7 @@ import {
   HttpMethod,
   IApiClient,
   RequestConfig,
-  ResponseMetadata
+  ResponseMetadata,
 } from '../interfaces/api-client.interface';
 
 /**
@@ -30,9 +39,6 @@ interface ExtendedAxiosRequestConfig extends InternalAxiosRequestConfig {
   };
 }
 
-/**
- * Domain types imported from common library
- */
 import {
   CompleteUserRegisterInput,
   ConfirmPasswordResetInput,
@@ -41,7 +47,7 @@ import {
   RequestPasswordResetInput,
   UserPayload,
   UserRegisterInput,
-  VerifyPasswordResetInput
+  VerifyPasswordResetInput,
 } from '@app/common';
 
 /**
@@ -55,11 +61,15 @@ import {
   defaultPort: 3001,
   version: 'v1',
   description: 'Identity Service API Client',
-  healthEndpoint: '/health'
+  healthEndpoint: '/health',
 })
 @Retry({ maxAttempts: 3, baseDelay: 1000 })
 @Timeout({ connect: 5000, read: 30000, request: 35000 })
-@Logging({ level: 'info' as any, includePayloads: false, includeHeaders: false })
+@Logging({
+  level: 'info' as any,
+  includePayloads: false,
+  includeHeaders: false,
+})
 export class IdentityClient implements IApiClient {
   public readonly serviceName = 'identity-service';
   protected readonly logger = new Logger(IdentityClient.name);
@@ -119,34 +129,45 @@ export class IdentityClient implements IApiClient {
         config.headers['X-Request-ID'] = requestId;
         config.metadata = { requestId, startTime: Date.now() };
 
-        this.logger.debug(`[IdentityClient] [ReqID: ${requestId}] - Request: ${config.method?.toUpperCase()} ${config.url}`, {
-          requestId,
-          url: config.url,
-          method: config.method,
-        });
+        this.logger.debug(
+          `[IdentityClient] [ReqID: ${requestId}] - Request: ${config.method?.toUpperCase()} ${config.url}`,
+          {
+            requestId,
+            url: config.url,
+            method: config.method,
+          },
+        );
 
         return config;
       },
       async (error) => {
-        this.logger.error('[IdentityClient] - Request interceptor error', { error: error.message });
+        this.logger.error('[IdentityClient] - Request interceptor error', {
+          error: error.message,
+        });
         return Promise.reject(error);
-      }
+      },
     );
 
     // Response interceptor
     instance.interceptors.response.use(
       async (response) => {
         const config = response.config as ExtendedAxiosRequestConfig;
-        const metadata = (config?.metadata ?? {}) as { requestId?: string; startTime?: number };
+        const metadata = (config?.metadata ?? {}) as {
+          requestId?: string;
+          startTime?: number;
+        };
         const requestId = metadata.requestId || 'unknown';
         const responseTime = Date.now() - (metadata.startTime || Date.now());
 
-        this.logger.debug(`[IdentityClient] [ReqID: ${requestId}] - Response: ${response.status} ${response.statusText}`, {
-          requestId,
-          status: response.status,
-          responseTime: `${responseTime}ms`,
-          url: response.config.url,
-        });
+        this.logger.debug(
+          `[IdentityClient] [ReqID: ${requestId}] - Response: ${response.status} ${response.statusText}`,
+          {
+            requestId,
+            status: response.status,
+            responseTime: `${responseTime}ms`,
+            url: response.config.url,
+          },
+        );
 
         (response as any).metadata = {
           statusCode: response.status,
@@ -161,22 +182,28 @@ export class IdentityClient implements IApiClient {
       async (error) => {
         const requestId = error.config?.metadata?.requestId || uuidv4();
 
-        this.logger.error(`[IdentityClient] [ReqID: ${requestId}] - Response error`, {
-          requestId,
-          status: error.response?.status,
-          message: error.message,
-          url: error.config?.url,
-        });
+        this.logger.error(
+          `[IdentityClient] [ReqID: ${requestId}] - Response error`,
+          {
+            requestId,
+            status: error.response?.status,
+            message: error.message,
+            url: error.config?.url,
+          },
+        );
 
         // Enhance error with requestId
         if (error.config) {
           const config = error.config as ExtendedAxiosRequestConfig;
-          config.metadata = config.metadata ?? { requestId, startTime: Date.now() };
+          config.metadata = config.metadata ?? {
+            requestId,
+            startTime: Date.now(),
+          };
           config.metadata.requestId = requestId;
         }
 
         return Promise.reject(this.mapAxiosErrorToApiException(error));
-      }
+      },
     );
   }
 
@@ -188,11 +215,20 @@ export class IdentityClient implements IApiClient {
     const retries = error.config?.__retryCount || 0;
 
     if (error.code === 'ECONNABORTED' || error.message.includes('timeout')) {
-      return new ApiTimeoutException(this.serviceName, this.timeout, requestId, retries);
+      return new ApiTimeoutException(
+        this.serviceName,
+        this.timeout,
+        requestId,
+        retries,
+      );
     }
 
     if (error.code === 'ECONNRESET' || error.code === 'ECONNREFUSED') {
-      return new ServiceUnavailableException(this.serviceName, requestId, retries);
+      return new ServiceUnavailableException(
+        this.serviceName,
+        requestId,
+        retries,
+      );
     }
 
     if (error.response) {
@@ -201,7 +237,7 @@ export class IdentityClient implements IApiClient {
         this.serviceName,
         error.response.data?.message || 'Request failed',
         requestId,
-        retries
+        retries,
       );
     }
 
@@ -224,16 +260,21 @@ export class IdentityClient implements IApiClient {
    */
   async healthCheck(): Promise<boolean> {
     const requestId = uuidv4();
-    this.logger.debug(`[IdentityClient] [ReqID: ${requestId}] - Health check`, { requestId });
+    this.logger.debug(`[IdentityClient] [ReqID: ${requestId}] - Health check`, {
+      requestId,
+    });
 
     try {
       const response = await this.axiosInstance.get('/health');
       return response.status === 200;
     } catch (error) {
-      this.logger.warn(`[IdentityClient] [ReqID: ${requestId}] - Health check failed`, {
-        requestId,
-        error: error.message,
-      });
+      this.logger.warn(
+        `[IdentityClient] [ReqID: ${requestId}] - Health check failed`,
+        {
+          requestId,
+          error: error.message,
+        },
+      );
       return false;
     }
   }
@@ -241,12 +282,15 @@ export class IdentityClient implements IApiClient {
   /**
    * Generic request method with retry logic
    */
-  private async makeRequest<T = any>(config: RequestConfig): Promise<ApiResponse<T>> {
+  private async makeRequest<T = any>(
+    config: RequestConfig,
+  ): Promise<ApiResponse<T>> {
     const requestId = config.requestId || uuidv4();
     const startTime = Date.now();
 
     try {
-      const response: AxiosResponse<T> & { metadata?: ResponseMetadata } = await this.axiosInstance.request(config);
+      const response: AxiosResponse<T> & { metadata?: ResponseMetadata } =
+        await this.axiosInstance.request(config);
 
       return {
         data: response.data,
@@ -255,11 +299,14 @@ export class IdentityClient implements IApiClient {
         request_id: requestId,
       };
     } catch (error) {
-      this.logger.error(`[IdentityClient] [ReqID: ${requestId}] - Request failed after retry`, {
-        requestId,
-        error: error.message,
-        duration: `${Date.now() - startTime}ms`,
-      });
+      this.logger.error(
+        `[IdentityClient] [ReqID: ${requestId}] - Request failed after retry`,
+        {
+          requestId,
+          error: error.message,
+          duration: `${Date.now() - startTime}ms`,
+        },
+      );
 
       throw error;
     }
@@ -284,10 +331,15 @@ export class IdentityClient implements IApiClient {
         requestId: uuidv4(),
       });
 
-      this.logger.debug(`[IdentityClient] User retrieved successfully`, { userId });
+      this.logger.debug(`[IdentityClient] User retrieved successfully`, {
+        userId,
+      });
       return response;
     } catch (error) {
-      this.logger.error(`[IdentityClient] Failed to get user`, { userId, error: error.message });
+      this.logger.error(`[IdentityClient] Failed to get user`, {
+        userId,
+        error: error.message,
+      });
       throw error;
     }
   }
@@ -297,19 +349,25 @@ export class IdentityClient implements IApiClient {
    * @param loginData Login credentials
    * @returns Authentication response with JWT token
    */
-  async loginByEmail(loginData: EmailLoginInput): Promise<ApiResponse<LoginResponse>> {
+  async loginByEmail(
+    loginData: EmailLoginInput,
+  ): Promise<ApiResponse<LoginResponse>> {
     this.logger.debug(`[IdentityClient] Starting email login`, {
-      email: this.sanitizeEmail(loginData.email)
+      email: this.sanitizeEmail(loginData.email),
     });
 
     try {
       // Input validation
       if (!loginData?.email || !loginData?.password) {
-        throw new BadRequestException(this.serviceName, ['Email and password are required']);
+        throw new BadRequestException(this.serviceName, [
+          'Email and password are required',
+        ]);
       }
 
       if (!this.isValidEmail(loginData.email)) {
-        throw new BadRequestException(this.serviceName, ['Invalid email format']);
+        throw new BadRequestException(this.serviceName, [
+          'Invalid email format',
+        ]);
       }
 
       const response = await this.makeRequest<LoginResponse>({
@@ -320,14 +378,14 @@ export class IdentityClient implements IApiClient {
       });
 
       this.logger.log(`[IdentityClient] Login successful`, {
-        email: this.sanitizeEmail(loginData.email)
+        email: this.sanitizeEmail(loginData.email),
       });
 
       return response;
     } catch (error) {
       this.logger.error(`[IdentityClient] Login failed`, {
         email: this.sanitizeEmail(loginData.email),
-        error: error.message
+        error: error.message,
       });
       throw error;
     }
@@ -338,26 +396,37 @@ export class IdentityClient implements IApiClient {
    * @param userData User registration information
    * @returns Response indicating registration initiation success
    */
-  async initiateRegistration(userData: UserRegisterInput): Promise<ApiResponse<{ success: boolean; message: string }>> {
+  async initiateRegistration(
+    userData: UserRegisterInput,
+  ): Promise<ApiResponse<{ success: boolean; message: string }>> {
     this.logger.debug(`[IdentityClient] Starting registration initiation`, {
-      email: this.sanitizeEmail(userData.email)
+      email: this.sanitizeEmail(userData.email),
     });
 
     try {
       // Input validation
       if (!userData?.email || !userData?.password) {
-        throw new BadRequestException(this.serviceName, ['Email and password are required']);
+        throw new BadRequestException(this.serviceName, [
+          'Email and password are required',
+        ]);
       }
 
       if (!this.isValidEmail(userData.email)) {
-        throw new BadRequestException(this.serviceName, ['Invalid email format']);
+        throw new BadRequestException(this.serviceName, [
+          'Invalid email format',
+        ]);
       }
 
       if (userData.password.length < 8) {
-        throw new BadRequestException(this.serviceName, ['Password must be at least 8 characters long']);
+        throw new BadRequestException(this.serviceName, [
+          'Password must be at least 8 characters long',
+        ]);
       }
 
-      const response = await this.makeRequest<{ success: boolean; message: string }>({
+      const response = await this.makeRequest<{
+        success: boolean;
+        message: string;
+      }>({
         method: HttpMethod.POST,
         url: '/users/register/initiate',
         data: userData,
@@ -365,14 +434,14 @@ export class IdentityClient implements IApiClient {
       });
 
       this.logger.log(`[IdentityClient] Registration initiation successful`, {
-        email: this.sanitizeEmail(userData.email)
+        email: this.sanitizeEmail(userData.email),
       });
 
       return response;
     } catch (error) {
       this.logger.error(`[IdentityClient] Registration initiation failed`, {
         email: this.sanitizeEmail(userData.email),
-        error: error.message
+        error: error.message,
       });
       throw error;
     }
@@ -383,23 +452,31 @@ export class IdentityClient implements IApiClient {
    * @param completeData Complete registration data with OTP
    * @returns Authentication response with JWT token
    */
-  async completeRegistration(completeData: CompleteUserRegisterInput): Promise<ApiResponse<LoginResponse>> {
+  async completeRegistration(
+    completeData: CompleteUserRegisterInput,
+  ): Promise<ApiResponse<LoginResponse>> {
     this.logger.debug(`[IdentityClient] Starting registration completion`, {
-      email: this.sanitizeEmail(completeData.email)
+      email: this.sanitizeEmail(completeData.email),
     });
 
     try {
       // Input validation
       if (!completeData?.email || !completeData?.otp) {
-        throw new BadRequestException(this.serviceName, ['Email and OTP are required']);
+        throw new BadRequestException(this.serviceName, [
+          'Email and OTP are required',
+        ]);
       }
 
       if (!this.isValidEmail(completeData.email)) {
-        throw new BadRequestException(this.serviceName, ['Invalid email format']);
+        throw new BadRequestException(this.serviceName, [
+          'Invalid email format',
+        ]);
       }
 
       if (!/^\d{6}$/.test(completeData.otp)) {
-        throw new BadRequestException(this.serviceName, ['OTP must be exactly 6 digits']);
+        throw new BadRequestException(this.serviceName, [
+          'OTP must be exactly 6 digits',
+        ]);
       }
 
       const response = await this.makeRequest<LoginResponse>({
@@ -410,14 +487,14 @@ export class IdentityClient implements IApiClient {
       });
 
       this.logger.log(`[IdentityClient] Registration completion successful`, {
-        email: this.sanitizeEmail(completeData.email)
+        email: this.sanitizeEmail(completeData.email),
       });
 
       return response;
     } catch (error) {
       this.logger.error(`[IdentityClient] Registration completion failed`, {
         email: this.sanitizeEmail(completeData.email),
-        error: error.message
+        error: error.message,
       });
       throw error;
     }
@@ -428,9 +505,11 @@ export class IdentityClient implements IApiClient {
    * @param resetData Password reset request information
    * @returns Password reset request response
    */
-  async requestPasswordReset(resetData: RequestPasswordResetInput): Promise<ApiResponse<{ success: boolean; message: string }>> {
+  async requestPasswordReset(
+    resetData: RequestPasswordResetInput,
+  ): Promise<ApiResponse<{ success: boolean; message: string }>> {
     this.logger.debug(`[IdentityClient] Starting password reset request`, {
-      email: this.sanitizeEmail(resetData.email)
+      email: this.sanitizeEmail(resetData.email),
     });
 
     try {
@@ -440,10 +519,15 @@ export class IdentityClient implements IApiClient {
       }
 
       if (!this.isValidEmail(resetData.email)) {
-        throw new BadRequestException(this.serviceName, ['Invalid email format']);
+        throw new BadRequestException(this.serviceName, [
+          'Invalid email format',
+        ]);
       }
 
-      const response = await this.makeRequest<{ success: boolean; message: string }>({
+      const response = await this.makeRequest<{
+        success: boolean;
+        message: string;
+      }>({
         method: HttpMethod.POST,
         url: '/users/password/reset/request',
         data: resetData,
@@ -451,14 +535,14 @@ export class IdentityClient implements IApiClient {
       });
 
       this.logger.log(`[IdentityClient] Password reset request processed`, {
-        email: this.sanitizeEmail(resetData.email)
+        email: this.sanitizeEmail(resetData.email),
       });
 
       return response;
     } catch (error) {
       this.logger.error(`[IdentityClient] Password reset request failed`, {
         email: this.sanitizeEmail(resetData.email),
-        error: error.message
+        error: error.message,
       });
       throw error;
     }
@@ -469,9 +553,11 @@ export class IdentityClient implements IApiClient {
    * @param verifyData Password reset verification information
    * @returns Verification response
    */
-  async verifyPasswordReset(verifyData: VerifyPasswordResetInput): Promise<ApiResponse<any>> {
+  async verifyPasswordReset(
+    verifyData: VerifyPasswordResetInput,
+  ): Promise<ApiResponse<any>> {
     this.logger.debug(`[IdentityClient] Starting password reset verification`, {
-      email: this.sanitizeEmail(verifyData.email)
+      email: this.sanitizeEmail(verifyData.email),
     });
 
     try {
@@ -481,7 +567,9 @@ export class IdentityClient implements IApiClient {
       }
 
       if (!this.isValidEmail(verifyData.email)) {
-        throw new BadRequestException(this.serviceName, ['Invalid email format']);
+        throw new BadRequestException(this.serviceName, [
+          'Invalid email format',
+        ]);
       }
 
       const response = await this.makeRequest<any>({
@@ -491,15 +579,18 @@ export class IdentityClient implements IApiClient {
         requestId: uuidv4(),
       });
 
-      this.logger.log(`[IdentityClient] Password reset verification successful`, {
-        email: this.sanitizeEmail(verifyData.email)
-      });
+      this.logger.log(
+        `[IdentityClient] Password reset verification successful`,
+        {
+          email: this.sanitizeEmail(verifyData.email),
+        },
+      );
 
       return response;
     } catch (error) {
       this.logger.error(`[IdentityClient] Password reset verification failed`, {
         email: this.sanitizeEmail(verifyData.email),
-        error: error.message
+        error: error.message,
       });
       throw error;
     }
@@ -510,27 +601,41 @@ export class IdentityClient implements IApiClient {
    * @param confirmData New password confirmation
    * @returns Authentication response with JWT token
    */
-  async confirmPasswordReset(confirmData: ConfirmPasswordResetInput): Promise<ApiResponse<LoginResponse>> {
+  async confirmPasswordReset(
+    confirmData: ConfirmPasswordResetInput,
+  ): Promise<ApiResponse<LoginResponse>> {
     this.logger.debug(`[IdentityClient] Starting new password confirmation`, {
-      email: this.sanitizeEmail(confirmData.email)
+      email: this.sanitizeEmail(confirmData.email),
     });
 
     try {
       // Input validation
-      if (!confirmData?.email || !confirmData?.resetToken || !confirmData?.newPassword) {
-        throw new BadRequestException(this.serviceName, ['Email, token, and new password are required']);
+      if (
+        !confirmData?.email ||
+        !confirmData?.resetToken ||
+        !confirmData?.newPassword
+      ) {
+        throw new BadRequestException(this.serviceName, [
+          'Email, token, and new password are required',
+        ]);
       }
 
       if (!this.isValidEmail(confirmData.email)) {
-        throw new BadRequestException(this.serviceName, ['Invalid email format']);
+        throw new BadRequestException(this.serviceName, [
+          'Invalid email format',
+        ]);
       }
 
       if (confirmData.newPassword.length < 8) {
-        throw new BadRequestException(this.serviceName, ['New password must be at least 8 characters long']);
+        throw new BadRequestException(this.serviceName, [
+          'New password must be at least 8 characters long',
+        ]);
       }
 
       if (confirmData.newPassword !== confirmData.confirmPassword) {
-        throw new BadRequestException(this.serviceName, ['New password and confirmation do not match']);
+        throw new BadRequestException(this.serviceName, [
+          'New password and confirmation do not match',
+        ]);
       }
 
       const response = await this.makeRequest<LoginResponse>({
@@ -541,14 +646,14 @@ export class IdentityClient implements IApiClient {
       });
 
       this.logger.log(`[IdentityClient] New password confirmation successful`, {
-        email: this.sanitizeEmail(confirmData.email)
+        email: this.sanitizeEmail(confirmData.email),
       });
 
       return response;
     } catch (error) {
       this.logger.error(`[IdentityClient] New password confirmation failed`, {
         email: this.sanitizeEmail(confirmData.email),
-        error: error.message
+        error: error.message,
       });
       throw error;
     }

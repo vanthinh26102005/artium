@@ -10,6 +10,7 @@
     "sourceMap": true,
     "outDir": "./dist",
     "baseUrl": "./",
+    "ignoreDeprecations": "5.0",
     "incremental": true,
     "skipLibCheck": true,
     "strictNullChecks": true,
@@ -18,6 +19,11 @@
     "strictBindCallApply": false,
     "noFallthroughCasesInSwitch": false,
     "esModuleInterop": true,
+    "types": [
+      "node",
+      "express",
+      "multer"
+    ],
     "paths": {
       "@app/api-clients": [
         "libs/api-clients/src"
@@ -32,10 +38,10 @@
         "libs/auth/src/*"
       ],
       "@app/common": [
-        "libs/common"
+        "libs/common/src"
       ],
       "@app/common/*": [
-        "libs/common/*"
+        "libs/common/src/*"
       ],
       "@app/metrics": [
         "libs/metrics/src"
@@ -53,7 +59,7 @@
         "libs/rabbitmq/src"
       ],
       "@app/rabbitmq/*": [
-        "libs/rabbitmq/*"
+        "libs/rabbitmq/src/*"
       ],
       "apps/*": [
         "apps/*"

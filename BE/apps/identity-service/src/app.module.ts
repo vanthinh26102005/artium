@@ -1,17 +1,14 @@
-import { ApolloDriver, ApolloDriverConfig } from '@nestjs/apollo';
+import { ITransactionService, TransactionService, DynamicDatabaseModule } from '@app/common';
+import { AppRabbitMQModule } from '@app/rabbitmq';
 import { CacheModule } from '@nestjs/cache-manager';
 import { Logger, Module, OnApplicationBootstrap } from '@nestjs/common';
 import { ConfigModule, ConfigService } from '@nestjs/config';
 import { CqrsModule } from '@nestjs/cqrs';
-import { GraphQLModule } from '@nestjs/graphql';
 import { JwtModule } from '@nestjs/jwt';
 import { TypeOrmModule } from '@nestjs/typeorm';
 import * as redisStore from 'cache-manager-redis-store';
 import { OAuth2Client } from 'google-auth-library';
-import { OutboxEntity, OutboxModule } from 'libs/outbox';
-import { join } from 'path';
-import { IRefreshTokenRepository, ISellerProfileRepository, IUserRepository, OtpService, RefreshToken, RegistrationService, SellerProfile, SellerWebsite, TokenService, User } from './domain';
-import { RefreshTokenRepository, SellerProfileRepository, UserRepository } from './infrastructure';
+import { OutboxEntity, OutboxModule } from '@app/outbox';
 import {
   CompleteUserRegistrationHandler,
   ConfirmNewPasswordHandler,
@@ -27,16 +24,39 @@ import {
   LoginByEmailHandler,
   LoginByGoogleHandler,
   RequestPasswordResetHandler,
+  StripeCustomerCreatedEventHandler,
   UpdatePaymentOnboardingHandler,
   UpdateProfileVisibilityHandler,
   UpdateSellerProfileHandler,
   UpdateVerificationStatusHandler,
-  VerifyPasswordResetHandler
+  VerifyPasswordResetHandler,
 } from './application';
-import { HealthController, SellerProfilesController, SellerProfilesResolver, UsersController, UsersResolver } from './presentation';
-import { ITransactionService, TransactionService } from '@app/common';
 import { SeederModule } from './db/seeder.module';
 import { SeederService } from './db/seeder.service';
+import {
+  IRefreshTokenRepository,
+  ISellerProfileRepository,
+  IUserRepository,
+  OtpService,
+  RefreshToken,
+  RegistrationService,
+  SellerProfile,
+  SellerWebsite,
+  TokenService,
+  User,
+} from './domain';
+import {
+  RefreshTokenRepository,
+  SellerProfileRepository,
+  UserRepository,
+} from './infrastructure';
+import {
+  HealthController,
+  SellerProfilesController,
+  UsersController,
+} from './presentation';
+import { UsersMicroserviceController } from './presentation/microservice';
+import { SellerProfilesMicroserviceController } from './presentation/microservice/seller-profiles.microservice.controller';
 
 export const CommandHandlers = [
   InitiateUserRegistrationHandler,
@@ -67,6 +87,8 @@ export const QueryHandlers = [
   GetFeaturedSellerProfilesHandler,
 ];
 
+export const EventHandlers = [StripeCustomerCreatedEventHandler];
+
 export const Repositories = [
   { provide: IUserRepository, useClass: UserRepository },
   { provide: IRefreshTokenRepository, useClass: RefreshTokenRepository },
@@ -75,22 +97,18 @@ export const Repositories = [
 export const InfrastructureServices = [
   OtpService,
   TokenService,
-  RegistrationService
-];
-export const Resolvers = [
-  UsersResolver,
-  SellerProfilesResolver
+  RegistrationService,
 ];
 export const Controllers = [
   UsersController,
   SellerProfilesController,
-  HealthController
+  HealthController,
+  UsersMicroserviceController,
+  SellerProfilesMicroserviceController,
 ];
-export const Strategies = [
-
-];
+export const Strategies = [];
 export const Services = [
-    { provide: ITransactionService, useClass: TransactionService },
+  { provide: ITransactionService, useClass: TransactionService },
 ];
 
 @Module({
@@ -100,29 +118,14 @@ export const Services = [
       envFilePath: './apps/identity-service/.env.local',
     }),
 
-    GraphQLModule.forRoot<ApolloDriverConfig>({
-      driver: ApolloDriver,
-      autoSchemaFile: join(process.cwd(), 'apps/identity-service/schema.gql'),
-      sortSchema: true,
-      path: '/graphql',
-      playground: true,
-    }),
-
-    TypeOrmModule.forRootAsync({
-      imports: [ConfigModule],
-      inject: [ConfigService],
-      useFactory: (configService: ConfigService) => ({
-        type: 'postgres',
-        host: configService.get<string>('DB_HOST'),
-        port: +(configService.get<number>('DB_PORT') as number),
-        username: configService.get<string>('DB_USER'),
-        password: configService.get<string>('DB_PASS'),
-        database: configService.get<string>('DB_NAME'),
-        entities: [User, RefreshToken, SellerProfile, SellerWebsite, OutboxEntity],
-        synchronize: true,
-      }),
-    }),
-    TypeOrmModule.forFeature([User, RefreshToken, SellerProfile, SellerWebsite, OutboxEntity]),
+    DynamicDatabaseModule.forRoot('identity'),
+    TypeOrmModule.forFeature([
+      User,
+      RefreshToken,
+      SellerProfile,
+      SellerWebsite,
+      OutboxEntity,
+    ]),
 
     CacheModule.registerAsync({
       isGlobal: true,
@@ -133,7 +136,9 @@ export const Services = [
 
         const logger = new Logger('RedisCache');
 
-        logger.log(`[Redis] Configuring Redis cache with host: ${host}, port: ${port}`);
+        logger.log(
+          `[Redis] Configuring Redis cache with host: ${host}, port: ${port}`,
+        );
 
         try {
           const cacheConfig = {
@@ -144,7 +149,10 @@ export const Services = [
           logger.log(`[Redis] Redis cache configuration successfully prepared`);
           return cacheConfig;
         } catch (error) {
-          logger.error(`[Redis] Failed to configure Redis cache: ${error.message}`, error.stack);
+          logger.error(
+            `[Redis] Failed to configure Redis cache: ${error.message}`,
+            error.stack,
+          );
           throw error;
         }
       },
@@ -155,24 +163,25 @@ export const Services = [
       inject: [ConfigService],
       useFactory: (configService: ConfigService) => ({
         secret: configService.get<string>('JWT_SECRET'),
-        signOptions: { expiresIn: configService.get<string>('JWT_EXPIRES_IN', '1d') as any },
+        signOptions: {
+          expiresIn: configService.get<string>('JWT_EXPIRES_IN', '1d') as any,
+        },
       }),
     }),
 
     OutboxModule,
+    AppRabbitMQModule,
 
     CqrsModule,
     SeederModule,
   ],
-  controllers: [
-    ...Controllers,
-  ],
+  controllers: [...Controllers],
   providers: [
     ...CommandHandlers,
     ...QueryHandlers,
+    ...EventHandlers,
     ...Repositories,
     ...InfrastructureServices,
-    ...Resolvers,
     ...Strategies,
     ...Services,
     {

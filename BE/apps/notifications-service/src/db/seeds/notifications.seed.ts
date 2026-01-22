@@ -1,6 +1,9 @@
-
-
-import { NotificationHistory, NotificationStatus, NotificationChannel, NotificationTriggerEvent } from '../../domain';
+import {
+  NotificationHistory,
+  NotificationStatus,
+  NotificationChannel,
+  NotificationTriggerEvent,
+} from '../../domain';
 
 // Replace with actual user IDs from identity service
 const COLLECTOR_ID = 'a1b2c3d4-e5f6-7890-1234-567890abcdef'; // Placeholder

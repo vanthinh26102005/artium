@@ -1,123 +1,120 @@
-import { Field, ObjectType, InputType } from '@nestjs/graphql';
-import { IsString, IsOptional, IsUrl, IsNumber } from 'class-validator';
+import { ApiProperty, ApiPropertyOptional } from '@nestjs/swagger';
+import {
+  IsString,
+  IsOptional,
+  IsUrl,
+  IsNumber,
+  IsBoolean,
+} from 'class-validator';
 
-@ObjectType()
 export class ArtworkImage {
-  @Field(() => String)
+  @ApiProperty({ description: 'Unique identifier for the image' })
   id!: string;
 
-  @Field(() => String)
+  @ApiProperty({ description: 'GCS file path (acts as public ID)' })
   publicId!: string;
 
-  @Field(() => String)
+  @ApiProperty({ description: 'Public URL of the image' })
   url!: string;
 
-  @Field(() => String)
+  @ApiProperty({ description: 'Secure HTTPS URL of the image' })
   secureUrl!: string;
 
-  @Field(() => String, { nullable: true })
+  @ApiPropertyOptional({ description: 'Image format (webp, jpeg, png)' })
   format?: string;
 
-  @Field(() => Number, { nullable: true })
+  @ApiPropertyOptional({ description: 'Image width in pixels' })
   width?: number;
 
-  @Field(() => Number, { nullable: true })
+  @ApiPropertyOptional({ description: 'Image height in pixels' })
   height?: number;
 
-  @Field(() => Number, { nullable: true })
+  @ApiPropertyOptional({ description: 'File size in bytes' })
   size?: number;
 
-  @Field(() => String, { nullable: true })
-  resourceType?: string;
+  @ApiPropertyOptional({ description: 'GCS bucket name' })
+  bucket?: string;
 
-  @Field(() => String, { nullable: true })
-  folder?: string;
-
-  @Field(() => Date, { nullable: true })
+  @ApiPropertyOptional({ description: 'Upload timestamp' })
   createdAt?: Date;
 
-  @Field(() => String, { nullable: true })
+  @ApiPropertyOptional({ description: 'Alternative text for accessibility' })
   altText?: string;
 
-  @Field(() => Number, { nullable: true })
+  @ApiPropertyOptional({ description: 'Display order' })
   order?: number;
 
-  @Field(() => Boolean, { nullable: true })
+  @ApiPropertyOptional({ description: 'Whether this is the primary image' })
   isPrimary?: boolean;
 }
 
-@InputType()
 export class ArtworkImageInput {
-  @Field(() => String)
+  @ApiProperty({ description: 'GCS file path' })
   @IsString()
   publicId!: string;
 
-  @Field(() => String)
+  @ApiProperty({ description: 'Public URL' })
   @IsString()
   url!: string;
 
-  @Field(() => String)
+  @ApiProperty({ description: 'Secure URL' })
   @IsUrl()
   secureUrl!: string;
 
-  @Field(() => String, { nullable: true })
+  @ApiPropertyOptional({ description: 'Image format' })
   @IsOptional()
   @IsString()
   format?: string;
 
-  @Field(() => Number, { nullable: true })
+  @ApiPropertyOptional({ description: 'Width in pixels' })
   @IsOptional()
   @IsNumber()
   width?: number;
 
-  @Field(() => Number, { nullable: true })
+  @ApiPropertyOptional({ description: 'Height in pixels' })
   @IsOptional()
   @IsNumber()
   height?: number;
 
-  @Field(() => Number, { nullable: true })
+  @ApiPropertyOptional({ description: 'File size in bytes' })
   @IsOptional()
   @IsNumber()
   size?: number;
 
-  @Field(() => String, { nullable: true })
+  @ApiPropertyOptional({ description: 'GCS bucket name' })
   @IsOptional()
   @IsString()
-  resourceType?: string;
+  bucket?: string;
 
-  @Field(() => String, { nullable: true })
-  @IsOptional()
-  @IsString()
-  folder?: string;
-
-  @Field(() => String, { nullable: true })
+  @ApiPropertyOptional({ description: 'Alternative text' })
   @IsOptional()
   @IsString()
   altText?: string;
 
-  @Field(() => Number, { nullable: true })
+  @ApiPropertyOptional({ description: 'Display order' })
   @IsOptional()
   @IsNumber()
   order?: number;
 
-  @Field(() => Boolean, { nullable: true })
+  @ApiPropertyOptional({ description: 'Primary image flag' })
   @IsOptional()
+  @IsBoolean()
   isPrimary?: boolean;
 }
 
-@InputType()
 export class CreateArtworkImageInput {
-  @Field(() => String, { nullable: true })
+  @ApiPropertyOptional({ description: 'Alternative text for the image' })
   @IsOptional()
   @IsString()
   altText?: string;
 
-  @Field(() => Number, { nullable: true })
+  @ApiPropertyOptional({ description: 'Display order' })
   @IsOptional()
   @IsNumber()
   order?: number;
 
-  @Field(() => Boolean, { nullable: true })
+  @ApiPropertyOptional({ description: 'Mark as primary image' })
   @IsOptional()
+  @IsBoolean()
   isPrimary?: boolean;
 }

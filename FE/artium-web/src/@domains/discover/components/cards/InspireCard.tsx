@@ -1,15 +1,15 @@
 // @domains - discover
-import { type DiscoverInspireItem } from "@domains/discover/mock/mockInspire";
+import { type DiscoverInspireItem } from '@domains/discover/mock/mockInspire'
 
 type InspireCardProps = {
-  item: DiscoverInspireItem;
-};
+  item: DiscoverInspireItem
+}
 
 export const InspireCard = ({ item }: InspireCardProps) => {
   // -- state --
 
   // -- derived --
-  const isImageLayout = item.layoutVariant === "image";
+  const isImageLayout = item.layoutVariant === 'image'
 
   // -- handlers --
 
@@ -17,7 +17,7 @@ export const InspireCard = ({ item }: InspireCardProps) => {
   return (
     <article
       className={`rounded-2xl border border-slate-200 bg-white shadow-[0_6px_16px_rgba(15,23,42,0.08)] ${
-        isImageLayout ? "overflow-hidden" : "p-6"
+        isImageLayout ? 'overflow-hidden' : 'p-6'
       }`}
     >
       {isImageLayout ? (
@@ -28,15 +28,13 @@ export const InspireCard = ({ item }: InspireCardProps) => {
             <div className="aspect-[4/3] w-full bg-gradient-to-br from-slate-100 via-slate-200 to-slate-100" />
 
             {/* content */}
-            <div className="space-y-2 px-4 pb-5 pt-4">
+            <div className="space-y-2 px-4 pt-4 pb-5">
               {/* meta */}
-              <div className="text-xs font-semibold uppercase tracking-[0.2em] text-slate-400">
+              <div className="text-xs font-semibold tracking-[0.2em] text-slate-400 uppercase">
                 {item.categoryLabel}
               </div>
               {/* title */}
-              <h3 className="text-base font-semibold text-slate-900">
-                {item.title}
-              </h3>
+              <h3 className="text-base font-semibold text-slate-900">{item.title}</h3>
               {/* subtitle */}
               <p className="text-sm text-slate-600">{item.subtitle}</p>
               {/* date */}
@@ -51,13 +49,11 @@ export const InspireCard = ({ item }: InspireCardProps) => {
             {/* content */}
             <div className="space-y-3">
               {/* meta */}
-              <div className="text-xs font-semibold uppercase tracking-[0.2em] text-slate-400">
+              <div className="text-xs font-semibold tracking-[0.2em] text-slate-400 uppercase">
                 {item.categoryLabel}
               </div>
               {/* title */}
-              <h3 className="text-lg font-semibold text-slate-900">
-                {item.title}
-              </h3>
+              <h3 className="text-lg font-semibold text-slate-900">{item.title}</h3>
               {/* subtitle */}
               <p className="text-sm text-slate-600">{item.subtitle}</p>
             </div>
@@ -68,5 +64,5 @@ export const InspireCard = ({ item }: InspireCardProps) => {
         </>
       )}
     </article>
-  );
-};
+  )
+}

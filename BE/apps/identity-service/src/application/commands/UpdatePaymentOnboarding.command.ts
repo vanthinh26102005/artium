@@ -26,6 +26,6 @@ export interface UpdatePaymentOnboardingResult {
 export class UpdatePaymentOnboardingCommand implements ICommand {
   constructor(
     public readonly profileId: string,
-    public readonly input: UpdatePaymentOnboardingInput
+    public readonly input: UpdatePaymentOnboardingInput,
   ) {}
 }

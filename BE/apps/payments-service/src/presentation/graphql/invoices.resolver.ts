@@ -2,7 +2,10 @@ import { Args, ID, Mutation, Query, Resolver } from '@nestjs/graphql';
 import { CommandBus, QueryBus } from '@nestjs/cqrs';
 import { Logger } from '@nestjs/common';
 import { InvoiceObject } from '../../domain/dtos/types';
-import { CreateInvoiceInput, UpdateInvoiceInput } from '../../domain/dtos/inputs';
+import {
+  CreateInvoiceInput,
+  UpdateInvoiceInput,
+} from '../../domain/dtos/inputs';
 import {
   CreateInvoiceCommand,
   UpdateInvoiceCommand,
@@ -61,7 +64,9 @@ export class InvoicesResolver {
   }
 
   @Mutation(() => InvoiceObject)
-  async cancelInvoice(@Args('invoiceId', { type: () => ID }) invoiceId: string) {
+  async cancelInvoice(
+    @Args('invoiceId', { type: () => ID }) invoiceId: string,
+  ) {
     this.logger.log(`Cancelling invoice: ${invoiceId}`);
     return this.commandBus.execute(new CancelInvoiceCommand(invoiceId));
   }

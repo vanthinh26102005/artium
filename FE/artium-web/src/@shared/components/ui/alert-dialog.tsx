@@ -19,7 +19,7 @@ const AlertDialogOverlay = React.forwardRef<
 >(({ className, ...props }, ref) => (
   <AlertDialogPrimitive.Overlay
     className={cn(
-      'fixed inset-0 z-[201] bg-black/80 data-[state=open]:animate-in data-[state=closed]:animate-out data-[state=closed]:fade-out-0 data-[state=open]:fade-in-0',
+      'data-[state=open]:animate-in data-[state=closed]:animate-out data-[state=closed]:fade-out-0 data-[state=open]:fade-in-0 fixed inset-0 z-[201] bg-black/80',
       className,
     )}
     {...props}
@@ -56,7 +56,8 @@ const alertDialogContentVariants = cva(
   },
 )
 export interface AlertDialogContentProps
-  extends React.ComponentPropsWithoutRef<typeof AlertDialogPrimitive.Content>,
+  extends
+    React.ComponentPropsWithoutRef<typeof AlertDialogPrimitive.Content>,
     VariantProps<typeof alertDialogContentVariants> {}
 const AlertDialogContent = React.forwardRef<
   React.ElementRef<typeof AlertDialogPrimitive.Content>,
@@ -66,7 +67,7 @@ const AlertDialogContent = React.forwardRef<
   const [isAnimating, setIsAnimating] = React.useState(false)
 
   // click outside of dialog will close it
-  const dialogContentRef = React.useRef(null)
+  const dialogContentRef = React.useRef<HTMLDivElement>(null!)
   useOnClickOutside(dialogContentRef, () => {
     // animate to indicate that clicking outside will not close the modal
     if (disableCloseOnOutsideClick) {
@@ -99,7 +100,7 @@ const AlertDialogContent = React.forwardRef<
           {children}
 
           {/* close button */}
-          <Button className="absolute right-4 top-4" variant="ghost" size="xs" onClick={onClose}>
+          <Button className="absolute top-4 right-4" variant="ghost" size="xs" onClick={onClose}>
             <X className="!size-6" />
           </Button>
         </div>
@@ -110,12 +111,18 @@ const AlertDialogContent = React.forwardRef<
 AlertDialogContent.displayName = AlertDialogPrimitive.Content.displayName
 
 const AlertDialogHeader = ({ className, ...props }: React.HTMLAttributes<HTMLDivElement>) => (
-  <div className={cn('flex flex-col space-y-6 px-12 text-center sm:text-left', className)} {...props} />
+  <div
+    className={cn('flex flex-col space-y-6 px-12 text-center sm:text-left', className)}
+    {...props}
+  />
 )
 AlertDialogHeader.displayName = 'AlertDialogHeader'
 
 const AlertDialogFooter = ({ className, ...props }: React.HTMLAttributes<HTMLDivElement>) => (
-  <div className={cn('flex flex-col-reverse justify-center sm:flex-row sm:space-x-2', className)} {...props} />
+  <div
+    className={cn('flex flex-col-reverse justify-center sm:flex-row sm:space-x-2', className)}
+    {...props}
+  />
 )
 AlertDialogFooter.displayName = 'AlertDialogFooter'
 
@@ -123,7 +130,11 @@ const AlertDialogTitle = React.forwardRef<
   React.ElementRef<typeof AlertDialogPrimitive.Title>,
   React.ComponentPropsWithoutRef<typeof AlertDialogPrimitive.Title>
 >(({ className, ...props }, ref) => (
-  <AlertDialogPrimitive.Title ref={ref} className={cn('text-center text-lg font-semibold', className)} {...props} />
+  <AlertDialogPrimitive.Title
+    ref={ref}
+    className={cn('text-center text-lg font-semibold', className)}
+    {...props}
+  />
 ))
 AlertDialogTitle.displayName = AlertDialogPrimitive.Title.displayName
 
@@ -133,7 +144,7 @@ const AlertDialogDescription = React.forwardRef<
 >(({ className, children, ...props }, ref) => (
   <AlertDialogPrimitive.Description
     ref={ref}
-    className={cn('text-center text-base font-normal text-kokushoku-black', className)}
+    className={cn('text-kokushoku-black text-center text-base font-normal', className)}
     {...props}
   >
     <div className="max-h-[min(640px,80vh)] overflow-y-auto px-6">{children}</div>

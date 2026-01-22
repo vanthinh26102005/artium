@@ -1,4 +1,10 @@
-import { Field, ObjectType, ID, Float, registerEnumType } from '@nestjs/graphql';
+import {
+  Field,
+  ObjectType,
+  ID,
+  Float,
+  registerEnumType,
+} from '@nestjs/graphql';
 import { InvoiceStatus } from '@app/common';
 import { InvoiceItemObject } from './invoice-item.object';
 

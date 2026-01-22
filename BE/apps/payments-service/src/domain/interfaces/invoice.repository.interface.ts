@@ -30,9 +30,7 @@ export interface IInvoiceRepository extends IRepository<Invoice, string> {
     transactionManager?: EntityManager,
   ): Promise<Invoice | null>;
 
-  findOverdueInvoices(
-    transactionManager?: EntityManager,
-  ): Promise<Invoice[]>;
+  findOverdueInvoices(transactionManager?: EntityManager): Promise<Invoice[]>;
 
   markAsPaid(
     invoiceId: string,

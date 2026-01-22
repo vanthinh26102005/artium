@@ -1,5 +1,6 @@
-import { AbstractEntity } from "@app/common";
-import { Column, Entity, Index, PrimaryGeneratedColumn } from "typeorm";
+import { AbstractEntity } from '@app/common';
+import { Column, Entity, Index, JoinColumn, ManyToOne, PrimaryGeneratedColumn } from 'typeorm';
+import { ArtworkComment } from './artwork-comment.entity';
 
 @Entity({ name: 'artwork_comment_likes' })
 @Index(['userId', 'commentId'], { unique: true })
@@ -13,4 +14,8 @@ export class ArtworkCommentLike extends AbstractEntity {
 
   @Column({ name: 'comment_id', type: 'uuid' })
   commentId!: string;
+
+  @ManyToOne(() => ArtworkComment, (comment) => comment.likes, { onDelete: 'CASCADE' })
+  @JoinColumn({ name: 'comment_id' })
+  comment!: ArtworkComment;
 }

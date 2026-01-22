@@ -1,20 +1,22 @@
-import { ApolloDriver, ApolloDriverConfig } from '@nestjs/apollo';
+import { DynamicDatabaseModule, ITransactionService, TransactionService } from '@app/common';
+import { OutboxEntity, OutboxModule } from '@app/outbox';
 import { Module, OnApplicationBootstrap } from '@nestjs/common';
-import { ConfigModule, ConfigService } from '@nestjs/config';
+import { ConfigModule } from '@nestjs/config';
 import { CqrsModule } from '@nestjs/cqrs';
-import { GraphQLModule } from '@nestjs/graphql';
 import { TypeOrmModule } from '@nestjs/typeorm';
-import { ITransactionService, TransactionService } from '@app/common';
-import { OutboxEntity, OutboxModule } from 'libs/outbox';
-import { join } from 'path';
 
 import {
   Artwork,
+  ArtworkComment,
+  ArtworkCommentLike,
   ArtworkFolder,
+  ArtworkLike,
+  ArtworkTag,
+  GcsStorageService,
   IArtworkFolderRepository,
   IArtworkRepository,
   ITagRepository,
-  Tag
+  Tag,
 } from './domain';
 
 import {
@@ -23,35 +25,54 @@ import {
   TagRepository,
 } from './infrastructure';
 
-import { ArtworksController, HealthController, TagsResolver } from './presentation';
-import { ArtworksResolver } from './presentation/graphql/artworks.resolver';
+import {
+  ArtworkFoldersController,
+  ArtworksController,
+  HealthController,
+  TagsController,
+  UploadController,
+} from './presentation';
+import {
+  ArtworkFoldersMicroserviceController,
+  ArtworkMicroserviceController,
+  TagsMicroserviceController,
+  UploadMicroserviceController,
+} from './presentation/microservice';
 
 import {
+  AddImagesToArtworkHandler,
+  BulkDeleteArtworksHandler,
+  BulkMoveArtworksHandler,
+  BulkUpdateArtworkStatusHandler,
   CountArtworksByStatusHandler,
   CountArtworksInFolderHandler,
   CreateArtworkFolderHandler,
   CreateArtworkHandler,
   CreateDefaultRootFolderHandler,
-
   CreateTagHandler,
   DeleteArtworkFolderHandler,
   DeleteArtworkHandler,
   DeleteTagHandler,
+  DuplicateArtworkHandler,
   FindArtworksByTagsHandler,
   FindArtworksInFolderHandler,
   GetArtworkFolderHandler,
   GetArtworkHandler,
   GetFolderTreeHandler,
-
   GetTagHandler,
   ListArtworkFoldersHandler,
   ListArtworksHandler,
   ListTagsHandler,
   MarkArtworkAsSoldHandler,
   MoveArtworkFolderHandler,
+  RemoveImagesFromArtworkHandler,
+  ReorderFoldersHandler,
   SearchArtworksHandler,
   SearchTagsHandler,
+  ToggleFolderVisibilityHandler,
   UpdateArtworkFolderHandler,
+  UpdateArtworkHandler,
+  UpdateArtworkImagesHandler,
   UpdateTagHandler,
 } from './application';
 import { SeederModule } from './db/seeder.module';
@@ -62,11 +83,21 @@ export const CommandHandlers = [
   CreateDefaultRootFolderHandler,
   DeleteArtworkFolderHandler,
   MoveArtworkFolderHandler,
+  ReorderFoldersHandler,
+  ToggleFolderVisibilityHandler,
   UpdateArtworkFolderHandler,
 
+  AddImagesToArtworkHandler,
+  BulkDeleteArtworksHandler,
+  BulkMoveArtworksHandler,
+  BulkUpdateArtworkStatusHandler,
   CreateArtworkHandler,
   DeleteArtworkHandler,
+  DuplicateArtworkHandler,
   MarkArtworkAsSoldHandler,
+  RemoveImagesFromArtworkHandler,
+  UpdateArtworkHandler,
+  UpdateArtworkImagesHandler,
 
   CreateTagHandler,
   UpdateTagHandler,
@@ -99,12 +130,19 @@ export const Repositories = [
 
 export const Services = [
   { provide: ITransactionService, useClass: TransactionService },
+  GcsStorageService,
 ];
-
 
 export const Controllers = [
   HealthController,
-  ArtworksController,  
+  ArtworksController,
+  ArtworkFoldersController,
+  TagsController,
+  UploadController,
+  ArtworkMicroserviceController,
+  TagsMicroserviceController,
+  ArtworkFoldersMicroserviceController,
+  UploadMicroserviceController,
 ];
 
 @Module({
@@ -114,29 +152,23 @@ export const Controllers = [
       envFilePath: './apps/artwork-service/.env.local',
     }),
 
-    TypeOrmModule.forRootAsync({
-      imports: [ConfigModule],
-      inject: [ConfigService],
-      useFactory: (configService: ConfigService) => ({
-        type: 'postgres',
-        host: configService.get<string>('DB_HOST'),
-        port: +(configService.get<number>('DB_PORT') as number),
-        username: configService.get<string>('DB_USER'),
-        password: configService.get<string>('DB_PASS'),
-        database: configService.get<string>('DB_NAME'),
-        entities: [Artwork, ArtworkFolder, Tag, OutboxEntity],
-        synchronize: true,
-      }),
-    }),
-    TypeOrmModule.forFeature([Artwork, ArtworkFolder, Tag, OutboxEntity]),
+    DynamicDatabaseModule.forRoot('artwork'),
+    TypeOrmModule.forFeature([
+      Artwork,
+      ArtworkFolder,
+      ArtworkTag,
+      ArtworkComment,
+      ArtworkCommentLike,
+      ArtworkLike,
+      Tag,
+      OutboxEntity,
+    ]),
 
     OutboxModule,
     CqrsModule,
     SeederModule,
   ],
-  controllers: [
-    ...Controllers,
-  ],
+  controllers: [...Controllers],
   providers: [
     ...CommandHandlers,
     ...QueryHandlers,

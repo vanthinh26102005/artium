@@ -13,8 +13,10 @@ import { DeadLetterExchanges } from './exchanges/dl-exchange';
       useFactory: (configService: ConfigService) => {
         const uri = configService.get<string>('RABBITMQ_URI')!;
         const prefetch = configService.get<number>('RABBITMQ_PREFETCH') ?? 10;
-        const retryAttempts = configService.get<number>('RABBITMQ_RETRY_ATTEMPTS') ?? 10;
-        const retryDelay = configService.get<number>('RABBITMQ_RETRY_DELAY') ?? 5000;
+        const retryAttempts =
+          configService.get<number>('RABBITMQ_RETRY_ATTEMPTS') ?? 10;
+        const retryDelay =
+          configService.get<number>('RABBITMQ_RETRY_DELAY') ?? 5000;
         const logger = new Logger('RabbitMQConfig');
 
         logger.debug(`Connecting to RabbitMQ at URI: ${uri}`);
@@ -32,9 +34,9 @@ import { DeadLetterExchanges } from './exchanges/dl-exchange';
             timeout: 10000,
           },
         };
-      }
+      },
     }),
   ],
   exports: [RabbitMQModule],
 })
-export class AppRabbitMQModule { }
+export class AppRabbitMQModule {}

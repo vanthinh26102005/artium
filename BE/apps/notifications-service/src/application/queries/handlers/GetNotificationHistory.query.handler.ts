@@ -1,12 +1,16 @@
 import { IQueryHandler, QueryHandler } from '@nestjs/cqrs';
 import { Inject, Logger } from '@nestjs/common';
-import { INotificationHistoryRepository, NotificationHistory } from '../../../domain';
+import {
+  INotificationHistoryRepository,
+  NotificationHistory,
+} from '../../../domain';
 import { GetNotificationHistoryQuery } from '../GetNotificationHistory.query';
 
 @QueryHandler(GetNotificationHistoryQuery)
-export class GetNotificationHistoryHandler
-  implements IQueryHandler<GetNotificationHistoryQuery, NotificationHistory | null>
-{
+export class GetNotificationHistoryHandler implements IQueryHandler<
+  GetNotificationHistoryQuery,
+  NotificationHistory | null
+> {
   private readonly logger = new Logger(GetNotificationHistoryHandler.name);
 
   constructor(
@@ -14,9 +18,13 @@ export class GetNotificationHistoryHandler
     private readonly notificationHistoryRepository: INotificationHistoryRepository,
   ) {}
 
-  async execute(query: GetNotificationHistoryQuery): Promise<NotificationHistory | null> {
+  async execute(
+    query: GetNotificationHistoryQuery,
+  ): Promise<NotificationHistory | null> {
     const { id } = query;
-    this.logger.log(`Bắt đầu thực thi GetNotificationHistoryQuery cho ID: ${id}`);
+    this.logger.log(
+      `Bắt đầu thực thi GetNotificationHistoryQuery cho ID: ${id}`,
+    );
 
     try {
       const history = await this.notificationHistoryRepository.findById(id);
@@ -26,7 +34,9 @@ export class GetNotificationHistoryHandler
         return null;
       }
 
-      this.logger.log(`Thực thi thành công, đã tìm thấy NotificationHistory ID: ${id}`);
+      this.logger.log(
+        `Thực thi thành công, đã tìm thấy NotificationHistory ID: ${id}`,
+      );
       return history;
     } catch (error) {
       this.logger.error(

@@ -33,7 +33,9 @@ export function DatePicker({
 
     if (mode === 'single') return dateFormat(value, HUMAN_READABLE_DATE_FORMAT)
     if (mode === 'multiple')
-      return _.map(_.take(value || [], 2), (date: Date) => dateFormat(date, HUMAN_READABLE_DATE_FORMAT)).join(', ')
+      return _.map(_.take(value || [], 2), (date: Date) =>
+        dateFormat(date, HUMAN_READABLE_DATE_FORMAT),
+      ).join(', ')
     if (mode === 'range')
       return `${dateFormat(value.from, HUMAN_READABLE_DATE_FORMAT)} - ${dateFormat(
         value.to,
@@ -57,12 +59,12 @@ export function DatePicker({
       <PopoverTrigger asChild>
         <div
           className={cn(
-            'flex w-full items-center justify-between rounded-md border px-[15px] py-[11px] text-sm font-medium shadow-sm transition-colors focus:outline-none focus:ring-2 focus:ring-ring disabled:cursor-not-allowed disabled:opacity-50',
+            'focus:ring-ring flex w-full items-center justify-between rounded-md border px-[15px] py-[11px] text-sm font-medium shadow-sm transition-colors focus:ring-2 focus:outline-none disabled:cursor-not-allowed disabled:opacity-50',
             className,
           )}
         >
           <div className="flex items-center gap-2 truncate text-left">
-            <CalendarIcon className="h-4 w-4 shrink-0 text-muted-foreground" />
+            <CalendarIcon className="text-muted-foreground h-4 w-4 shrink-0" />
             {displayValue ? (
               <span className="truncate">{displayValue}</span>
             ) : (
@@ -72,7 +74,7 @@ export function DatePicker({
 
           {clearable && value && (
             <XIcon
-              className="ml-2 h-4 w-4 cursor-pointer text-muted-foreground hover:text-foreground"
+              className="text-muted-foreground hover:text-foreground ml-2 h-4 w-4 cursor-pointer"
               onClick={(e) => {
                 e.stopPropagation()
                 onChange(undefined)

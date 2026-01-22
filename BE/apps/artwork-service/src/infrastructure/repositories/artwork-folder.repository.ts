@@ -1,7 +1,12 @@
-import { FindManyOptions, FindOneOptions, WhereOperator } from "@app/common";
-import { BadRequestException, Injectable, Logger, NotFoundException } from '@nestjs/common';
+import { FindManyOptions, FindOneOptions, WhereOperator } from '@app/common';
+import {
+  BadRequestException,
+  Injectable,
+  Logger,
+  NotFoundException,
+} from '@nestjs/common';
 import { InjectRepository } from '@nestjs/typeorm';
-import { mapToTypeOrmWhere, SortDirection } from "@app/common";
+import { mapToTypeOrmWhere, SortDirection } from '@app/common';
 import {
   EntityManager,
   Equal,
@@ -10,26 +15,28 @@ import {
   IsNull,
   Repository,
   FindManyOptions as TypeOrmFindManyOptions,
-  FindOneOptions as TypeOrmFindOneOptions
+  FindOneOptions as TypeOrmFindOneOptions,
 } from 'typeorm';
-import { Artwork, ArtworkFolder, IArtworkFolderRepository } from "../../domain";
+import { Artwork, ArtworkFolder, IArtworkFolderRepository } from '../../domain';
 
 @Injectable()
 export class ArtworkFolderRepository implements IArtworkFolderRepository {
   constructor(
     @InjectRepository(ArtworkFolder)
     private readonly ormRepository: Repository<ArtworkFolder>,
-  ) { }
+  ) {}
 
-  private getRepo(transactionManager?: EntityManager): Repository<ArtworkFolder> {
+  private getRepo(
+    transactionManager?: EntityManager,
+  ): Repository<ArtworkFolder> {
     return transactionManager
       ? transactionManager.getRepository(ArtworkFolder)
       : this.ormRepository;
   }
 
   async create(
-    data: Omit<ArtworkFolder, "id" | "createdAt">,
-    transactionManager?: EntityManager
+    data: Omit<ArtworkFolder, 'id' | 'createdAt'>,
+    transactionManager?: EntityManager,
   ): Promise<ArtworkFolder> {
     const repo = this.getRepo(transactionManager);
     const folder = repo.create(data);
@@ -39,7 +46,7 @@ export class ArtworkFolderRepository implements IArtworkFolderRepository {
   async update(
     id: string,
     data: Partial<ArtworkFolder>,
-    transactionManager?: EntityManager
+    transactionManager?: EntityManager,
   ): Promise<ArtworkFolder | null> {
     const repo = this.getRepo(transactionManager);
     const folder = await repo.findOneBy({ id });
@@ -51,7 +58,7 @@ export class ArtworkFolderRepository implements IArtworkFolderRepository {
 
   async delete(
     id: string,
-    transactionManager?: EntityManager
+    transactionManager?: EntityManager,
   ): Promise<boolean> {
     const repo = this.getRepo(transactionManager);
 
@@ -61,14 +68,14 @@ export class ArtworkFolderRepository implements IArtworkFolderRepository {
 
   async findById(
     id: string,
-    transactionManager?: EntityManager
+    transactionManager?: EntityManager,
   ): Promise<ArtworkFolder | null> {
     return this.getRepo(transactionManager).findOneBy({ id });
   }
 
   async findOne(
     options: FindOneOptions<ArtworkFolder>,
-    transactionManager?: EntityManager
+    transactionManager?: EntityManager,
   ): Promise<ArtworkFolder | null> {
     const { where, orderBy, ...rest } = options;
     const typeOrmOptions: TypeOrmFindOneOptions<ArtworkFolder> = {
@@ -81,7 +88,7 @@ export class ArtworkFolderRepository implements IArtworkFolderRepository {
 
   async find(
     options?: FindManyOptions<ArtworkFolder>,
-    transactionManager?: EntityManager
+    transactionManager?: EntityManager,
   ): Promise<ArtworkFolder[]> {
     const { where, orderBy, ...rest } = options ?? {};
     const typeOrmOptions: TypeOrmFindManyOptions<ArtworkFolder> = {
@@ -94,7 +101,7 @@ export class ArtworkFolderRepository implements IArtworkFolderRepository {
 
   async count(
     where?: WhereOperator<ArtworkFolder>,
-    transactionManager?: EntityManager
+    transactionManager?: EntityManager,
   ): Promise<number> {
     const typeOrmWhere = mapToTypeOrmWhere(where);
     return this.getRepo(transactionManager).count({ where: typeOrmWhere });
@@ -102,15 +109,15 @@ export class ArtworkFolderRepository implements IArtworkFolderRepository {
 
   async exists(
     where: WhereOperator<ArtworkFolder>,
-    transactionManager?: EntityManager
+    transactionManager?: EntityManager,
   ): Promise<boolean> {
     const typeOrmWhere = mapToTypeOrmWhere(where);
     return this.getRepo(transactionManager).exists({ where: typeOrmWhere });
   }
 
   async createMany(
-    data: Omit<ArtworkFolder, "id">[],
-    transactionManager?: EntityManager
+    data: Omit<ArtworkFolder, 'id'>[],
+    transactionManager?: EntityManager,
   ): Promise<ArtworkFolder[]> {
     const repo = this.getRepo(transactionManager);
     const folders = repo.create(data);
@@ -120,16 +127,19 @@ export class ArtworkFolderRepository implements IArtworkFolderRepository {
   async updateMany(
     where: WhereOperator<ArtworkFolder>,
     data: Partial<ArtworkFolder>,
-    transactionManager?: EntityManager
+    transactionManager?: EntityManager,
   ): Promise<number> {
     const typeOrmWhere = mapToTypeOrmWhere(where);
-    const result = await this.getRepo(transactionManager).update(typeOrmWhere, data);
+    const result = await this.getRepo(transactionManager).update(
+      typeOrmWhere,
+      data,
+    );
     return result.affected ?? 0;
   }
 
   async deleteMany(
     where: WhereOperator<ArtworkFolder>,
-    transactionManager?: EntityManager
+    transactionManager?: EntityManager,
   ): Promise<number> {
     const typeOrmWhere = mapToTypeOrmWhere(where);
     const result = await this.getRepo(transactionManager).delete(typeOrmWhere);
@@ -138,7 +148,7 @@ export class ArtworkFolderRepository implements IArtworkFolderRepository {
 
   async findRootFolders(
     sellerId: string,
-    transactionManager?: EntityManager
+    transactionManager?: EntityManager,
   ): Promise<ArtworkFolder[]> {
     const repo = this.getRepo(transactionManager);
     return repo.find({
@@ -146,19 +156,21 @@ export class ArtworkFolderRepository implements IArtworkFolderRepository {
         sellerId: Equal(sellerId),
         parent: IsNull(),
       },
-      order: { name: SortDirection.ASC }
+      order: { name: SortDirection.ASC },
     });
   }
 
   async findFolderTree(
     sellerId: string,
-    transactionManager?: EntityManager
+    transactionManager?: EntityManager,
   ): Promise<ArtworkFolder[]> {
     const repo = this.getRepo(transactionManager);
     const roots = await this.findRootFolders(sellerId, transactionManager);
 
     const trees = await Promise.all(
-      roots.map(root => repo.manager.getTreeRepository(ArtworkFolder).findDescendantsTree(root))
+      roots.map((root) =>
+        repo.manager.getTreeRepository(ArtworkFolder).findDescendantsTree(root),
+      ),
     );
 
     return trees;
@@ -166,14 +178,14 @@ export class ArtworkFolderRepository implements IArtworkFolderRepository {
 
   async findChildren(
     parentId: string,
-    transactionManager?: EntityManager
+    transactionManager?: EntityManager,
   ): Promise<ArtworkFolder[]> {
     const repo = this.getRepo(transactionManager);
     return repo.find({
       where: {
-        parent: { id: parentId }
+        parent: { id: parentId },
       },
-      order: { name: SortDirection.ASC }
+      order: { name: SortDirection.ASC },
     });
   }
 
@@ -217,9 +229,10 @@ export class ArtworkFolderRepository implements IArtworkFolderRepository {
 
   async deleteFolderTree(
     folderId: string,
-    transactionManager?: EntityManager
+    transactionManager?: EntityManager,
   ): Promise<void> {
-    const repo = this.getRepo(transactionManager).manager.getTreeRepository(ArtworkFolder);
+    const repo =
+      this.getRepo(transactionManager).manager.getTreeRepository(ArtworkFolder);
     const folder = await this.findById(folderId, transactionManager);
 
     if (folder) {
@@ -229,8 +242,8 @@ export class ArtworkFolderRepository implements IArtworkFolderRepository {
 
   async findArtworksInFolder(
     folderId: string,
-    transactionManager?: EntityManager
-  ): Promise<Artwork[]> {
+    transactionManager?: EntityManager,
+  ): Promise<Artwork[] | null> {
     const repo = this.getRepo(transactionManager);
     const folder = await repo.findOne({
       where: { id: folderId },
@@ -242,33 +255,38 @@ export class ArtworkFolderRepository implements IArtworkFolderRepository {
 
   async countArtworksRecursive(
     folderId: string,
-    transactionManager?: EntityManager
+    transactionManager?: EntityManager,
   ): Promise<number> {
-    const repo = this.getRepo(transactionManager).manager.getTreeRepository(ArtworkFolder);
+    const repo =
+      this.getRepo(transactionManager).manager.getTreeRepository(ArtworkFolder);
     const folder = await this.findById(folderId, transactionManager);
     if (!folder) return 0;
 
     const descendants = await repo.findDescendants(folder);
-    const folderIds = descendants.map(f => f.id);
+    const folderIds = descendants.map((f) => f.id);
 
     // Count artworks in all descendant folders including the parent
-    return this.getRepo(transactionManager).manager.getRepository(Artwork).count({
-      where: {
-        folder: {
-          id: In(folderIds)
-        }
-      }
-    });
+    return this.getRepo(transactionManager)
+      .manager.getRepository(Artwork)
+      .count({
+        where: {
+          folder: {
+            id: In(folderIds),
+          },
+        },
+      });
   }
 
   async createDefaultRootFolder(
     sellerId: string,
-    transactionManager?: EntityManager
+    transactionManager?: EntityManager,
   ): Promise<ArtworkFolder> {
     const repo = this.getRepo(transactionManager);
     const defaultFolder = repo.create({
-      name: "Root Folder",
+      name: 'Root Folder',
       sellerId: sellerId,
+      position: 0,
+      isHidden: false,
       parent: null,
     });
     return repo.save(defaultFolder);
@@ -276,7 +294,7 @@ export class ArtworkFolderRepository implements IArtworkFolderRepository {
 
   async findDefaultRootFolder(
     sellerId: string,
-    transactionManager?: EntityManager
+    transactionManager?: EntityManager,
   ): Promise<ArtworkFolder | null> {
     return this.findOne(
       {
@@ -286,7 +304,7 @@ export class ArtworkFolderRepository implements IArtworkFolderRepository {
         },
         orderBy: { createdAt: SortDirection.ASC },
       },
-      transactionManager
+      transactionManager,
     );
   }
 }

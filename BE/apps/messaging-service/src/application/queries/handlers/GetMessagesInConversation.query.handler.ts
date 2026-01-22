@@ -1,23 +1,33 @@
-import { Injectable, Logger, NotFoundException, ForbiddenException } from '@nestjs/common';
+import {
+  Injectable,
+  Logger,
+} from '@nestjs/common';
 import { IQueryHandler, QueryHandler } from '@nestjs/cqrs';
 import { InjectRepository } from '@nestjs/typeorm';
 import { Repository } from 'typeorm';
+import { RpcExceptionHelper } from '@app/common';
 import { Message } from '../../../domain/entities/message.entity';
 import { ConversationParticipant } from '../../../domain/entities/conversation-participant.entity';
 import { GetMessagesInConversationQuery } from '../GetMessagesInConversation.query';
 
 @QueryHandler(GetMessagesInConversationQuery)
 export class GetMessagesInConversationQueryHandler implements IQueryHandler<GetMessagesInConversationQuery> {
-  private readonly logger = new Logger(GetMessagesInConversationQueryHandler.name);
+  private readonly logger = new Logger(
+    GetMessagesInConversationQueryHandler.name,
+  );
 
   constructor(
-    @InjectRepository(Message) private readonly messageRepository: Repository<Message>,
-    @InjectRepository(ConversationParticipant) private readonly participantRepository: Repository<ConversationParticipant>,
+    @InjectRepository(Message)
+    private readonly messageRepository: Repository<Message>,
+    @InjectRepository(ConversationParticipant)
+    private readonly participantRepository: Repository<ConversationParticipant>,
   ) {}
 
   async execute(query: GetMessagesInConversationQuery): Promise<Message[]> {
     const { conversationId, userId, limit = 50, offset = 0 } = query;
-    this.logger.log(`Attempting to retrieve messages for conversation ${conversationId} (limit: ${limit}, offset: ${offset}) for user ${userId}`);
+    this.logger.log(
+      `Attempting to retrieve messages for conversation ${conversationId} (limit: ${limit}, offset: ${offset}) for user ${userId}`,
+    );
 
     try {
       // First check if user is a participant in the conversation
@@ -26,8 +36,12 @@ export class GetMessagesInConversationQueryHandler implements IQueryHandler<GetM
       });
 
       if (!participant) {
-        this.logger.warn(`User ${userId} is not a participant in conversation ${conversationId}`);
-        throw new ForbiddenException('User is not a participant in this conversation');
+        this.logger.warn(
+          `User ${userId} is not a participant in conversation ${conversationId}`,
+        );
+        throw RpcExceptionHelper.forbidden(
+          'User is not a participant in this conversation',
+        );
       }
 
       // Get messages with pagination, ordered by creation time ascending (oldest first)
@@ -38,11 +52,15 @@ export class GetMessagesInConversationQueryHandler implements IQueryHandler<GetM
         take: limit,
       });
 
-      this.logger.log(`Successfully retrieved ${messages.length} messages for conversation ${conversationId} for user ${userId}`);
+      this.logger.log(
+        `Successfully retrieved ${messages.length} messages for conversation ${conversationId} for user ${userId}`,
+      );
       return messages;
-
     } catch (error) {
-      this.logger.error(`Failed to retrieve messages for conversation ${conversationId} for user ${userId}`, error.stack);
+      this.logger.error(
+        `Failed to retrieve messages for conversation ${conversationId} for user ${userId}`,
+        error.stack,
+      );
       throw error;
     }
   }

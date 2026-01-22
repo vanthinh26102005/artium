@@ -1,23 +1,20 @@
 // third-party
-import { Masonry } from "masonic";
+import { Masonry } from 'masonic'
 
 // @domains - discover
-import { DiscoveryArtworkCard } from "@domains/discover/components/cards/DiscoveryArtworkCard";
-import { mockArtworks, type DiscoverArtwork } from "@domains/discover/mock/mockArtworks";
+import { DiscoveryArtworkCard } from '@domains/discover/components/cards/DiscoveryArtworkCard'
+import { mockArtworks, type DiscoverArtwork } from '@domains/discover/mock/mockArtworks'
 
 type ArtworksGridProps = {
-  isImageSearch: boolean;
-  onExitImageSearch: () => void;
-};
+  isImageSearch: boolean
+  onExitImageSearch: () => void
+}
 
 const MasonryCard = ({ data }: { data: DiscoverArtwork }) => {
-  return <DiscoveryArtworkCard artwork={data} />;
-};
+  return <DiscoveryArtworkCard artwork={data} />
+}
 
-export const ArtworksGrid = ({
-  isImageSearch,
-  onExitImageSearch,
-}: ArtworksGridProps) => {
+export const ArtworksGrid = ({ isImageSearch, onExitImageSearch }: ArtworksGridProps) => {
   // -- state --
 
   // -- derived --
@@ -47,7 +44,7 @@ export const ArtworksGrid = ({
           </div>
         </div>
       </section>
-    );
+    )
   }
 
   return (
@@ -68,5 +65,5 @@ export const ArtworksGrid = ({
         ssrHeight={800}
       />
     </div>
-  );
-};
+  )
+}

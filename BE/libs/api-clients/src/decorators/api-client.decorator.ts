@@ -52,7 +52,7 @@ export function Retry(config: Partial<RetryConfig> = {}) {
     retryableStatuses: [408, 429, 500, 502, 503, 504],
     ...config,
   };
-  
+
   return SetMetadata(RETRY_METADATA_KEY, defaultConfig);
 }
 
@@ -74,7 +74,7 @@ export function Timeout(config: TimeoutConfig) {
     request: 35000,
     ...config,
   };
-  
+
   return SetMetadata(TIMEOUT_METADATA_KEY, defaultConfig);
 }
 
@@ -90,7 +90,7 @@ export function Logging(config: Partial<LogConfig>) {
     includeHeaders: false,
     ...config,
   };
-  
+
   return SetMetadata(LOGGING_METADATA_KEY, defaultConfig);
 }
 
@@ -109,12 +109,17 @@ export interface ApiEndpointMetadata {
 
 export function ApiEndpoint(metadata: ApiEndpointMetadata) {
   return (target: any, propertyKey: string, descriptor: PropertyDescriptor) => {
-    const existingEndpoints = Reflect.getMetadata(API_ENDPOINT_METADATA_KEY, target) || [];
+    const existingEndpoints =
+      Reflect.getMetadata(API_ENDPOINT_METADATA_KEY, target) || [];
     existingEndpoints.push({
       ...metadata,
       method: propertyKey,
     });
-    Reflect.defineMetadata(API_ENDPOINT_METADATA_KEY, existingEndpoints, target);
+    Reflect.defineMetadata(
+      API_ENDPOINT_METADATA_KEY,
+      existingEndpoints,
+      target,
+    );
     return descriptor;
   };
 }
@@ -134,7 +139,7 @@ export function RequiresAuth(token?: string) {
 export const CACHE_METADATA_KEY = 'api_client_cache';
 
 export interface CacheConfig {
- ttl: number; // seconds
+  ttl: number; // seconds
   key?: string;
   tags?: string[];
   invalidateOn?: string[];
