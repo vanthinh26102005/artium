@@ -24,6 +24,7 @@ import { InviteEventModal } from "@domains/events/modals/InviteEventModal";
 import { ShareEventModal } from "@domains/events/modals/ShareEventModal";
 import { DeleteEventModal } from "@domains/events/modals/DeleteEventModal";
 import { EventsPagination } from "@domains/events/components/ui/EventsPagination";
+import { ToastPortal } from "@domains/events/components/ui/ToastPortal";
 import {
   EVENTS_HOSTING_SORT_OPTIONS,
   type EventsHostingSortValue,
@@ -210,16 +211,12 @@ export const EventsHostingSection = () => {
       </div>
 
       {toast ? (
-        <div
-          className={cn(
-            "pointer-events-none fixed left-1/2 top-6 z-[240] -translate-x-1/2 rounded-lg border px-4 py-2 text-sm font-semibold shadow-[0_4px_12px_rgba(0,0,0,0.15)]",
-            toast.variant === "success"
-              ? "border-green-200 bg-white text-green-700"
-              : "border-rose-200 bg-white text-rose-700",
-          )}
-        >
-          {toast.message}
-        </div>
+        <ToastPortal
+          message={toast.message}
+          variant={toast.variant}
+          onClose={() => setToast(null)}
+          showClose={false}
+        />
       ) : null}
 
       {hasEvents ? (

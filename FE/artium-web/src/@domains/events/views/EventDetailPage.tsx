@@ -32,7 +32,7 @@ import { useEventsStore } from "@domains/events/state/useEventsStore";
 import { useEventDetailStore } from "@domains/events/state/useEventDetailStore";
 import { mockHostingEvents, type HostingEvent } from "@domains/events/mock/mockHostingEvents";
 import { type EventStatus, type Event } from "@domains/events/components/cards/EventCard";
-import { X } from "lucide-react";
+import { ToastPortal } from "@domains/events/components/ui/ToastPortal";
 
 type EventDetailModel = HostingEvent & { sourceRsvp?: EventStatus };
 
@@ -198,21 +198,11 @@ export const EventDetailPage = () => {
       <Metadata title={`${event.title} | Artium`} />
       <div className="mx-auto flex max-w-6xl flex-col gap-5 px-4 pb-10 pt-6 sm:px-6 lg:px-0">
         {toast ? (
-          <div
-            className={cn(
-              "fixed left-1/2 top-6 z-[240] flex w-auto min-w-[280px] -translate-x-1/2 items-center justify-between gap-4 rounded-lg border bg-white px-4 py-3 shadow-[0_4px_12px_rgba(0,0,0,0.1)]",
-              toast.variant === "success" ? "border-[#4ADE80]" : "border-rose-200",
-            )}
-          >
-            <span className="text-sm font-semibold text-slate-900">{toast.message}</span>
-            <button
-              type="button"
-              onClick={() => setToast(null)}
-              className="text-slate-400 transition hover:text-slate-600 focus:outline-none"
-            >
-              <X className="h-4 w-4" />
-            </button>
-          </div>
+          <ToastPortal
+            message={toast.message}
+            variant={toast.variant}
+            onClose={() => setToast(null)}
+          />
         ) : null}
 
         <Breadcrumb className="text-sm">

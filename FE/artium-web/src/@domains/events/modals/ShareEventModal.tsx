@@ -61,7 +61,7 @@ export const ShareEventModal = ({
           </DialogTitle>
         </DialogHeader>
 
-        <div className="flex flex-col gap-6 px-8 pb-8">
+        <div className="flex flex-col gap-6 px-8 pb-8 pt-4">
           {/* Social Media Share Buttons */}
           <div className="flex items-center justify-center gap-4">
             <WhatsappShareButton url={eventUrl} title={shareTitle}>

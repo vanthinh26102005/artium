@@ -102,6 +102,7 @@ export const CreateEventForm = ({
   const [previewUrl, setPreviewUrl] = useState<string | null>(null);
   const [isDragging, setIsDragging] = useState(false);
   const fileInputRef = useRef<HTMLInputElement | null>(null);
+  const formContainerRef = useRef<HTMLDivElement | null>(null);
   const { options: timeZoneOptions, isLoading } = useTimeZoneOptions();
   const [hasExistingCover, setHasExistingCover] = useState(
     Boolean(initialCoverImageUrl),
@@ -256,13 +257,49 @@ export const CreateEventForm = ({
     [onCancel, onSubmitSuccess],
   );
 
+  // Scroll to first error field when form validation fails
+  const scrollToFirstError = useCallback((errors: Record<string, unknown>) => {
+    // Define the order of fields in the form
+    const fieldOrder: (keyof CreateEventFormValues)[] = [
+      "title",
+      "types",
+      "startDateTime",
+      "endDateTime",
+      "timeZone",
+      "locationType",
+      "onlineUrl",
+      "address",
+      "venueDetails",
+      "visibility",
+      "description",
+      "coverImage",
+    ];
+
+    // Find the first field with an error
+    const firstErrorField = fieldOrder.find((field) => errors[field]);
+    if (!firstErrorField || !formContainerRef.current) return;
+
+    // Find the element with the error
+    const errorElement = formContainerRef.current.querySelector(
+      `[name="${firstErrorField}"], [data-field="${firstErrorField}"]`
+    ) as HTMLElement;
+
+    if (errorElement) {
+      errorElement.scrollIntoView({ behavior: "smooth", block: "center" });
+      // Focus the element if it's focusable
+      if (typeof errorElement.focus === "function") {
+        setTimeout(() => errorElement.focus(), 300);
+      }
+    }
+  }, []);
+
   // -- render --
   return (
     <form
-      onSubmit={handleSubmit(handleSubmitForm)}
+      onSubmit={handleSubmit(handleSubmitForm, scrollToFirstError)}
       className="flex max-h-[75vh] flex-col overflow-hidden"
     >
-      <div className="min-h-0 flex-1 space-y-6 overflow-y-auto px-8 pb-8 pt-6">
+      <div ref={formContainerRef} className="min-h-0 flex-1 space-y-6 overflow-y-auto px-8 pb-8 pt-6">
         <FieldBlock>
           <FieldHeader
             label="Event Title"
@@ -282,7 +319,7 @@ export const CreateEventForm = ({
           />
           <FieldErrorMessage error={errors.title} />
         </FieldBlock>
-  
+
         <FieldBlock>
           <FieldHeader label="Type" required />
           <Controller
@@ -295,17 +332,19 @@ export const CreateEventForm = ({
                   : "Event type is required",
             }}
             render={({ field }) => (
-              <TypeMultiSelect
-                options={EVENT_TYPE_OPTIONS}
-                value={field.value ?? []}
-                onChange={field.onChange}
-                placeholder="Select event type"
-              />
+              <div data-field="types">
+                <TypeMultiSelect
+                  options={EVENT_TYPE_OPTIONS}
+                  value={field.value ?? []}
+                  onChange={field.onChange}
+                  placeholder="Select event type"
+                />
+              </div>
             )}
           />
           <FieldErrorMessage error={errors.types} />
         </FieldBlock>
-  
+
         <div className="flex flex-col gap-4">
           <FieldBlock>
             <FieldHeader label="Start Date" required />
@@ -314,11 +353,13 @@ export const CreateEventForm = ({
               control={control}
               rules={{ required: "Start date is required" }}
               render={({ field }) => (
-                <DateTimePicker
-                  value={field.value}
-                  onChange={field.onChange}
-                  placeholder="Select start date"
-                />
+                <div data-field="startDateTime">
+                  <DateTimePicker
+                    value={field.value}
+                    onChange={field.onChange}
+                    placeholder="Select start date"
+                  />
+                </div>
               )}
             />
             <FieldErrorMessage error={errors.startDateTime} />
@@ -341,23 +382,25 @@ export const CreateEventForm = ({
                 },
               }}
               render={({ field }) => (
-                <DateTimePicker
-                  value={field.value}
-                  onChange={field.onChange}
-                  placeholder="Select end date"
-                />
+                <div data-field="endDateTime">
+                  <DateTimePicker
+                    value={field.value}
+                    onChange={field.onChange}
+                    placeholder="Select end date"
+                  />
+                </div>
               )}
             />
             <FieldErrorMessage error={errors.endDateTime} />
           </FieldBlock>
         </div>
-  
+
         <FieldBlock>
           <div className="flex flex-wrap items-center gap-3">
             <span className="text-sm font-medium text-slate-500">
               Time Zone<span className="ml-1 text-rose-500">*</span>
             </span>
-            <div className="min-w-[240px]">
+            <div className="min-w-[240px]" data-field="timeZone">
               <Controller
                 name="timeZone"
                 control={control}
@@ -376,7 +419,7 @@ export const CreateEventForm = ({
           </div>
           <FieldErrorMessage error={errors.timeZone} />
         </FieldBlock>
-  
+
         <FieldBlock>
           <FieldHeader label="Location" required />
           <div className="flex flex-wrap gap-6">
@@ -401,7 +444,7 @@ export const CreateEventForm = ({
           </div>
           <FieldErrorMessage error={errors.locationType} />
         </FieldBlock>
-  
+
         {locationType === "online" ? (
           <FieldBlock>
             <EventInput
@@ -450,7 +493,7 @@ export const CreateEventForm = ({
             </FieldBlock>
           </>
         )}
-  
+
         <FieldBlock>
           <FieldHeader label="Visibility" />
           <div className="flex flex-wrap gap-6">
@@ -468,7 +511,7 @@ export const CreateEventForm = ({
           </div>
           <FieldErrorMessage error={errors.visibility} />
         </FieldBlock>
-  
+
         <FieldBlock>
           <FieldHeader
             label="Description"
@@ -489,7 +532,7 @@ export const CreateEventForm = ({
           />
           <FieldErrorMessage error={errors.description} />
         </FieldBlock>
-  
+
         <FieldBlock>
           <FieldHeader label="Cover Image" required />
           <div
@@ -641,17 +684,17 @@ EventInput.displayName = "EventInput";
 
 const EventTextarea = forwardRef<HTMLTextAreaElement, ComponentProps<"textarea">>(
   ({ className, ...props }, ref) => {
-  return (
-    <textarea
-      ref={ref}
-      {...props}
-      className={cn(
-        "min-h-[120px] w-full rounded-[8px] border border-slate-200 bg-white px-4 py-3 text-sm text-slate-900 placeholder:text-slate-400 focus:border-blue-500 focus:outline-none",
-        className,
-      )}
-    />
-  );
-});
+    return (
+      <textarea
+        ref={ref}
+        {...props}
+        className={cn(
+          "min-h-[120px] w-full rounded-[8px] border border-slate-200 bg-white px-4 py-3 text-sm text-slate-900 placeholder:text-slate-400 focus:border-blue-500 focus:outline-none",
+          className,
+        )}
+      />
+    );
+  });
 EventTextarea.displayName = "EventTextarea";
 
 const EventRadioLabel = ({ children }: { children: ReactNode }) => {

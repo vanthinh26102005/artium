@@ -18,6 +18,7 @@ import { useEventsStore, useYourEvents } from "@domains/events/state/useEventsSt
 import { InviteEventModal } from "@domains/events/modals/InviteEventModal";
 import { ShareEventModal } from "@domains/events/modals/ShareEventModal";
 import { EventsPagination } from "@domains/events/components/ui/EventsPagination";
+import { ToastPortal } from "@domains/events/components/ui/ToastPortal";
 import { type EventStatusValue } from "@domains/events/constants/eventFilterOptions";
 import { type EventsHostingSortValue } from "@domains/events/constants/hostingSortOptions";
 import { type HostingEvent } from "@domains/events/state/useHostingEventsStore";
@@ -207,22 +208,11 @@ export const YourEventsSection = () => {
       </div>
 
       {toast ? (
-        <div
-          className={cn(
-            "fixed left-1/2 top-6 z-[240] flex w-auto min-w-[300px] -translate-x-1/2 items-center justify-between gap-4 rounded-lg border bg-white px-4 py-3 shadow-[0_4px_12px_rgba(0,0,0,0.1)]",
-            toast.variant === "success"
-              ? "border-[#4ADE80]"
-              : "border-rose-200"
-          )}
-        >
-          <span className="text-base font-medium text-slate-900">{toast.message}</span>
-          <button
-            onClick={() => setToast(null)}
-            className="text-slate-400 hover:text-slate-600 focus:outline-none"
-          >
-            <X className="size-4" />
-          </button>
-        </div>
+        <ToastPortal
+          message={toast.message}
+          variant={toast.variant}
+          onClose={() => setToast(null)}
+        />
       ) : null}
 
       {/* Events Grid */}
