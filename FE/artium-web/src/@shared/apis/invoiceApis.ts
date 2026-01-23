@@ -106,6 +106,19 @@ export type SendInvoiceRequest = {
   invoiceUrl?: string
 }
 
+export type CreateInvoicePaymentIntentRequest = {
+  email?: string
+  name?: string
+}
+
+export type CreateInvoicePaymentIntentResponse = {
+  transactionId: string
+  paymentIntentId: string
+  clientSecret: string
+  amount: number
+  currency: string
+}
+
 // --- Mock Helpers ---
 
 const generateMockInvoiceCode = (): string => {
@@ -284,6 +297,31 @@ const invoiceApis = {
     }
     return apiPost<{ success: boolean }>(
       `/store/sale/invoice/code/${invoiceCode}/send`,
+      payload,
+    )
+  },
+
+  /**
+   * Create Stripe payment intent for quick-sell invoice
+   * POST /store/sale/invoice/code/{invoiceCode}/payment-intent
+   */
+  createQuickSellPaymentIntent: async (
+    invoiceCode: string,
+    payload: CreateInvoicePaymentIntentRequest,
+  ): Promise<CreateInvoicePaymentIntentResponse> => {
+    if (USE_MOCK_API) {
+      await delay(500)
+      const mockId = `pi_mock_${Date.now()}`
+      return {
+        transactionId: `txn_${Date.now()}`,
+        paymentIntentId: mockId,
+        clientSecret: `${mockId}_secret_mock`,
+        amount: 0,
+        currency: 'usd',
+      }
+    }
+    return apiPost<CreateInvoicePaymentIntentResponse>(
+      `/store/sale/invoice/code/${invoiceCode}/payment-intent`,
       payload,
     )
   },

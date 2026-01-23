@@ -1,7 +1,11 @@
 // react
-import { useCallback, useEffect, useMemo, useState } from 'react'
+import { useCallback, useEffect, useMemo, useRef, useState } from 'react'
 import { useRouter } from 'next/router'
 import Link from 'next/link'
+
+// stripe
+import { loadStripe, type Stripe, type StripeElements } from '@stripe/stripe-js'
+import { Elements, ElementsConsumer, PaymentElement } from '@stripe/react-stripe-js'
 
 // @domains - quick-sell
 import { QuickSellCheckoutLayout } from '../components/QuickSellCheckoutLayout'
@@ -15,6 +19,7 @@ import { QuickSellPaidState } from '../components/checkout/QuickSellPaidState'
 import { Button } from '@shared/components/ui/button'
 import { Dialog, DialogContent } from '@shared/components/ui/dialog'
 import invoiceApis from '@shared/apis/invoiceApis'
+import { useAuthStore } from '@domains/auth/stores/useAuthStore'
 
 // types & utils
 import type { CheckoutInvoice, CheckoutDraft, CheckoutBuyerAddress } from '../types/checkoutTypes'
@@ -46,12 +51,25 @@ export const QuickSellCheckoutPageView = ({
     // -- router --
     const router = useRouter()
     const { redirect_status } = router.query
+    const stripeRef = useRef<Stripe | null>(null)
+    const elementsRef = useRef<StripeElements | null>(null)
+    const user = useAuthStore((state) => state.user)
+    const isAuthenticated = useAuthStore((state) => state.isAuthenticated)
 
     // -- state --
     const [isLoading, setIsLoading] = useState(true)
     const [invoice, setInvoice] = useState<CheckoutInvoice | null>(null)
     const [checkoutDraft, setCheckoutDraft] = useState<CheckoutDraft>(defaultCheckoutDraft)
     const [showCancelModal, setShowCancelModal] = useState(false)
+    const [clientSecret, setClientSecret] = useState<string | null>(null)
+    const [isProcessing, setIsProcessing] = useState(false)
+    const [paymentError, setPaymentError] = useState<string | null>(null)
+
+    const stripePromise = useMemo(() => {
+        const key = process.env.NEXT_PUBLIC_STRIPE_PUBLISHABLE_KEY
+        if (!key || typeof window === 'undefined') return null
+        return loadStripe(key)
+    }, [])
 
     // -- effects --
     useEffect(() => {
@@ -187,6 +205,89 @@ export const QuickSellCheckoutPageView = ({
         }
     }, [invoiceCode, router, invoice?.id])
 
+    const handlePayNow = useCallback(async () => {
+        if (!invoice) return
+        if (!stripePromise) {
+            setPaymentError('Stripe is not configured.')
+            return
+        }
+
+        if (!isAuthenticated) {
+            const returnUrl = encodeURIComponent(router.asPath)
+            router.push(`/login?returnUrl=${returnUrl}`)
+            return
+        }
+
+        const draftEmail = checkoutDraft.address.email?.trim()
+        const buyerEmail = draftEmail || invoice.buyer?.email || user?.email
+        const buyerName = checkoutDraft.address.firstName || checkoutDraft.address.lastName
+            ? `${checkoutDraft.address.firstName} ${checkoutDraft.address.lastName}`.trim()
+            : invoice.buyer?.name || user?.username || undefined
+
+        if (!buyerEmail) {
+            setPaymentError('Please provide an email address to continue.')
+            return
+        }
+
+        try {
+            setIsProcessing(true)
+            setPaymentError(null)
+
+            if (!clientSecret) {
+                const intent = await invoiceApis.createQuickSellPaymentIntent(invoice.invoiceCode, {
+                    email: buyerEmail,
+                    name: buyerName,
+                })
+                setClientSecret(intent.clientSecret)
+                return
+            }
+
+            const stripe = stripeRef.current
+            const elements = elementsRef.current
+            if (!stripe || !elements) {
+                setPaymentError('Payment form is not ready yet.')
+                return
+            }
+
+            const returnUrl = `${window.location.origin}/artist/invoices/checkout/${invoice.invoiceCode}?buyer=true&redirect_status=success`
+            const result = await stripe.confirmPayment({
+                elements,
+                confirmParams: { return_url: returnUrl },
+                redirect: 'if_required',
+            })
+
+            if (result.error) {
+                setPaymentError(result.error.message || 'Payment failed. Please try again.')
+                return
+            }
+
+            if (result.paymentIntent?.status === 'succeeded') {
+                const updated = { ...invoice, status: 'PAID' as const }
+                setInvoice(updated)
+                saveInvoiceToStorage(updated)
+            }
+        } catch (error) {
+            const message =
+                error && typeof error === 'object' && 'message' in error
+                    ? String((error as { message?: string }).message)
+                    : 'Payment failed. Please try again.'
+            setPaymentError(message)
+        } finally {
+            setIsProcessing(false)
+        }
+    }, [
+        invoice,
+        stripePromise,
+        isAuthenticated,
+        router,
+        checkoutDraft.address.email,
+        checkoutDraft.address.firstName,
+        checkoutDraft.address.lastName,
+        clientSecret,
+        user?.email,
+        user?.username,
+    ])
+
     // -- LOADING --
     if (isLoading) {
         return <div className="flex min-h-screen items-center justify-center">Loading...</div>
@@ -290,6 +391,31 @@ export const QuickSellCheckoutPageView = ({
                         <QuickSellCheckoutMainContent
                             address={checkoutDraft.address}
                             onAddressChange={handleAddressChange}
+                            paymentElement={
+                                stripePromise && clientSecret ? (
+                                    <Elements stripe={stripePromise} options={{ clientSecret }}>
+                                        <ElementsConsumer>
+                                            {({ stripe, elements }) => {
+                                                if (stripe) stripeRef.current = stripe
+                                                if (elements) elementsRef.current = elements
+                                                return <PaymentElement />
+                                            }}
+                                        </ElementsConsumer>
+                                    </Elements>
+                                ) : null
+                            }
+                            paymentPlaceholder={
+                                !stripePromise ? (
+                                    <div className="rounded-2xl border border-[#E5E5E5] bg-[#FCFCFC] p-4 text-[13px] text-[#595959]">
+                                        Stripe is not configured yet. Please try again later.
+                                    </div>
+                                ) : (
+                                    <div className="rounded-2xl border border-[#E5E5E5] bg-[#FCFCFC] p-4 text-[13px] text-[#595959]">
+                                        Click “Pay Now” to start the secure checkout.
+                                    </div>
+                                )
+                            }
+                            paymentError={paymentError}
                         />
                     </div>
                 }
@@ -302,8 +428,12 @@ export const QuickSellCheckoutPageView = ({
                         >
                             Cancel
                         </Button>
-                        <Button className="h-[44px] rounded-full bg-[#0066FF] px-8 text-[14px] font-bold text-white hover:bg-blue-700">
-                            Pay Now
+                        <Button
+                            className="h-[44px] rounded-full bg-[#0066FF] px-8 text-[14px] font-bold text-white hover:bg-blue-700 disabled:opacity-50"
+                            onClick={handlePayNow}
+                            disabled={isProcessing || !stripePromise}
+                        >
+                            {isProcessing ? 'Processing...' : clientSecret ? 'Complete Payment' : 'Pay Now'}
                         </Button>
                     </>
                 }

@@ -39,6 +39,7 @@ import {
 import {
   CancelInvoiceHandler,
   CreateInvoiceHandler,
+  CreateInvoicePaymentIntentHandler,
   CreatePaymentHandler,
   CreatePayoutHandler,
   GetInvoiceHandler,
@@ -80,6 +81,7 @@ import { PaymentsMicroserviceController } from './presentation/microservice';
 
 export const CommandHandlers = [
   CreateInvoiceHandler,
+  CreateInvoicePaymentIntentHandler,
   UpdateInvoiceHandler,
   CancelInvoiceHandler,
   MarkInvoiceAsPaidHandler,

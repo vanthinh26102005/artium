@@ -13,6 +13,7 @@ import {
   UpdateInvoiceCommand,
   CancelInvoiceCommand,
   SaveInvoiceCommand,
+  CreateInvoicePaymentIntentCommand,
   SendInvoiceToBuyerCommand,
   // Payout Commands
   CreatePayoutCommand,
@@ -39,6 +40,7 @@ import {
 } from '../../domain/dtos/stripe';
 import {
   CreateInvoiceDTO,
+  CreateInvoicePaymentIntentDTO,
   UpdateInvoiceDTO,
   SaveInvoiceDTO,
   SendInvoiceToBuyerDTO,
@@ -126,6 +128,18 @@ export class PaymentsMicroserviceController {
   async createInvoice(@Payload() data: CreateInvoiceDTO) {
     this.logger.debug(`Creating invoice for seller: ${data.sellerId}`);
     return this.commandBus.execute(new CreateInvoiceCommand(data));
+  }
+
+  @MessagePattern({ cmd: 'create_invoice_payment_intent' })
+  async createInvoicePaymentIntent(
+    @Payload() data: CreateInvoicePaymentIntentDTO,
+  ) {
+    this.logger.debug(
+      `Creating invoice payment intent for user: ${data.userId}`,
+    );
+    return this.commandBus.execute(
+      new CreateInvoicePaymentIntentCommand(data),
+    );
   }
 
   @MessagePattern({ cmd: 'save_invoice' })

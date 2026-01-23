@@ -6,6 +6,7 @@ import { ConfirmStripePaymentIntentCommand } from '../ConfirmStripePaymentIntent
 import { StripeService } from '../../../../infrastructure/services/stripe.service';
 import { IPaymentTransactionRepository } from '../../../../domain/interfaces/payment-transaction.repository.interface';
 import { IStripeCustomerRepository } from '../../../../domain/interfaces/stripe-customer.repository.interface';
+import { IInvoiceRepository } from '../../../../domain/interfaces';
 import { PaymentTransaction } from '../../../../domain/entities/payment-transaction.entity';
 import { TransactionStatus } from '@app/common';
 import { OutboxService } from '@app/outbox';
@@ -22,6 +23,8 @@ export class ConfirmStripePaymentIntentHandler implements ICommandHandler<Confir
     private readonly transactionRepo: IPaymentTransactionRepository,
     @Inject(IStripeCustomerRepository)
     private readonly stripeCustomerRepo: IStripeCustomerRepository,
+    @Inject(IInvoiceRepository)
+    private readonly invoiceRepo: IInvoiceRepository,
     private readonly outboxService: OutboxService,
   ) {}
 
@@ -81,6 +84,13 @@ export class ConfirmStripePaymentIntentHandler implements ICommandHandler<Confir
       );
 
       if (paymentIntent.status === 'succeeded') {
+        if (transaction.invoiceId) {
+          await this.invoiceRepo.markAsPaid(
+            transaction.invoiceId,
+            transaction.id,
+          );
+        }
+
         const event = new PaymentSucceededEvent(
           transaction.id,
           transaction.userId,

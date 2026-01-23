@@ -10,11 +10,15 @@ import { Label } from '@shared/components/ui/label'
 
 // types
 import type { CheckoutBuyerAddress } from '../../types/checkoutTypes'
+import type { ReactNode } from 'react'
 
 type QuickSellCheckoutMainContentProps = {
     address: CheckoutBuyerAddress
     onAddressChange: (address: CheckoutBuyerAddress) => void
     errors?: Record<string, string>
+    paymentElement?: ReactNode
+    paymentPlaceholder?: ReactNode
+    paymentError?: string | null
 }
 
 type DeliveryMethod = 'pickup' | 'Artium' | 'invoice_only'
@@ -23,6 +27,9 @@ export const QuickSellCheckoutMainContent = ({
     address,
     onAddressChange,
     errors = {},
+    paymentElement,
+    paymentPlaceholder,
+    paymentError,
 }: QuickSellCheckoutMainContentProps) => {
     // -- state --
     const [deliveryMethod, setDeliveryMethod] = useState<DeliveryMethod>('pickup')
@@ -385,38 +392,49 @@ export const QuickSellCheckoutMainContent = ({
                             {/* Card Form */}
                             {paymentTab === 'card' && (
                                 <div className="space-y-4">
-                                    <div className="grid grid-cols-[1fr_120px] gap-4 md:grid-cols-[1fr_160px_100px]">
-                                        <div className="col-span-2 md:col-span-1">
-                                            <Label className={labelClass}>SỐ THẺ</Label>
-                                            <div className="relative">
-                                                <Input
-                                                    type="text"
-                                                    placeholder="1234 1234 1234 1234"
-                                                    className={inputClass}
-                                                />
-                                                <div className="absolute right-4 top-1/2 -translate-y-1/2 flex items-center gap-2 opacity-50">
-                                                    <div className="h-5 w-8 bg-gray-200 rounded"></div>
-                                                    <div className="h-5 w-8 bg-gray-200 rounded"></div>
+                                    {paymentElement ? (
+                                        <div className="rounded-2xl border border-[#E5E5E5] bg-white p-4">
+                                            {paymentElement}
+                                        </div>
+                                    ) : (
+                                        paymentPlaceholder ?? (
+                                            <div className="grid grid-cols-[1fr_120px] gap-4 md:grid-cols-[1fr_160px_100px]">
+                                                <div className="col-span-2 md:col-span-1">
+                                                    <Label className={labelClass}>SỐ THẺ</Label>
+                                                    <div className="relative">
+                                                        <Input
+                                                            type="text"
+                                                            placeholder="1234 1234 1234 1234"
+                                                            className={inputClass}
+                                                            disabled
+                                                        />
+                                                        <div className="absolute right-4 top-1/2 -translate-y-1/2 flex items-center gap-2 opacity-50">
+                                                            <div className="h-5 w-8 bg-gray-200 rounded"></div>
+                                                            <div className="h-5 w-8 bg-gray-200 rounded"></div>
+                                                        </div>
+                                                    </div>
+                                                </div>
+                                                <div>
+                                                    <Label className={labelClass}>NGÀY HẾT HẠN</Label>
+                                                    <Input
+                                                        type="text"
+                                                        placeholder="MM / YY"
+                                                        className={inputClass}
+                                                        disabled
+                                                    />
+                                                </div>
+                                                <div>
+                                                    <Label className={labelClass}>MÃ BẢO MẬT</Label>
+                                                    <Input
+                                                        type="text"
+                                                        placeholder="CVC"
+                                                        className={inputClass}
+                                                        disabled
+                                                    />
                                                 </div>
                                             </div>
-                                        </div>
-                                        <div>
-                                            <Label className={labelClass}>NGÀY HẾT HẠN</Label>
-                                            <Input
-                                                type="text"
-                                                placeholder="MM / YY"
-                                                className={inputClass}
-                                            />
-                                        </div>
-                                        <div>
-                                            <Label className={labelClass}>MÃ BẢO MẬT</Label>
-                                            <Input
-                                                type="text"
-                                                placeholder="CVC"
-                                                className={inputClass}
-                                            />
-                                        </div>
-                                    </div>
+                                        )
+                                    )}
 
                                     <div>
                                         <Label className={labelClass}>QUỐC GIA</Label>
@@ -432,6 +450,12 @@ export const QuickSellCheckoutMainContent = ({
                                     <p className="text-[11px] text-[#595959] leading-relaxed">
                                         Khi cung cấp thông tin thẻ, bạn cho phép Artium tính phí thẻ của bạn cho các khoản thanh toán trong tương lai theo các điều khoản của họ.
                                     </p>
+
+                                    {paymentError && (
+                                        <div className="rounded-lg border border-red-100 bg-red-50 p-3 text-[12px] text-red-600">
+                                            {paymentError}
+                                        </div>
+                                    )}
                                 </div>
                             )}
                         </div>

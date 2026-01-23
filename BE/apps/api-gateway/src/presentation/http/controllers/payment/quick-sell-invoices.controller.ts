@@ -68,6 +68,11 @@ type QuickSellSendInvoiceRequest = {
   invoiceUrl?: string;
 };
 
+type QuickSellCreatePaymentIntentRequest = {
+  email?: string;
+  name?: string;
+};
+
 type QuickSellInvoiceItemResponse = {
   id: string;
   type: 'Artium-artwork' | 'custom-item';
@@ -456,6 +461,33 @@ export class QuickSellInvoicesController {
     });
 
     return { success: true };
+  }
+
+  @Post('code/:invoiceCode/payment-intent')
+  @UseGuards(JwtAuthGuard)
+  @ApiBearerAuth()
+  @ApiOperation({ summary: 'Create Stripe payment intent for invoice' })
+  @ApiParam({
+    name: 'invoiceCode',
+    type: 'string',
+    description: 'Invoice code',
+  })
+  @ApiBody({ type: Object })
+  @ApiResponse({
+    status: 201,
+    description: 'Payment intent created successfully',
+  })
+  async createInvoicePaymentIntent(
+    @Req() req: any,
+    @Param('invoiceCode') invoiceCode: string,
+    @Body() payload: QuickSellCreatePaymentIntentRequest,
+  ) {
+    return sendRpc(this.paymentsClient, { cmd: 'create_invoice_payment_intent' }, {
+      invoiceNumber: invoiceCode,
+      userId: req.user?.id,
+      buyerEmail: payload?.email,
+      buyerName: payload?.name,
+    });
   }
 
   @Delete(':id')

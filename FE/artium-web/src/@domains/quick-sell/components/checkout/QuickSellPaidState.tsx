@@ -1,5 +1,6 @@
 // react
 import { Check, Download, ArrowLeft, Package } from 'lucide-react'
+import Link from 'next/link'
 
 // @shared - components
 import { Button } from '@shared/components/ui/button'
@@ -18,12 +19,16 @@ type QuickSellPaidStateProps = {
         tax: number
         total: number
     }
+    returnHref?: string
+    returnLabel?: string
 }
 
 export const QuickSellPaidState = ({
     invoiceCode,
     items,
     totals,
+    returnHref = '/artist/invoices',
+    returnLabel = 'Return to Artist Page',
 }: QuickSellPaidStateProps) => {
     return (
         <div className="mx-auto max-w-2xl space-y-8">
@@ -74,9 +79,11 @@ export const QuickSellPaidState = ({
             </div>
 
             <div className="flex justify-center">
-                <Button variant="link" className="text-slate-500 hover:text-slate-900">
-                    <ArrowLeft className="mr-2 h-4 w-4" />
-                    Return to Artist Page
+                <Button asChild variant="link" className="text-slate-500 hover:text-slate-900">
+                    <Link href={returnHref}>
+                        <ArrowLeft className="mr-2 h-4 w-4" />
+                        {returnLabel}
+                    </Link>
                 </Button>
             </div>
         </div>
