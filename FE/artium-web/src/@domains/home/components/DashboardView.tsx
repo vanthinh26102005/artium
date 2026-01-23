@@ -1,36 +1,24 @@
 import { EditorialDiscoverBanner } from '@domains/editorial/components/EditorialDiscoverBanner'
+import { EDITORIAL_ITEMS } from '@domains/editorial/data/editorials'
 import { ChevronDown, ChevronRight, Mail, Share2 } from 'lucide-react'
 import { useRouter } from 'next/router'
 
 // --- Mock Data ---
 
-const MOCK_IMG_BLOG = [
-    'https://images.unsplash.com/photo-1547826039-bfc35e0f1ea8?auto=format&fit=crop&q=80&w=600&h=400',
-    'https://images.unsplash.com/photo-1574169208507-84376144848b?auto=format&fit=crop&q=80&w=600&h=400',
-    'https://images.unsplash.com/photo-1620619767323-b95a89183081?auto=format&fit=crop&q=80&w=600&h=400',
-    'https://images.unsplash.com/photo-1551024601-564d6d67e8fd?auto=format&fit=crop&q=80&w=600&h=400',
-]
-
+// Keep MOCK_IMG_EVENT for Events as they are not yet integrated with real data
 const MOCK_IMG_EVENT =
     'https://images.unsplash.com/photo-1501281668745-f7f57925c3b4?auto=format&fit=crop&q=80&w=600&h=400'
 
-// Generate 10+ items for scroll testing
-const EDITORIALS = Array(10)
-    .fill(null)
-    .map((_, i) => ({
-        id: i,
-        title: [
-            "Amy Sherald's American Sublime & the Power of Letting the Work Speak",
-            "Milan's Moment: Italy's Tax Revolution Redraws Europe's Art Map",
-            "Meet Cohart's November Pro Artists",
-            'Sell art, with just a tap',
-        ][i % 4],
-        author: ['Susan Washington', 'Sara van Bussel', 'Cohart', 'Kendall Warson'][i % 4],
-        date: ['2026-01-07', '2025-12-16', '2025-12-11', '2025-11-27'][i % 4],
-        readTime: '5 mins read',
-        category: 'Blog',
-        imageIdx: i,
-    }))
+// Use real items for Editorials
+const EDITORIALS = EDITORIAL_ITEMS.slice(0, 10).map((item) => ({
+    id: item.id,
+    title: item.title,
+    author: item.author,
+    date: item.publishedAt,
+    readTime: item.readTime,
+    category: item.category,
+    imageUrl: item.imageUrl,
+}))
 
 const EVENTS = Array(10)
     .fill(null)
@@ -85,13 +73,13 @@ const NEW_ARTWORKS = Array(12)
 // --- Components ---
 
 interface EditorialCardProps {
-    id: number
+    id: string
     title: string
     author: string
     date: string
     readTime: string
     category: string
-    imageIdx: number
+    imageUrl: string
 }
 
 const EditorialCard = ({
@@ -101,7 +89,7 @@ const EditorialCard = ({
     date,
     readTime,
     category,
-    imageIdx,
+    imageUrl,
 }: EditorialCardProps) => {
     const router = useRouter()
     return (
@@ -111,7 +99,7 @@ const EditorialCard = ({
         >
             <div className="relative mb-4 aspect-[16/10] overflow-hidden rounded-xl">
                 <img
-                    src={MOCK_IMG_BLOG[imageIdx % MOCK_IMG_BLOG.length]}
+                    src={imageUrl}
                     alt={title}
                     className="h-full w-full object-cover transition-transform duration-300 group-hover:scale-105"
                 />
@@ -137,69 +125,104 @@ const EditorialCard = ({
 const EventCard = ({ isComingSoon }: { isComingSoon?: boolean }) => {
     if (isComingSoon) {
         return (
-            <div className="w-[300px] flex-shrink-0 overflow-hidden rounded-2xl border border-slate-200 bg-white transition-shadow hover:shadow-md md:w-[380px]">
-                <div className="relative flex h-48 items-center justify-center bg-black">
-                    <span className="origin-center -rotate-90 text-4xl font-bold tracking-widest text-white opacity-20">
-                        COMING
-                    </span>
-                    <span className="origin-center rotate-90 text-4xl font-bold tracking-widest text-white opacity-20">
-                        SOON
-                    </span>
-                    <div className="absolute right-4 top-4 rounded-lg bg-blue-600 px-3 py-1 text-center text-white shadow-lg">
-                        <div className="text-xs font-bold uppercase">Apr</div>
-                        <div className="text-xl font-bold">3</div>
-                    </div>
-                </div>
-                <div className="p-5">
-                    <h3 className="mb-1 text-lg font-bold text-slate-900">Auxiliary Gallery</h3>
-                    <div className="mt-6 flex items-center justify-between border-t border-slate-100 pt-4">
-                        <span className="flex items-center gap-1 text-xs text-slate-500">
-                            Gallery Opening • 0 attendees
+            <article className="w-[300px] shrink-0 overflow-hidden rounded-2xl border border-slate-200 bg-white shadow-[0_6px_16px_rgba(15,23,42,0.08)] md:w-[380px]">
+                {/* cover */}
+                <div className="relative overflow-hidden rounded-t-2xl">
+                    <div className="flex aspect-video w-full items-center justify-center bg-black">
+                        <span className="origin-center -rotate-90 text-4xl font-bold tracking-widest text-white opacity-20">
+                            COMING
                         </span>
-                        <div className="flex gap-2">
-                            <button className="cursor-pointer rounded-full border border-slate-200 px-4 py-1.5 text-xs font-semibold text-slate-700 hover:bg-slate-50">
-                                RSVP
-                            </button>
-                            <button className="flex cursor-pointer items-center gap-1 rounded-full border border-slate-200 px-4 py-1.5 text-xs font-semibold text-slate-700 hover:bg-slate-50">
-                                <Mail className="h-3 w-3" /> Invite
-                            </button>
-                        </div>
+                        <span className="origin-center rotate-90 text-4xl font-bold tracking-widest text-white opacity-20">
+                            SOON
+                        </span>
+                    </div>
+                    {/* date badge */}
+                    <div className="absolute right-4 top-4 flex flex-col items-center rounded-xl border border-slate-200 bg-white px-2 py-1 shadow-sm">
+                        <span className="rounded-full bg-blue-600 px-2 py-0.5 text-[10px] font-semibold uppercase text-white">
+                            Apr
+                        </span>
+                        <span className="text-lg font-semibold text-slate-900">3</span>
                     </div>
                 </div>
-            </div>
+
+                {/* details */}
+                <div className="space-y-3 px-4 pb-4 pt-3">
+                    {/* meta */}
+                    <div className="text-xs text-slate-500">Auxiliary Gallery | 17:00</div>
+                    {/* title */}
+                    <h3 className="text-base font-semibold text-slate-900">Auxiliary Gallery Opening</h3>
+                    {/* attendees */}
+                    <div className="text-xs text-slate-500">0 attendees</div>
+
+                    {/* actions */}
+                    <div className="relative z-10 flex items-center gap-2 pt-2">
+                        <button
+                            type="button"
+                            className="inline-flex flex-1 items-center justify-center gap-2 rounded-full border border-slate-200 bg-white px-4 py-2 text-sm font-semibold text-slate-700 transition-colors hover:bg-slate-50"
+                        >
+                            RSVP
+                            <ChevronDown className="h-4 w-4" />
+                        </button>
+                        <button
+                            type="button"
+                            className="inline-flex flex-1 items-center justify-center gap-2 rounded-full border border-slate-200 bg-white px-4 py-2 text-sm font-semibold text-slate-700 transition-colors hover:bg-slate-50"
+                        >
+                            <Mail className="h-4 w-4" />
+                            Invite
+                        </button>
+                    </div>
+                </div>
+            </article>
         )
     }
 
     return (
-        <div className="w-[300px] flex-shrink-0 overflow-hidden rounded-2xl border border-slate-200 bg-white transition-shadow hover:shadow-md md:w-[380px]">
-            <div className="relative h-48 bg-slate-100">
-                <img src={MOCK_IMG_EVENT} alt="Event" className="h-full w-full object-cover" />
-                <div className="absolute right-4 top-4 rounded-lg bg-blue-600 px-3 py-1 text-center text-white shadow-lg">
-                    <div className="text-xs font-bold uppercase">Apr</div>
-                    <div className="text-xl font-bold">9</div>
-                </div>
-            </div>
-            <div className="p-5">
-                <h3 className="mb-1 text-lg font-bold text-slate-900">ARTEXPO New York</h3>
-                <p className="mb-4 line-clamp-2 text-sm text-slate-500">
-                    Taking place at New York's Pier 36 in Manhattan's trendy Lower East Side...
-                </p>
-
-                <div className="mt-6 flex items-center justify-between border-t border-slate-100 pt-4">
-                    <span className="flex items-center gap-1 text-xs text-slate-500">
-                        Art Fair • 3 attendees
+        <article className="w-[300px] shrink-0 overflow-hidden rounded-2xl border border-slate-200 bg-white shadow-[0_6px_16px_rgba(15,23,42,0.08)] md:w-[380px]">
+            {/* cover */}
+            <div className="relative overflow-hidden rounded-t-2xl">
+                <img
+                    src={MOCK_IMG_EVENT}
+                    alt="ARTEXPO New York"
+                    className="aspect-video w-full object-cover"
+                    loading="lazy"
+                />
+                {/* date badge */}
+                <div className="absolute right-4 top-4 flex flex-col items-center rounded-xl border border-slate-200 bg-white px-2 py-1 shadow-sm">
+                    <span className="rounded-full bg-blue-600 px-2 py-0.5 text-[10px] font-semibold uppercase text-white">
+                        Apr
                     </span>
-                    <div className="flex gap-2">
-                        <button className="cursor-pointer rounded-full border border-slate-200 px-4 py-1.5 text-xs font-semibold text-slate-700 hover:bg-slate-50">
-                            RSVP
-                        </button>
-                        <button className="flex cursor-pointer items-center gap-1 rounded-full border border-slate-200 px-4 py-1.5 text-xs font-semibold text-slate-700 hover:bg-slate-50">
-                            <Mail className="h-3 w-3" /> Invite
-                        </button>
-                    </div>
+                    <span className="text-lg font-semibold text-slate-900">9</span>
                 </div>
             </div>
-        </div>
+
+            {/* details */}
+            <div className="space-y-3 px-4 pb-4 pt-3">
+                {/* meta */}
+                <div className="text-xs text-slate-500">New York | 22:00</div>
+                {/* title */}
+                <h3 className="text-base font-semibold text-slate-900">ARTEXPO New York</h3>
+                {/* attendees */}
+                <div className="text-xs text-slate-500">3 attendees</div>
+
+                {/* actions */}
+                <div className="relative z-10 flex items-center gap-2 pt-2">
+                    <button
+                        type="button"
+                        className="inline-flex flex-1 items-center justify-center gap-2 rounded-full border border-slate-200 bg-white px-4 py-2 text-sm font-semibold text-slate-700 transition-colors hover:bg-slate-50"
+                    >
+                        RSVP
+                        <ChevronDown className="h-4 w-4" />
+                    </button>
+                    <button
+                        type="button"
+                        className="inline-flex flex-1 items-center justify-center gap-2 rounded-full border border-slate-200 bg-white px-4 py-2 text-sm font-semibold text-slate-700 transition-colors hover:bg-slate-50"
+                    >
+                        <Mail className="h-4 w-4" />
+                        Invite
+                    </button>
+                </div>
+            </div>
+        </article>
     )
 }
 
