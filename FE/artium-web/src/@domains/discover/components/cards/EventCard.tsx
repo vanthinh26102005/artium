@@ -5,6 +5,7 @@ import { useEffect, useRef, useState } from "react";
 import {
   CheckCircle2,
   ChevronDown,
+  Crown,
   HelpCircle,
   Mail,
   Share2,
@@ -29,6 +30,7 @@ const statusStyles: Record<EventStatus, string> = {
   maybe: "border-amber-200 bg-amber-100 text-amber-700",
   notGoing: "border-rose-200 bg-rose-100 text-rose-700",
   rsvp: "border-slate-200 bg-white text-slate-700",
+  hosting: "border-purple-200 bg-purple-100 text-purple-700",
 };
 
 const statusLabels: Record<EventStatus, string> = {
@@ -36,6 +38,7 @@ const statusLabels: Record<EventStatus, string> = {
   maybe: "Maybe",
   notGoing: "Not Going",
   rsvp: "RSVP",
+  hosting: "Hosting",
 };
 
 const StatusIcon = ({ status }: { status: EventStatus }) => {
@@ -56,6 +59,10 @@ const StatusIcon = ({ status }: { status: EventStatus }) => {
 
   if (status === "notGoing") {
     return <XCircle className="h-4 w-4" />;
+  }
+
+  if (status === "hosting") {
+    return <Crown className="h-4 w-4" />;
   }
 
   return null;

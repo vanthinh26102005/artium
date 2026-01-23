@@ -1,4 +1,4 @@
-export type EventStatus = "going" | "maybe" | "notGoing" | "rsvp";
+export type EventStatus = "going" | "maybe" | "notGoing" | "rsvp" | "hosting";
 
 export interface DiscoverEvent {
   id: string;
@@ -156,5 +156,38 @@ export const mockEvents: DiscoverEvent[] = [
     status: "rsvp",
     attendees: 9,
     imageUrl: eventImages[5],
+  },
+  {
+    id: "ev-013",
+    title: "Spring Collection Preview",
+    location: "My Studio, Brooklyn, NY",
+    startTime: "Sat, 19:00",
+    month: "May",
+    day: "12",
+    status: "hosting",
+    attendees: 45,
+    imageUrl: eventImages[0],
+  },
+  {
+    id: "ev-014",
+    title: "Charity Art Auction",
+    location: "Community Center, Austin, TX",
+    startTime: "Sun, 14:00",
+    month: "Jun",
+    day: "05",
+    status: "hosting",
+    attendees: 120,
+    imageUrl: eventImages[2],
+  },
+  {
+    id: "ev-015",
+    title: "Oil Painting Masterclass",
+    location: "Art Hub, San Francisco, CA",
+    startTime: "Wed, 18:00",
+    month: "Jul",
+    day: "20",
+    status: "hosting",
+    attendees: 15,
+    imageUrl: eventImages[4],
   },
 ];
