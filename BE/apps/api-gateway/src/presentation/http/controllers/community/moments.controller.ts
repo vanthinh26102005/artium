@@ -1,18 +1,29 @@
 import {
+  Body,
   Controller,
   Get,
   Inject,
   Param,
+  Post,
+  Put,
   Query,
+  Request,
+  UseGuards,
 } from '@nestjs/common';
+import { JwtAuthGuard } from '@app/auth';
 import { ClientProxy } from '@nestjs/microservices';
 import {
+  ApiBearerAuth,
+  ApiBody,
   ApiOperation,
   ApiParam,
+  ApiProperty,
+  ApiPropertyOptional,
   ApiQuery,
   ApiResponse,
   ApiTags,
 } from '@nestjs/swagger';
+import { UserPayload } from '@app/common';
 import { MICROSERVICES } from '../../../../config';
 import { sendRpc } from '../../utils';
 
@@ -21,6 +32,75 @@ type ListMomentsQuery = {
   take?: number;
   includeArchived?: boolean;
 };
+
+type ListCommentsQuery = {
+  skip?: number;
+  take?: number;
+  includeDeleted?: boolean;
+};
+
+type CommentResponse = {
+  id: string;
+  userId: string;
+  commentableType: string;
+  commentableId: string;
+  parentCommentId?: string | null;
+  content: string;
+  mediaUrl?: string | null;
+  mentionedUserIds?: string[] | null;
+  likeCount: number;
+  replyCount: number;
+  isEdited: boolean;
+  editedAt?: string | null;
+  isDeleted: boolean;
+  deletedAt?: string | null;
+  isFlagged: boolean;
+  contentOwnerId?: string | null;
+  createdAt: string;
+  updatedAt?: string | null;
+  author?: {
+    id: string;
+    username?: string | null;
+    displayName?: string | null;
+    avatarUrl?: string | null;
+  };
+};
+
+class CreateMomentCommentBody {
+  @ApiProperty({
+    description: 'Comment content',
+    maxLength: 2000,
+    example: 'Beautiful work!',
+  })
+  content!: string;
+
+  @ApiPropertyOptional({ description: 'Parent comment ID for replies' })
+  parentCommentId?: string;
+
+  @ApiPropertyOptional({
+    description: 'Mentioned user IDs',
+    type: [String],
+  })
+  mentionedUserIds?: string[];
+
+  @ApiPropertyOptional({
+    description: 'User ID of the content owner (for notifications)',
+  })
+  contentOwnerId?: string;
+}
+
+class SetLikeStatusBody {
+  @ApiProperty({
+    description: 'Whether the current user likes this moment',
+    example: true,
+  })
+  liked!: boolean;
+
+  @ApiPropertyOptional({
+    description: 'User ID of the content owner (for notifications)',
+  })
+  contentOwnerId?: string;
+}
 
 const parseOptionalNumber = (value?: string) => {
   if (!value) {
@@ -49,6 +129,8 @@ export class CommunityMomentsController {
   constructor(
     @Inject(MICROSERVICES.COMMUNITY_SERVICE)
     private readonly communityClient: ClientProxy,
+    @Inject(MICROSERVICES.IDENTITY_SERVICE)
+    private readonly identityClient: ClientProxy,
   ) {}
 
   @Get('user/:userId')
@@ -95,6 +177,177 @@ export class CommunityMomentsController {
     );
   }
 
+  @Get(':id/comments')
+  @ApiOperation({ summary: 'List comments for a moment' })
+  @ApiParam({ name: 'id', type: 'string', description: 'Moment ID' })
+  @ApiQuery({
+    name: 'skip',
+    required: false,
+    type: Number,
+    description: 'Number of records to skip',
+  })
+  @ApiQuery({
+    name: 'take',
+    required: false,
+    type: Number,
+    description: 'Number of records to take',
+  })
+  @ApiQuery({
+    name: 'includeDeleted',
+    required: false,
+    type: Boolean,
+    description: 'Include deleted comments',
+  })
+  @ApiResponse({
+    status: 200,
+    description: 'Moment comments retrieved successfully',
+  })
+  async listMomentComments(
+    @Param('id') id: string,
+    @Query('skip') skip?: string,
+    @Query('take') take?: string,
+    @Query('includeDeleted') includeDeleted?: string,
+  ) {
+    const options: ListCommentsQuery = {
+      skip: parseOptionalNumber(skip),
+      take: parseOptionalNumber(take),
+      includeDeleted: parseOptionalBoolean(includeDeleted),
+    };
+
+    const comments = await sendRpc<CommentResponse[]>(
+      this.communityClient,
+      { cmd: 'list_comments' },
+      {
+        commentableType: 'moment',
+        commentableId: id,
+        options,
+      },
+    );
+
+    if (!comments.length) {
+      return comments;
+    }
+
+    const uniqueUserIds = Array.from(
+      new Set(comments.map((comment) => comment.userId).filter(Boolean)),
+    );
+
+    const users = await Promise.all(
+      uniqueUserIds.map((userId) =>
+        sendRpc<UserPayload>(
+          this.identityClient,
+          { cmd: 'get_user_by_id' },
+          { userId },
+        ).catch(() => null),
+      ),
+    );
+
+    const userMap = new Map<string, UserPayload | null>();
+    uniqueUserIds.forEach((userId, index) => {
+      userMap.set(userId, users[index] ?? null);
+    });
+
+    return comments.map((comment) => ({
+      ...comment,
+      author: this.buildCommentAuthor(comment.userId, userMap.get(comment.userId)),
+    }));
+  }
+
+  @Post(':id/comments')
+  @ApiBearerAuth()
+  @UseGuards(JwtAuthGuard)
+  @ApiOperation({ summary: 'Create a comment on a moment' })
+  @ApiParam({ name: 'id', type: 'string', description: 'Moment ID' })
+  @ApiBody({ type: CreateMomentCommentBody })
+  @ApiResponse({
+    status: 201,
+    description: 'Comment created successfully',
+  })
+  async createMomentComment(
+    @Param('id') id: string,
+    @Body() body: CreateMomentCommentBody,
+    @Request() req: Express.Request & { user: UserPayload },
+  ) {
+    const comment = await sendRpc<CommentResponse>(
+      this.communityClient,
+      { cmd: 'create_comment' },
+      {
+        userId: req.user?.id,
+        commentableType: 'moment',
+        commentableId: id,
+        content: body.content,
+        parentCommentId: body.parentCommentId,
+        mentionedUserIds: body.mentionedUserIds,
+        contentOwnerId: body.contentOwnerId,
+      },
+    );
+
+    const author = await sendRpc<UserPayload>(
+      this.identityClient,
+      { cmd: 'get_user_by_id' },
+      { userId: comment.userId },
+    ).catch(() => null);
+
+    return {
+      ...comment,
+      author: this.buildCommentAuthor(comment.userId, author),
+    };
+  }
+
+  @Get(':id/likes/me')
+  @ApiBearerAuth()
+  @UseGuards(JwtAuthGuard)
+  @ApiOperation({ summary: 'Check if current user likes a moment' })
+  @ApiParam({ name: 'id', type: 'string', description: 'Moment ID' })
+  @ApiResponse({
+    status: 200,
+    description: 'Like status retrieved successfully',
+  })
+  async getMomentLikeStatus(
+    @Param('id') id: string,
+    @Request() req: Express.Request & { user: UserPayload },
+  ) {
+    const liked = await sendRpc<boolean>(
+      this.communityClient,
+      { cmd: 'is_liked' },
+      {
+        userId: req.user?.id,
+        likeableType: 'moment',
+        likeableId: id,
+      },
+    );
+
+    return { liked };
+  }
+
+  @Put(':id/likes')
+  @ApiBearerAuth()
+  @UseGuards(JwtAuthGuard)
+  @ApiOperation({ summary: 'Set like status for a moment' })
+  @ApiParam({ name: 'id', type: 'string', description: 'Moment ID' })
+  @ApiBody({ type: SetLikeStatusBody })
+  @ApiResponse({
+    status: 200,
+    description: 'Like status updated successfully',
+  })
+  async setMomentLikeStatus(
+    @Param('id') id: string,
+    @Body() body: SetLikeStatusBody,
+    @Request() req: Express.Request & { user: UserPayload },
+  ) {
+    return sendRpc(
+      this.communityClient,
+      { cmd: 'set_like_status' },
+      {
+        userId: req.user?.id,
+        likeableType: 'moment',
+        likeableId: id,
+        liked: body.liked,
+        contentOwnerId: body.contentOwnerId,
+      },
+    );
+  }
+
   @Get(':id')
   @ApiOperation({ summary: 'Get moment by ID' })
   @ApiParam({ name: 'id', type: 'string', description: 'Moment ID' })
@@ -104,5 +357,18 @@ export class CommunityMomentsController {
   })
   async getMomentById(@Param('id') id: string) {
     return sendRpc(this.communityClient, { cmd: 'get_moment' }, { id });
+  }
+
+  private buildCommentAuthor(
+    userId: string,
+    user?: UserPayload | null,
+  ): CommentResponse['author'] {
+    const displayName = user?.fullName || 'Unknown';
+    return {
+      id: user?.id ?? userId,
+      username: user?.fullName ?? null,
+      displayName,
+      avatarUrl: user?.avatarUrl ?? null,
+    };
   }
 }

@@ -1,7 +1,8 @@
 import { apiFetch } from '@shared/services/apiClient'
 
 type SellerProfilePayload = {
-  profileId: string
+  profileId?: string  // DTO field name
+  id?: string         // Entity field name (backend returns this)
   userId: string
   profileType?: string
   displayName: string
@@ -112,6 +113,47 @@ type MoodboardApiItem = {
   updatedAt?: string | null
 }
 
+type CommentAuthorApi = {
+  id: string
+  username?: string | null
+  displayName?: string | null
+  avatarUrl?: string | null
+}
+
+type CommentApiItem = {
+  id: string
+  userId: string
+  commentableType: string
+  commentableId: string
+  parentCommentId?: string | null
+  content: string
+  mediaUrl?: string | null
+  mentionedUserIds?: string[] | null
+  likeCount: number
+  replyCount: number
+  isEdited: boolean
+  editedAt?: string | null
+  isDeleted: boolean
+  deletedAt?: string | null
+  isFlagged: boolean
+  contentOwnerId?: string | null
+  createdAt: string
+  updatedAt?: string | null
+  author?: CommentAuthorApi | null
+}
+
+type CreateMomentCommentInput = {
+  content: string
+  parentCommentId?: string
+  mentionedUserIds?: string[]
+  contentOwnerId?: string
+}
+
+type LikeStatusResponse = {
+  liked: boolean
+  changed: boolean
+}
+
 const buildQuery = (params?: Record<string, string | number | boolean | null | undefined>) => {
   if (!params) return ''
   const entries = Object.entries(params).filter(
@@ -161,6 +203,31 @@ export const profileApis = {
       auth: false,
       cache: 'no-store',
     }),
+  listMomentComments: (momentId: string, options?: { skip?: number; take?: number; includeDeleted?: boolean }) =>
+    apiFetch<CommentApiItem[]>(
+      `/community/moments/${momentId}/comments${buildQuery(options)}`,
+      {
+        auth: false,
+        cache: 'no-store',
+      },
+    ),
+  createMomentComment: (momentId: string, input: CreateMomentCommentInput) =>
+    apiFetch<CommentApiItem>(`/community/moments/${momentId}/comments`, {
+      method: 'POST',
+      body: JSON.stringify(input),
+      auth: true,
+    }),
+  getMomentLikeStatus: (momentId: string) =>
+    apiFetch<{ liked: boolean }>(`/community/moments/${momentId}/likes/me`, {
+      auth: true,
+      cache: 'no-store',
+    }),
+  setMomentLikeStatus: (momentId: string, liked: boolean, contentOwnerId?: string) =>
+    apiFetch<LikeStatusResponse>(`/community/moments/${momentId}/likes`, {
+      method: 'PUT',
+      body: JSON.stringify({ liked, contentOwnerId }),
+      auth: true,
+    }),
 }
 
 export type {
@@ -169,6 +236,9 @@ export type {
   UpdateSellerProfileResponse,
   MomentApiItem,
   MoodboardApiItem,
+  CommentApiItem,
+  CreateMomentCommentInput,
+  LikeStatusResponse,
 }
 
 export default profileApis

@@ -40,7 +40,7 @@ export class CreateCommentInput {
   })
   @IsString()
   @IsNotEmpty()
-  commentableId: string | null;
+  commentableId: string;
 
   @ApiProperty({
     description: 'Comment content',

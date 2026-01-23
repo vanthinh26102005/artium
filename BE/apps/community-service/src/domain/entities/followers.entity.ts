@@ -13,7 +13,7 @@ import {
 @Index(['followingUserId', 'createdAt'])
 export class Follower extends AbstractEntity {
   @PrimaryColumn('uuid', { name: 'following_user_id' })
-  id!: string;
+  followingUserId!: string;
 
   @PrimaryColumn({ name: 'followed_user_id', type: 'uuid' })
   followedUserId!: string;

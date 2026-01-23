@@ -276,6 +276,12 @@ const ProfileEditForm = ({ initialValues, sellerProfile }: ProfileEditFormProps)
       return
     }
 
+    const sellerProfileId = sellerProfile.profileId ?? sellerProfile.id
+    if (!sellerProfileId) {
+      setSubmitError('Seller profile ID not found. Please reload and try again.')
+      return
+    }
+
     if (!authUser?.id) {
       setSubmitError('Please log in to update your profile.')
       return
@@ -317,7 +323,7 @@ const ProfileEditForm = ({ initialValues, sellerProfile }: ProfileEditFormProps)
         metaDescription: data.headline?.trim() || null,
       }
 
-      await profileApis.updateSellerProfile(sellerProfile.profileId, payload)
+      await profileApis.updateSellerProfile(sellerProfileId, payload)
 
       reset(data, { keepSubmitCount: true })
       saveProfileDraft(

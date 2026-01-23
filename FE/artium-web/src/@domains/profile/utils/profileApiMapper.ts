@@ -1,5 +1,6 @@
 import type { ArtworkApiItem } from '@shared/apis/artworkApis'
 import type {
+  CommentApiItem,
   MomentApiItem,
   MoodboardApiItem,
   SellerProfilePayload,
@@ -14,6 +15,8 @@ import type {
   ProfileStats,
   ProfileUser,
   MomentDetail,
+  MomentComment,
+  MomentCommentAuthor,
 } from '@domains/profile/types'
 import type { Moment as MomentCard } from '@domains/profile/constants/moments'
 
@@ -21,6 +24,26 @@ const DEFAULT_AVATAR = '/images/logo-dark-mode.png'
 const DEFAULT_ARTWORK = '/images/placeholder-artwork.jpg'
 
 const ensureText = (value?: string | null) => (value ?? '').toString()
+
+/**
+ * Generate a URL-friendly slug from a display name.
+ * Matches the backend slug generation logic.
+ * @param displayName - The display name to convert
+ * @param suffix - Optional suffix to append (e.g., index number for uniqueness)
+ */
+export const generateSlug = (displayName: string, suffix?: string | number): string => {
+  const safeDisplayName = displayName || 'item'
+  let slug = safeDisplayName
+    .toLowerCase()
+    .replace(/[^a-z0-9]+/g, '-')
+    .replace(/^-|-$/g, '')
+
+  if (suffix !== undefined && suffix !== null) {
+    slug += `-${suffix}`
+  }
+
+  return slug
+}
 
 const formatCurrency = (amount: number, currency?: string | null) => {
   const code = (currency ?? 'USD').toUpperCase()
@@ -276,3 +299,24 @@ export const mapMomentToProfileDetail = (
 
 export const resolveProfileUsername = (sellerProfile?: SellerProfilePayload | null, fallback?: string) =>
   sellerProfile?.slug || fallback || ''
+
+const resolveCommentAuthor = (
+  comment: CommentApiItem,
+  fallback?: MomentCommentAuthor,
+): MomentCommentAuthor => ({
+  id: comment.author?.id ?? comment.userId,
+  username: comment.author?.username || fallback?.username || 'user',
+  displayName:
+    comment.author?.displayName || fallback?.displayName || fallback?.username || 'User',
+  avatarUrl: comment.author?.avatarUrl || fallback?.avatarUrl || DEFAULT_AVATAR,
+})
+
+export const mapCommentToMomentComment = (
+  comment: CommentApiItem,
+  fallbackAuthor?: MomentCommentAuthor,
+): MomentComment => ({
+  id: comment.id,
+  author: resolveCommentAuthor(comment, fallbackAuthor),
+  content: comment.content,
+  createdAt: comment.createdAt,
+})

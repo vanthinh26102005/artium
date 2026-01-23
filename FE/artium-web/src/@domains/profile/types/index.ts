@@ -73,6 +73,7 @@ export type MomentDetail = {
 }
 
 export type MomentCommentAuthor = {
+  id?: string
   username: string
   displayName: string
   avatarUrl: string
@@ -83,6 +84,7 @@ export type MomentComment = {
   author: MomentCommentAuthor
   content: string
   createdAt: string
+  status?: 'pending' | 'error'
 }
 
 export type ProfileMoodboard = {

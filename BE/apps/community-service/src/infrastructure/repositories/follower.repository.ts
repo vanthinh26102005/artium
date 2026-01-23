@@ -149,7 +149,7 @@ export class FollowerRepository implements IFollowerRepository {
   ): Promise<Follower> {
     const repo = this.getRepo(manager);
     const follower = repo.create({
-      id: data.followingUserId,
+      followingUserId: data.followingUserId,
       followedUserId: data.followedUserId,
       notifyOnPosts: data.notifyOnPosts ?? true,
       notifyOnEvents: data.notifyOnEvents ?? true,
@@ -194,7 +194,7 @@ export class FollowerRepository implements IFollowerRepository {
   ): Promise<Follower[]> {
     return this.find(
       {
-        where: { id: userId }, // id is following_user_id
+        where: { followingUserId: userId }, // id is following_user_id
         skip,
         take: take ?? 20,
         orderBy: { createdAt: 'desc' },
@@ -214,7 +214,7 @@ export class FollowerRepository implements IFollowerRepository {
     userId: string,
     manager?: EntityManager,
   ): Promise<number> {
-    return this.count({ id: userId }, manager);
+    return this.count({ followingUserId: userId }, manager);
   }
 
   async isFollowing(
@@ -222,7 +222,7 @@ export class FollowerRepository implements IFollowerRepository {
     followedUserId: string,
     manager?: EntityManager,
   ): Promise<boolean> {
-    return this.exists({ id: followingUserId, followedUserId }, manager);
+    return this.exists({ followingUserId: followingUserId, followedUserId }, manager);
   }
 
   async checkMutualFollow(
@@ -296,11 +296,11 @@ export class FollowerRepository implements IFollowerRepository {
     const repo = this.getRepo(manager);
 
     const user1Following = await repo.find({
-      where: { id: userId1 },
+      where: { followingUserId: userId1 },
       select: ['followedUserId'],
     });
     const user2Following = await repo.find({
-      where: { id: userId2 },
+      where: { followingUserId: userId2 },
       select: ['followedUserId'],
     });
 

@@ -39,11 +39,9 @@ export const useProfileOverview = ({
       setError(null)
 
       try {
-        const profile = username
-          ? await profileApis.getSellerProfileBySlug(username)
-          : authUser?.id
-            ? await profileApis.getSellerProfileByUserId(authUser.id)
-            : null
+        const profile = authUser?.id
+          ? await profileApis.getSellerProfileByUserId(authUser.id)
+          : null
 
         if (!isActive) return
         if (!profile) {
@@ -110,7 +108,7 @@ export const useProfileOverview = ({
   }, [username, authUser?.id])
 
   const resolvedUsername = useMemo(
-    () => resolveProfileUsername(sellerProfile, username || authUser?.username),
+    () => resolveProfileUsername(sellerProfile, username || authUser?.username!),
     [sellerProfile, username, authUser?.username],
   )
 

@@ -9,16 +9,16 @@ export class Testimonial extends AbstractEntity {
   @PrimaryGeneratedColumn('uuid', { name: 'testimonial_id' })
   id!: string;
 
-  @Column({ name: 'buyer_id', type: 'string' })
+  @Column({ name: 'buyer_id', type: 'uuid' })
   buyerId!: string;
 
-  @Column({ name: 'seller_id', type: 'string' })
+  @Column({ name: 'seller_id', type: 'uuid' })
   sellerId!: string;
 
-  @Column({ name: 'artwork_id', type: 'string' })
+  @Column({ name: 'artwork_id', type: 'uuid' })
   artworkId!: string;
 
-  @Column({ name: 'order_id', type: 'string', nullable: true })
+  @Column({ name: 'order_id', type: 'uuid', nullable: true })
   orderId: string | null;
 
   @Column({ type: 'smallint' })
@@ -79,6 +79,6 @@ export class Testimonial extends AbstractEntity {
   @Column({ name: 'approved_at', type: 'timestamp', nullable: true })
   approvedAt: Date | null;
 
-  @Column({ name: 'approved_by', type: 'string', nullable: true })
+  @Column({ name: 'approved_by', type: 'uuid', nullable: true })
   approvedBy: string | null;
 }
