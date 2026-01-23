@@ -1,180 +1,231 @@
 import { ArtworkDetail } from '../types'
-import { ProfileArtwork } from '@domains/profile/types'
+import { DiscoverArtwork, mockArtworks } from '@domains/discover/mock/mockArtworks'
+import { TopPicksArtwork, mockTopPicksArtworks } from '@domains/discover/mock/mockTopPicksArtworks'
 
-export const MOCK_ARTWORK_DETAIL: ArtworkDetail = {
-    id: '1',
-    title: 'Silvered hills',
-    artistName: 'Francesca Borgo',
-    priceLabel: 'USD 1,400',
-    coverUrl: 'https://images.unsplash.com/photo-1518837695005-2083093ee35b?w=800',
-    likesCount: 31,
-    year: 2022,
-    medium: 'Acrylics and sand on stretched canvas',
-    dimensions: '19.69 × 27.56 × 0.71 in | 50.01 × 70 × 1.8 cm',
-    weight: '2 kg | 4.41 lbs',
-    frame: 'framed',
-    isUnique: true,
-    hasCertificate: true,
-    description: `This black and white abstract landscape painting takes inspiration from the Alp mountains in Italy. It's a tribute to their majesty, peacefulness and beauty. To me they are like old primeval mothers, bringing us a sense of endless time.
+// Price formatter
+const priceFormatter = new Intl.NumberFormat('en-US', {
+    style: 'currency',
+    currency: 'USD',
+    maximumFractionDigits: 0,
+})
 
-Signed on the back & ready to hang. Offered with a white wood floater frame.
-***This painting ships from the USA***`,
-    likedByUser: false,
-    savedByUser: false,
-    images: [
-        {
-            id: '1',
-            url: 'https://images.unsplash.com/photo-1518837695005-2083093ee35b?w=800',
-            alt: 'Silvered hills main',
-        },
-        {
-            id: '2',
-            url: 'https://images.unsplash.com/photo-1506905925346-21bda4d32df4?w=800',
-            alt: 'Silvered hills detail 1',
-        },
-        {
-            id: '3',
-            url: 'https://images.unsplash.com/photo-1454496522488-7a8e488e8606?w=800',
-            alt: 'Silvered hills detail 2',
-        },
-    ],
-    creator: {
-        username: 'francesca_borgo',
-        displayName: 'Francesca Borgo',
-        bio: 'Abstract landscape artist based in Italy',
-        avatarUrl: 'https://images.unsplash.com/photo-1494790108377-be9c29b29330?w=150',
-        verified: true,
-        buyers: 5,
-        worksSold: 117,
-        testimonials: 7,
-    },
+// Mock descriptions for artworks
+const MOCK_DESCRIPTIONS = [
+    `This captivating piece explores the interplay of light and shadow, creating a mesmerizing visual experience. The artist's unique technique brings depth and emotion to every brushstroke.
+
+Signed on the back & ready to hang. Ships with certificate of authenticity.`,
+
+    `A stunning work that invites contemplation and reflection. The subtle color palette evokes a sense of tranquility while the composition draws the viewer into its narrative.
+
+This artwork comes framed and ready to display.`,
+
+    `Created with passion and precision, this piece represents the artist's exploration of form and texture. Each element has been carefully considered to create a harmonious whole.
+
+Includes a Certificate of Authenticity. Ships worldwide.`,
+
+    `This artwork is a testament to the artist's mastery of their medium. The dynamic composition and bold use of color create an unforgettable visual impact.
+
+Ready to hang. Professional packaging for safe delivery.`,
+
+    `A thoughtful exploration of nature's beauty, this piece captures a moment of serenity that resonates with viewers. The artist's distinctive style shines through in every detail.
+
+Signed by the artist. Gallery-quality presentation.`,
+]
+
+// Mock additional details
+const MOCK_MEDIUMS = [
+    'Acrylics on canvas',
+    'Oil on stretched canvas',
+    'Mixed media on panel',
+    'Watercolor on paper',
+    'Digital print on fine art paper',
+    'Photography - C-Type print',
+    'Acrylic and sand on canvas',
+    'Oil and cold wax medium',
+]
+
+const MOCK_FRAMES = [
+    'framed',
+    'unframed - ready to hang',
+    'gallery wrapped',
+    'floater frame included',
+    undefined,
+]
+
+// Generate dimensions based on image ratio
+const generateDimensions = (width?: number, height?: number): string => {
+    const w = width || 640
+    const h = height || 480
+    const ratio = h / w
+    const baseWidth = Math.floor(20 + Math.random() * 20)
+    const baseHeight = Math.floor(baseWidth * ratio)
+    const depth = (0.5 + Math.random() * 1.5).toFixed(2)
+
+    // Convert to cm
+    const widthCm = (baseWidth * 2.54).toFixed(2)
+    const heightCm = (baseHeight * 2.54).toFixed(2)
+    const depthCm = (parseFloat(depth) * 2.54).toFixed(2)
+
+    return `${baseWidth} × ${baseHeight} × ${depth} in | ${widthCm} × ${heightCm} × ${depthCm} cm`
 }
 
-export const MOCK_MORE_FROM_ARTIST: ProfileArtwork[] = [
-    {
-        id: '2',
-        title: 'Born again',
-        artistName: 'Francesca Borgo',
-        priceLabel: 'USD 2,930',
-        coverUrl: 'https://images.unsplash.com/photo-1519681393784-d120267933ba?w=400',
-        likesCount: 24,
-        medium: 'Acrylics, sand and pearlescent pigments',
-        dimensions: '27.56 × 27.56 in',
-    },
-    {
-        id: '3',
-        title: 'My floating Venice',
-        artistName: 'Francesca Borgo',
-        priceLabel: 'USD 2,860',
-        coverUrl: 'https://images.unsplash.com/photo-1507003211169-0a1dd7228f2d?w=400',
-        likesCount: 18,
-        medium: 'Acrylic and sand on yupo',
-        dimensions: '27 × 20 in',
-        isSold: false,
-    },
-    {
-        id: '4',
-        title: 'In the still air #3 and #4',
-        artistName: 'Francesca Borgo',
-        priceLabel: 'USD 200',
-        coverUrl: 'https://images.unsplash.com/photo-1470071459604-3b5ec3a7fe05?w=400',
-        likesCount: 42,
-        medium: 'acrylic and sand on linen canvas',
-        dimensions: '3.94 × 5.91 in',
-    },
-    {
-        id: '5',
-        title: 'Becoming',
-        artistName: 'Francesca Borgo',
-        priceLabel: 'USD 1,950',
-        coverUrl: 'https://images.unsplash.com/photo-1469474968028-56623f02e42e?w=400',
-        likesCount: 33,
-        medium: 'Acrylics and sand on canvas',
-        dimensions: '31.5 × 31.5 in',
-    },
-    {
-        id: '6',
-        title: 'Dancing on cloud nine',
-        artistName: 'Francesca Borgo',
-        priceLabel: 'USD 2,080',
-        coverUrl: 'https://images.unsplash.com/photo-1501854140801-50d01698950b?w=400',
-        likesCount: 27,
-        medium: 'acrylic and sand on Yupo',
-        dimensions: '27.56 × 38 in',
-    },
-    {
-        id: '7',
-        title: 'Smallest special detail',
-        artistName: 'Francesca Borgo',
-        priceLabel: 'USD 3,320',
-        coverUrl: 'https://images.unsplash.com/photo-1426604966848-d7adac402bff?w=400',
-        likesCount: 15,
-        medium: 'acrylic and sand on stretched canvas',
-        dimensions: '35 × 35 in',
-    },
-]
+// Generate weight
+const generateWeight = (): string => {
+    const kg = (1 + Math.random() * 4).toFixed(2)
+    const lbs = (parseFloat(kg) * 2.205).toFixed(2)
+    return `${kg} kg | ${lbs} lbs`
+}
 
-export const MOCK_SIMILAR_ARTWORKS: ProfileArtwork[] = [
-    {
-        id: '8',
-        title: 'Endless breeze',
-        artistName: 'Francesca Borgo',
-        priceLabel: 'USD 9,970',
-        coverUrl: 'https://images.unsplash.com/photo-1433086966358-54859d0ed716?w=400',
-        likesCount: 56,
-        medium: 'acrylic and sand on linen canvas',
-        dimensions: '48 × 60 in',
-    },
-    {
-        id: '9',
-        title: 'Echoes from the breeze',
-        artistName: 'Francesca Borgo',
-        priceLabel: 'USD 0',
-        coverUrl: 'https://images.unsplash.com/photo-1472214103451-9374bd1c798e?w=400',
-        likesCount: 29,
-        medium: 'Acrylic and sand on canvas',
-        dimensions: '30 × 40 in',
-        isSold: true,
-    },
-    {
-        id: '10',
-        title: 'Momentum',
-        artistName: 'galerie bruno masse',
-        priceLabel: 'USD 2,400',
-        coverUrl: 'https://images.unsplash.com/photo-1446329813274-7c9036bd9a1f?w=400',
-        likesCount: 38,
-        medium: 'Screen Print on canvas',
-        dimensions: '24 × 24 in',
-    },
-    {
-        id: '11',
-        title: 'Motion by Jeremie Faivre',
-        artistName: 'galerie bruno masse',
-        priceLabel: 'USD 4,700',
-        coverUrl: 'https://images.unsplash.com/photo-1470252649378-9c29740c9fa8?w=400',
-        likesCount: 44,
-        medium: 'Acrylic ink on canvas',
-        dimensions: '36 × 48 in',
-    },
-    {
-        id: '12',
-        title: 'Like sand and snow',
-        artistName: 'Kathleen Rhee',
-        priceLabel: 'USD 0',
-        coverUrl: 'https://images.unsplash.com/photo-1439066615861-d1af74d74000?w=400',
-        likesCount: 21,
-        medium: 'Acrylic on canvas',
-        dimensions: '40 × 30 in',
-        isSold: true,
-    },
-    {
-        id: '13',
-        title: 'Untold story',
-        artistName: 'Francesca Borgo',
-        priceLabel: 'USD 1,710',
-        coverUrl: 'https://images.unsplash.com/photo-1475924156734-496f6cac6ec1?w=400',
-        likesCount: 19,
-        medium: 'acrylic and sand on canvas',
-        dimensions: '24 × 30 in',
-    },
-]
+// Convert DiscoverArtwork to ArtworkDetail
+export const convertToArtworkDetail = (artwork: DiscoverArtwork): ArtworkDetail => {
+    const descriptionIndex = Math.floor(Math.random() * MOCK_DESCRIPTIONS.length)
+    const mediumIndex = Math.floor(Math.random() * MOCK_MEDIUMS.length)
+    const frameIndex = Math.floor(Math.random() * MOCK_FRAMES.length)
+
+    // Generate multiple images for gallery (main + variations)
+    const images = [
+        {
+            id: `${artwork.id}-1`,
+            url: artwork.imageMedium,
+            alt: `${artwork.title} - Main view`,
+        },
+        {
+            id: `${artwork.id}-2`,
+            url: artwork.imageMedium.replace(/seed\/[^/]+/, `seed/${artwork.id}-detail1`),
+            alt: `${artwork.title} - Detail view 1`,
+        },
+        {
+            id: `${artwork.id}-3`,
+            url: artwork.imageMedium.replace(/seed\/[^/]+/, `seed/${artwork.id}-detail2`),
+            alt: `${artwork.title} - Detail view 2`,
+        },
+    ]
+
+    // Generate year (2020-2024)
+    const year = 2020 + Math.floor(Math.random() * 5)
+
+    // Generate likes count
+    const likesCount = 10 + Math.floor(Math.random() * 90)
+
+    return {
+        id: artwork.id,
+        title: artwork.title,
+        artistName: artwork.creator.fullName,
+        priceLabel: artwork.isSold ? 'Sold' : priceFormatter.format(artwork.price),
+        coverUrl: artwork.imageMedium,
+        likesCount,
+        year,
+        medium: MOCK_MEDIUMS[mediumIndex],
+        dimensions: generateDimensions(artwork.imageMediumWidth, artwork.imageMediumHeight),
+        weight: generateWeight(),
+        frame: MOCK_FRAMES[frameIndex],
+        isUnique: Math.random() > 0.3, // 70% chance of being unique
+        hasCertificate: Math.random() > 0.2, // 80% chance of having certificate
+        description: MOCK_DESCRIPTIONS[descriptionIndex],
+        likedByUser: false,
+        savedByUser: false,
+        images,
+        creator: {
+            username: artwork.creator.username,
+            displayName: artwork.creator.fullName,
+            bio: `Artist and creator of unique artworks`,
+            avatarUrl: artwork.creator.coverImage || `https://i.pravatar.cc/150?u=${artwork.creator.id}`,
+            verified: true,
+            buyers: Math.floor(Math.random() * 50) + 1,
+            worksSold: Math.floor(Math.random() * 200) + 10,
+            testimonials: Math.floor(Math.random() * 20) + 1,
+        },
+    }
+}
+
+// Convert TopPicksArtwork to ArtworkDetail
+export const convertTopPicksToArtworkDetail = (artwork: TopPicksArtwork): ArtworkDetail => {
+    const descriptionIndex = Math.floor(Math.random() * MOCK_DESCRIPTIONS.length)
+    const mediumIndex = Math.floor(Math.random() * MOCK_MEDIUMS.length)
+    const frameIndex = Math.floor(Math.random() * MOCK_FRAMES.length)
+
+    // Parse price from string (e.g., "$1,250" -> 1250)
+    const priceString = artwork.badges.price || '$0'
+    const priceNumber = parseInt(priceString.replace(/[$,]/g, ''), 10) || 0
+
+    // Generate multiple images for gallery (main + variations)
+    const images = [
+        {
+            id: `${artwork.id}-1`,
+            url: artwork.imageUrl,
+            alt: `${artwork.title} - Main view`,
+        },
+        {
+            id: `${artwork.id}-2`,
+            url: artwork.imageUrl.replace(/seed\/[^/]+/, `seed/${artwork.id}-detail1`),
+            alt: `${artwork.title} - Detail view 1`,
+        },
+        {
+            id: `${artwork.id}-3`,
+            url: artwork.imageUrl.replace(/seed\/[^/]+/, `seed/${artwork.id}-detail2`),
+            alt: `${artwork.title} - Detail view 2`,
+        },
+    ]
+
+    // Generate year (2020-2024)
+    const year = 2020 + Math.floor(Math.random() * 5)
+
+    // Generate likes count
+    const likesCount = 10 + Math.floor(Math.random() * 90)
+
+    // Capitalize username for display name
+    const displayName = artwork.username.charAt(0).toUpperCase() + artwork.username.slice(1)
+
+    return {
+        id: artwork.id,
+        title: artwork.title,
+        artistName: displayName,
+        priceLabel: priceString,
+        coverUrl: artwork.imageUrl,
+        likesCount,
+        year,
+        medium: MOCK_MEDIUMS[mediumIndex],
+        dimensions: generateDimensions(600, artwork.height * 2), // Estimate based on card height
+        weight: generateWeight(),
+        frame: MOCK_FRAMES[frameIndex],
+        isUnique: Math.random() > 0.3,
+        hasCertificate: Math.random() > 0.2,
+        description: MOCK_DESCRIPTIONS[descriptionIndex],
+        likedByUser: false,
+        savedByUser: false,
+        images,
+        creator: {
+            username: artwork.username,
+            displayName: displayName,
+            bio: `Artist and creator of unique artworks`,
+            avatarUrl: artwork.avatarUrl,
+            verified: true,
+            buyers: Math.floor(Math.random() * 50) + 1,
+            worksSold: Math.floor(Math.random() * 200) + 10,
+            testimonials: Math.floor(Math.random() * 20) + 1,
+        },
+    }
+}
+
+// Get artwork detail by ID - supports both discover artworks (aw-xxx) and top picks (tp-xxx)
+export const getArtworkDetailById = (id: string): ArtworkDetail | null => {
+    // Check if it's a top picks artwork
+    if (id.startsWith('tp-')) {
+        const artwork = mockTopPicksArtworks.find(a => a.id === id)
+        if (artwork) return convertTopPicksToArtworkDetail(artwork)
+    }
+
+    // Check in discover artworks
+    const artwork = mockArtworks.find(a => a.id === id)
+    if (artwork) return convertToArtworkDetail(artwork)
+
+    return null
+}
+
+// Get all artwork details (converted from discover artworks)
+export const getAllArtworkDetails = (): ArtworkDetail[] => {
+    return mockArtworks.map(convertToArtworkDetail)
+}
+
+// Backward compatibility - export the first artwork as default
+export const MOCK_ARTWORK_DETAIL: ArtworkDetail = convertToArtworkDetail(mockArtworks[0])
