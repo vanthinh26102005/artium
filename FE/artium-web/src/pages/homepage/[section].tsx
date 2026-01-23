@@ -14,6 +14,18 @@ const EDITORIALS_DATA = EDITORIAL_ITEMS.slice(0, 20).map((item) => ({
     imageUrl: item.imageUrl,
 }))
 
+// Events data
+const EVENTS_DATA = [
+    { id: 1, title: 'ARTEXPO New York', location: 'New York', time: '22:00', month: 'Apr', day: '9', attendees: 3, imageUrl: 'https://images.unsplash.com/photo-1501281668745-f7f57925c3b4?auto=format&fit=crop&q=80&w=600&h=400' },
+    { id: 2, title: 'Art Basel Miami Beach', location: 'Miami', time: '18:00', month: 'Dec', day: '6', attendees: 12, imageUrl: 'https://images.unsplash.com/photo-1540575467063-178a50c2df87?auto=format&fit=crop&q=80&w=600&h=400' },
+    { id: 3, title: 'Frieze London', location: 'London', time: '10:00', month: 'Oct', day: '11', attendees: 8, imageUrl: 'https://images.unsplash.com/photo-1492684223066-81342ee5ff30?auto=format&fit=crop&q=80&w=600&h=400' },
+    { id: 4, title: 'The Armory Show', location: 'New York', time: '12:00', month: 'Sep', day: '5', attendees: 5, imageUrl: 'https://images.unsplash.com/photo-1514525253161-7a46d19cd819?auto=format&fit=crop&q=80&w=600&h=400' },
+    { id: 5, title: 'Art Paris', location: 'Paris', time: '14:00', month: 'Apr', day: '3', attendees: 7, imageUrl: 'https://images.unsplash.com/photo-1459749411175-04bf5292ceea?auto=format&fit=crop&q=80&w=600&h=400' },
+    { id: 6, title: 'TEFAF Maastricht', location: 'Maastricht', time: '11:00', month: 'Mar', day: '9', attendees: 4, imageUrl: 'https://images.unsplash.com/photo-1470229722913-7c0e2dbbafd3?auto=format&fit=crop&q=80&w=600&h=400' },
+    { id: 7, title: 'Documenta', location: 'Kassel', time: '09:00', month: 'Jun', day: '18', attendees: 15, imageUrl: 'https://images.unsplash.com/photo-1429962714451-bb934ecdc4ec?auto=format&fit=crop&q=80&w=600&h=400' },
+    { id: 8, title: 'Venice Biennale', location: 'Venice', time: '10:00', month: 'Apr', day: '20', attendees: 20, imageUrl: 'https://images.unsplash.com/photo-1506157786151-b8491531f063?auto=format&fit=crop&q=80&w=600&h=400' },
+]
+
 // Mock data for artworks section
 const ARTWORKS_DATA = [
     {
@@ -131,7 +143,32 @@ const SectionDetail: NextPageWithLayout = () => {
                             </div>
                         </div>
                     ))}
-                    {section !== 'editorials' && section !== 'new-artworks' && (
+                    {section === 'events' && EVENTS_DATA.map((item) => (
+                        <div
+                            key={item.id}
+                            className="mb-6 cursor-pointer break-inside-avoid overflow-hidden rounded-xl border border-slate-200 bg-white shadow-sm transition-shadow hover:shadow-md"
+                        >
+                            <div className="relative">
+                                <img
+                                    src={item.imageUrl}
+                                    alt={item.title}
+                                    className="h-auto w-full object-cover"
+                                />
+                                <div className="absolute right-3 top-3 flex flex-col items-center rounded-lg border border-slate-200 bg-white px-2 py-1 shadow-sm">
+                                    <span className="rounded-full bg-blue-600 px-1.5 py-0.5 text-[9px] font-semibold uppercase text-white">
+                                        {item.month}
+                                    </span>
+                                    <span className="text-base font-semibold text-slate-900">{item.day}</span>
+                                </div>
+                            </div>
+                            <div className="p-4">
+                                <p className="mb-1 text-xs text-slate-500">{item.location} | {item.time}</p>
+                                <h3 className="mb-1 font-bold text-slate-900">{item.title}</h3>
+                                <p className="text-sm text-slate-500">{item.attendees} attendees</p>
+                            </div>
+                        </div>
+                    ))}
+                    {section !== 'editorials' && section !== 'new-artworks' && section !== 'events' && (
                         <p className="text-slate-500">Content coming soon...</p>
                     )}
                 </div>

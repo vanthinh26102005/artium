@@ -1,16 +1,37 @@
 import { EditorialDiscoverBanner } from '@domains/editorial/components/EditorialDiscoverBanner'
 import { EDITORIAL_ITEMS } from '@domains/editorial/data/editorials'
-import { ChevronDown, ChevronRight, Mail, Share2 } from 'lucide-react'
+import { EventCard, Event, EventStatus } from '@domains/events/components/cards/EventCard'
+import { InviteEventModal } from '@domains/events/modals/InviteEventModal'
+import { ShareEventModal } from '@domains/events/modals/ShareEventModal'
+import { ChevronRight } from 'lucide-react'
 import { useRouter } from 'next/router'
+import { useState } from 'react'
 
 // --- Mock Data ---
 
-// Keep MOCK_IMG_EVENT for Events as they are not yet integrated with real data
-const MOCK_IMG_EVENT =
-    'https://images.unsplash.com/photo-1501281668745-f7f57925c3b4?auto=format&fit=crop&q=80&w=600&h=400'
+// Multiple event images for variety
+const MOCK_EVENT_IMAGES = [
+    'https://images.unsplash.com/photo-1501281668745-f7f57925c3b4?auto=format&fit=crop&q=80&w=600&h=400',
+    'https://images.unsplash.com/photo-1540575467063-178a50c2df87?auto=format&fit=crop&q=80&w=600&h=400',
+    'https://images.unsplash.com/photo-1492684223066-81342ee5ff30?auto=format&fit=crop&q=80&w=600&h=400',
+    'https://images.unsplash.com/photo-1514525253161-7a46d19cd819?auto=format&fit=crop&q=80&w=600&h=400',
+    'https://images.unsplash.com/photo-1459749411175-04bf5292ceea?auto=format&fit=crop&q=80&w=600&h=400',
+    'https://images.unsplash.com/photo-1470229722913-7c0e2dbbafd3?auto=format&fit=crop&q=80&w=600&h=400',
+    'https://images.unsplash.com/photo-1429962714451-bb934ecdc4ec?auto=format&fit=crop&q=80&w=600&h=400',
+    'https://images.unsplash.com/photo-1506157786151-b8491531f063?auto=format&fit=crop&q=80&w=600&h=400',
+]
 
-// Use real items for Editorials
-const EDITORIALS = EDITORIAL_ITEMS.slice(0, 10).map((item) => ({
+// Mock avatar images
+const MOCK_AVATARS = [
+    'https://images.unsplash.com/photo-1494790108377-be9c29b29330?auto=format&fit=crop&q=80&w=100&h=100',
+    'https://images.unsplash.com/photo-1507003211169-0a1dd7228f2d?auto=format&fit=crop&q=80&w=100&h=100',
+    'https://images.unsplash.com/photo-1438761681033-6461ffad8d80?auto=format&fit=crop&q=80&w=100&h=100',
+    'https://images.unsplash.com/photo-1472099645785-5658abf4ff4e?auto=format&fit=crop&q=80&w=100&h=100',
+    'https://images.unsplash.com/photo-1500648767791-00dcc994a43e?auto=format&fit=crop&q=80&w=100&h=100',
+]
+
+// Use real items for Editorials with avatar
+const EDITORIALS = EDITORIAL_ITEMS.slice(0, 10).map((item, index) => ({
     id: item.id,
     title: item.title,
     author: item.author,
@@ -18,14 +39,116 @@ const EDITORIALS = EDITORIAL_ITEMS.slice(0, 10).map((item) => ({
     readTime: item.readTime,
     category: item.category,
     imageUrl: item.imageUrl,
+    avatarUrl: MOCK_AVATARS[index % MOCK_AVATARS.length],
 }))
 
-const EVENTS = Array(10)
-    .fill(null)
-    .map((_, i) => ({
-        id: i,
-        isComingSoon: i % 3 === 2, // Every 3rd item is "Coming Soon"
-    }))
+// Event data formatted for EventCard component
+const EVENTS: Event[] = [
+    {
+        id: 'event-1',
+        title: 'ARTEXPO New York',
+        location: 'New York',
+        startDateTime: '2025-04-09T22:00:00',
+        endDateTime: '2025-04-09T23:00:00',
+        timeZone: 'America/New_York',
+        types: ['art-fair'],
+        visibility: 'public',
+        attendees: 3,
+        coverImageUrl: MOCK_EVENT_IMAGES[0],
+        rsvpStatus: 'rsvp',
+    },
+    {
+        id: 'event-2',
+        title: 'Art Basel Miami Beach',
+        location: 'Miami',
+        startDateTime: '2025-12-06T18:00:00',
+        endDateTime: '2025-12-06T22:00:00',
+        timeZone: 'America/New_York',
+        types: ['art-fair'],
+        visibility: 'public',
+        attendees: 12,
+        coverImageUrl: MOCK_EVENT_IMAGES[1],
+        rsvpStatus: 'rsvp',
+    },
+    {
+        id: 'event-3',
+        title: 'Frieze London',
+        location: 'London',
+        startDateTime: '2025-10-11T10:00:00',
+        endDateTime: '2025-10-11T18:00:00',
+        timeZone: 'Europe/London',
+        types: ['art-fair'],
+        visibility: 'public',
+        attendees: 8,
+        coverImageUrl: MOCK_EVENT_IMAGES[2],
+        rsvpStatus: 'rsvp',
+    },
+    {
+        id: 'event-4',
+        title: 'The Armory Show',
+        location: 'New York',
+        startDateTime: '2025-09-05T12:00:00',
+        endDateTime: '2025-09-05T20:00:00',
+        timeZone: 'America/New_York',
+        types: ['art-fair'],
+        visibility: 'public',
+        attendees: 5,
+        coverImageUrl: MOCK_EVENT_IMAGES[3],
+        rsvpStatus: 'rsvp',
+    },
+    {
+        id: 'event-5',
+        title: 'Art Paris',
+        location: 'Paris',
+        startDateTime: '2025-04-03T14:00:00',
+        endDateTime: '2025-04-03T22:00:00',
+        timeZone: 'Europe/Paris',
+        types: ['art-fair'],
+        visibility: 'public',
+        attendees: 7,
+        coverImageUrl: MOCK_EVENT_IMAGES[4],
+        rsvpStatus: 'rsvp',
+    },
+    {
+        id: 'event-6',
+        title: 'TEFAF Maastricht',
+        location: 'Maastricht',
+        startDateTime: '2025-03-09T11:00:00',
+        endDateTime: '2025-03-09T19:00:00',
+        timeZone: 'Europe/Amsterdam',
+        types: ['art-fair'],
+        visibility: 'private',
+        attendees: 4,
+        coverImageUrl: MOCK_EVENT_IMAGES[5],
+        rsvpStatus: 'rsvp',
+    },
+    {
+        id: 'event-7',
+        title: 'Documenta',
+        location: 'Kassel',
+        startDateTime: '2025-06-18T09:00:00',
+        endDateTime: '2025-06-18T18:00:00',
+        timeZone: 'Europe/Berlin',
+        types: ['exhibition'],
+        visibility: 'public',
+        attendees: 15,
+        coverImageUrl: MOCK_EVENT_IMAGES[6],
+        rsvpStatus: 'rsvp',
+    },
+    {
+        id: 'event-8',
+        title: 'Venice Biennale',
+        location: 'Venice',
+        startDateTime: '2025-04-20T10:00:00',
+        endDateTime: '2025-04-20T19:00:00',
+        timeZone: 'Europe/Rome',
+        types: ['exhibition'],
+        visibility: 'public',
+        attendees: 20,
+        coverImageUrl: MOCK_EVENT_IMAGES[7],
+        rsvpStatus: 'rsvp',
+    },
+]
 
 const NEW_ARTWORKS = Array(12)
     .fill(null)
@@ -80,6 +203,7 @@ interface EditorialCardProps {
     readTime: string
     category: string
     imageUrl: string
+    avatarUrl: string
 }
 
 const EditorialCard = ({
@@ -90,6 +214,7 @@ const EditorialCard = ({
     readTime,
     category,
     imageUrl,
+    avatarUrl,
 }: EditorialCardProps) => {
     const router = useRouter()
     return (
@@ -110,7 +235,11 @@ const EditorialCard = ({
                     {title}
                 </h3>
                 <div className="flex items-center gap-2 text-xs text-slate-500">
-                    <div className="h-4 w-4 rounded-full bg-slate-200"></div>
+                    <img
+                        src={avatarUrl}
+                        alt={author}
+                        className="h-4 w-4 rounded-full object-cover"
+                    />
                     <span>{author}</span>
                     <span>•</span>
                     <span>{date}</span>
@@ -122,109 +251,6 @@ const EditorialCard = ({
     )
 }
 
-const EventCard = ({ isComingSoon }: { isComingSoon?: boolean }) => {
-    if (isComingSoon) {
-        return (
-            <article className="w-[300px] shrink-0 overflow-hidden rounded-2xl border border-slate-200 bg-white shadow-[0_6px_16px_rgba(15,23,42,0.08)] md:w-[380px]">
-                {/* cover */}
-                <div className="relative overflow-hidden rounded-t-2xl">
-                    <div className="flex aspect-video w-full items-center justify-center bg-black">
-                        <span className="origin-center -rotate-90 text-4xl font-bold tracking-widest text-white opacity-20">
-                            COMING
-                        </span>
-                        <span className="origin-center rotate-90 text-4xl font-bold tracking-widest text-white opacity-20">
-                            SOON
-                        </span>
-                    </div>
-                    {/* date badge */}
-                    <div className="absolute right-4 top-4 flex flex-col items-center rounded-xl border border-slate-200 bg-white px-2 py-1 shadow-sm">
-                        <span className="rounded-full bg-blue-600 px-2 py-0.5 text-[10px] font-semibold uppercase text-white">
-                            Apr
-                        </span>
-                        <span className="text-lg font-semibold text-slate-900">3</span>
-                    </div>
-                </div>
-
-                {/* details */}
-                <div className="space-y-3 px-4 pb-4 pt-3">
-                    {/* meta */}
-                    <div className="text-xs text-slate-500">Auxiliary Gallery | 17:00</div>
-                    {/* title */}
-                    <h3 className="text-base font-semibold text-slate-900">Auxiliary Gallery Opening</h3>
-                    {/* attendees */}
-                    <div className="text-xs text-slate-500">0 attendees</div>
-
-                    {/* actions */}
-                    <div className="relative z-10 flex items-center gap-2 pt-2">
-                        <button
-                            type="button"
-                            className="inline-flex flex-1 items-center justify-center gap-2 rounded-full border border-slate-200 bg-white px-4 py-2 text-sm font-semibold text-slate-700 transition-colors hover:bg-slate-50"
-                        >
-                            RSVP
-                            <ChevronDown className="h-4 w-4" />
-                        </button>
-                        <button
-                            type="button"
-                            className="inline-flex flex-1 items-center justify-center gap-2 rounded-full border border-slate-200 bg-white px-4 py-2 text-sm font-semibold text-slate-700 transition-colors hover:bg-slate-50"
-                        >
-                            <Mail className="h-4 w-4" />
-                            Invite
-                        </button>
-                    </div>
-                </div>
-            </article>
-        )
-    }
-
-    return (
-        <article className="w-[300px] shrink-0 overflow-hidden rounded-2xl border border-slate-200 bg-white shadow-[0_6px_16px_rgba(15,23,42,0.08)] md:w-[380px]">
-            {/* cover */}
-            <div className="relative overflow-hidden rounded-t-2xl">
-                <img
-                    src={MOCK_IMG_EVENT}
-                    alt="ARTEXPO New York"
-                    className="aspect-video w-full object-cover"
-                    loading="lazy"
-                />
-                {/* date badge */}
-                <div className="absolute right-4 top-4 flex flex-col items-center rounded-xl border border-slate-200 bg-white px-2 py-1 shadow-sm">
-                    <span className="rounded-full bg-blue-600 px-2 py-0.5 text-[10px] font-semibold uppercase text-white">
-                        Apr
-                    </span>
-                    <span className="text-lg font-semibold text-slate-900">9</span>
-                </div>
-            </div>
-
-            {/* details */}
-            <div className="space-y-3 px-4 pb-4 pt-3">
-                {/* meta */}
-                <div className="text-xs text-slate-500">New York | 22:00</div>
-                {/* title */}
-                <h3 className="text-base font-semibold text-slate-900">ARTEXPO New York</h3>
-                {/* attendees */}
-                <div className="text-xs text-slate-500">3 attendees</div>
-
-                {/* actions */}
-                <div className="relative z-10 flex items-center gap-2 pt-2">
-                    <button
-                        type="button"
-                        className="inline-flex flex-1 items-center justify-center gap-2 rounded-full border border-slate-200 bg-white px-4 py-2 text-sm font-semibold text-slate-700 transition-colors hover:bg-slate-50"
-                    >
-                        RSVP
-                        <ChevronDown className="h-4 w-4" />
-                    </button>
-                    <button
-                        type="button"
-                        className="inline-flex flex-1 items-center justify-center gap-2 rounded-full border border-slate-200 bg-white px-4 py-2 text-sm font-semibold text-slate-700 transition-colors hover:bg-slate-50"
-                    >
-                        <Mail className="h-4 w-4" />
-                        Invite
-                    </button>
-                </div>
-            </div>
-        </article>
-    )
-}
 
 const ArtworkCard = ({ item }: { item: (typeof NEW_ARTWORKS)[0] }) => (
     <div className="group w-[240px] flex-shrink-0 cursor-pointer rounded-xl border border-slate-200 bg-white p-3 transition-shadow hover:shadow-md md:w-[280px]">
@@ -295,12 +321,37 @@ const DiscoverBanner = () => (
 
 export const DashboardView = () => {
     const router = useRouter()
+    // State to manage events with RSVP status updates
+    const [events, setEvents] = useState<Event[]>(EVENTS)
+    // State for modals
+    const [inviteModalOpen, setInviteModalOpen] = useState(false)
+    const [inviteModalEvent, setInviteModalEvent] = useState<Event | null>(null)
+    const [shareModalOpen, setShareModalOpen] = useState(false)
+    const [shareModalEvent, setShareModalEvent] = useState<Event | null>(null)
 
     const navigateToSection = (section: string) => {
         router.push({
             pathname: '/homepage/[section]',
             query: { section },
         })
+    }
+
+    const handleRsvpChange = (eventId: string, status: EventStatus) => {
+        setEvents(prev => prev.map(event =>
+            event.id === eventId
+                ? { ...event, rsvpStatus: status }
+                : event
+        ))
+    }
+
+    const handleInvite = (event: Event) => {
+        setInviteModalEvent(event)
+        setInviteModalOpen(true)
+    }
+
+    const handleShare = (event: Event) => {
+        setShareModalEvent(event)
+        setShareModalOpen(true)
     }
 
     return (
@@ -335,14 +386,24 @@ export const DashboardView = () => {
                 </section>
 
                 {/* Upcoming Events */}
-                <section>
-                    <div className="group mb-6 flex cursor-pointer items-center gap-2 pr-6">
+                <section className="overflow-visible">
+                    <div
+                        className="group mb-6 flex cursor-pointer items-center gap-2 pr-6"
+                        onClick={() => navigateToSection('events')}
+                    >
                         <h2 className="text-2xl font-bold text-slate-900">Upcoming Events</h2>
                         <ChevronRight className="h-6 w-6 text-slate-400 transition-colors group-hover:text-slate-900" />
                     </div>
-                    <div className="no-scrollbar -mr-6 flex gap-6 overflow-x-auto pb-4 pr-6">
-                        {EVENTS.map((item) => (
-                            <EventCard key={item.id} isComingSoon={item.isComingSoon} />
+                    <div className="no-scrollbar -mr-6 flex gap-6 overflow-x-auto overflow-y-visible pb-[200px] pr-6 -mb-[180px]">
+                        {events.map((event) => (
+                            <div key={event.id} className="w-[300px] shrink-0 md:w-[380px]">
+                                <EventCard
+                                    event={event}
+                                    onRsvpChange={handleRsvpChange}
+                                    onInvite={handleInvite}
+                                    onShare={handleShare}
+                                />
+                            </div>
                         ))}
                     </div>
                 </section>
@@ -368,6 +429,27 @@ export const DashboardView = () => {
 
             {/* Discover Banner */}
             <EditorialDiscoverBanner />
+
+            {/* Invite Event Modal */}
+            {inviteModalEvent && (
+                <InviteEventModal
+                    open={inviteModalOpen}
+                    onOpenChange={setInviteModalOpen}
+                    event={inviteModalEvent}
+                    onInviteSuccess={(recipientIds) => {
+                        console.log(`Invitations sent to ${recipientIds.length} people`)
+                    }}
+                />
+            )}
+
+            {/* Share Event Modal */}
+            {shareModalEvent && (
+                <ShareEventModal
+                    open={shareModalOpen}
+                    onOpenChange={setShareModalOpen}
+                    event={shareModalEvent}
+                />
+            )}
         </div>
     )
 }
