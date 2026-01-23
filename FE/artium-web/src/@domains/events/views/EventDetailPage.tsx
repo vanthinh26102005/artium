@@ -17,7 +17,6 @@ import {
   BreadcrumbPage,
   BreadcrumbSeparator,
 } from "@shared/components/ui/breadcrumb";
-import { cn } from "@shared/lib/utils";
 
 // @domains - events
 import { EventDetailHero } from "@domains/events/components/detail/EventDetailHero";
@@ -30,9 +29,11 @@ import { DeleteEventModal } from "@domains/events/modals/DeleteEventModal";
 import { useHostingEventsStore } from "@domains/events/state/useHostingEventsStore";
 import { useEventsStore } from "@domains/events/state/useEventsStore";
 import { useEventDetailStore } from "@domains/events/state/useEventDetailStore";
-import { mockHostingEvents, type HostingEvent } from "@domains/events/mock/mockHostingEvents";
+import { type HostingEvent } from "@domains/events/mock/mockHostingEvents";
 import { type EventStatus, type Event } from "@domains/events/components/cards/EventCard";
 import { ToastPortal } from "@domains/events/components/ui/ToastPortal";
+import eventsApis from "@shared/apis/eventsApis";
+import { mapApiEventToHostingEvent } from "@domains/events/utils/eventMappers";
 
 type EventDetailModel = HostingEvent & { sourceRsvp?: EventStatus };
 
@@ -48,11 +49,13 @@ const normalizeEventToDetail = (
   }
 
   const base = item as Event;
+  const inferredLocationType =
+    base.location?.toLowerCase().includes("online") ? "online" : "in-person";
   return {
     id: base.id,
     title: base.title,
     location: base.location,
-    locationType: "in-person",
+    locationType: inferredLocationType,
     address: base.location,
     venueDetails: undefined,
     onlineUrl: undefined,
@@ -74,7 +77,13 @@ export const EventDetailPage = () => {
   const eventId = router.query.id;
 
   const hostingEvents = useHostingEventsStore((state) => state.events);
+  const hostingLoaded = useHostingEventsStore((state) => state.hasLoaded);
+  const hostingLoading = useHostingEventsStore((state) => state.isLoading);
+  const loadHostingEvents = useHostingEventsStore((state) => state.loadEvents);
   const discoverEvents = useEventsStore((state) => state.allEvents);
+  const discoverLoaded = useEventsStore((state) => state.hasLoaded);
+  const discoverLoading = useEventsStore((state) => state.isLoading);
+  const loadDiscoverEvents = useEventsStore((state) => state.loadDiscoverEvents);
   const invitations = useHostingEventsStore((state) => state.invitations);
   const copyLink = useHostingEventsStore((state) => state.copyLink);
   const deleteEvent = useHostingEventsStore((state) => state.deleteEvent);
@@ -86,6 +95,8 @@ export const EventDetailPage = () => {
   const [editOpen, setEditOpen] = useState(false);
   const [deleteOpen, setDeleteOpen] = useState(false);
   const [toast, setToast] = useState<{ message: string; variant: "success" | "error" } | null>(null);
+  const [fetchedEvent, setFetchedEvent] = useState<HostingEvent | null>(null);
+  const [fetchError, setFetchError] = useState<string | null>(null);
 
   const initializeStats = useEventDetailStore((state) => state.initializeStats);
   const setInvitedCount = useEventDetailStore((state) => state.setInvitedCount);
@@ -98,10 +109,10 @@ export const EventDetailPage = () => {
     return (
       hostingEvents.find((item) => item.id === id) ||
       discoverEvents.find((item) => item.id === id) ||
-      mockHostingEvents.find((item) => item.id === id) ||
+      fetchedEvent ||
       null
     );
-  }, [eventId, hostingEvents, discoverEvents]);
+  }, [eventId, hostingEvents, discoverEvents, fetchedEvent]);
 
   const isHostingEvent = useMemo(() => {
     const id = Array.isArray(eventId) ? eventId[0] : eventId;
@@ -125,6 +136,45 @@ export const EventDetailPage = () => {
   const invitedCount = stats?.invited ?? 0;
   const sourceRsvp: EventStatus = event?.sourceRsvp ?? "rsvp";
   const currentRsvp: EventStatus = stats?.rsvpStatus ?? sourceRsvp ?? "rsvp";
+
+  useEffect(() => {
+    if (!hostingLoaded) {
+      void loadHostingEvents();
+    }
+    if (!discoverLoaded) {
+      void loadDiscoverEvents();
+    }
+  }, [hostingLoaded, loadHostingEvents, discoverLoaded, loadDiscoverEvents]);
+
+  useEffect(() => {
+    setFetchedEvent(null);
+    setFetchError(null);
+  }, [eventId]);
+
+  useEffect(() => {
+    const id = Array.isArray(eventId) ? eventId[0] : eventId;
+    if (!id || fetchedEvent || fetchError) return;
+    if (hostingLoading || discoverLoading) return;
+    if (eventRaw) return;
+
+    const loadEvent = async () => {
+      try {
+        const apiEvent = await eventsApis.getEventById(id);
+        setFetchedEvent(mapApiEventToHostingEvent(apiEvent));
+      } catch (error) {
+        setFetchError(error instanceof Error ? error.message : "Event not found");
+      }
+    };
+
+    void loadEvent();
+  }, [
+    eventId,
+    fetchedEvent,
+    fetchError,
+    hostingLoading,
+    discoverLoading,
+    eventRaw,
+  ]);
 
   useEffect(() => {
     if (!event) return;
@@ -160,6 +210,32 @@ export const EventDetailPage = () => {
     setToast({ message: "Your response updated", variant: "success" });
     window.setTimeout(() => setToast(null), 2400);
   };
+
+  if (!event && (hostingLoading || discoverLoading)) {
+    return (
+      <div className="mx-auto max-w-6xl px-4 pb-10 pt-6 sm:px-6 lg:px-0">
+        <div className="rounded-3xl border border-slate-200 bg-white p-6 shadow-sm">
+          <p className="text-base font-semibold text-slate-900">Loading event...</p>
+        </div>
+      </div>
+    );
+  }
+
+  if (!event && fetchError) {
+    return (
+      <div className="mx-auto max-w-6xl px-4 pb-10 pt-6 sm:px-6 lg:px-0">
+        <div className="rounded-3xl border border-slate-200 bg-white p-6 shadow-sm">
+          <p className="text-base font-semibold text-slate-900">{fetchError}</p>
+          <Link
+            href="/events"
+            className="mt-4 inline-flex h-10 items-center justify-center rounded-full bg-blue-600 px-5 text-sm font-semibold text-white transition-colors hover:bg-blue-700"
+          >
+            Back to events
+          </Link>
+        </div>
+      </div>
+    );
+  }
 
   if (!event) {
     return (
@@ -253,8 +329,8 @@ export const EventDetailPage = () => {
         open={inviteOpen}
         onOpenChange={setInviteOpen}
         event={event}
-        onInviteSuccess={(recipientIds) => {
-          const invited = invitations.filter((inv) => inv.eventId === event.id).length + recipientIds.length;
+        onInviteSuccess={(_recipientEmails) => {
+          const invited = invitations.filter((inv) => inv.eventId === event.id).length;
           setInvitedCount(event.id, invited);
         }}
       />
@@ -268,7 +344,7 @@ export const EventDetailPage = () => {
           editingEvent={editingHostingEvent}
           onUpdate={async (id, values) => {
             try {
-              updateEventFromForm(id, values);
+              await updateEventFromForm(id, values);
               setToast({ message: "Event updated successfully", variant: "success" });
               setEditOpen(false);
             } catch (error) {
@@ -286,8 +362,8 @@ export const EventDetailPage = () => {
           open={deleteOpen}
           onOpenChange={setDeleteOpen}
           eventTitle={event.title}
-          onConfirm={() => {
-            deleteEvent(event.id);
+          onConfirm={async () => {
+            await deleteEvent(event.id);
             router.push("/events");
           }}
           onCancel={() => setDeleteOpen(false)}

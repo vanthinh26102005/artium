@@ -9,17 +9,17 @@ export class EventRsvp extends AbstractEntity {
   @PrimaryGeneratedColumn('uuid', { name: 'rsvp_id' })
   id!: string;
 
-  @Column({ name: 'event_id', type: 'string' })
+  @Column({ name: 'event_id', type: 'uuid' })
   eventId!: string;
 
-  @Column({ name: 'user_id', type: 'string' })
+  @Column({ name: 'user_id', type: 'uuid' })
   userId!: string;
 
   @Column({ type: 'enum', enum: RSVPStatus, default: RSVPStatus.PENDING })
   status!: RSVPStatus;
 
-  @Column({ name: 'invited_by_user_id', type: 'string', nullable: true })
-  invitedByUserId?: string | null;
+  @Column({ name: 'invited_by_user_id', type: 'uuid', nullable: true })
+  invitedByUserId: string | null;
 
   @Column({ name: 'guest_name', type: 'varchar', length: 255, nullable: true })
   guestName?: string | null;

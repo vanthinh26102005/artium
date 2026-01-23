@@ -20,6 +20,7 @@ import { QuickSellInvoicesController } from './presentation/http/controllers/pay
 import { TagsController } from './presentation/http/controllers/artwork/tags.controller';
 import { UploadController } from './presentation/http/controllers/artwork/upload.controller';
 import { MessagingGateway } from './presentation/http/gateways/messaging.gateway';
+import { EventsController } from './presentation/http/controllers/events/events.controller';
 
 @Module({
   imports: [
@@ -53,6 +54,10 @@ import { MessagingGateway } from './presentation/http/gateways/messaging.gateway
         name: MICROSERVICES.NOTIFICATIONS_SERVICE,
         ...getMicroserviceConfig(MICROSERVICES.NOTIFICATIONS_SERVICE),
       },
+      {
+        name: MICROSERVICES.EVENTS_SERVICE,
+        ...getMicroserviceConfig(MICROSERVICES.EVENTS_SERVICE),
+      },
     ]),
   ],
   controllers: [
@@ -73,6 +78,7 @@ import { MessagingGateway } from './presentation/http/gateways/messaging.gateway
     OrdersController,
     MessagingController,
     NotificationsController,
+    EventsController,
   ],
   providers: [MessagingGateway],
 })

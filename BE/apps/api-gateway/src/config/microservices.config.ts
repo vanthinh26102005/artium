@@ -56,25 +56,25 @@ export const getMicroserviceConfig = (service: string): TcpClientOptions => {
         port: parseInt(process.env.NOTIFICATIONS_SERVICE_PORT || '3106', 10),
       },
     },
+    [MICROSERVICES.EVENTS_SERVICE]: {
+      transport: Transport.TCP,
+      options: {
+        host: process.env.EVENTS_SERVICE_HOST || 'localhost',
+        port: parseInt(process.env.EVENTS_SERVICE_PORT || '3107', 10),
+      },
+    },
     [MICROSERVICES.COMMUNITY_SERVICE]: {
       transport: Transport.TCP,
       options: {
         host: process.env.COMMUNITY_SERVICE_HOST || 'localhost',
-        port: parseInt(process.env.COMMUNITY_SERVICE_PORT || '3107', 10),
+        port: parseInt(process.env.COMMUNITY_SERVICE_PORT || '3108', 10),
       },
     },
     [MICROSERVICES.CRM_SERVICE]: {
       transport: Transport.TCP,
       options: {
         host: process.env.CRM_SERVICE_HOST || 'localhost',
-        port: parseInt(process.env.CRM_SERVICE_PORT || '3108', 10),
-      },
-    },
-    [MICROSERVICES.EVENTS_SERVICE]: {
-      transport: Transport.TCP,
-      options: {
-        host: process.env.EVENTS_SERVICE_HOST || 'localhost',
-        port: parseInt(process.env.EVENTS_SERVICE_PORT || '3109', 10),
+        port: parseInt(process.env.CRM_SERVICE_PORT || '3109', 10),
       },
     },
   };

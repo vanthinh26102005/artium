@@ -11,7 +11,7 @@ export type InvitationStatus = "sent" | "opened" | "accepted" | "declined";
 export type EventInvitation = {
   id: string;
   eventId: string;
-  recipientId: string;
+  recipientEmail: string;
   status: InvitationStatus;
   sentAt: string; // ISO string
   openedAt?: string;
@@ -22,8 +22,8 @@ export type EventInvitation = {
  * Form values for invite event form
  */
 export type InviteEventFormValues = {
-  recipientIds: string[];
-  personalMessage?: string; // Future feature
+  recipientEmails: string[];
+  personalMessage?: string;
 };
 
 /**
@@ -37,8 +37,7 @@ export type EmailTemplateData = {
     avatarUrl: string;
   };
   recipients: Array<{
-    id: string;
-    fullName: string;
-    email: string; // Future: from user profile
+    email: string;
+    fullName?: string;
   }>;
 };

@@ -9,14 +9,14 @@ type EmailPreviewModalProps = {
   open: boolean;
   onOpenChange: (open: boolean) => void;
   event: HostingEvent;
-  recipientIds: string[];
+  recipientEmails: string[];
 };
 
 export function EmailPreviewModal({
   open,
   onOpenChange,
   event,
-  recipientIds,
+  recipientEmails,
 }: EmailPreviewModalProps) {
   return (
     <DialogPrimitive.Root open={open} onOpenChange={onOpenChange}>
@@ -42,7 +42,7 @@ export function EmailPreviewModal({
             </p>
           </div>
           <div className="max-h-[calc(90vh-180px)] overflow-y-auto">
-            <EmailTemplatePreview event={event} recipientIds={recipientIds} />
+            <EmailTemplatePreview event={event} recipientEmails={recipientEmails} />
           </div>
           <div className="border-t border-slate-200 bg-white px-6 py-4 text-center">
             <button

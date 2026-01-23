@@ -23,3 +23,8 @@ services:
     depends_on:
       db-payments:
         condition: service_healthy
+
+  events-service:
+    depends_on:
+      db-events:
+        condition: service_healthy

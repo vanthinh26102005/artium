@@ -7,21 +7,36 @@ import {
   eventImages,
   type HostingEvent,
 } from "@domains/events/mock/mockHostingEvents";
-import { emailService } from "@domains/events/services/emailService";
 import { type EventInvitation } from "@domains/events/types/invitation";
+import eventsApis, {
+  type EventApiResponse,
+} from "@shared/apis/eventsApis";
+import {
+  buildCreateEventPayload,
+  mapApiEventToHostingEvent,
+} from "@domains/events/utils/eventMappers";
+import { useAuthStore } from "@domains/auth/stores/useAuthStore";
 
 type HostingEventsState = {
   events: HostingEvent[];
   invitations: EventInvitation[];
-  addEvent: (values: CreateEventFormValues) => HostingEvent;
-  deleteEvent: (id: string) => void;
+  isLoading: boolean;
+  hasLoaded: boolean;
+  error?: string | null;
+  loadEvents: () => Promise<void>;
+  addEvent: (values: CreateEventFormValues) => Promise<HostingEvent>;
+  deleteEvent: (id: string) => Promise<void>;
   updateEvent: (event: HostingEvent) => void;
   updateEventFromForm: (
     id: string,
     values: CreateEventFormValues,
-  ) => HostingEvent | undefined;
+  ) => Promise<HostingEvent | undefined>;
   copyLink: (eventId: string) => Promise<void>;
-  sendInvitations: (eventId: string, recipientIds: string[]) => Promise<void>;
+  sendInvitations: (
+    eventId: string,
+    recipientEmails: string[],
+    message?: string,
+  ) => Promise<void>;
   getInvitationsForEvent: (eventId: string) => EventInvitation[];
 };
 
@@ -34,55 +49,48 @@ const makeGradientFromTitle = (title: string) => {
   );
 };
 
-const formatLocation = (values: CreateEventFormValues) => {
-  if (values.locationType === "online") {
-    return values.onlineUrl || "Online event";
-  }
-  const parts = [values.address, values.venueDetails].filter(Boolean);
-  return parts.join(" - ") || "In-person event";
+const ensureCoverImage = (event: HostingEvent) => {
+  if (event.coverImageUrl) return event;
+  return { ...event, coverImageUrl: makeGradientFromTitle(event.title) };
 };
 
-const toISO = (value: string) => {
-  const date = new Date(value);
-  return date.toISOString();
-};
-
-const buildEventFromForm = (values: CreateEventFormValues): HostingEvent => {
-  const startISO = toISO(values.startDateTime);
-  const endISO = toISO(values.endDateTime);
-  const coverImageUrl = values.coverImage
-    ? URL.createObjectURL(values.coverImage)
-    : makeGradientFromTitle(values.title);
-
-  return {
-    id: `host-${crypto.randomUUID?.() ?? Date.now()}`,
-    title: values.title || "Untitled event",
-    location: formatLocation(values),
-    locationType: values.locationType,
-    address: values.address,
-    venueDetails: values.venueDetails,
-    onlineUrl: values.onlineUrl,
-    startDateTime: startISO,
-    endDateTime: endISO,
-    timeZone: values.timeZone,
-    types: values.types,
-    visibility: values.visibility,
-    description: values.description,
-    attendees: 0,
-    coverImageUrl,
-    createdAt: new Date().toISOString(),
-  };
+const mapApiToHostingEvent = (event: EventApiResponse): HostingEvent => {
+  return ensureCoverImage(mapApiEventToHostingEvent(event));
 };
 
 export const useHostingEventsStore = create<HostingEventsState>((set, get) => ({
   events: [],
   invitations: [],
-  addEvent: (values) => {
-    const event = buildEventFromForm(values);
+  isLoading: false,
+  hasLoaded: false,
+  error: null,
+  loadEvents: async () => {
+    if (get().isLoading) return;
+    set({ isLoading: true, error: null });
+    try {
+      const events = await eventsApis.getHostingEvents();
+      set({
+        events: events.map(mapApiToHostingEvent),
+        isLoading: false,
+        hasLoaded: true,
+      });
+    } catch (error) {
+      set({
+        isLoading: false,
+        hasLoaded: true,
+        error: error instanceof Error ? error.message : "Failed to load events",
+      });
+    }
+  },
+  addEvent: async (values) => {
+    const payload = buildCreateEventPayload(values);
+    const created = await eventsApis.createEvent(payload);
+    const event = mapApiToHostingEvent(created);
     set((state) => ({ events: [event, ...state.events] }));
     return event;
   },
-  deleteEvent: (id) => {
+  deleteEvent: async (id) => {
+    await eventsApis.deleteEvent(id);
     set((state) => ({
       events: state.events.filter((event) => event.id !== id),
     }));
@@ -94,34 +102,16 @@ export const useHostingEventsStore = create<HostingEventsState>((set, get) => ({
       ),
     }));
   },
-  updateEventFromForm: (id, values) => {
-    let updated: HostingEvent | undefined;
-    set((state) => {
-      const existingIndex = state.events.findIndex(
-        (event) => event.id === id,
-      );
-      if (existingIndex === -1) {
-        return state;
-      }
-
-      const existing = state.events[existingIndex];
-      const built = buildEventFromForm(values);
-      updated = {
-        ...existing,
-        ...built,
-        id: existing.id,
-        attendees: existing.attendees,
-        createdAt: existing.createdAt,
-        coverImageUrl: values.coverImage
-          ? built.coverImageUrl
-          : existing.coverImageUrl,
-        location: formatLocation(values),
-      };
-
-      const nextEvents = [...state.events];
-      nextEvents[existingIndex] = updated;
-      return { events: nextEvents };
-    });
+  updateEventFromForm: async (id, values) => {
+    const existing = get().events.find((event) => event.id === id);
+    const payload = buildCreateEventPayload(values, existing?.coverImageUrl ?? null);
+    const updatedApi = await eventsApis.updateEvent(id, payload);
+    const updated = mapApiToHostingEvent(updatedApi);
+    set((state) => ({
+      events: state.events.map((event) =>
+        event.id === id ? updated : event,
+      ),
+    }));
     return updated;
   },
   copyLink: async (eventId: string) => {
@@ -134,26 +124,31 @@ export const useHostingEventsStore = create<HostingEventsState>((set, get) => ({
     const urlToCopy = origin ? `${origin}/event/${eventId}` : window.location.href;
     await navigator.clipboard.writeText(urlToCopy);
   },
-  sendInvitations: async (eventId, recipientIds) => {
-    await emailService.sendInvitations(eventId, recipientIds);
+  sendInvitations: async (eventId, recipientEmails, message) => {
+    const recipients = recipientEmails.map((email) => ({ email }));
+    const { user } = useAuthStore.getState();
 
-    const invitations: EventInvitation[] = recipientIds.map(
-      (recipientId) => ({
-        id: `inv-${crypto.randomUUID?.() ?? Date.now()}-${recipientId}`,
-        eventId,
-        recipientId,
-        status: "sent",
-        sentAt: new Date().toISOString(),
-      }),
-    );
+    await eventsApis.sendInvitations(eventId, {
+      recipients,
+      message,
+      senderName: user?.displayName ?? user?.username ?? undefined,
+      senderEmail: user?.email ?? undefined,
+    });
+
+    const invitations: EventInvitation[] = recipients.map((recipient) => ({
+      id: `inv-${crypto.randomUUID?.() ?? Date.now()}-${recipient.email}`,
+      eventId,
+      recipientEmail: recipient.email,
+      status: "sent",
+      sentAt: new Date().toISOString(),
+    }));
 
     set((state) => ({
       invitations: [...state.invitations, ...invitations],
     }));
   },
-  getInvitationsForEvent: (eventId) => {
-    return get().invitations.filter((invitation) => invitation.eventId === eventId);
-  },
+  getInvitationsForEvent: (eventId) =>
+    get().invitations.filter((invitation) => invitation.eventId === eventId),
 }));
 
 export type { HostingEvent };
