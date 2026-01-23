@@ -308,7 +308,7 @@ const EditorialCard = ({
             className="group w-[300px] shrink-0 cursor-pointer md:w-[350px]"
             onClick={() => router.push(`/editorial/${id}`)}
         >
-            <div className="relative mb-4 aspect-[16/10] overflow-hidden rounded-xl">
+            <div className="relative mb-4 aspect-16/10 overflow-hidden rounded-xl">
                 <img
                     src={imageUrl}
                     alt={title}
@@ -339,8 +339,8 @@ const EditorialCard = ({
 
 
 const ArtworkCard = ({ item }: { item: (typeof NEW_ARTWORKS)[0] }) => (
-    <div className="group w-[240px] flex-shrink-0 cursor-pointer rounded-xl border border-slate-200 bg-white p-3 transition-shadow hover:shadow-md md:w-[280px]">
-        <div className="relative mb-3 aspect-[3/4] overflow-hidden rounded-lg bg-slate-100">
+    <div className="group w-[240px] shrink-0 cursor-pointer rounded-xl border border-slate-200 bg-white p-3 transition-shadow hover:shadow-md md:w-[280px]">
+        <div className="relative mb-3 aspect-3/4 overflow-hidden rounded-lg bg-slate-100">
             <img
                 src={item.image}
                 alt={item.title}

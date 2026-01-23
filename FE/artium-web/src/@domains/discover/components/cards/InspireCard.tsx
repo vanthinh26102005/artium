@@ -16,16 +16,25 @@ export const InspireCard = ({ item }: InspireCardProps) => {
   // -- render --
   return (
     <article
-      className={`rounded-2xl border border-slate-200 bg-white shadow-[0_6px_16px_rgba(15,23,42,0.08)] ${
-        isImageLayout ? 'overflow-hidden' : 'p-6'
-      }`}
+      className={`rounded-2xl border border-slate-200 bg-white shadow-[0_6px_16px_rgba(15,23,42,0.08)] ${isImageLayout ? 'overflow-hidden' : 'p-6'
+        }`}
     >
       {isImageLayout ? (
         <>
           {/* image layout */}
           <div>
             {/* media */}
-            <div className="aspect-[4/3] w-full bg-gradient-to-br from-slate-100 via-slate-200 to-slate-100" />
+            {item.imageUrl ? (
+              <div className="relative aspect-4/3 w-full overflow-hidden bg-slate-100">
+                <img
+                  src={item.imageUrl}
+                  alt={item.title}
+                  className="h-full w-full object-cover transition-transform duration-500 hover:scale-105"
+                />
+              </div>
+            ) : (
+              <div className="aspect-4/3 w-full bg-linear-to-br from-slate-100 via-slate-200 to-slate-100" />
+            )}
 
             {/* content */}
             <div className="space-y-2 px-4 pt-4 pb-5">
@@ -35,10 +44,20 @@ export const InspireCard = ({ item }: InspireCardProps) => {
               </div>
               {/* title */}
               <h3 className="text-base font-semibold text-slate-900">{item.title}</h3>
-              {/* subtitle */}
-              <p className="text-sm text-slate-600">{item.subtitle}</p>
-              {/* date */}
-              <div className="text-xs text-slate-400">{item.date}</div>
+              {/* author & date with avatar */}
+              <div className="flex items-center gap-3 pt-2">
+                {item.avatarUrl && (
+                  <img
+                    src={item.avatarUrl}
+                    alt={item.subtitle}
+                    className="h-8 w-8 shrink-0 rounded-full object-cover"
+                  />
+                )}
+                <div>
+                  <p className="text-sm font-medium text-slate-900">{item.subtitle}</p>
+                  <p className="text-xs text-slate-400">{item.date}</p>
+                </div>
+              </div>
             </div>
           </div>
         </>
@@ -54,15 +73,25 @@ export const InspireCard = ({ item }: InspireCardProps) => {
               </div>
               {/* title */}
               <h3 className="text-lg font-semibold text-slate-900">{item.title}</h3>
-              {/* subtitle */}
-              <p className="text-sm text-slate-600">{item.subtitle}</p>
+              {/* author & date with avatar */}
+              <div className="flex items-center gap-3 border-t border-slate-100 pt-3">
+                {item.avatarUrl && (
+                  <img
+                    src={item.avatarUrl}
+                    alt={item.subtitle}
+                    className="h-8 w-8 shrink-0 rounded-full object-cover"
+                  />
+                )}
+                <div>
+                  <p className="text-sm font-medium text-slate-900">{item.subtitle}</p>
+                  <p className="text-xs text-slate-400">{item.date}</p>
+                </div>
+              </div>
             </div>
-
-            {/* date */}
-            <div className="text-xs text-slate-400">{item.date}</div>
           </div>
         </>
-      )}
-    </article>
+      )
+      }
+    </article >
   )
 }

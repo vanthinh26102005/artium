@@ -4,6 +4,11 @@ import { useState } from 'react'
 // @domains - discover
 import { EventCard } from '@domains/discover/components/cards/EventCard'
 import { mockEvents, type EventStatus } from '@domains/discover/mock/mockEvents'
+import { EventSkeleton } from '@domains/discover/components/skeletons/DiscoverSkeletons'
+
+// @shared
+import { useMockInfiniteScroll } from '@shared/hooks/useMockInfiniteScroll'
+import { InfiniteScrollSentinel } from '@shared/components/ui/InfiniteScrollSentinel'
 
 const buildInitialStatuses = () =>
   mockEvents.reduce<Record<string, EventStatus>>((acc, event) => {
@@ -14,6 +19,12 @@ const buildInitialStatuses = () =>
 export const EventsGrid = () => {
   // -- state --
   const [statusById, setStatusById] = useState(buildInitialStatuses)
+
+  const { displayedItems, isLoading, hasMore, loadMore } = useMockInfiniteScroll({
+    allItems: mockEvents,
+    initialCount: 8,
+    loadMoreCount: 8,
+  })
 
   // -- derived --
 
@@ -30,7 +41,7 @@ export const EventsGrid = () => {
     <section className="mt-6">
       {/* grid */}
       <div className="grid grid-cols-1 gap-x-4 gap-y-7 sm:grid-cols-2 lg:grid-cols-3 xl:grid-cols-4">
-        {mockEvents.map((event) => (
+        {displayedItems.map((event) => (
           <EventCard
             key={event.id}
             event={event}
@@ -38,7 +49,13 @@ export const EventsGrid = () => {
             onStatusChange={(nextStatus) => handleStatusChange(event.id, nextStatus)}
           />
         ))}
+        {isLoading &&
+          Array.from({ length: 4 }).map((_, i) => <EventSkeleton key={`skeleton-${i}`} />)}
       </div>
+
+      {/* sentinel */}
+      <InfiniteScrollSentinel onLoadMore={loadMore} hasMore={hasMore} isLoading={isLoading} />
     </section>
   )
 }
+
