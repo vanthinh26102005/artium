@@ -229,7 +229,7 @@ const NEW_ARTWORKS = Array(12)
             },
             {
                 image:
-                    'https://images.unsplash.com/photo-1499781350541-7783f6c6a0c8?auto=format&fit=crop&q=80&w=600&h=800',
+                    'https://plus.unsplash.com/premium_photo-1675813863340-b7e84c4a1fb0?q=80&w=1587&auto=format&fit=crop&ixlib=rb-4.1.0&ixid=M3wxMjA3fDB8MHxwaG90by1wYWdlfHx8fGVufDB8fHx8fA%3D%3D',
                 title: 'Golden Hour',
                 artist: 'Alex Chen',
                 avatarUrl: 'https://images.unsplash.com/photo-1507003211169-0a1dd7228f2d?auto=format&fit=crop&q=80&w=100&h=100',

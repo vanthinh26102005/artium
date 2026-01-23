@@ -1,10 +1,13 @@
 import { ChevronLeft } from 'lucide-react'
 import Link from 'next/link'
 import { useRouter } from 'next/router'
+import { useState } from 'react'
 import { Metadata } from '@/components/SEO/Metadata'
 import { SidebarLayout } from '@shared/components/layout/SidebarLayout'
 import type { NextPageWithLayout } from '@shared/types/next'
 import { EDITORIAL_ITEMS } from '@domains/editorial/data/editorials'
+import { EventCard, Event, EventStatus } from '@domains/events/components/cards/EventCard'
+import { HostingEvent } from '@domains/events/state/useHostingEventsStore'
 
 // Use real editorial data for the editorials section
 const EDITORIALS_DATA = EDITORIAL_ITEMS.slice(0, 20).map((item) => ({
@@ -14,16 +17,147 @@ const EDITORIALS_DATA = EDITORIAL_ITEMS.slice(0, 20).map((item) => ({
     imageUrl: item.imageUrl,
 }))
 
+const MOCK_EVENT_IMAGES = [
+    'https://images.unsplash.com/photo-1501281668745-f7f57925c3b4?auto=format&fit=crop&q=80&w=600&h=400',
+    'https://images.unsplash.com/photo-1540575467063-178a50c2df87?auto=format&fit=crop&q=80&w=600&h=400',
+    'https://images.unsplash.com/photo-1492684223066-81342ee5ff30?auto=format&fit=crop&q=80&w=600&h=400',
+    'https://images.unsplash.com/photo-1514525253161-7a46d19cd819?auto=format&fit=crop&q=80&w=600&h=400',
+    'https://images.unsplash.com/photo-1459749411175-04bf5292ceea?auto=format&fit=crop&q=80&w=600&h=400',
+    'https://images.unsplash.com/photo-1470229722913-7c0e2dbbafd3?auto=format&fit=crop&q=80&w=600&h=400',
+    'https://images.unsplash.com/photo-1429962714451-bb934ecdc4ec?auto=format&fit=crop&q=80&w=600&h=400',
+    'https://images.unsplash.com/photo-1506157786151-b8491531f063?auto=format&fit=crop&q=80&w=600&h=400',
+]
+
 // Events data
-const EVENTS_DATA = [
-    { id: 1, title: 'ARTEXPO New York', location: 'New York', time: '22:00', month: 'Apr', day: '9', attendees: 3, imageUrl: 'https://images.unsplash.com/photo-1501281668745-f7f57925c3b4?auto=format&fit=crop&q=80&w=600&h=400' },
-    { id: 2, title: 'Art Basel Miami Beach', location: 'Miami', time: '18:00', month: 'Dec', day: '6', attendees: 12, imageUrl: 'https://images.unsplash.com/photo-1540575467063-178a50c2df87?auto=format&fit=crop&q=80&w=600&h=400' },
-    { id: 3, title: 'Frieze London', location: 'London', time: '10:00', month: 'Oct', day: '11', attendees: 8, imageUrl: 'https://images.unsplash.com/photo-1492684223066-81342ee5ff30?auto=format&fit=crop&q=80&w=600&h=400' },
-    { id: 4, title: 'The Armory Show', location: 'New York', time: '12:00', month: 'Sep', day: '5', attendees: 5, imageUrl: 'https://images.unsplash.com/photo-1514525253161-7a46d19cd819?auto=format&fit=crop&q=80&w=600&h=400' },
-    { id: 5, title: 'Art Paris', location: 'Paris', time: '14:00', month: 'Apr', day: '3', attendees: 7, imageUrl: 'https://images.unsplash.com/photo-1459749411175-04bf5292ceea?auto=format&fit=crop&q=80&w=600&h=400' },
-    { id: 6, title: 'TEFAF Maastricht', location: 'Maastricht', time: '11:00', month: 'Mar', day: '9', attendees: 4, imageUrl: 'https://images.unsplash.com/photo-1470229722913-7c0e2dbbafd3?auto=format&fit=crop&q=80&w=600&h=400' },
-    { id: 7, title: 'Documenta', location: 'Kassel', time: '09:00', month: 'Jun', day: '18', attendees: 15, imageUrl: 'https://images.unsplash.com/photo-1429962714451-bb934ecdc4ec?auto=format&fit=crop&q=80&w=600&h=400' },
-    { id: 8, title: 'Venice Biennale', location: 'Venice', time: '10:00', month: 'Apr', day: '20', attendees: 20, imageUrl: 'https://images.unsplash.com/photo-1506157786151-b8491531f063?auto=format&fit=crop&q=80&w=600&h=400' },
+const EVENTS_DATA_INITIAL: (Event & { locationType: 'in-person' | 'online'; description: string; createdAt: string })[] = [
+    {
+        id: 'event-1',
+        title: 'ARTEXPO New York',
+        location: 'New York, NY, USA',
+        locationType: 'in-person',
+        startDateTime: '2025-04-09T22:00:00',
+        endDateTime: '2025-04-09T23:00:00',
+        timeZone: 'America/New_York',
+        types: ['art-fair'],
+        visibility: 'public',
+        attendees: 3,
+        coverImageUrl: MOCK_EVENT_IMAGES[0],
+        rsvpStatus: 'rsvp',
+        description: 'The largest art trade show in America, featuring contemporary and fine art.',
+        createdAt: '2025-01-01T00:00:00Z',
+    },
+    {
+        id: 'event-2',
+        title: 'Art Basel Miami Beach',
+        location: 'Miami Beach, FL, USA',
+        locationType: 'in-person',
+        startDateTime: '2025-12-06T18:00:00',
+        endDateTime: '2025-12-06T22:00:00',
+        timeZone: 'America/New_York',
+        types: ['art-fair'],
+        visibility: 'public',
+        attendees: 12,
+        coverImageUrl: MOCK_EVENT_IMAGES[1],
+        rsvpStatus: 'rsvp',
+        description: 'Premier international art fair showcasing modern and contemporary works.',
+        createdAt: '2025-01-01T00:00:00Z',
+    },
+    {
+        id: 'event-3',
+        title: 'Frieze London',
+        location: "Regent's Park, London, UK",
+        locationType: 'in-person',
+        startDateTime: '2025-10-11T10:00:00',
+        endDateTime: '2025-10-11T18:00:00',
+        timeZone: 'Europe/London',
+        types: ['art-fair'],
+        visibility: 'public',
+        attendees: 8,
+        coverImageUrl: MOCK_EVENT_IMAGES[2],
+        rsvpStatus: 'rsvp',
+        description: 'Leading contemporary art fair held annually in London.',
+        createdAt: '2025-01-01T00:00:00Z',
+    },
+    {
+        id: 'event-4',
+        title: 'The Armory Show',
+        location: 'Javits Center, New York, NY, USA',
+        locationType: 'in-person',
+        startDateTime: '2025-09-05T12:00:00',
+        endDateTime: '2025-09-05T20:00:00',
+        timeZone: 'America/New_York',
+        types: ['art-fair'],
+        visibility: 'public',
+        attendees: 5,
+        coverImageUrl: MOCK_EVENT_IMAGES[3],
+        rsvpStatus: 'rsvp',
+        description: 'One of the most influential art fairs in the United States.',
+        createdAt: '2025-01-01T00:00:00Z',
+    },
+    {
+        id: 'event-5',
+        title: 'Art Paris',
+        location: 'Grand Palais Éphémère, Paris, France',
+        locationType: 'in-person',
+        startDateTime: '2025-04-03T14:00:00',
+        endDateTime: '2025-04-03T22:00:00',
+        timeZone: 'Europe/Paris',
+        types: ['art-fair'],
+        visibility: 'public',
+        attendees: 7,
+        coverImageUrl: MOCK_EVENT_IMAGES[4],
+        rsvpStatus: 'rsvp',
+        description: 'Spring art fair dedicated to modern and contemporary art.',
+        createdAt: '2025-01-01T00:00:00Z',
+    },
+    {
+        id: 'event-6',
+        title: 'TEFAF Maastricht',
+        location: 'MECC Maastricht, Netherlands',
+        locationType: 'in-person',
+        startDateTime: '2025-03-09T11:00:00',
+        endDateTime: '2025-03-09T19:00:00',
+        timeZone: 'Europe/Amsterdam',
+        types: ['art-fair'],
+        visibility: 'private',
+        attendees: 4,
+        coverImageUrl: MOCK_EVENT_IMAGES[5],
+        rsvpStatus: 'rsvp',
+        description: "The world's premier art and antiques fair.",
+        createdAt: '2025-01-01T00:00:00Z',
+    },
+    {
+        id: 'event-7',
+        title: 'Documenta',
+        location: 'Kassel, Germany',
+        locationType: 'in-person',
+        startDateTime: '2025-06-18T09:00:00',
+        endDateTime: '2025-06-18T18:00:00',
+        timeZone: 'Europe/Berlin',
+        types: ['exhibition'],
+        visibility: 'public',
+        attendees: 15,
+        coverImageUrl: MOCK_EVENT_IMAGES[6],
+        rsvpStatus: 'rsvp',
+        description: 'Exhibition of contemporary art held every five years.',
+        createdAt: '2025-01-01T00:00:00Z',
+    },
+    {
+        id: 'event-8',
+        title: 'Venice Biennale',
+        location: 'Giardini, Venice, Italy',
+        locationType: 'in-person',
+        startDateTime: '2025-04-20T10:00:00',
+        endDateTime: '2025-04-20T19:00:00',
+        timeZone: 'Europe/Rome',
+        types: ['exhibition'],
+        visibility: 'public',
+        attendees: 20,
+        coverImageUrl: MOCK_EVENT_IMAGES[7],
+        rsvpStatus: 'rsvp',
+        description: 'Prestigious international art exhibition showcasing global artists.',
+        createdAt: '2025-01-01T00:00:00Z',
+    },
 ]
 
 // Mock data for artworks section
@@ -105,6 +239,23 @@ const ARTWORKS_DATA = [
 const SectionDetail: NextPageWithLayout = () => {
     const router = useRouter()
     const { section } = router.query
+    const [events, setEvents] = useState(EVENTS_DATA_INITIAL)
+
+    const handleRsvpChange = (eventId: string, status: EventStatus) => {
+        setEvents(prev => prev.map(event =>
+            event.id === eventId
+                ? { ...event, rsvpStatus: status }
+                : event
+        ))
+    }
+
+    const handleInvite = (event: Event) => {
+        alert('Invite Modal would open here')
+    }
+
+    const handleShare = (event: Event) => {
+        alert('Share Modal would open here')
+    }
 
     // Determine title based on section param
     const getTitle = () => {
@@ -132,70 +283,67 @@ const SectionDetail: NextPageWithLayout = () => {
                     <h1 className="text-3xl font-bold text-slate-900">{getTitle()}</h1>
                 </div>
 
-                {/* Masonry Layout */}
-                <div className="gap-6 columns-1 md:columns-2 lg:columns-3 xl:columns-4">
-                    {section === 'editorials' && EDITORIALS_DATA.map((item) => (
-                        <div
-                            key={item.id}
-                            onClick={() => handleEditorialClick(item.id)}
-                            className="mb-6 cursor-pointer break-inside-avoid overflow-hidden rounded-xl border border-slate-200 bg-white shadow-sm transition-shadow hover:shadow-md"
-                        >
-                            <img
-                                src={item.imageUrl}
-                                alt={item.title}
-                                className="h-auto w-full object-cover"
-                            />
-                            <div className="p-4">
-                                <h3 className="mb-1 line-clamp-2 font-bold text-slate-900">{item.title}</h3>
-                                <p className="text-sm text-slate-500">By {item.author}</p>
-                            </div>
-                        </div>
-                    ))}
-                    {section === 'new-artworks' && ARTWORKS_DATA.map((item) => (
-                        <div
-                            key={item.id}
-                            className="mb-6 cursor-pointer break-inside-avoid overflow-hidden rounded-xl border border-slate-200 bg-white shadow-sm transition-shadow hover:shadow-md"
-                        >
-                            <img
-                                src={item.imageUrl}
-                                alt={item.title}
-                                className="h-auto w-full object-cover"
-                            />
-                            <div className="p-4">
-                                <h3 className="mb-1 font-bold text-slate-900">{item.title}</h3>
-                                <p className="text-sm text-slate-500">By {item.artist}</p>
-                            </div>
-                        </div>
-                    ))}
-                    {section === 'events' && EVENTS_DATA.map((item) => (
-                        <div
-                            key={item.id}
-                            className="mb-6 cursor-pointer break-inside-avoid overflow-hidden rounded-xl border border-slate-200 bg-white shadow-sm transition-shadow hover:shadow-md"
-                        >
-                            <div className="relative">
+                {/* Masonry Layout for Editorials and Artworks */}
+                {(section === 'editorials' || section === 'new-artworks') && (
+                    <div className="gap-6 columns-1 md:columns-2 lg:columns-3 xl:columns-4">
+                        {section === 'editorials' && EDITORIALS_DATA.map((item) => (
+                            <div
+                                key={item.id}
+                                onClick={() => handleEditorialClick(item.id)}
+                                className="mb-6 cursor-pointer break-inside-avoid overflow-hidden rounded-xl border border-slate-200 bg-white shadow-sm transition-shadow hover:shadow-md"
+                            >
                                 <img
                                     src={item.imageUrl}
                                     alt={item.title}
                                     className="h-auto w-full object-cover"
                                 />
-                                <div className="absolute right-3 top-3 flex flex-col items-center rounded-lg border border-slate-200 bg-white px-2 py-1 shadow-sm">
-                                    <span className="rounded-full bg-blue-600 px-1.5 py-0.5 text-[9px] font-semibold uppercase text-white">
-                                        {item.month}
-                                    </span>
-                                    <span className="text-base font-semibold text-slate-900">{item.day}</span>
+                                <div className="p-4">
+                                    <h3 className="mb-1 line-clamp-2 font-bold text-slate-900">{item.title}</h3>
+                                    <p className="text-sm text-slate-500">By {item.author}</p>
                                 </div>
                             </div>
-                            <div className="p-4">
-                                <p className="mb-1 text-xs text-slate-500">{item.location} | {item.time}</p>
-                                <h3 className="mb-1 font-bold text-slate-900">{item.title}</h3>
-                                <p className="text-sm text-slate-500">{item.attendees} attendees</p>
+                        ))}
+                        {section === 'new-artworks' && ARTWORKS_DATA.map((item) => (
+                            <div
+                                key={item.id}
+                                className="mb-6 cursor-pointer break-inside-avoid overflow-hidden rounded-xl border border-slate-200 bg-white shadow-sm transition-shadow hover:shadow-md"
+                            >
+                                <img
+                                    src={item.imageUrl}
+                                    alt={item.title}
+                                    className="h-auto w-full object-cover"
+                                />
+                                <div className="p-4">
+                                    <h3 className="mb-1 font-bold text-slate-900">{item.title}</h3>
+                                    <p className="text-sm text-slate-500">By {item.artist}</p>
+                                </div>
                             </div>
-                        </div>
-                    ))}
-                    {section !== 'editorials' && section !== 'new-artworks' && section !== 'events' && (
-                        <p className="text-slate-500">Content coming soon...</p>
-                    )}
-                </div>
+                        ))}
+                    </div>
+                )}
+
+                {/* Grid Layout for Events to maintain card aspect ratio and size */}
+                {section === 'events' && (
+                    <div className="grid grid-cols-[repeat(auto-fill,minmax(340px,1fr))] gap-6">
+                        {events.map((item) => (
+                            <div
+                                key={item.id}
+                                className="w-full"
+                            >
+                                <EventCard
+                                    event={item}
+                                    onRsvpChange={handleRsvpChange}
+                                    onInvite={handleInvite}
+                                    onShare={handleShare}
+                                />
+                            </div>
+                        ))}
+                    </div>
+                )}
+
+                {section !== 'editorials' && section !== 'new-artworks' && section !== 'events' && (
+                    <p className="text-slate-500">Content coming soon...</p>
+                )}
             </div>
         </>
     )
