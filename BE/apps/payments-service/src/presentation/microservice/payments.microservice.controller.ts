@@ -13,6 +13,7 @@ import {
   UpdateInvoiceCommand,
   CancelInvoiceCommand,
   SaveInvoiceCommand,
+  SendInvoiceToBuyerCommand,
   // Payout Commands
   CreatePayoutCommand,
   // Payment Queries
@@ -40,6 +41,7 @@ import {
   CreateInvoiceDTO,
   UpdateInvoiceDTO,
   SaveInvoiceDTO,
+  SendInvoiceToBuyerDTO,
 } from '../../domain/dtos/invoice';
 import { CreatePayoutDTO } from '../../domain/dtos/payout';
 
@@ -158,6 +160,14 @@ export class PaymentsMicroserviceController {
   async getInvoiceByNumber(@Payload() data: { invoiceNumber: string }) {
     this.logger.debug(`Getting invoice by number: ${data.invoiceNumber}`);
     return this.queryBus.execute(new GetInvoiceByNumberQuery(data.invoiceNumber));
+  }
+
+  @MessagePattern({ cmd: 'send_invoice_to_buyer' })
+  async sendInvoiceToBuyer(@Payload() data: SendInvoiceToBuyerDTO) {
+    this.logger.debug(
+      `Sending invoice: ${data.invoiceId || data.invoiceNumber}`,
+    );
+    return this.commandBus.execute(new SendInvoiceToBuyerCommand(data));
   }
 
   @MessagePattern({ cmd: 'get_invoices_by_seller' })

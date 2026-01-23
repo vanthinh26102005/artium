@@ -54,6 +54,7 @@ import {
   ProcessPayoutHandler,
   ProcessRefundHandler,
   SaveInvoiceHandler,
+  SendInvoiceToBuyerHandler,
   SavePaymentMethodHandler,
   UpdateInvoiceHandler,
 } from './application';
@@ -83,6 +84,7 @@ export const CommandHandlers = [
   CancelInvoiceHandler,
   MarkInvoiceAsPaidHandler,
   SaveInvoiceHandler,
+  SendInvoiceToBuyerHandler,
 
   CreatePaymentHandler,
   ProcessRefundHandler,

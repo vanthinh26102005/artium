@@ -99,6 +99,13 @@ export type UpdateInvoiceRequest = {
   }>
 }
 
+export type SendInvoiceRequest = {
+  name?: string
+  email: string
+  message?: string
+  invoiceUrl?: string
+}
+
 // --- Mock Helpers ---
 
 const generateMockInvoiceCode = (): string => {
@@ -260,6 +267,25 @@ const invoiceApis = {
       method: 'PATCH',
       body: JSON.stringify(payload),
     })
+  },
+
+  /**
+   * Send quick-sell invoice to buyer
+   * POST /store/sale/invoice/code/{invoiceCode}/send
+   */
+  sendQuickSellInvoice: async (
+    invoiceCode: string,
+    payload: SendInvoiceRequest,
+  ): Promise<{ success: boolean }> => {
+    if (USE_MOCK_API) {
+      await delay(500)
+      console.log('[Mock API] Sent invoice:', invoiceCode, payload)
+      return { success: true }
+    }
+    return apiPost<{ success: boolean }>(
+      `/store/sale/invoice/code/${invoiceCode}/send`,
+      payload,
+    )
   },
 }
 

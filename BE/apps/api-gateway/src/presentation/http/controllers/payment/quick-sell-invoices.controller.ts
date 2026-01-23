@@ -61,6 +61,13 @@ type QuickSellCreateInvoiceRequest = {
   currency?: string;
 };
 
+type QuickSellSendInvoiceRequest = {
+  name?: string;
+  email: string;
+  message?: string;
+  invoiceUrl?: string;
+};
+
 type QuickSellInvoiceItemResponse = {
   id: string;
   type: 'Artium-artwork' | 'custom-item';
@@ -413,6 +420,42 @@ export class QuickSellInvoicesController {
     );
 
     return mapInvoiceToQuickSellResponse(invoice);
+  }
+
+  @Post('code/:invoiceCode/send')
+  @UseGuards(JwtAuthGuard)
+  @ApiBearerAuth()
+  @ApiOperation({ summary: 'Send a quick-sell invoice to buyer' })
+  @ApiParam({
+    name: 'invoiceCode',
+    type: 'string',
+    description: 'Invoice code',
+  })
+  @ApiBody({ type: Object })
+  @ApiResponse({
+    status: 200,
+    description: 'Invoice send queued successfully',
+  })
+  async sendInvoiceToBuyer(
+    @Req() req: any,
+    @Param('invoiceCode') invoiceCode: string,
+    @Body() payload: QuickSellSendInvoiceRequest,
+  ) {
+    const email = payload?.email?.trim();
+    if (!email) {
+      throw new BadRequestException('email is required');
+    }
+
+    await sendRpc(this.paymentsClient, { cmd: 'send_invoice_to_buyer' }, {
+      invoiceNumber: invoiceCode,
+      recipientEmail: email,
+      recipientName: payload?.name,
+      message: payload?.message,
+      invoiceUrl: payload?.invoiceUrl,
+      senderId: req.user?.id,
+    });
+
+    return { success: true };
   }
 
   @Delete(':id')

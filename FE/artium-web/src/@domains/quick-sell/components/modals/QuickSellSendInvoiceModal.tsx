@@ -15,6 +15,7 @@ type QuickSellSendInvoiceModalProps = {
     onClose: () => void
     invoice: CheckoutInvoice | null
     onSend: (data: { name: string; email: string; message: string }) => void
+    isSending?: boolean
 }
 
 export const QuickSellSendInvoiceModal = ({
@@ -22,6 +23,7 @@ export const QuickSellSendInvoiceModal = ({
     onClose,
     invoice,
     onSend,
+    isSending = false,
 }: QuickSellSendInvoiceModalProps) => {
     const [name, setName] = useState('')
     const [email, setEmail] = useState('')
@@ -111,10 +113,10 @@ export const QuickSellSendInvoiceModal = ({
                         </Button>
                         <Button
                             onClick={handleSend}
-                            disabled={!email}
+                            disabled={!email || isSending}
                             className="h-[50px] flex-1 rounded-full bg-[#0066FF] text-[15px] font-bold text-white hover:bg-blue-700 disabled:opacity-50"
                         >
-                            Send Invoice
+                            {isSending ? 'Sending...' : 'Send Invoice'}
                         </Button>
                     </div>
                 </div>
