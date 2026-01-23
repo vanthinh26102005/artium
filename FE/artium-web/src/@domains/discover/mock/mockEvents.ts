@@ -152,7 +152,7 @@ export const mockEvents: DiscoverEvent[] = [
     day: "12",
     status: "hosting",
     attendees: 45,
-    imageUrl: eventImages[0],
+    imageUrl: "https://picsum.photos/seed/ev-013/960/540",
   },
   {
     id: "ev-014",
@@ -163,7 +163,7 @@ export const mockEvents: DiscoverEvent[] = [
     day: "05",
     status: "hosting",
     attendees: 120,
-    imageUrl: eventImages[2],
+    imageUrl: "https://picsum.photos/seed/ev-014/960/540",
   },
   {
     id: "ev-015",
@@ -174,6 +174,6 @@ export const mockEvents: DiscoverEvent[] = [
     day: "20",
     status: "hosting",
     attendees: 15,
-    imageUrl: eventImages[4],
+    imageUrl: "https://picsum.photos/seed/ev-015/960/540",
   },
 ];
