@@ -39,6 +39,49 @@ const buildInvoiceUrl = (
   return `${baseUrl}/artist/invoices/checkout/${invoiceNumber}?buyer=true`;
 };
 
+const extractNoteValue = (
+  notes: string | null | undefined,
+  label: string,
+): string | undefined => {
+  if (!notes) return undefined;
+  const line = notes
+    .split('\n')
+    .find((entry) => entry.toLowerCase().startsWith(label.toLowerCase()));
+  if (!line) return undefined;
+  return line.slice(label.length).trim();
+};
+
+const toNumber = (value: unknown): number => {
+  if (value === null || value === undefined) return 0;
+  const num = Number(value);
+  return Number.isNaN(num) ? 0 : num;
+};
+
+const roundToTwo = (value: number): number =>
+  Math.round(value * 100) / 100;
+
+const formatCurrency = (value: number, currency: string): string => {
+  try {
+    return new Intl.NumberFormat('en-US', {
+      style: 'currency',
+      currency,
+    }).format(value);
+  } catch {
+    return `${currency} ${roundToTwo(value).toFixed(2)}`;
+  }
+};
+
+const formatDate = (value?: Date | string | null): string | undefined => {
+  if (!value) return undefined;
+  const date = value instanceof Date ? value : new Date(value);
+  if (Number.isNaN(date.getTime())) return undefined;
+  return date.toLocaleDateString('en-US', {
+    month: 'short',
+    day: 'numeric',
+    year: 'numeric',
+  });
+};
+
 @CommandHandler(SendInvoiceToBuyerCommand)
 export class SendInvoiceToBuyerHandler
   implements ICommandHandler<SendInvoiceToBuyerCommand>
@@ -104,27 +147,62 @@ export class SendInvoiceToBuyerHandler
       resolvedInvoiceNumber,
       invoiceUrl,
     );
-    const safeLink = resolvedInvoiceUrl
-      ? escapeHtml(resolvedInvoiceUrl)
+    const noteBuyerName = trimOrUndefined(
+      extractNoteValue(invoice.notes ?? null, 'Buyer name:'),
+    );
+    const noteBuyerEmail = trimOrUndefined(
+      extractNoteValue(invoice.notes ?? null, 'Buyer email:'),
+    );
+    const noteBuyerPhone = trimOrUndefined(
+      extractNoteValue(invoice.notes ?? null, 'Buyer phone:'),
+    );
+    const noteBuyerMessage = trimOrUndefined(
+      extractNoteValue(invoice.notes ?? null, 'Buyer message:'),
+    );
+    const noteTaxZipcode = trimOrUndefined(
+      extractNoteValue(invoice.notes ?? null, 'Tax zipcode:'),
+    );
+
+    const buyerName = trimOrUndefined(recipientName) || noteBuyerName;
+    const buyerEmail = noteBuyerEmail || resolvedEmail;
+    const buyerPhone = noteBuyerPhone;
+    const buyerMessage = trimOrUndefined(message) || noteBuyerMessage;
+
+    const safeMessage = buyerMessage
+      ? escapeHtml(buyerMessage).replace(/\r?\n/g, '<br/>')
       : undefined;
-    const safeMessage = trimOrUndefined(message)
-      ? escapeHtml(message as string).replace(/\r?\n/g, '<br/>')
-      : undefined;
-    const firstName = trimOrUndefined(recipientName)?.split(' ')[0];
+    const firstName = buyerName?.split(' ')[0];
 
     const title = resolvedInvoiceNumber
       ? `Invoice ${resolvedInvoiceNumber}`
       : 'Invoice from Artium';
 
-    const bodyParts = [
-      resolvedInvoiceNumber
-        ? `You have received invoice #${resolvedInvoiceNumber} from Artium.`
-        : 'You have received an invoice from Artium.',
-      safeLink ? `View invoice: <a href="${safeLink}">View invoice</a>` : '',
-      safeMessage ? `Message from seller:<br/>${safeMessage}` : '',
-    ].filter((part) => part && part.length > 0);
+    const currency = invoice.currency || 'USD';
+    const subtotal = roundToTwo(toNumber(invoice.subtotal));
+    const discountAmount = roundToTwo(toNumber(invoice.discountAmount));
+    const taxAmount = roundToTwo(toNumber(invoice.taxAmount));
+    const totalAmount = roundToTwo(toNumber(invoice.totalAmount));
+    const taxableBase = subtotal - discountAmount;
+    const taxPercent =
+      taxableBase > 0 ? roundToTwo((taxAmount / taxableBase) * 100) : 0;
 
-    const bodyMessage = bodyParts.join('<br/><br/>');
+    const items = (invoice.items || []).map((item) => {
+      const quantity = item.quantity || 1;
+      const unitPrice = toNumber(item.unitPrice);
+      const lineTotal = roundToTwo(unitPrice * quantity);
+      const discount = roundToTwo(toNumber(item.discountAmount));
+      return {
+        description: item.description,
+        quantity,
+        unitPrice,
+        lineTotal,
+        discount,
+        unitPriceDisplay: formatCurrency(unitPrice, currency),
+        lineTotalDisplay: formatCurrency(lineTotal, currency),
+        discountDisplay: formatCurrency(discount, currency),
+        hasDiscount: discount > 0,
+      };
+    });
 
     await this.transactionService.execute(async (manager) => {
       if (resolvedEmail !== invoice.customerEmail) {
@@ -155,12 +233,35 @@ export class SendInvoiceToBuyerHandler
             recipientEmail: resolvedEmail,
             title,
             subject: title,
-            template: 'generic',
+            template: 'invoice',
             context: {
               ...(firstName ? { firstName } : {}),
-              message: bodyMessage,
+              ...(resolvedInvoiceNumber
+                ? { invoiceNumber: resolvedInvoiceNumber }
+                : {}),
+              ...(resolvedInvoiceUrl
+                ? { invoiceUrl: resolvedInvoiceUrl }
+                : {}),
+              ...(buyerName ? { buyerName } : {}),
+              ...(buyerEmail ? { buyerEmail } : {}),
+              ...(buyerPhone ? { buyerPhone } : {}),
+              ...(safeMessage ? { messageHtml: safeMessage } : {}),
+              ...(noteTaxZipcode ? { taxZipcode: noteTaxZipcode } : {}),
+              ...(items.length ? { items } : {}),
+              subtotalDisplay: formatCurrency(subtotal, currency),
+              discountDisplay: formatCurrency(discountAmount, currency),
+              taxDisplay: formatCurrency(taxAmount, currency),
+              totalDisplay: formatCurrency(totalAmount, currency),
+              currency,
+              ...(taxPercent > 0 ? { taxPercent } : {}),
+              ...(formatDate(invoice.issueDate)
+                ? { issueDate: formatDate(invoice.issueDate) }
+                : {}),
+              ...(formatDate(invoice.dueDate)
+                ? { dueDate: formatDate(invoice.dueDate) }
+                : {}),
             },
-            body: bodyMessage,
+            body: title,
             metadata: {
               invoiceId: invoice.id,
               invoiceNumber: resolvedInvoiceNumber,
