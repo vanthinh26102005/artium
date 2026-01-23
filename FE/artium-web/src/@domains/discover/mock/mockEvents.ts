@@ -12,20 +12,6 @@ export interface DiscoverEvent {
   imageUrl?: string;
 }
 
-const createEventImage = (primary: string, secondary: string) => {
-  const svg = `<svg xmlns="http://www.w3.org/2000/svg" width="960" height="540"><defs><linearGradient id="g" x1="0" y1="0" x2="1" y2="1"><stop offset="0%" stop-color="${primary}"/><stop offset="100%" stop-color="${secondary}"/></linearGradient></defs><rect width="960" height="540" fill="url(#g)"/><rect x="40" y="40" width="240" height="120" rx="18" fill="rgba(255,255,255,0.45)"/></svg>`;
-  return `data:image/svg+xml;charset=UTF-8,${encodeURIComponent(svg)}`;
-};
-
-const eventImages = [
-  createEventImage("#e9f0fb", "#f8fafc"),
-  createEventImage("#f0f5ff", "#eef2ff"),
-  createEventImage("#f2f7f5", "#f8fafc"),
-  createEventImage("#f8f1f3", "#fdf2f8"),
-  createEventImage("#eef7f7", "#f8fafc"),
-  createEventImage("#f4f1fb", "#f8fafc"),
-];
-
 export const mockEvents: DiscoverEvent[] = [
   {
     id: "ev-001",
@@ -36,7 +22,7 @@ export const mockEvents: DiscoverEvent[] = [
     day: "23",
     status: "rsvp",
     attendees: 2,
-    imageUrl: eventImages[0],
+    imageUrl: "https://picsum.photos/seed/ev-001/960/540",
   },
   {
     id: "ev-002",
@@ -47,7 +33,7 @@ export const mockEvents: DiscoverEvent[] = [
     day: "19",
     status: "going",
     attendees: 2,
-    imageUrl: eventImages[1],
+    imageUrl: "https://picsum.photos/seed/ev-002/960/540",
   },
   {
     id: "ev-003",
@@ -58,7 +44,7 @@ export const mockEvents: DiscoverEvent[] = [
     day: "15",
     status: "rsvp",
     attendees: 1,
-    imageUrl: eventImages[2],
+    imageUrl: "https://picsum.photos/seed/ev-003/960/540",
   },
   {
     id: "ev-004",
@@ -69,7 +55,7 @@ export const mockEvents: DiscoverEvent[] = [
     day: "9",
     status: "going",
     attendees: 2,
-    imageUrl: eventImages[3],
+    imageUrl: "https://picsum.photos/seed/ev-004/960/540",
   },
   {
     id: "ev-005",
@@ -80,7 +66,7 @@ export const mockEvents: DiscoverEvent[] = [
     day: "7",
     status: "notGoing",
     attendees: 3,
-    imageUrl: eventImages[4],
+    imageUrl: "https://picsum.photos/seed/ev-005/960/540",
   },
   {
     id: "ev-006",
@@ -91,7 +77,7 @@ export const mockEvents: DiscoverEvent[] = [
     day: "28",
     status: "rsvp",
     attendees: 5,
-    imageUrl: eventImages[5],
+    imageUrl: "https://picsum.photos/seed/ev-006/960/540",
   },
   {
     id: "ev-007",
@@ -102,7 +88,7 @@ export const mockEvents: DiscoverEvent[] = [
     day: "12",
     status: "going",
     attendees: 4,
-    imageUrl: eventImages[0],
+    imageUrl: "https://picsum.photos/seed/ev-007/960/540",
   },
   {
     id: "ev-008",
@@ -112,7 +98,7 @@ export const mockEvents: DiscoverEvent[] = [
     month: "Nov",
     day: "4",
     status: "rsvp",
-    imageUrl: eventImages[1],
+    imageUrl: "https://picsum.photos/seed/ev-008/960/540",
   },
   {
     id: "ev-009",
@@ -123,7 +109,7 @@ export const mockEvents: DiscoverEvent[] = [
     day: "2",
     status: "going",
     attendees: 12,
-    imageUrl: eventImages[2],
+    imageUrl: "https://picsum.photos/seed/ev-009/960/540",
   },
   {
     id: "ev-010",
@@ -133,7 +119,7 @@ export const mockEvents: DiscoverEvent[] = [
     month: "Jan",
     day: "18",
     status: "maybe",
-    imageUrl: eventImages[3],
+    imageUrl: "https://picsum.photos/seed/ev-010/960/540",
   },
   {
     id: "ev-011",
@@ -144,7 +130,7 @@ export const mockEvents: DiscoverEvent[] = [
     day: "6",
     status: "notGoing",
     attendees: 7,
-    imageUrl: eventImages[4],
+    imageUrl: "https://picsum.photos/seed/ev-011/960/540",
   },
   {
     id: "ev-012",
@@ -155,6 +141,6 @@ export const mockEvents: DiscoverEvent[] = [
     day: "22",
     status: "rsvp",
     attendees: 9,
-    imageUrl: eventImages[5],
+    imageUrl: "https://picsum.photos/seed/ev-012/960/540",
   },
 ];
