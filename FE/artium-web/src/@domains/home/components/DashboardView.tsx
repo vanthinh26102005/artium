@@ -3,6 +3,7 @@ import { EDITORIAL_ITEMS } from '@domains/editorial/data/editorials'
 import { EventCard, Event, EventStatus } from '@domains/events/components/cards/EventCard'
 import { InviteEventModal } from '@domains/events/modals/InviteEventModal'
 import { ShareEventModal } from '@domains/events/modals/ShareEventModal'
+import { HostingEvent } from '@domains/events/state/useHostingEventsStore'
 import { ChevronRight } from 'lucide-react'
 import { useRouter } from 'next/router'
 import { useState } from 'react'
@@ -42,12 +43,13 @@ const EDITORIALS = EDITORIAL_ITEMS.slice(0, 10).map((item, index) => ({
     avatarUrl: MOCK_AVATARS[index % MOCK_AVATARS.length],
 }))
 
-// Event data formatted for EventCard component
-const EVENTS: Event[] = [
+// Event data formatted for EventCard component (with HostingEvent fields for modals)
+const EVENTS: (Event & { locationType: 'in-person' | 'online'; description: string; createdAt: string })[] = [
     {
         id: 'event-1',
         title: 'ARTEXPO New York',
-        location: 'New York',
+        location: 'New York, NY, USA',
+        locationType: 'in-person',
         startDateTime: '2025-04-09T22:00:00',
         endDateTime: '2025-04-09T23:00:00',
         timeZone: 'America/New_York',
@@ -56,11 +58,14 @@ const EVENTS: Event[] = [
         attendees: 3,
         coverImageUrl: MOCK_EVENT_IMAGES[0],
         rsvpStatus: 'rsvp',
+        description: 'The largest art trade show in America, featuring contemporary and fine art.',
+        createdAt: '2025-01-01T00:00:00Z',
     },
     {
         id: 'event-2',
         title: 'Art Basel Miami Beach',
-        location: 'Miami',
+        location: 'Miami Beach, FL, USA',
+        locationType: 'in-person',
         startDateTime: '2025-12-06T18:00:00',
         endDateTime: '2025-12-06T22:00:00',
         timeZone: 'America/New_York',
@@ -69,11 +74,14 @@ const EVENTS: Event[] = [
         attendees: 12,
         coverImageUrl: MOCK_EVENT_IMAGES[1],
         rsvpStatus: 'rsvp',
+        description: 'Premier international art fair showcasing modern and contemporary works.',
+        createdAt: '2025-01-01T00:00:00Z',
     },
     {
         id: 'event-3',
         title: 'Frieze London',
-        location: 'London',
+        location: "Regent's Park, London, UK",
+        locationType: 'in-person',
         startDateTime: '2025-10-11T10:00:00',
         endDateTime: '2025-10-11T18:00:00',
         timeZone: 'Europe/London',
@@ -82,11 +90,14 @@ const EVENTS: Event[] = [
         attendees: 8,
         coverImageUrl: MOCK_EVENT_IMAGES[2],
         rsvpStatus: 'rsvp',
+        description: 'Leading contemporary art fair held annually in London.',
+        createdAt: '2025-01-01T00:00:00Z',
     },
     {
         id: 'event-4',
         title: 'The Armory Show',
-        location: 'New York',
+        location: 'Javits Center, New York, NY, USA',
+        locationType: 'in-person',
         startDateTime: '2025-09-05T12:00:00',
         endDateTime: '2025-09-05T20:00:00',
         timeZone: 'America/New_York',
@@ -95,11 +106,14 @@ const EVENTS: Event[] = [
         attendees: 5,
         coverImageUrl: MOCK_EVENT_IMAGES[3],
         rsvpStatus: 'rsvp',
+        description: 'One of the most influential art fairs in the United States.',
+        createdAt: '2025-01-01T00:00:00Z',
     },
     {
         id: 'event-5',
         title: 'Art Paris',
-        location: 'Paris',
+        location: 'Grand Palais Éphémère, Paris, France',
+        locationType: 'in-person',
         startDateTime: '2025-04-03T14:00:00',
         endDateTime: '2025-04-03T22:00:00',
         timeZone: 'Europe/Paris',
@@ -108,11 +122,14 @@ const EVENTS: Event[] = [
         attendees: 7,
         coverImageUrl: MOCK_EVENT_IMAGES[4],
         rsvpStatus: 'rsvp',
+        description: 'Spring art fair dedicated to modern and contemporary art.',
+        createdAt: '2025-01-01T00:00:00Z',
     },
     {
         id: 'event-6',
         title: 'TEFAF Maastricht',
-        location: 'Maastricht',
+        location: 'MECC Maastricht, Netherlands',
+        locationType: 'in-person',
         startDateTime: '2025-03-09T11:00:00',
         endDateTime: '2025-03-09T19:00:00',
         timeZone: 'Europe/Amsterdam',
@@ -121,11 +138,14 @@ const EVENTS: Event[] = [
         attendees: 4,
         coverImageUrl: MOCK_EVENT_IMAGES[5],
         rsvpStatus: 'rsvp',
+        description: "The world's premier art and antiques fair.",
+        createdAt: '2025-01-01T00:00:00Z',
     },
     {
         id: 'event-7',
         title: 'Documenta',
-        location: 'Kassel',
+        location: 'Kassel, Germany',
+        locationType: 'in-person',
         startDateTime: '2025-06-18T09:00:00',
         endDateTime: '2025-06-18T18:00:00',
         timeZone: 'Europe/Berlin',
@@ -134,11 +154,14 @@ const EVENTS: Event[] = [
         attendees: 15,
         coverImageUrl: MOCK_EVENT_IMAGES[6],
         rsvpStatus: 'rsvp',
+        description: 'Exhibition of contemporary art held every five years.',
+        createdAt: '2025-01-01T00:00:00Z',
     },
     {
         id: 'event-8',
         title: 'Venice Biennale',
-        location: 'Venice',
+        location: 'Giardini, Venice, Italy',
+        locationType: 'in-person',
         startDateTime: '2025-04-20T10:00:00',
         endDateTime: '2025-04-20T19:00:00',
         timeZone: 'Europe/Rome',
@@ -147,6 +170,8 @@ const EVENTS: Event[] = [
         attendees: 20,
         coverImageUrl: MOCK_EVENT_IMAGES[7],
         rsvpStatus: 'rsvp',
+        description: 'Prestigious international art exhibition showcasing global artists.',
+        createdAt: '2025-01-01T00:00:00Z',
     },
 ]
 
@@ -156,41 +181,102 @@ const NEW_ARTWORKS = Array(12)
         const baseItems = [
             {
                 image:
-                    'https://images.unsplash.com/photo-1579783902614-a3fb392796a5?auto=format&fit=crop&q=80&w=600&h=800',
+                    'https://images.unsplash.com/photo-1541961017774-22349e4a1262?auto=format&fit=crop&q=80&w=600&h=800',
                 title: 'Indigo Drift',
                 artist: 'Misha Cittadini',
+                avatarUrl: 'https://images.unsplash.com/photo-1494790108377-be9c29b29330?auto=format&fit=crop&q=80&w=100&h=100',
                 price: '$4,200',
             },
             {
                 image:
-                    'https://images.unsplash.com/photo-1549490349-8643362247b5?auto=format&fit=crop&q=80&w=600&h=800',
+                    'https://images.unsplash.com/photo-1547891654-e66ed7ebb968?auto=format&fit=crop&q=80&w=600&h=800',
                 title: 'The Wave',
                 artist: 'Misha Cittadini',
+                avatarUrl: 'https://images.unsplash.com/photo-1494790108377-be9c29b29330?auto=format&fit=crop&q=80&w=100&h=100',
                 price: '$4,200',
             },
             {
                 image:
-                    'https://images.unsplash.com/photo-1541963463532-d68292c34b19?auto=format&fit=crop&q=80&w=600&h=800',
+                    'https://images.unsplash.com/photo-1578301978693-85fa9c0320b9?auto=format&fit=crop&q=80&w=600&h=800',
                 title: 'Soft Horizon I',
                 artist: 'Misha Cittadini',
+                avatarUrl: 'https://images.unsplash.com/photo-1494790108377-be9c29b29330?auto=format&fit=crop&q=80&w=100&h=100',
                 price: '$880',
             },
             {
                 image:
-                    'https://images.unsplash.com/photo-1515405295579-ba7b454989d3?auto=format&fit=crop&q=80&w=600&h=800',
+                    'https://images.unsplash.com/flagged/photo-1572392640988-ba48d1a74457?q=80&w=1964&auto=format&fit=crop&ixlib=rb-4.1.0&ixid=M3wxMjA3fDB8MHxwaG90by1wYWdlfHx8fGVufDB8fHx8fA%3D%3D',
                 title: 'Soft Horizon II',
                 artist: 'Misha Cittadini',
+                avatarUrl: 'https://images.unsplash.com/photo-1494790108377-be9c29b29330?auto=format&fit=crop&q=80&w=100&h=100',
                 price: '$880',
             },
             {
                 image:
-                    'https://images.unsplash.com/photo-1569172131633-cf85ea14418d?auto=format&fit=crop&q=80&w=600&h=800',
+                    'https://images.unsplash.com/photo-1482160549825-59d1b23cb208?auto=format&fit=crop&q=80&w=600&h=800',
                 title: 'Soon Comes Night',
                 artist: 'Misha Cittadini',
+                avatarUrl: 'https://images.unsplash.com/photo-1494790108377-be9c29b29330?auto=format&fit=crop&q=80&w=100&h=100',
                 price: '$5,000',
             },
+            {
+                image:
+                    'https://images.unsplash.com/photo-1541961017774-22349e4a1262?auto=format&fit=crop&q=80&w=600&h=800',
+                title: 'Abstract Flow',
+                artist: 'Elena Rodriguez',
+                avatarUrl: 'https://images.unsplash.com/photo-1438761681033-6461ffad8d80?auto=format&fit=crop&q=80&w=100&h=100',
+                price: '$3,800',
+            },
+            {
+                image:
+                    'https://images.unsplash.com/photo-1499781350541-7783f6c6a0c8?auto=format&fit=crop&q=80&w=600&h=800',
+                title: 'Golden Hour',
+                artist: 'Alex Chen',
+                avatarUrl: 'https://images.unsplash.com/photo-1507003211169-0a1dd7228f2d?auto=format&fit=crop&q=80&w=100&h=100',
+                price: '$2,500',
+            },
+            {
+                image:
+                    'https://images.unsplash.com/photo-1513364776144-60967b0f800f?auto=format&fit=crop&q=80&w=600&h=800',
+                title: 'Color Splash',
+                artist: 'Sophie Martin',
+                avatarUrl: 'https://images.unsplash.com/photo-1534528741775-53994a69daeb?auto=format&fit=crop&q=80&w=100&h=100',
+                price: '$1,900',
+            },
+            {
+                image:
+                    'https://images.unsplash.com/photo-1460661419201-fd4cecdf8a8b?auto=format&fit=crop&q=80&w=600&h=800',
+                title: 'Palette Dreams',
+                artist: 'James Walker',
+                avatarUrl: 'https://images.unsplash.com/photo-1472099645785-5658abf4ff4e?auto=format&fit=crop&q=80&w=100&h=100',
+                price: '$6,200',
+            },
+            {
+                image:
+                    'https://images.unsplash.com/photo-1533158326339-7f3cf2404354?auto=format&fit=crop&q=80&w=600&h=800',
+                title: 'Urban Canvas',
+                artist: 'Nina Thompson',
+                avatarUrl: 'https://images.unsplash.com/photo-1544005313-94ddf0286df2?auto=format&fit=crop&q=80&w=100&h=100',
+                price: '$4,800',
+            },
+            {
+                image:
+                    'https://images.unsplash.com/photo-1518640467707-6811f4a6ab73?auto=format&fit=crop&q=80&w=600&h=800',
+                title: 'Serenity Blue',
+                artist: 'David Park',
+                avatarUrl: 'https://images.unsplash.com/photo-1500648767791-00dcc994a43e?auto=format&fit=crop&q=80&w=100&h=100',
+                price: '$3,200',
+            },
+            {
+                image:
+                    'https://images.unsplash.com/photo-1555448248-2571daf6344b?auto=format&fit=crop&q=80&w=600&h=800',
+                title: 'Vibrant Motion',
+                artist: 'Lisa Wong',
+                avatarUrl: 'https://images.unsplash.com/photo-1517841905240-472988babdf9?auto=format&fit=crop&q=80&w=100&h=100',
+                price: '$5,500',
+            },
         ]
-        return { ...baseItems[i % 5], id: i }
+        return { ...baseItems[i % baseItems.length], id: i }
     })
 
 // --- Components ---
@@ -254,7 +340,7 @@ const EditorialCard = ({
 
 const ArtworkCard = ({ item }: { item: (typeof NEW_ARTWORKS)[0] }) => (
     <div className="group w-[240px] flex-shrink-0 cursor-pointer rounded-xl border border-slate-200 bg-white p-3 transition-shadow hover:shadow-md md:w-[280px]">
-        <div className="relative mb-3 aspect-square overflow-hidden rounded-lg bg-slate-100">
+        <div className="relative mb-3 aspect-[3/4] overflow-hidden rounded-lg bg-slate-100">
             <img
                 src={item.image}
                 alt={item.title}
@@ -263,7 +349,11 @@ const ArtworkCard = ({ item }: { item: (typeof NEW_ARTWORKS)[0] }) => (
         </div>
         <div className="space-y-3">
             <div className="flex items-center gap-2">
-                <div className="h-5 w-5 rounded-full bg-slate-200"></div>
+                <img
+                    src={item.avatarUrl}
+                    alt={item.artist}
+                    className="h-5 w-5 rounded-full object-cover"
+                />
                 <span className="truncate text-xs font-semibold text-slate-900">{item.artist}</span>
                 <svg className="h-3 w-3 text-yellow-500" fill="currentColor" viewBox="0 0 20 20">
                     <path
@@ -322,12 +412,12 @@ const DiscoverBanner = () => (
 export const DashboardView = () => {
     const router = useRouter()
     // State to manage events with RSVP status updates
-    const [events, setEvents] = useState<Event[]>(EVENTS)
-    // State for modals
+    const [events, setEvents] = useState(EVENTS)
+    // State for modals - using HostingEvent type for modal compatibility
     const [inviteModalOpen, setInviteModalOpen] = useState(false)
-    const [inviteModalEvent, setInviteModalEvent] = useState<Event | null>(null)
+    const [inviteModalEvent, setInviteModalEvent] = useState<HostingEvent | null>(null)
     const [shareModalOpen, setShareModalOpen] = useState(false)
-    const [shareModalEvent, setShareModalEvent] = useState<Event | null>(null)
+    const [shareModalEvent, setShareModalEvent] = useState<HostingEvent | null>(null)
 
     const navigateToSection = (section: string) => {
         router.push({
@@ -345,12 +435,14 @@ export const DashboardView = () => {
     }
 
     const handleInvite = (event: Event) => {
-        setInviteModalEvent(event)
+        // Cast to HostingEvent for modal compatibility
+        setInviteModalEvent(event as unknown as HostingEvent)
         setInviteModalOpen(true)
     }
 
     const handleShare = (event: Event) => {
-        setShareModalEvent(event)
+        // Cast to HostingEvent for modal compatibility
+        setShareModalEvent(event as unknown as HostingEvent)
         setShareModalOpen(true)
     }
 

@@ -32,19 +32,19 @@ const ARTWORKS_DATA = [
         id: 1,
         title: 'Indigo Drift',
         artist: 'Misha Cittadini',
-        imageUrl: 'https://images.unsplash.com/photo-1579783902614-a3fb392796a5?auto=format&fit=crop&q=80&w=600&h=800',
+        imageUrl: 'https://images.unsplash.com/photo-1541961017774-22349e4a1262?auto=format&fit=crop&q=80&w=600&h=800',
     },
     {
         id: 2,
         title: 'The Wave',
         artist: 'Misha Cittadini',
-        imageUrl: 'https://images.unsplash.com/photo-1549490349-8643362247b5?auto=format&fit=crop&q=80&w=600&h=600',
+        imageUrl: 'https://images.unsplash.com/photo-1547891654-e66ed7ebb968?auto=format&fit=crop&q=80&w=600&h=600',
     },
     {
         id: 3,
         title: 'Soft Horizon I',
         artist: 'Misha Cittadini',
-        imageUrl: 'https://images.unsplash.com/photo-1541963463532-d68292c34b19?auto=format&fit=crop&q=80&w=600&h=700',
+        imageUrl: 'https://images.unsplash.com/photo-1578301978693-85fa9c0320b9?auto=format&fit=crop&q=80&w=600&h=700',
     },
     {
         id: 4,
@@ -68,13 +68,37 @@ const ARTWORKS_DATA = [
         id: 7,
         title: 'Ethereal Light',
         artist: 'Marcus Lee',
-        imageUrl: 'https://images.unsplash.com/photo-1551024601-564d6d67e8fd?auto=format&fit=crop&q=80&w=600&h=600',
+        imageUrl: 'https://images.unsplash.com/photo-1550684848-fac1c5b4e853?auto=format&fit=crop&q=80&w=600&h=600',
     },
     {
         id: 8,
         title: 'Midnight Blues',
         artist: 'Ana Torres',
-        imageUrl: 'https://images.unsplash.com/photo-1515405295579-ba7b454989d3?auto=format&fit=crop&q=80&w=600&h=900',
+        imageUrl: 'https://images.unsplash.com/photo-1513364776144-60967b0f800f?auto=format&fit=crop&q=80&w=600&h=900',
+    },
+    {
+        id: 9,
+        title: 'Crimson Tide',
+        artist: 'David Kim',
+        imageUrl: 'https://images.unsplash.com/photo-1549490349-8643362247b5?auto=format&fit=crop&q=80&w=600&h=700',
+    },
+    {
+        id: 10,
+        title: 'Golden Hour',
+        artist: 'Sarah Jenkins',
+        imageUrl: 'https://plus.unsplash.com/premium_photo-1675813863340-b7e84c4a1fb0?q=80&w=1587&auto=format&fit=crop&ixlib=rb-4.1.0&ixid=M3wxMjA3fDB8MHxwaG90by1wYWdlfHx8fGVufDB8fHx8fA%3D%3D',
+    },
+    {
+        id: 11,
+        title: 'Neon Dreams',
+        artist: 'Max Power',
+        imageUrl: 'https://images.unsplash.com/photo-1563089145-599997674d42?auto=format&fit=crop&q=80&w=600&h=500',
+    },
+    {
+        id: 12,
+        title: 'Tranquility',
+        artist: 'Emma Watson',
+        imageUrl: 'https://images.unsplash.com/photo-1579541814924-49fef17c5be5?q=80&w=1340&auto=format&fit=crop&ixlib=rb-4.1.0&ixid=M3wxMjA3fDB8MHxwaG90by1wYWdlfHx8fGVufDB8fHx8fA%3D%3D',
     },
 ]
 
