@@ -4,6 +4,11 @@ import { Masonry } from 'masonic'
 // @domains - discover
 import { DiscoveryArtworkCard } from '@domains/discover/components/cards/DiscoveryArtworkCard'
 import { mockArtworks, type DiscoverArtwork } from '@domains/discover/mock/mockArtworks'
+import { ArtworkSkeleton } from '@domains/discover/components/skeletons/DiscoverSkeletons'
+
+// @shared
+import { useMockInfiniteScroll } from '@shared/hooks/useMockInfiniteScroll'
+import { InfiniteScrollSentinel } from '@shared/components/ui/InfiniteScrollSentinel'
 
 type ArtworksGridProps = {
   isImageSearch: boolean
@@ -16,6 +21,11 @@ const MasonryCard = ({ data }: { data: DiscoverArtwork }) => {
 
 export const ArtworksGrid = ({ isImageSearch, onExitImageSearch }: ArtworksGridProps) => {
   // -- state --
+  const { displayedItems, isLoading, hasMore, loadMore } = useMockInfiniteScroll({
+    allItems: mockArtworks,
+    initialCount: 18,
+    loadMoreCount: 12,
+  })
 
   // -- derived --
 
@@ -51,7 +61,7 @@ export const ArtworksGrid = ({ isImageSearch, onExitImageSearch }: ArtworksGridP
     <div className="mt-6">
       {/* masonry */}
       <Masonry
-        items={mockArtworks}
+        items={displayedItems}
         columnWidth={160}
         columnGutter={16}
         rowGutter={16}
@@ -64,6 +74,19 @@ export const ArtworksGrid = ({ isImageSearch, onExitImageSearch }: ArtworksGridP
         ssrWidth={1200}
         ssrHeight={800}
       />
+
+      {/* skeletons */}
+      {isLoading && (
+        <div className="mt-4 grid grid-cols-2 gap-4 sm:grid-cols-3 md:grid-cols-4 lg:grid-cols-5 xl:grid-cols-6">
+          {Array.from({ length: 6 }).map((_, i) => (
+            <ArtworkSkeleton key={i} />
+          ))}
+        </div>
+      )}
+
+      {/* sentinel */}
+      <InfiniteScrollSentinel onLoadMore={loadMore} hasMore={hasMore} isLoading={isLoading} />
     </div>
   )
 }
+

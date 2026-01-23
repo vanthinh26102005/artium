@@ -4,6 +4,11 @@ import { useState } from 'react'
 // @domains - discover
 import { ProfileCard } from '@domains/discover/components/cards/ProfileCard'
 import { mockProfiles, type DiscoverProfile } from '@domains/discover/mock/mockProfiles'
+import { ProfileSkeleton } from '@domains/discover/components/skeletons/DiscoverSkeletons'
+
+// @shared
+import { useMockInfiniteScroll } from '@shared/hooks/useMockInfiniteScroll'
+import { InfiniteScrollSentinel } from '@shared/components/ui/InfiniteScrollSentinel'
 
 const buildInitialFollowState = (profiles: DiscoverProfile[]) =>
   profiles.reduce<Record<string, boolean>>((acc, profile) => {
@@ -14,6 +19,12 @@ const buildInitialFollowState = (profiles: DiscoverProfile[]) =>
 export const ProfilesGrid = () => {
   // -- state --
   const [followingById, setFollowingById] = useState(() => buildInitialFollowState(mockProfiles))
+
+  const { displayedItems, isLoading, hasMore, loadMore } = useMockInfiniteScroll({
+    allItems: mockProfiles,
+    initialCount: 6,
+    loadMoreCount: 6,
+  })
 
   // -- derived --
 
@@ -30,7 +41,7 @@ export const ProfilesGrid = () => {
     <section className="mt-10">
       {/* grid */}
       <div className="grid grid-cols-1 gap-x-4 gap-y-7 sm:grid-cols-2 lg:grid-cols-3 xl:grid-cols-4">
-        {mockProfiles.map((profile) => (
+        {displayedItems.map((profile) => (
           <ProfileCard
             key={profile.id}
             profile={profile}
@@ -38,7 +49,13 @@ export const ProfilesGrid = () => {
             onToggleFollow={() => handleToggleFollow(profile.id)}
           />
         ))}
+        {isLoading &&
+          Array.from({ length: 4 }).map((_, i) => <ProfileSkeleton key={`skeleton-${i}`} />)}
       </div>
+
+      {/* sentinel */}
+      <InfiniteScrollSentinel onLoadMore={loadMore} hasMore={hasMore} isLoading={isLoading} />
     </section>
   )
 }
+
