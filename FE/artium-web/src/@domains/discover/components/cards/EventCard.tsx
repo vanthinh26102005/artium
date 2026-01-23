@@ -175,11 +175,13 @@ export const EventCard = ({
         </h3>
 
         {/* attendees */}
-        {typeof event.attendees === "number" ? (
-          <div className="text-xs text-slate-500">
-            {event.attendees} attendee{event.attendees === 1 ? "" : "s"}
-          </div>
-        ) : null}
+        <div className="text-xs text-slate-500">
+          {typeof event.attendees === "number" ? (
+            `${event.attendees} attendee${event.attendees === 1 ? "" : "s"}`
+          ) : (
+            <span className="invisible">No attendees</span>
+          )}
+        </div>
 
         {/* actions */}
         <div className="relative z-10 flex items-center gap-2 pt-2">
