@@ -46,9 +46,9 @@ export const AboutCreator = ({ creator }: AboutCreatorProps) => {
                         )}
                     </Link>
                     <Button
-                        variant="pill"
+                        variant="default"
                         size="sm"
-                        className="ml-2 px-5"
+                        className="ml-2 rounded-full border border-transparent bg-[#060f2a] px-5 py-1.5 text-white transition hover:bg-[#050b1f] focus-visible:ring-2 focus-visible:ring-white focus-visible:ring-offset-2 focus-visible:ring-offset-[#060f2a]"
                         onClick={handleFollow}
                     >
                         Follow
