@@ -16,7 +16,7 @@ const buttonVariants = cva(
         ghost:
           'hover:bg-accent hover:text-accent-foreground !ring-offset-0 !ring-transparent !ring-offset-transparent',
         link: 'text-primary underline-offset-4 hover:underline',
-        },
+      },
       size: {
         default: 'h-[43px] px-[24px] py-2 text-[14px]',
         xs: 'h-[22px] px-[8px] rounded-[26px] py-[1px] text-[10px]',
