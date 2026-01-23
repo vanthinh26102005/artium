@@ -8,6 +8,8 @@ import type { NextPageWithLayout } from '@shared/types/next'
 import { EDITORIAL_ITEMS } from '@domains/editorial/data/editorials'
 import { EventCard, Event, EventStatus } from '@domains/events/components/cards/EventCard'
 import { HostingEvent } from '@domains/events/state/useHostingEventsStore'
+import { InviteEventModal } from '@domains/events/modals/InviteEventModal'
+import { ShareEventModal } from '@domains/events/modals/ShareEventModal'
 
 // Use real editorial data for the editorials section
 const EDITORIALS_DATA = EDITORIAL_ITEMS.slice(0, 20).map((item) => ({
@@ -240,6 +242,10 @@ const SectionDetail: NextPageWithLayout = () => {
     const router = useRouter()
     const { section } = router.query
     const [events, setEvents] = useState(EVENTS_DATA_INITIAL)
+    const [inviteModalOpen, setInviteModalOpen] = useState(false)
+    const [inviteModalEvent, setInviteModalEvent] = useState<HostingEvent | null>(null)
+    const [shareModalOpen, setShareModalOpen] = useState(false)
+    const [shareModalEvent, setShareModalEvent] = useState<HostingEvent | null>(null)
 
     const handleRsvpChange = (eventId: string, status: EventStatus) => {
         setEvents(prev => prev.map(event =>
@@ -250,11 +256,13 @@ const SectionDetail: NextPageWithLayout = () => {
     }
 
     const handleInvite = (event: Event) => {
-        alert('Invite Modal would open here')
+        setInviteModalEvent(event as unknown as HostingEvent)
+        setInviteModalOpen(true)
     }
 
     const handleShare = (event: Event) => {
-        alert('Share Modal would open here')
+        setShareModalEvent(event as unknown as HostingEvent)
+        setShareModalOpen(true)
     }
 
     // Determine title based on section param
@@ -343,6 +351,27 @@ const SectionDetail: NextPageWithLayout = () => {
 
                 {section !== 'editorials' && section !== 'new-artworks' && section !== 'events' && (
                     <p className="text-slate-500">Content coming soon...</p>
+                )}
+
+                {/* Invite Event Modal */}
+                {inviteModalEvent && (
+                    <InviteEventModal
+                        open={inviteModalOpen}
+                        onOpenChange={setInviteModalOpen}
+                        event={inviteModalEvent}
+                        onInviteSuccess={(recipientIds) => {
+                            console.log(`Invitations sent to ${recipientIds.length} people`)
+                        }}
+                    />
+                )}
+
+                {/* Share Event Modal */}
+                {shareModalEvent && (
+                    <ShareEventModal
+                        open={shareModalOpen}
+                        onOpenChange={setShareModalOpen}
+                        event={shareModalEvent}
+                    />
                 )}
             </div>
         </>
