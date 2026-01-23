@@ -76,8 +76,11 @@ const fetchPortfolioData = (username: string): PublicPortfolioData | null => {
     return mockData
 }
 
-export default function PublicPortfolioPage() {
+import type { NextPageWithLayout } from '@shared/types/next'
+
+const PublicPortfolioPage: NextPageWithLayout = () => {
     const router = useRouter()
+    // ... code giữ nguyên
     const { username } = router.query
     const [data, setData] = useState<PublicPortfolioData | null>(null)
     const [isLoading, setIsLoading] = useState(true)
@@ -233,3 +236,7 @@ export default function PublicPortfolioPage() {
         </>
     )
 }
+
+PublicPortfolioPage.getLayout = (page) => page
+
+export default PublicPortfolioPage
