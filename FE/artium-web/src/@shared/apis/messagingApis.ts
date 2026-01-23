@@ -15,7 +15,17 @@ const MESSAGING_BASE_URL = (
 ).replace(/\/$/, '')
 
 const messagingApis = {
-  uploadFile: async (file: File): Promise<string> => {
+  uploadFile: async (
+    file: File,
+  ): Promise<{
+    url: string
+    filename: string
+    size: number
+    mimetype: string
+    type?: string
+    isImage?: boolean
+    isVideo?: boolean
+  }> => {
     const formData = new FormData()
     formData.append('file', file)
 
@@ -36,7 +46,7 @@ const messagingApis = {
     }
 
     const data = await response.json()
-    return data.url
+    return data
   },
 
   getConversationsForUser: (userId: string) =>

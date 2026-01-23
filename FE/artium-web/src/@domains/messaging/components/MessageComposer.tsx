@@ -9,7 +9,16 @@ type MessageComposerProps = {
   onSend: (content: string, mediaUrl?: string) => void
   onTypingStart?: () => void
   onTypingStop?: () => void
-  onFileUpload?: (file: File) => Promise<string>
+  onFileUpload?: (file: File) => Promise<
+    | string
+    | {
+        url: string
+        filename?: string
+        type?: string
+        isImage?: boolean
+        isVideo?: boolean
+      }
+  >
   disabled?: boolean
   placeholder?: string
 }
@@ -25,7 +34,13 @@ export const MessageComposer = ({
   const [message, setMessage] = useState('')
   const [isTyping, setIsTyping] = useState(false)
   const [showEmojiPicker, setShowEmojiPicker] = useState(false)
-  const [uploadedFile, setUploadedFile] = useState<{ url: string; name: string } | null>(null)
+  const [uploadedFile, setUploadedFile] = useState<{
+    url: string
+    name: string
+    type?: string
+    isImage?: boolean
+    isVideo?: boolean
+  } | null>(null)
   const [isUploading, setIsUploading] = useState(false)
   const textareaRef = useRef<HTMLTextAreaElement>(null)
   const fileInputRef = useRef<HTMLInputElement>(null)
@@ -80,8 +95,19 @@ export const MessageComposer = ({
 
     setIsUploading(true)
     try {
-      const url = await onFileUpload(file)
-      setUploadedFile({ url, name: file.name })
+      const response = await onFileUpload(file)
+      const url = typeof response === 'string' ? response : response.url
+      const fileType = typeof response === 'object' ? response.type : undefined
+      const isImage = typeof response === 'object' ? response.isImage : file.type.startsWith('image/')
+      const isVideo = typeof response === 'object' ? response.isVideo : file.type.startsWith('video/')
+
+      setUploadedFile({
+        url,
+        name: file.name,
+        type: fileType,
+        isImage,
+        isVideo,
+      })
     } catch (error) {
       console.error('File upload failed:', error)
     } finally {
@@ -132,16 +158,60 @@ export const MessageComposer = ({
   return (
     <div className="border-t border-slate-200 bg-white px-4 py-3">
       {uploadedFile && (
-        <div className="mb-2 flex items-center gap-2 rounded-lg border border-slate-200 bg-slate-50 px-3 py-2">
-          <ImageIcon className="h-4 w-4 text-slate-500" />
-          <span className="flex-1 truncate text-sm text-slate-700">{uploadedFile.name}</span>
-          <button
-            type="button"
-            onClick={handleRemoveFile}
-            className="rounded-full p-1 text-slate-500 hover:bg-slate-200 hover:text-slate-700"
-          >
-            <X className="h-4 w-4" />
-          </button>
+        <div className="mb-2 rounded-lg border border-slate-200 bg-slate-50 p-2">
+          {uploadedFile.isImage ? (
+            <div className="relative">
+              <img
+                src={uploadedFile.url}
+                alt={uploadedFile.name}
+                className="max-h-48 w-full rounded-lg object-contain"
+                onError={(e) => {
+                  // Fallback if image fails to load
+                  const target = e.target as HTMLImageElement
+                  target.style.display = 'none'
+                  target.nextElementSibling?.classList.remove('hidden')
+                }}
+              />
+              <div className="hidden flex items-center gap-2 px-3 py-2">
+                <ImageIcon className="h-4 w-4 text-slate-500" />
+                <span className="flex-1 truncate text-sm text-slate-700">{uploadedFile.name}</span>
+              </div>
+              <button
+                type="button"
+                onClick={handleRemoveFile}
+                className="absolute right-2 top-2 rounded-full bg-black/50 p-1.5 text-white hover:bg-black/70"
+              >
+                <X className="h-4 w-4" />
+              </button>
+            </div>
+          ) : uploadedFile.isVideo ? (
+            <div className="relative">
+              <video
+                src={uploadedFile.url}
+                className="max-h-48 w-full rounded-lg"
+                controls
+              />
+              <button
+                type="button"
+                onClick={handleRemoveFile}
+                className="absolute right-2 top-2 rounded-full bg-black/50 p-1.5 text-white hover:bg-black/70"
+              >
+                <X className="h-4 w-4" />
+              </button>
+            </div>
+          ) : (
+            <div className="flex items-center gap-2 px-1">
+              <ImageIcon className="h-4 w-4 text-slate-500" />
+              <span className="flex-1 truncate text-sm text-slate-700">{uploadedFile.name}</span>
+              <button
+                type="button"
+                onClick={handleRemoveFile}
+                className="rounded-full p-1 text-slate-500 hover:bg-slate-200 hover:text-slate-700"
+              >
+                <X className="h-4 w-4" />
+              </button>
+            </div>
+          )}
         </div>
       )}
 

@@ -33,6 +33,9 @@ export const EnhancedChatWindow = ({
   const [editingMessageId, setEditingMessageId] = useState<string | null>(null)
   const [editContent, setEditContent] = useState('')
   const [deleteConfirmId, setDeleteConfirmId] = useState<string | null>(null)
+  const [lightboxOpen, setLightboxOpen] = useState(false)
+  const [lightboxImages, setLightboxImages] = useState<Array<{ url: string; alt?: string; messageId: string }>>([])
+  const [lightboxIndex, setLightboxIndex] = useState(0)
 
   const scrollToBottom = () => {
     messagesEndRef.current?.scrollIntoView({ behavior: 'smooth' })
@@ -83,6 +86,22 @@ export const EnhancedChatWindow = ({
       onDeleteMessage?.(deleteConfirmId)
       setDeleteConfirmId(null)
     }
+  }
+
+  const handleImageClick = (messageId: string) => {
+    const allImages = messages
+      .filter((msg) => msg.type === 'IMAGE' && msg.mediaUrl)
+      .map((msg) => ({
+        url: msg.mediaUrl!,
+        alt: 'Shared image',
+        messageId: msg.id,
+      }))
+
+    const clickedIndex = allImages.findIndex((img) => img.messageId === messageId)
+    
+    setLightboxImages(allImages)
+    setLightboxIndex(clickedIndex >= 0 ? clickedIndex : 0)
+    setLightboxOpen(true)
   }
 
   if (isLoading && messages.length === 0) {
@@ -145,11 +164,34 @@ export const EnhancedChatWindow = ({
                         {message.mediaUrl && (
                           <div className="mb-2">
                             {message.type === 'IMAGE' ? (
-                              <img
+                              <div 
+                                className="relative group cursor-pointer"
+                                onClick={() => handleImageClick(message.id)}
+                              >
+                                <img
+                                  src={message.mediaUrl}
+                                  alt="Shared image"
+                                  className="max-h-80 w-full rounded-lg object-cover transition-transform hover:scale-[1.02]"
+                                  loading="lazy"
+                                  onError={(e) => {
+                                    const target = e.target as HTMLImageElement
+                                    target.src = 'data:image/svg+xml,%3Csvg xmlns="http://www.w3.org/2000/svg" width="200" height="200"%3E%3Crect fill="%23ddd" width="200" height="200"/%3E%3Ctext fill="%23999" x="50%25" y="50%25" dominant-baseline="middle" text-anchor="middle"%3EImage unavailable%3C/text%3E%3C/svg%3E'
+                                  }}
+                                />
+                                <div className="absolute inset-0 flex items-center justify-center rounded-lg bg-black/0 opacity-0 transition-all hover:bg-black/10 hover:opacity-100">
+                                  <span className="rounded bg-black/70 px-3 py-1 text-xs text-white">
+                                    Click to view full size
+                                  </span>
+                                </div>
+                              </div>
+                            ) : message.type === 'VIDEO' ? (
+                              <video
                                 src={message.mediaUrl}
-                                alt="Shared image"
-                                className="max-h-64 rounded-lg object-cover"
-                              />
+                                controls
+                                className="max-h-64 w-full rounded-lg"
+                              >
+                                Your browser does not support video playback.
+                              </video>
                             ) : (
                               <a
                                 href={message.mediaUrl}
@@ -158,7 +200,9 @@ export const EnhancedChatWindow = ({
                                 className="flex items-center gap-2 rounded-lg border border-slate-200 bg-white px-3 py-2 text-sm hover:bg-slate-50"
                               >
                                 <File className="h-4 w-4 text-slate-500" />
-                                <span className="text-slate-700">View attachment</span>
+                                <span className="text-slate-700">
+                                  {message.metadata?.fileName || 'View attachment'}
+                                </span>
                               </a>
                             )}
                           </div>
@@ -274,6 +318,14 @@ export const EnhancedChatWindow = ({
         onClose={() => setDeleteConfirmId(null)}
         onConfirm={confirmDelete}
       />
+
+      {lightboxOpen && (
+        <ImageLightbox
+          images={lightboxImages}
+          initialIndex={lightboxIndex}
+          onClose={() => setLightboxOpen(false)}
+        />
+      )}
     </>
   )
 }

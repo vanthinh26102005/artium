@@ -123,33 +123,33 @@ const normalizeFolderArtworks = (
 const artworkFolderApis = {
   listFolders: async (params?: ListFoldersParams) => {
     const response = await apiWithBase<ArtworkFolderApiItem[] | ArtworkFolderListResponse>(
-      `/artwork-folders${buildQuery(params)}`,
+      `artwork/artwork-folders${buildQuery(params)}`,
       {
         cache: 'no-store',
       },
     )
     return normalizeFolderList(response)
   },
-  getFolderById: (id: string) => apiWithBase<ArtworkFolderApiItem | null>(`/artwork-folders/${id}`),
+  getFolderById: (id: string) => apiWithBase<ArtworkFolderApiItem | null>(`artwork/artwork-folders/${id}`),
   createFolder: (input: CreateFolderInput) =>
-    apiWithBase<ArtworkFolderApiItem>('/artwork-folders', {
+    apiWithBase<ArtworkFolderApiItem>('artwork/artwork-folders', {
       method: 'POST',
       body: JSON.stringify(input),
     }),
   updateFolder: (id: string, input: UpdateFolderInput) =>
-    apiWithBase<ArtworkFolderApiItem>(`/artwork-folders/${id}`, {
+    apiWithBase<ArtworkFolderApiItem>(`artwork/artwork-folders/${id}`, {
       method: 'PUT',
       body: JSON.stringify(input),
     }),
   deleteFolder: (id: string) =>
-    apiWithBase<{ success: boolean }>(`/artwork-folders/${id}`, {
+    apiWithBase<{ success: boolean }>(`artwork/artwork-folders/${id}`, {
       method: 'DELETE',
     }),
   getFolderTree: (sellerId: string) =>
-    apiWithBase<ArtworkFolderApiItem[]>(`/artwork-folders/tree/${sellerId}`),
+    apiWithBase<ArtworkFolderApiItem[]>(`artwork/artwork-folders/tree/${sellerId}`),
   getArtworksInFolder: async (folderId: string) => {
     const response = await apiWithBase<ArtworkApiItem[] | ArtworkFolderArtworksResponse>(
-      `/artwork-folders/${folderId}/artworks`,
+      `artwork/artwork-folders/${folderId}/artworks`,
       {
         cache: 'no-store',
       },
@@ -157,23 +157,23 @@ const artworkFolderApis = {
     return normalizeFolderArtworks(response)
   },
   getArtworksCountInFolder: (folderId: string) =>
-    apiWithBase<number>(`/artwork-folders/${folderId}/artworks/count`),
+    apiWithBase<number>(`artwork/artwork-folders/${folderId}/artworks/count`),
   moveFolder: (id: string, input: MoveFolderInput) =>
-    apiWithBase<{ folder: ArtworkFolderApiItem }>(`/artwork-folders/${id}/move`, {
+    apiWithBase<{ folder: ArtworkFolderApiItem }>(`artwork/artwork-folders/${id}/move`, {
       method: 'PUT',
       body: JSON.stringify(input),
     }),
   createDefaultRootFolder: (sellerId: string) =>
-    apiWithBase<ArtworkFolderApiItem>(`/artwork-folders/default-root/${sellerId}`, {
+    apiWithBase<ArtworkFolderApiItem>(`artwork/artwork-folders/default-root/${sellerId}`, {
       method: 'POST',
     }),
   reorderFolders: (input: ReorderFoldersInput) =>
-    apiWithBase<{ folders: ArtworkFolderApiItem[] }>(`/artwork-folders/reorder`, {
+    apiWithBase<{ folders: ArtworkFolderApiItem[] }>(`artwork/artwork-folders/reorder`, {
       method: 'PUT',
       body: JSON.stringify(input),
     }),
   toggleVisibility: (id: string, input: ToggleVisibilityInput) =>
-    apiWithBase<{ folder: ArtworkFolderApiItem }>(`/artwork-folders/${id}/visibility`, {
+    apiWithBase<{ folder: ArtworkFolderApiItem }>(`artwork/artwork-folders/${id}/visibility`, {
       method: 'PATCH',
       body: JSON.stringify(input),
     }),

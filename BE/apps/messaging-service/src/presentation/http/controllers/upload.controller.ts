@@ -55,11 +55,19 @@ export class UploadController {
       makePublic: true,
     });
 
+    // Determine file type for frontend
+    const isImage = file.mimetype.startsWith('image/');
+    const isVideo = file.mimetype.startsWith('video/');
+    const isPdf = file.mimetype === 'application/pdf';
+
     return {
       url: result.url,
       filename: file.originalname,
       size: result.size,
       mimetype: file.mimetype,
+      type: isImage ? 'IMAGE' : isVideo ? 'VIDEO' : isPdf ? 'FILE' : 'FILE',
+      isImage,
+      isVideo,
     };
   }
 }

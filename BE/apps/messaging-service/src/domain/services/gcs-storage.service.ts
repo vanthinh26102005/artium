@@ -115,13 +115,20 @@ export class GcsStorageService {
       if (options.makePublic) {
         try {
           await file.makePublic();
+          this.logger.debug(`[${requestId}] File made public successfully`);
         } catch (aclError: any) {
-          if (aclError?.code !== 400) {
-            throw aclError;
+          // Error code 400: Bucket has uniform bucket-level access
+          // This is fine - public access should be set at bucket level
+          if (aclError?.code === 400) {
+            this.logger.debug(
+              `[${requestId}] Bucket uses uniform bucket-level access. Ensure bucket IAM allows public read.`,
+            );
+          } else {
+            this.logger.warn(
+              `[${requestId}] Failed to make file public: ${aclError?.message}. File uploaded but may not be publicly accessible.`,
+            );
+            // Don't throw - file is uploaded, just might not be public
           }
-          this.logger.debug(
-            `[${requestId}] Skipping makePublic - bucket uses uniform bucket-level access`,
-          );
         }
       }
 
@@ -231,7 +238,9 @@ export class GcsStorageService {
   }
 
   getPublicUrl(filePath: string): string {
-    return `https://storage.googleapis.com/${this.bucketName}/${filePath}`;
+    // Encode the file path to handle special characters
+    const encodedPath = filePath.split('/').map(encodeURIComponent).join('/');
+    return `https://storage.googleapis.com/${this.bucketName}/${encodedPath}`;
   }
 
   private validateFile(file: Express.Multer.File): void {

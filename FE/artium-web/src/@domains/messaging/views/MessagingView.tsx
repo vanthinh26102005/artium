@@ -41,9 +41,9 @@ export const MessagingView = () => {
     }
   }
 
-  const handleFileUpload = async (file: File): Promise<string> => {
-    const url = await messagingApis.uploadFile(file)
-    return url
+  const handleFileUpload = async (file: File) => {
+    const response = await messagingApis.uploadFile(file)
+    return response
   }
 
   const handleEditMessage = async (messageId: string, content: string) => {
