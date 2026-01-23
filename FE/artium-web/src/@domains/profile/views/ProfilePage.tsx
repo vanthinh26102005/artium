@@ -469,7 +469,7 @@ export const ProfilePageView = ({ username: _username }: ProfilePageViewProps) =
                 </div>
                 <div className="space-y-1">
                   <label className="text-sm font-semibold text-slate-700">
-                    Hashtags (comma separated)
+                    Hashtags
                   </label>
                   <Input
                     value={momentForm.hashtags}
@@ -607,7 +607,7 @@ export const ProfilePageView = ({ username: _username }: ProfilePageViewProps) =
 
               <div className="space-y-1">
                 <label className="text-sm font-semibold text-slate-700">
-                  Tags (comma separated)
+                  Tags 
                 </label>
                 <Input
                   value={moodboardForm.tags}

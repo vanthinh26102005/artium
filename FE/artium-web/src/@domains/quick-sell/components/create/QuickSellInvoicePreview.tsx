@@ -39,7 +39,7 @@ export const QuickSellInvoicePreview = ({
                     <div className="col-span-5 space-y-5">
                         {/* FROM */}
                         <div className="rounded-[12px] border border-[#E5E5E5] p-5">
-                            <span className="mb-3 block text-[11px] uppercase tracking-wider text-[#989898]">FROM</span>
+                            <span className="mb-3 block text-[13px] font-extrabold uppercase tracking-wider text-[#191414]">FROM</span>
                             <div className="space-y-1">
                                 <p className="text-[14px] font-bold text-[#191414]">Thinh Van</p>
                                 <p className="text-[13px] text-[#595959]">vanvanthinh.261005@gmail.com</p>
@@ -50,21 +50,85 @@ export const QuickSellInvoicePreview = ({
                             </div>
                         </div>
 
-                        {/* Item Preview Placeholder */}
-                        <div className="rounded-[12px] border border-[#E5E5E5] p-5">
-                            <div className="flex gap-4">
-                                <div className="h-24 w-24 shrink-0 rounded-lg bg-[#F5F5F5]" />
-                                <div className="flex-1 space-y-2 pt-2">
-                                    <div className="h-3 w-3/4 rounded bg-[#E5E5E5]" />
-                                    <div className="h-3 w-1/2 rounded bg-[#E5E5E5]" />
-                                    <div className="h-3 w-1/3 rounded bg-[#E5E5E5]" />
+                        {/* TO (Buyer Info) */}
+                        {(draft.buyer.name || draft.buyer.email) && (
+                            <div className="rounded-[12px] border border-[#E5E5E5] p-5">
+                                <span className="mb-3 block text-[13px] font-extrabold uppercase tracking-wider text-[#191414]">TO</span>
+                                <div className="space-y-1">
+                                    {draft.buyer.name && (
+                                        <p className="text-[14px] font-bold text-[#191414]">{draft.buyer.name}</p>
+                                    )}
+                                    {draft.buyer.email && (
+                                        <p className="text-[13px] text-[#595959]">{draft.buyer.email}</p>
+                                    )}
+                                    {draft.buyer.message && (
+                                        <p className="mt-2 text-[13px] italic text-[#595959]">"{draft.buyer.message}"</p>
+                                    )}
                                 </div>
                             </div>
-                        </div>
+                        )}
+
+                        {/* Items List */}
+                        {hasItems ? (
+                            <div className="space-y-4">
+                                {draft.items.map((item, i) => (
+                                    <div key={item.id || i} className="rounded-[12px] border border-[#E5E5E5] p-4 flex gap-4 bg-white">
+                                        {/* Image */}
+                                        <div className="h-16 w-16 shrink-0 overflow-hidden rounded-lg bg-[#F5F5F5] border border-[#E5E5E5]">
+                                            {(item.type === 'artwork' && item.artworkImageUrl) ? (
+                                                <img
+                                                    src={item.artworkImageUrl}
+                                                    alt={item.artworkName}
+                                                    className="h-full w-full object-cover"
+                                                />
+                                            ) : (
+                                                <div className="flex h-full w-full items-center justify-center text-[8px] text-[#989898] text-center p-1">
+                                                    No Image
+                                                </div>
+                                            )}
+                                        </div>
+
+                                        {/* Info */}
+                                        <div className="flex-1 min-w-0 flex flex-col justify-center">
+                                            <h4 className="text-[14px] font-bold text-[#191414] truncate">
+                                                {item.type === 'artwork' ? item.artworkName : item.title}
+                                            </h4>
+                                            <p className="text-[12px] text-[#595959]">
+                                                {item.type === 'artwork' ? 'Artwork' : 'Custom Item'}
+                                                {item.quantity > 1 && ` x${item.quantity}`}
+                                            </p>
+
+                                            <div className="mt-1 flex items-center gap-2">
+                                                <span className="text-[14px] font-semibold text-[#191414]">
+                                                    {formatMoney(item.price * item.quantity * (1 - item.discountPercent / 100))}
+                                                </span>
+                                                {item.discountPercent > 0 && (
+                                                    <span className="text-[12px] text-[#989898] line-through">
+                                                        {formatMoney(item.price * item.quantity)}
+                                                    </span>
+                                                )}
+                                            </div>
+                                        </div>
+                                    </div>
+                                ))}
+                            </div>
+                        ) : (
+                            /* Item Preview Placeholder (Show if no items) */
+                            <div className="rounded-[12px] border border-[#E5E5E5] p-5">
+                                <div className="flex gap-4">
+                                    <div className="h-24 w-24 shrink-0 rounded-lg bg-[#F5F5F5]" />
+                                    <div className="flex-1 space-y-2 pt-2">
+                                        <div className="h-3 w-3/4 rounded bg-[#E5E5E5]" />
+                                        <div className="h-3 w-1/2 rounded bg-[#E5E5E5]" />
+                                        <div className="h-3 w-1/3 rounded bg-[#E5E5E5]" />
+                                    </div>
+                                </div>
+                            </div>
+                        )}
 
                         {/* Order Summary */}
                         <div className="rounded-[12px] border border-[#E5E5E5] p-5">
-                            <span className="mb-4 block text-[11px] uppercase tracking-wider text-[#989898]">ORDER SUMMARY</span>
+                            <span className="mb-4 block text-[13px] font-extrabold uppercase tracking-wider text-[#191414]">ORDER SUMMARY</span>
                             <div className="space-y-3">
                                 <div className="flex justify-between text-[14px]">
                                     <span className="text-[#191414]">Subtotal</span>
@@ -93,7 +157,7 @@ export const QuickSellInvoicePreview = ({
                     <div className="col-span-7">
                         {/* Payment Method */}
                         <div className="rounded-[12px] border border-[#E5E5E5] p-5">
-                            <span className="mb-4 block text-[11px] uppercase tracking-wider text-[#989898]">PAYMENT METHOD</span>
+                            <span className="mb-4 block text-[13px] font-extrabold uppercase tracking-wider text-[#191414]">PAYMENT METHOD</span>
 
                             {/* Tabs */}
                             <div className="mb-5 flex gap-2">
