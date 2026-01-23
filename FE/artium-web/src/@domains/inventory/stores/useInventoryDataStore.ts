@@ -6,6 +6,29 @@ import { persist } from 'zustand/middleware'
 import { type InventoryArtwork } from '@domains/inventory/types/inventoryArtwork'
 import { type InventoryFolder } from '@domains/inventory/types/inventoryFolder'
 
+const applyFolderCountDeltas = (
+  folders: InventoryFolder[],
+  deltas: Map<string, number>,
+): InventoryFolder[] => {
+  if (deltas.size === 0) {
+    return folders
+  }
+
+  return folders.map((folder) => {
+    const delta = deltas.get(folder.id)
+    if (!delta || typeof folder.itemCount !== 'number') {
+      return folder
+    }
+
+    const nextCount = Math.max(0, folder.itemCount + delta)
+    if (nextCount === folder.itemCount) {
+      return folder
+    }
+
+    return { ...folder, itemCount: nextCount }
+  })
+}
+
 type InventoryDataState = {
   artworks: InventoryArtwork[]
   folders: InventoryFolder[]
@@ -38,11 +61,30 @@ export const useInventoryDataStore = create<InventoryDataState>()(
           artworks: state.artworks.filter((artwork) => artwork.id !== id),
         })),
       moveArtwork: (id, folderId) =>
-        set((state) => ({
-          artworks: state.artworks.map((artwork) =>
-            artwork.id === id ? { ...artwork, folderId } : artwork,
-          ),
-        })),
+        set((state) => {
+          const target = state.artworks.find((artwork) => artwork.id === id)
+          if (!target) {
+            return state
+          }
+
+          const nextFolderId = folderId ?? null
+          const prevFolderId = target.folderId ?? null
+
+          const deltas = new Map<string, number>()
+          if (prevFolderId && prevFolderId !== nextFolderId) {
+            deltas.set(prevFolderId, (deltas.get(prevFolderId) ?? 0) - 1)
+          }
+          if (nextFolderId && prevFolderId !== nextFolderId) {
+            deltas.set(nextFolderId, (deltas.get(nextFolderId) ?? 0) + 1)
+          }
+
+          return {
+            artworks: state.artworks.map((artwork) =>
+              artwork.id === id ? { ...artwork, folderId: folderId ?? undefined } : artwork,
+            ),
+            folders: applyFolderCountDeltas(state.folders, deltas),
+          }
+        }),
       renameFolder: (id, name) =>
         set((state) => ({
           folders: state.folders.map((folder) => (folder.id === id ? { ...folder, name } : folder)),
@@ -76,17 +118,56 @@ export const useInventoryDataStore = create<InventoryDataState>()(
           return { folders: newFolders }
         }),
       optimisticMoveArtwork: (artworkId, folderId) =>
-        set((state) => ({
-          artworks: state.artworks.map((artwork) =>
-            artwork.id === artworkId ? { ...artwork, folderId } : artwork,
-          ),
-        })),
+        set((state) => {
+          const target = state.artworks.find((artwork) => artwork.id === artworkId)
+          if (!target) {
+            return state
+          }
+
+          const nextFolderId = folderId ?? null
+          const prevFolderId = target.folderId ?? null
+
+          const deltas = new Map<string, number>()
+          if (prevFolderId && prevFolderId !== nextFolderId) {
+            deltas.set(prevFolderId, (deltas.get(prevFolderId) ?? 0) - 1)
+          }
+          if (nextFolderId && prevFolderId !== nextFolderId) {
+            deltas.set(nextFolderId, (deltas.get(nextFolderId) ?? 0) + 1)
+          }
+
+          return {
+            artworks: state.artworks.map((artwork) =>
+              artwork.id === artworkId ? { ...artwork, folderId: folderId ?? undefined } : artwork,
+            ),
+            folders: applyFolderCountDeltas(state.folders, deltas),
+          }
+        }),
       bulkMoveArtworks: (artworkIds, folderId) =>
-        set((state) => ({
-          artworks: state.artworks.map((artwork) =>
-            artworkIds.includes(artwork.id) ? { ...artwork, folderId } : artwork,
-          ),
-        })),
+        set((state) => {
+          const deltas = new Map<string, number>()
+          const nextFolderId = folderId ?? null
+
+          const updatedArtworks = state.artworks.map((artwork) => {
+            if (!artworkIds.includes(artwork.id)) {
+              return artwork
+            }
+
+            const prevFolderId = artwork.folderId ?? null
+            if (prevFolderId && prevFolderId !== nextFolderId) {
+              deltas.set(prevFolderId, (deltas.get(prevFolderId) ?? 0) - 1)
+            }
+            if (nextFolderId && prevFolderId !== nextFolderId) {
+              deltas.set(nextFolderId, (deltas.get(nextFolderId) ?? 0) + 1)
+            }
+
+            return { ...artwork, folderId: folderId ?? undefined }
+          })
+
+          return {
+            artworks: updatedArtworks,
+            folders: applyFolderCountDeltas(state.folders, deltas),
+          }
+        }),
       moveFolderToFolder: (folderId, newParentId) =>
         set((state) => ({
           folders: state.folders.map((folder) =>
