@@ -88,7 +88,7 @@ const BASE_EDITORIAL_ITEMS: EditorialItem[] = [
     excerpt:
       'Four makers on working with tactile materials to archive family narratives and collective histories.',
     imageUrl:
-      'https://images.unsplash.com/photo-1523419400524-223f0e202fcc?auto=format&fit=crop&w=2000&q=80',
+      'https://images.unsplash.com/photo-1463320726281-696a485928c7?auto=format&fit=crop&w=2000&q=80',
     author: 'Imani Rosario',
     readTime: '5 min read',
     publishedAt: '2024-12-18',
