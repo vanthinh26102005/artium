@@ -3,7 +3,7 @@
 import { useState } from 'react'
 import Link from 'next/link'
 import { useRouter } from 'next/router'
-import { BadgeCheck, Pen, FileText, ChevronUp, ChevronDown, Lock, DollarSign, ShieldCheck } from 'lucide-react'
+import { BadgeCheck, Pen, FileText, ChevronUp, ChevronDown, Lock, DollarSign, ShieldCheck, ShoppingCart } from 'lucide-react'
 import { Button } from '@shared/components/ui/button'
 import { ArtworkDetail } from '../../types'
 import { SatisfactionGuaranteeModal } from './SatisfactionGuaranteeModal'
@@ -87,10 +87,11 @@ export const ArtworkInfo = ({ artwork }: ArtworkInfoProps) => {
                             Make an Offer
                         </Button>
                         <Button
-                            className="flex-1 bg-blue-600 text-white hover:bg-blue-700"
+                            className="flex-1 flex items-center justify-center gap-2 rounded-full bg-blue-600 px-5 text-white transition hover:bg-blue-700"
                             onClick={handlePurchase}
                         >
-                            🛒 Purchase
+                            <ShoppingCart className="h-4 w-4 text-white" aria-hidden />
+                            <span>Purchase</span>
                         </Button>
                     </div>
                 </div>

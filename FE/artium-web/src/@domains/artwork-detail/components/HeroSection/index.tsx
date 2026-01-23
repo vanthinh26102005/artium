@@ -10,6 +10,8 @@ type HeroSectionProps = {
 }
 
 export const HeroSection = ({ artwork }: HeroSectionProps) => {
+    const artworkThumbnailUrl = artwork.images?.[0]?.url ?? artwork.coverUrl
+
     return (
         <section className="mb-8">
             <div className="grid grid-cols-1 items-start gap-8 lg:grid-cols-[1.3fr_1fr] lg:gap-12">
@@ -23,6 +25,9 @@ export const HeroSection = ({ artwork }: HeroSectionProps) => {
                             likesCount={artwork.likesCount}
                             isLiked={artwork.likedByUser}
                             isSaved={artwork.savedByUser}
+                            artworkThumbnailUrl={artworkThumbnailUrl}
+                            artworkImages={artwork.images}
+                            artworkId={artwork.id}
                         />
                     </div>
                 </div>
