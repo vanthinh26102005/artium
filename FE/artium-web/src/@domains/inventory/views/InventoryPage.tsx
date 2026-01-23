@@ -4,6 +4,20 @@ import { useEffect, useMemo, useState } from 'react'
 // next
 import { Plus } from 'lucide-react'
 
+// third-party
+import {
+  DndContext,
+  DragEndEvent,
+  DragOverlay,
+  DragStartEvent,
+  MouseSensor,
+  TouchSensor,
+  useSensor,
+  useSensors,
+  closestCenter,
+} from '@dnd-kit/core'
+import { arrayMove } from '@dnd-kit/sortable'
+
 // internal - components
 import { Metadata } from '@/components/SEO/Metadata'
 
@@ -38,6 +52,8 @@ import { type InventoryFolder } from '@domains/inventory/types/inventoryFolder'
 import { type InventoryViewMode } from '@domains/inventory/types/inventoryUi'
 import { mapArtworkToInventory } from '@domains/inventory/utils/inventoryApiMapper'
 import { useAuthStore } from '@domains/auth/stores/useAuthStore'
+import { InventoryFolderCard } from '@domains/inventory/components/InventoryFolderCard'
+import { InventoryArtworkGridViewItem } from '@domains/inventory/components/InventoryArtworkGridViewItem'
 
 type FolderWithCount = InventoryFolder & { itemCount: number }
 
@@ -61,6 +77,10 @@ export const InventoryPage = () => {
   const [isLoading, setIsLoading] = useState(false)
   const [refreshToken, setRefreshToken] = useState(0)
 
+  // DnD state
+  const [activeId, setActiveId] = useState<string | null>(null)
+  const [activeItem, setActiveItem] = useState<any>(null)
+
   const viewMode = useInventoryUiStore((state) => state.viewMode)
   const setViewMode = useInventoryUiStore((state) => state.setViewMode)
   const activeTab = useInventoryUiStore((state) => state.activeTab)
@@ -75,11 +95,19 @@ export const InventoryPage = () => {
   const renameFolder = useInventoryDataStore((state) => state.renameFolder)
   const removeFolder = useInventoryDataStore((state) => state.removeFolder)
   const setFolderHidden = useInventoryDataStore((state) => state.setFolderHidden)
+  const reorderFolders = useInventoryDataStore((state) => state.reorderFolders)
+  const optimisticMoveArtwork = useInventoryDataStore((state) => state.optimisticMoveArtwork)
+  const moveFolderToFolder = useInventoryDataStore((state) => state.moveFolderToFolder)
   const selectedIds = useInventorySelectionStore((state) => state.selectedIds)
   const setMany = useInventorySelectionStore((state) => state.setMany)
   const { error: bootstrapError } = useInventoryBootstrap({
     includeArtworks: false,
   })
+
+  const sensors = useSensors(
+    useSensor(MouseSensor, { activationConstraint: { distance: 10 } }),
+    useSensor(TouchSensor, { activationConstraint: { delay: 250, tolerance: 5 } }),
+  )
 
   // -- derived --
   const folderCounts = useMemo(() => {
@@ -238,7 +266,49 @@ export const InventoryPage = () => {
     setPage(1)
   }
 
-  const handleUploadArtwork = () => {}
+  const handleMoveArtworkToFolder = async (artworkId: string, folderId: string | null) => {
+    if (!user?.id) {
+      setToastMessage('Please log in to move artwork.')
+      return
+    }
+
+    // Optimistic update
+    optimisticMoveArtwork(artworkId, folderId ?? undefined)
+
+    try {
+      await artworkApis.bulkMoveArtworks({
+        artworkIds: [artworkId],
+        folderId: folderId,
+        sellerId: user.id,
+      })
+      setToastMessage('Artwork moved to folder')
+    } catch (error) {
+      setToastMessage('Failed to move artwork')
+      // Could revert here if needed
+    }
+  }
+
+  const handleMoveFolderToFolder = async (folderId: string, newParentId: string | null) => {
+    if (!user?.id) {
+      setToastMessage('Please log in to move folder.')
+      return
+    }
+
+    // Optimistic update
+    moveFolderToFolder(folderId, newParentId)
+
+    try {
+      await artworkFolderApis.moveFolder(folderId, {
+        folderId,
+        newParentId,
+      })
+      setToastMessage(newParentId ? 'Folder moved successfully' : 'Folder moved to root')
+    } catch (error) {
+      const message = error instanceof Error ? error.message : 'Failed to move folder'
+      setToastMessage(message)
+      // Revert would require knowing the original parentId
+    }
+  }
 
   const handleCreateFolder = async (name: string, _description: string) => {
     if (!user?.id) {
@@ -435,6 +505,72 @@ export const InventoryPage = () => {
     }
   }
 
+  const handleReorderFolders = async (oldIndex: number, newIndex: number) => {
+    if (!user?.id) {
+      setToastMessage('Please log in to reorder folders.')
+      return
+    }
+
+    // Optimistic update
+    reorderFolders(oldIndex, newIndex)
+
+    // API call
+    try {
+      const newFolders = arrayMove(folders, oldIndex, newIndex)
+      const newOrderIds = newFolders.map((f) => f.id)
+      await artworkFolderApis.reorderFolders({
+        sellerId: user.id,
+        folderIds: newOrderIds,
+      })
+    } catch (error) {
+      setToastMessage('Failed to save folder order')
+      // Revert by reordering back
+      reorderFolders(newIndex, oldIndex)
+    }
+  }
+
+  const handleDragStart = (event: DragStartEvent) => {
+    setActiveId(event.active.id as string)
+    setActiveItem(event.active.data.current)
+  }
+
+  const handleDragEnd = async (event: DragEndEvent) => {
+    const { active, over } = event
+    setActiveId(null)
+    setActiveItem(null)
+
+    if (!over || !user?.id) return
+
+    const activeType = active.data.current?.type
+    const overType = over.data.current?.type
+
+    if (activeType === 'Folder' && overType === 'Folder') {
+      if (active.id !== over.id) {
+        const oldIndex = folders.findIndex((f) => f.id === active.id)
+        const newIndex = folders.findIndex((f) => f.id === over.id)
+        await handleReorderFolders(oldIndex, newIndex)
+      }
+    } else if (activeType === 'Artwork' && overType === 'Folder') {
+      const artworkId = active.id as string
+      const folderId = over.id as string
+      
+      // Optimistic
+      optimisticMoveArtwork(artworkId, folderId)
+      
+      try {
+        await artworkApis.bulkMoveArtworks({
+          artworkIds: [artworkId],
+          folderId,
+          sellerId: user.id,
+        })
+        setToastMessage('Artwork moved to folder')
+      } catch (error) {
+        setToastMessage('Failed to move artwork')
+        // Revert?
+      }
+    }
+  }
+
   useEffect(() => {
     if (bootstrapError) {
       setToastMessage(bootstrapError)
@@ -459,7 +595,12 @@ export const InventoryPage = () => {
 
   // -- render --
   return (
-    <>
+    <DndContext
+      sensors={sensors}
+      collisionDetection={closestCenter}
+      onDragStart={handleDragStart}
+      onDragEnd={handleDragEnd}
+    >
       <Metadata title="Inventory | Artium" />
 
       <div className="-mx-6 -my-1 min-h-screen sm:-mx-8 lg:-mx-12">
@@ -477,7 +618,7 @@ export const InventoryPage = () => {
               <Plus className="h-4 w-4" />
               New folder
             </Button>
-            <UploadArtworkMenu onClick={handleUploadArtwork} />
+            <UploadArtworkMenu />
           </div>
         </div>
 
@@ -564,6 +705,9 @@ export const InventoryPage = () => {
                       onRenameFolder={handleOpenRenameFolder}
                       onDeleteFolder={handleOpenDeleteFolder}
                       onHideFolder={handleOpenHideFolder}
+                      onReorderFolders={handleReorderFolders}
+                      onMoveArtworkToFolder={handleMoveArtworkToFolder}
+                      onMoveFolderToFolder={handleMoveFolderToFolder}
                     />
                   </div>
                 )}
@@ -583,6 +727,29 @@ export const InventoryPage = () => {
           </div>
         </div>
       </div>
+
+      <DragOverlay>
+        {activeId && activeItem?.type === 'Folder' ? (
+          <div className="w-[200px] opacity-80">
+             <InventoryFolderCard
+                folder={activeItem.folder}
+                onRename={() => {}}
+                onDelete={() => {}}
+                onHide={() => {}}
+              />
+          </div>
+        ) : activeId && activeItem?.type === 'Artwork' ? (
+          <div className="w-[200px] opacity-80">
+            <InventoryArtworkGridViewItem
+               artwork={activeItem.artwork}
+               onEdit={() => {}}
+               onDelete={() => {}}
+               onMove={() => {}}
+               onOpenDetails={() => {}}
+             />
+          </div>
+        ) : null}
+      </DragOverlay>
 
       {/* modals */}
       <InventoryArtworkDetailsPanel
@@ -616,6 +783,6 @@ export const InventoryPage = () => {
         toastMessage={toastMessage}
         onCloseToast={() => setToastMessage(null)}
       />
-    </>
+    </DndContext>
   )
 }

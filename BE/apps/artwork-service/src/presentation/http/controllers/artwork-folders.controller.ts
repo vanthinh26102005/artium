@@ -33,6 +33,7 @@ import {
   CreateArtworkFolderInput,
   UpdateArtworkFolderInput,
   MoveFolderInput,
+  ReorderFoldersInput,
   FindManyArtworkFolderInput,
 } from '../../../domain';
 
@@ -903,7 +904,7 @@ export class ArtworkFoldersController {
     description: 'Invalid input or folders not found',
   })
   async reorderFolders(
-    @Body() body: { sellerId: string; folderIds: string[] },
+    @Body() body: ReorderFoldersInput,
   ): Promise<{ success: boolean; folders: ArtworkFolderObject[] }> {
     const requestId = uuidv4();
     this.logger.log(

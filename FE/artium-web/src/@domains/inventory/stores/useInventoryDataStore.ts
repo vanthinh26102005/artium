@@ -18,6 +18,11 @@ type InventoryDataState = {
   removeFolder: (id: string) => void
   setFolderHidden: (id: string, isHidden: boolean) => void
   reorderFolders: (fromIndex: number, toIndex: number) => void
+  optimisticReorderFolders: (folderIds: string[]) => void
+  optimisticMoveArtwork: (artworkId: string, folderId?: string) => void
+  bulkMoveArtworks: (artworkIds: string[], folderId?: string) => void
+  moveFolderToFolder: (folderId: string, newParentId: string | null) => void
+  bulkMoveFoldersToFolder: (folderIds: string[], newParentId: string | null) => void
 }
 
 export const useInventoryDataStore = create<InventoryDataState>()(
@@ -62,6 +67,38 @@ export const useInventoryDataStore = create<InventoryDataState>()(
           newFolders.splice(toIndex, 0, movedFolder)
           return { folders: newFolders }
         }),
+      optimisticReorderFolders: (folderIds) =>
+        set((state) => {
+          const folderMap = new Map(state.folders.map((f) => [f.id, f]))
+          const newFolders = folderIds
+            .map((id) => folderMap.get(id))
+            .filter((f): f is InventoryFolder => f !== undefined)
+          return { folders: newFolders }
+        }),
+      optimisticMoveArtwork: (artworkId, folderId) =>
+        set((state) => ({
+          artworks: state.artworks.map((artwork) =>
+            artwork.id === artworkId ? { ...artwork, folderId } : artwork,
+          ),
+        })),
+      bulkMoveArtworks: (artworkIds, folderId) =>
+        set((state) => ({
+          artworks: state.artworks.map((artwork) =>
+            artworkIds.includes(artwork.id) ? { ...artwork, folderId } : artwork,
+          ),
+        })),
+      moveFolderToFolder: (folderId, newParentId) =>
+        set((state) => ({
+          folders: state.folders.map((folder) =>
+            folder.id === folderId ? { ...folder, parentId: newParentId } : folder,
+          ),
+        })),
+      bulkMoveFoldersToFolder: (folderIds, newParentId) =>
+        set((state) => ({
+          folders: state.folders.map((folder) =>
+            folderIds.includes(folder.id) ? { ...folder, parentId: newParentId } : folder,
+          ),
+        })),
     }),
     {
       name: 'inventory-data-storage',

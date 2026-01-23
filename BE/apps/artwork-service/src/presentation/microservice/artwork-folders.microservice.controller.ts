@@ -8,6 +8,7 @@ import {
   CreateArtworkFolderInput,
   MoveFolderInput,
   UpdateArtworkFolderInput,
+  ReorderFoldersInput,
 } from '../../domain';
 
 import {
@@ -122,7 +123,7 @@ export class ArtworkFoldersMicroserviceController {
 
   @MessagePattern({ cmd: 'reorder_folders' })
   async reorderFolders(
-    @Payload() body: { sellerId: string; folderIds: string[] },
+    @Payload() body: ReorderFoldersInput,
   ): Promise<{ success: boolean; folders: ArtworkFolderObject[] }> {
     return this.commandBus.execute(
       new ReorderFoldersCommand(body.sellerId, body.folderIds),

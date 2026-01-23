@@ -32,6 +32,9 @@ import {
   CreateArtworkInput,
   UpdateArtworkInput,
   FindManyArtworkInput,
+  BulkMoveArtworksInput,
+  BulkDeleteArtworksInput,
+  BulkUpdateArtworkStatusInput,
 } from '../../../domain';
 import {
   CreateArtworkCommand,
@@ -1502,11 +1505,7 @@ export class ArtworksController {
   })
   async bulkMoveArtworks(
     @Body()
-    body: {
-      artworkIds: string[];
-      folderId: string | null;
-      sellerId: string;
-    },
+    body: BulkMoveArtworksInput,
   ) {
     const requestId = uuidv4();
     this.logger.log(
@@ -1518,14 +1517,8 @@ export class ArtworksController {
     );
 
     try {
-      if (
-        !body.artworkIds ||
-        !Array.isArray(body.artworkIds) ||
-        body.artworkIds.length === 0
-      ) {
-        throw new BadRequestException('artworkIds must be a non-empty array');
-      }
-
+      // Input validation is now handled by DTO + ValidationPipe
+      // Additional checks if needed:
       if (body.artworkIds.length > 100) {
         throw new BadRequestException(
           'Maximum 100 artworks can be moved at once',
@@ -1622,7 +1615,7 @@ export class ArtworksController {
     },
   })
   async bulkDeleteArtworks(
-    @Body() body: { artworkIds: string[]; sellerId: string },
+    @Body() body: BulkDeleteArtworksInput,
   ) {
     const requestId = uuidv4();
     this.logger.log(
@@ -1633,14 +1626,7 @@ export class ArtworksController {
     );
 
     try {
-      if (
-        !body.artworkIds ||
-        !Array.isArray(body.artworkIds) ||
-        body.artworkIds.length === 0
-      ) {
-        throw new BadRequestException('artworkIds must be a non-empty array');
-      }
-
+      // Input validation handled by DTO
       if (body.artworkIds.length > 100) {
         throw new BadRequestException(
           'Maximum 100 artworks can be deleted at once',
@@ -1740,7 +1726,7 @@ export class ArtworksController {
     },
   })
   async bulkUpdateArtworkStatus(
-    @Body() body: { artworkIds: string[]; status: string; sellerId: string },
+    @Body() body: BulkUpdateArtworkStatusInput,
   ) {
     const requestId = uuidv4();
     this.logger.log(
@@ -1752,14 +1738,7 @@ export class ArtworksController {
     );
 
     try {
-      if (
-        !body.artworkIds ||
-        !Array.isArray(body.artworkIds) ||
-        body.artworkIds.length === 0
-      ) {
-        throw new BadRequestException('artworkIds must be a non-empty array');
-      }
-
+      // Input validation handled by DTO
       if (body.artworkIds.length > 100) {
         throw new BadRequestException(
           'Maximum 100 artworks can be updated at once',

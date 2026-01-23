@@ -1,33 +1,30 @@
-// @shared - components
+// next
+import Link from 'next/link'
+
+// third-party
+import { Upload } from 'lucide-react'
+
+// @shared
 import { Button } from '@shared/components/ui/button'
 
 type UploadArtworkMenuProps = {
   triggerLabel?: string
-  onClick?: () => void
 }
 
 export const UploadArtworkMenu = ({
   triggerLabel = 'Upload Artwork',
-  onClick,
 }: UploadArtworkMenuProps) => {
-  // -- state --
-
-  // -- derived --
-
-  // -- handlers --
-  const handleClick = () => {
-    onClick?.()
-  }
-
-  // -- render --
   return (
     <Button
-      variant="outline"
+      asChild
+      variant="default"
       size="lg"
-      className="border-primary! text-primary! hover:bg-primary/10! font-bold!"
-      onClick={handleClick}
+      className="bg-primary hover:bg-primary/90 gap-2 font-bold text-white"
     >
-      {triggerLabel}
+      <Link href="/artworks/upload">
+        <Upload className="h-4 w-4" />
+        {triggerLabel}
+      </Link>
     </Button>
   )
 }

@@ -4,4 +4,6 @@ export type InventoryFolder = {
   description?: string
   isHidden?: boolean
   itemCount?: number
+  parentId?: string | null
+  children?: InventoryFolder[]
 }
