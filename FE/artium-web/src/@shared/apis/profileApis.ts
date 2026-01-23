@@ -154,6 +154,27 @@ type LikeStatusResponse = {
   changed: boolean
 }
 
+type CreateMomentInput = {
+  mediaUrl: string
+  mediaType: 'image' | 'video'
+  thumbnailUrl?: string
+  caption?: string
+  isPinned?: boolean
+  location?: string
+  hashtags?: string[]
+  durationSeconds?: number
+  taggedArtworkIds?: string[]
+}
+
+type CreateMoodboardInput = {
+  title: string
+  description?: string
+  coverImageUrl?: string
+  isPrivate?: boolean
+  isCollaborative?: boolean
+  tags?: string[]
+}
+
 const buildQuery = (params?: Record<string, string | number | boolean | null | undefined>) => {
   if (!params) return ''
   const entries = Object.entries(params).filter(
@@ -228,6 +249,18 @@ export const profileApis = {
       body: JSON.stringify({ liked, contentOwnerId }),
       auth: true,
     }),
+  createMoment: (input: CreateMomentInput) =>
+    apiFetch<MomentApiItem>('/community/moments', {
+      method: 'POST',
+      body: JSON.stringify(input),
+      auth: true,
+    }),
+  createMoodboard: (input: CreateMoodboardInput) =>
+    apiFetch<MoodboardApiItem>('/community/moodboards', {
+      method: 'POST',
+      body: JSON.stringify(input),
+      auth: true,
+    }),
 }
 
 export type {
@@ -239,6 +272,8 @@ export type {
   CommentApiItem,
   CreateMomentCommentInput,
   LikeStatusResponse,
+  CreateMomentInput,
+  CreateMoodboardInput,
 }
 
 export default profileApis

@@ -40,8 +40,8 @@ export const useProfileOverview = ({
 
       try {
         const profile = authUser?.id
-          ? await profileApis.getSellerProfileByUserId(authUser.id)
-          : null
+            ? await profileApis.getSellerProfileByUserId(authUser.id)
+            : null
 
         if (!isActive) return
         if (!profile) {

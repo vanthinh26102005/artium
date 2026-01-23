@@ -1,18 +1,37 @@
 import {
+  Body,
   Controller,
   Get,
   Inject,
   Param,
+  Post,
   Query,
+  Request,
+  UseGuards,
 } from '@nestjs/common';
+import { JwtAuthGuard } from '@app/auth';
 import { ClientProxy } from '@nestjs/microservices';
 import {
+  ApiBearerAuth,
+  ApiBody,
   ApiOperation,
   ApiParam,
+  ApiProperty,
+  ApiPropertyOptional,
   ApiQuery,
   ApiResponse,
   ApiTags,
 } from '@nestjs/swagger';
+import { UserPayload } from '@app/common';
+import {
+  IsArray,
+  IsBoolean,
+  IsNotEmpty,
+  IsOptional,
+  IsString,
+  IsUrl,
+  MaxLength,
+} from 'class-validator';
 import { MICROSERVICES } from '../../../../config';
 import { sendRpc } from '../../utils';
 
@@ -21,6 +40,59 @@ type ListMoodboardsQuery = {
   take?: number;
   includePrivate?: boolean;
 };
+
+class CreateMoodboardBody {
+  @ApiProperty({
+    description: 'Title of the moodboard',
+    maxLength: 255,
+    example: 'Summer palettes',
+  })
+  @IsString()
+  @IsNotEmpty()
+  @MaxLength(255)
+  title!: string;
+
+  @ApiPropertyOptional({
+    description: 'Description of the moodboard',
+    maxLength: 2000,
+  })
+  @IsOptional()
+  @IsString()
+  @MaxLength(2000)
+  description?: string;
+
+  @ApiPropertyOptional({
+    description: 'Cover image URL',
+  })
+  @IsOptional()
+  @IsUrl()
+  coverImageUrl?: string;
+
+  @ApiPropertyOptional({
+    description: 'Whether the moodboard is private',
+    default: false,
+  })
+  @IsOptional()
+  @IsBoolean()
+  isPrivate?: boolean;
+
+  @ApiPropertyOptional({
+    description: 'Whether others can collaborate on this moodboard',
+    default: false,
+  })
+  @IsOptional()
+  @IsBoolean()
+  isCollaborative?: boolean;
+
+  @ApiPropertyOptional({
+    description: 'Tags for categorization',
+    type: [String],
+  })
+  @IsOptional()
+  @IsArray()
+  @IsString({ each: true })
+  tags?: string[];
+}
 
 const parseOptionalNumber = (value?: string) => {
   if (!value) {
@@ -93,6 +165,25 @@ export class CommunityMoodboardsController {
       { cmd: 'list_user_moodboards' },
       { userId, options },
     );
+  }
+
+  @Post()
+  @ApiBearerAuth()
+  @UseGuards(JwtAuthGuard)
+  @ApiOperation({ summary: 'Create a new moodboard' })
+  @ApiBody({ type: CreateMoodboardBody })
+  @ApiResponse({
+    status: 201,
+    description: 'Moodboard created successfully',
+  })
+  async createMoodboard(
+    @Body() body: CreateMoodboardBody,
+    @Request() req: Express.Request & { user: UserPayload },
+  ) {
+    return sendRpc(this.communityClient, { cmd: 'create_moodboard' }, {
+      userId: req.user?.id,
+      ...body,
+    });
   }
 
   @Get(':id')

@@ -23,7 +23,20 @@ import {
   ApiResponse,
   ApiTags,
 } from '@nestjs/swagger';
-import { UserPayload } from '@app/common';
+import { MomentMediaType, UserPayload } from '@app/common';
+import {
+  IsArray,
+  IsBoolean,
+  IsEnum,
+  IsNotEmpty,
+  IsNumber,
+  IsOptional,
+  IsString,
+  IsUrl,
+  Max,
+  MaxLength,
+  Min,
+} from 'class-validator';
 import { MICROSERVICES } from '../../../../config';
 import { sendRpc } from '../../utils';
 
@@ -72,20 +85,30 @@ class CreateMomentCommentBody {
     maxLength: 2000,
     example: 'Beautiful work!',
   })
+  @IsString()
+  @IsNotEmpty()
+  @MaxLength(2000)
   content!: string;
 
   @ApiPropertyOptional({ description: 'Parent comment ID for replies' })
+  @IsOptional()
+  @IsString()
   parentCommentId?: string;
 
   @ApiPropertyOptional({
     description: 'Mentioned user IDs',
     type: [String],
   })
+  @IsOptional()
+  @IsArray()
+  @IsString({ each: true })
   mentionedUserIds?: string[];
 
   @ApiPropertyOptional({
     description: 'User ID of the content owner (for notifications)',
   })
+  @IsOptional()
+  @IsString()
   contentOwnerId?: string;
 }
 
@@ -94,12 +117,93 @@ class SetLikeStatusBody {
     description: 'Whether the current user likes this moment',
     example: true,
   })
+  @IsBoolean()
   liked!: boolean;
 
   @ApiPropertyOptional({
     description: 'User ID of the content owner (for notifications)',
   })
+  @IsOptional()
+  @IsString()
   contentOwnerId?: string;
+}
+
+class CreateMomentBody {
+  @ApiProperty({
+    description: 'URL of the media (image or video)',
+    example: 'https://storage.example.com/moments/image.jpg',
+  })
+  @IsUrl()
+  @IsNotEmpty()
+  mediaUrl!: string;
+
+  @ApiProperty({
+    enum: MomentMediaType,
+    description: 'Type of media',
+    example: MomentMediaType.IMAGE,
+  })
+  @IsEnum(MomentMediaType)
+  @IsNotEmpty()
+  mediaType!: MomentMediaType;
+
+  @ApiPropertyOptional({
+    description: 'Thumbnail URL for video content',
+  })
+  @IsOptional()
+  @IsUrl()
+  thumbnailUrl?: string;
+
+  @ApiPropertyOptional({
+    description: 'Caption for the moment',
+    maxLength: 2200,
+  })
+  @IsOptional()
+  @IsString()
+  @MaxLength(2200)
+  caption?: string;
+
+  @ApiPropertyOptional({
+    description: 'Whether to pin this moment to profile',
+    default: false,
+  })
+  @IsOptional()
+  @IsBoolean()
+  isPinned?: boolean;
+
+  @ApiPropertyOptional({
+    description: 'Location where the moment was captured',
+  })
+  @IsOptional()
+  @IsString()
+  @MaxLength(255)
+  location?: string;
+
+  @ApiPropertyOptional({
+    description: 'Hashtags associated with the moment',
+    type: [String],
+  })
+  @IsOptional()
+  @IsArray()
+  @IsString({ each: true })
+  hashtags?: string[];
+
+  @ApiPropertyOptional({
+    description: 'Duration of video in seconds',
+  })
+  @IsOptional()
+  @IsNumber()
+  @Min(1)
+  @Max(60)
+  durationSeconds?: number;
+
+  @ApiPropertyOptional({
+    description: 'Artwork IDs to tag in this moment',
+    type: [String],
+  })
+  @IsOptional()
+  @IsArray()
+  @IsString({ each: true })
+  taggedArtworkIds?: string[];
 }
 
 const parseOptionalNumber = (value?: string) => {
@@ -175,6 +279,25 @@ export class CommunityMomentsController {
       { cmd: 'list_user_moments' },
       { userId, options },
     );
+  }
+
+  @Post()
+  @ApiBearerAuth()
+  @UseGuards(JwtAuthGuard)
+  @ApiOperation({ summary: 'Create a new moment' })
+  @ApiBody({ type: CreateMomentBody })
+  @ApiResponse({
+    status: 201,
+    description: 'Moment created successfully',
+  })
+  async createMoment(
+    @Body() body: CreateMomentBody,
+    @Request() req: Express.Request & { user: UserPayload },
+  ) {
+    return sendRpc(this.communityClient, { cmd: 'create_moment' }, {
+      userId: req.user?.id,
+      ...body,
+    });
   }
 
   @Get(':id/comments')
