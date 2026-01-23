@@ -1,21 +1,16 @@
-import { SidebarLayout } from '@shared/components/layout/SidebarLayout'
-import type { NextPageWithLayout } from '@shared/types/next'
-import { Metadata } from '@/components/SEO/Metadata'
+// @shared - layout
+import { SidebarLayout } from "@shared/components/layout/SidebarLayout";
 
-const EventsPage: NextPageWithLayout = () => {
-  return (
-    <>
-      <Metadata title="Events | Artium" />
-      <div className="py-12">
-        <h1 className="text-3xl font-semibold text-slate-900">Events</h1>
-        <p className="mt-4 max-w-2xl text-base text-slate-600">
-          Manage upcoming drops, meetups, and live showcases.
-        </p>
-      </div>
-    </>
-  )
-}
+// @shared - types
+import type { NextPageWithLayout } from "@shared/types/next";
 
-EventsPage.getLayout = (page) => <SidebarLayout>{page}</SidebarLayout>
+// @domains - events
+import { EventsPage } from "@domains/events/views/EventsPage";
 
-export default EventsPage
+const EventsRoute: NextPageWithLayout = () => {
+  return <EventsPage />;
+};
+
+EventsRoute.getLayout = (page) => <SidebarLayout>{page}</SidebarLayout>;
+
+export default EventsRoute;
