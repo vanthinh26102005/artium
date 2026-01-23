@@ -191,7 +191,7 @@ export const EventCard = ({
                 setIsShareModalOpen(false);
                 setIsRsvpOpen((prev) => !prev);
               }}
-              className={`inline-flex w-full items-center justify-center gap-2 rounded-full border px-4 py-2 text-sm font-semibold ${statusStyles[status]}`}
+              className={`inline-flex w-full whitespace-nowrap items-center justify-center gap-2 rounded-full border px-4 py-2 text-sm font-semibold ${statusStyles[status]}`}
             >
               <StatusIcon status={status} />
               {statusLabels[status]}
