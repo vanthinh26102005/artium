@@ -1,5 +1,5 @@
 // react
-import { useCallback, useState, useMemo } from 'react'
+import { useCallback, useEffect, useMemo, useState } from 'react'
 
 // icons
 import { Search, X } from 'lucide-react'
@@ -9,14 +9,27 @@ import { Dialog, DialogContent } from '@shared/components/ui/dialog'
 import { Button } from '@shared/components/ui/button'
 import { Input } from '@shared/components/ui/input'
 
-// @domains - quick-sell
-import type { MockArtwork } from '../../mocks/mockArtworks'
-import { mockArtworks } from '../../mocks/mockArtworks'
+// @shared - apis
+import artworkApis from '@shared/apis/artworkApis'
+
+// @domains - auth
+import { useAuthStore } from '@domains/auth/stores/useAuthStore'
+
+export type QuickSellArtworkOption = {
+    id: string
+    name: string
+    imageUrl?: string
+    artistName?: string
+    year?: string
+    dimensions?: string
+    materials?: string
+    price: number
+}
 
 type QuickSellArtworkPickerModalProps = {
     isOpen: boolean
     onClose: () => void
-    onSelect: (artwork: MockArtwork) => void
+    onSelect: (artwork: QuickSellArtworkOption) => void
 }
 
 export const QuickSellArtworkPickerModal = ({
@@ -27,19 +40,83 @@ export const QuickSellArtworkPickerModal = ({
     // -- state --
     const [searchQuery, setSearchQuery] = useState('')
     const [selectedArtworkId, setSelectedArtworkId] = useState<string | null>(null)
+    const [artworks, setArtworks] = useState<QuickSellArtworkOption[]>([])
+    const [isLoading, setIsLoading] = useState(false)
+    const [error, setError] = useState<string | null>(null)
+
+    const user = useAuthStore((state) => state.user)
+
+    // -- effects --
+    useEffect(() => {
+        if (!isOpen) return
+        if (!user?.id) {
+            setArtworks([])
+            setError('Please log in to load your artworks.')
+            return
+        }
+
+        let isMounted = true
+        setIsLoading(true)
+        setError(null)
+
+        const loadArtworks = async () => {
+            try {
+                const response = await artworkApis.listArtworks({
+                    sellerId: user.id,
+                    q: searchQuery.trim() || undefined,
+                })
+
+                if (!isMounted) return
+
+                const mapped = response.map((artwork) => {
+                    const rawPrice = typeof artwork.price === 'string'
+                        ? parseFloat(artwork.price)
+                        : artwork.price
+                    const price = typeof rawPrice === 'number' && !Number.isNaN(rawPrice)
+                        ? rawPrice
+                        : 0
+
+                    return {
+                        id: artwork.id,
+                        name: artwork.title,
+                        artistName: artwork.creatorName || undefined,
+                        price,
+                        imageUrl:
+                            artwork.thumbnailUrl ||
+                            artwork.images?.[0]?.secureUrl ||
+                            artwork.images?.[0]?.url,
+                    }
+                })
+
+                setArtworks(mapped)
+            } catch (err) {
+                if (!isMounted) return
+                setArtworks([])
+                setError(err instanceof Error ? err.message : 'Failed to load artworks.')
+            } finally {
+                if (isMounted) setIsLoading(false)
+            }
+        }
+
+        loadArtworks()
+
+        return () => {
+            isMounted = false
+        }
+    }, [isOpen, user?.id, searchQuery])
 
     // -- derived --
     const filteredArtworks = useMemo(() => {
-        if (!searchQuery.trim()) return mockArtworks
+        if (!searchQuery.trim()) return artworks
         const query = searchQuery.toLowerCase()
-        return mockArtworks.filter((artwork) =>
+        return artworks.filter((artwork) =>
             artwork.name.toLowerCase().includes(query)
         )
-    }, [searchQuery])
+    }, [searchQuery, artworks])
 
     const selectedArtwork = useMemo(() => {
-        return mockArtworks.find((a) => a.id === selectedArtworkId) || null
-    }, [selectedArtworkId])
+        return artworks.find((a) => a.id === selectedArtworkId) || null
+    }, [selectedArtworkId, artworks])
 
     // -- handlers --
     const handleDone = useCallback(() => {
@@ -115,14 +192,32 @@ export const QuickSellArtworkPickerModal = ({
                             </tr>
                         </thead>
 
-                        {/* Table Body */}
-                        <tbody className="divide-y divide-[#E5E5E5]">
-                            {filteredArtworks.map((artwork) => (
-                                <tr
-                                    key={artwork.id}
-                                    onClick={() => setSelectedArtworkId(artwork.id)}
-                                    className={`cursor-pointer hover:bg-[#FAFAFA] transition ${selectedArtworkId === artwork.id ? 'bg-blue-50' : ''}`}
-                                >
+                {/* Table Body */}
+                <tbody className="divide-y divide-[#E5E5E5]">
+                    {isLoading ? (
+                        <tr>
+                            <td colSpan={5} className="px-4 py-6 text-center text-[13px] text-[#595959]">
+                                Loading artworks...
+                            </td>
+                        </tr>
+                    ) : error ? (
+                        <tr>
+                            <td colSpan={5} className="px-4 py-6 text-center text-[13px] text-red-500">
+                                {error}
+                            </td>
+                        </tr>
+                    ) : filteredArtworks.length === 0 ? (
+                        <tr>
+                            <td colSpan={5} className="px-4 py-6 text-center text-[13px] text-[#595959]">
+                                No artworks found.
+                            </td>
+                        </tr>
+                    ) : filteredArtworks.map((artwork) => (
+                        <tr
+                            key={artwork.id}
+                            onClick={() => setSelectedArtworkId(artwork.id)}
+                            className={`cursor-pointer hover:bg-[#FAFAFA] transition ${selectedArtworkId === artwork.id ? 'bg-blue-50' : ''}`}
+                        >
                                     {/* Artwork Title with Image */}
                                     <td className="px-4 py-3">
                                         <div className="flex items-center gap-3">
@@ -146,17 +241,17 @@ export const QuickSellArtworkPickerModal = ({
 
                                     {/* Year */}
                                     <td className="px-3 py-3 text-center text-[13px] text-[#595959]">
-                                        {artwork.year || '2000'}
+                                        {artwork.year || '-'}
                                     </td>
 
                                     {/* Materials */}
                                     <td className="px-3 py-3 text-center text-[13px] text-[#595959]">
-                                        {artwork.materials || 'oil'}
+                                        {artwork.materials || '-'}
                                     </td>
 
                                     {/* Dimensions */}
                                     <td className="px-3 py-3 text-center text-[13px] text-[#595959] whitespace-nowrap">
-                                        {artwork.dimensions || '12 × 34 × 56 in'} <span className="ml-1 text-[#989898]">ⓘ</span>
+                                        {artwork.dimensions || '-'} <span className="ml-1 text-[#989898]">ⓘ</span>
                                     </td>
 
                                     {/* Radio Button */}
@@ -170,10 +265,10 @@ export const QuickSellArtworkPickerModal = ({
                                         />
                                     </td>
                                 </tr>
-                            ))}
-                        </tbody>
-                    </table>
-                </div>
+                    ))}
+                </tbody>
+            </table>
+        </div>
 
                 {/* Footer */}
                 <div className="px-8 py-6 border-t border-[#E5E5E5]">

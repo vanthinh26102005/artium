@@ -16,6 +16,7 @@ import { OrdersController } from './presentation/http/controllers/orders.control
 import { PaymentsController } from './presentation/http/controllers/payment/payments.controller';
 import { InvoicesController } from './presentation/http/controllers/payment/invoices.controller';
 import { PayoutsController } from './presentation/http/controllers/payment/payouts.controller';
+import { QuickSellInvoicesController } from './presentation/http/controllers/payment/quick-sell-invoices.controller';
 import { TagsController } from './presentation/http/controllers/artwork/tags.controller';
 import { UploadController } from './presentation/http/controllers/artwork/upload.controller';
 import { MessagingGateway } from './presentation/http/gateways/messaging.gateway';
@@ -67,6 +68,7 @@ import { MessagingGateway } from './presentation/http/gateways/messaging.gateway
     PaymentsController,
     InvoicesController,
     PayoutsController,
+    QuickSellInvoicesController,
 
     OrdersController,
     MessagingController,

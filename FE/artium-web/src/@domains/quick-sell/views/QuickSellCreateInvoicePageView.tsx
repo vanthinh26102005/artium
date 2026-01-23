@@ -9,12 +9,15 @@ import { QuickSellCreateInvoiceLayout } from '../components/QuickSellCreateInvoi
 import { QuickSellInvoiceForm } from '../components/create/QuickSellInvoiceForm'
 import { QuickSellInvoicePreview } from '../components/create/QuickSellInvoicePreview'
 import { useCreateQuickSellInvoice } from '../hooks/useCreateQuickSellInvoice'
+import invoiceApis from '@shared/apis/invoiceApis'
 import { defaultInvoiceDraft } from '../types/quickSellDraft'
 import type { QuickSellInvoiceDraft } from '../types/quickSellDraft'
 import { canSubmitDraft } from '../types/quickSellValidation'
 import { calculateInvoiceTotals } from '../utils/pricing'
 import { getInvoiceFromStorage, saveInvoiceToStorage } from '../utils/checkoutStorage'
 import type { CheckoutInvoice } from '../types/checkoutTypes'
+import { mapInvoiceResponseToCheckoutInvoice } from '../utils/mapInvoiceResponse'
+import { mapUpdateInvoicePayload } from '../utils/mapUpdateInvoicePayload'
 
 // @shared - components
 import { Dialog, DialogContent } from '@shared/components/ui/dialog'
@@ -48,51 +51,67 @@ export const QuickSellCreateInvoicePageView = ({
 
     // -- effect: load invoice data for edit --
     useEffect(() => {
-        if (invoiceCode) {
-            const invoice = getInvoiceFromStorage(invoiceCode)
-            if (invoice) {
-                setExistingInvoice(invoice)
+        let isMounted = true
 
-                // Map Invoice to Draft
-                const mappedDraft: QuickSellInvoiceDraft = {
-                    items: invoice.items.map(item => {
-                        if (item.type === 'artwork') {
-                            return {
-                                id: item.id,
-                                type: 'artwork',
-                                artworkId: item.id, // Using item ID as fallback
-                                artworkName: item.name,
-                                price: item.price,
-                                quantity: item.quantity,
-                                discountPercent: item.discountPercent,
-                                artworkImageUrl: item.imageUrl, // Preserve image if available
-                            }
-                        } else {
-                            return {
-                                id: item.id,
-                                type: 'custom',
-                                title: item.name,
-                                price: item.price,
-                                quantity: item.quantity,
-                                discountPercent: item.discountPercent,
-                            }
-                        }
-                    }),
-                    buyer: {
-                        name: invoice.buyer?.name || '',
-                        email: invoice.buyer?.email || '',
-                        message: invoice.buyer?.message || '',
-                    },
-                    isApplySalesTax: invoice.taxPercent > 0,
-                    taxPercent: invoice.taxPercent > 0 ? invoice.taxPercent : 0,
-                    // Fill defaults for others
-                    taxZipCode: '',
-                    shippingFee: invoice.shipping,
-                    isArtistHandlesShipping: true,
+        const mapCheckoutInvoiceToDraft = (invoice: CheckoutInvoice): QuickSellInvoiceDraft => ({
+            items: invoice.items.map(item => {
+                if (item.type === 'artwork') {
+                    return {
+                        id: item.id,
+                        type: 'artwork',
+                        artworkId: item.artworkId || item.id,
+                        artworkName: item.artworkName || item.name,
+                        price: item.price,
+                        quantity: item.quantity,
+                        discountPercent: item.discountPercent,
+                        artworkImageUrl: item.artworkImageUrl || item.imageUrl,
+                    }
                 }
-                setDraft(mappedDraft)
+                return {
+                    id: item.id,
+                    type: 'custom',
+                    title: item.title || item.name,
+                    price: item.price,
+                    quantity: item.quantity,
+                    discountPercent: item.discountPercent,
+                }
+            }),
+            buyer: {
+                name: invoice.buyer?.name || '',
+                email: invoice.buyer?.email || '',
+                message: invoice.buyer?.message || '',
+            },
+            isApplySalesTax: invoice.taxPercent > 0,
+            taxPercent: invoice.taxPercent > 0 ? invoice.taxPercent : 0,
+            taxZipCode: '',
+            shippingFee: invoice.shipping,
+            isArtistHandlesShipping: true,
+        })
+
+        const loadInvoice = async () => {
+            if (!invoiceCode) return
+            try {
+                const apiInvoice = await invoiceApis.getInvoiceByCode(invoiceCode)
+                const checkoutInvoice = mapInvoiceResponseToCheckoutInvoice(apiInvoice)
+                if (!isMounted) return
+                setExistingInvoice(checkoutInvoice)
+                setDraft(mapCheckoutInvoiceToDraft(checkoutInvoice))
+                saveInvoiceToStorage(checkoutInvoice)
+            } catch (err) {
+                const invoice = getInvoiceFromStorage(invoiceCode)
+                if (invoice && isMounted) {
+                    setExistingInvoice(invoice)
+                    setDraft(mapCheckoutInvoiceToDraft(invoice))
+                }
+            } finally {
+                if (isMounted) setIsModelsLoading(false)
             }
-            setIsModelsLoading(false)
+        }
+
+        loadInvoice()
+
+        return () => {
+            isMounted = false
         }
     }, [invoiceCode])
 
@@ -119,31 +138,43 @@ export const QuickSellCreateInvoicePageView = ({
 
         try {
             if (isEditMode && existingInvoice) {
-                // Update Logic (Local Storage)
-                const updatedInvoice: CheckoutInvoice = {
-                    ...existingInvoice,
-                    items: draft.items.map((item, i) => ({
-                        id: item.id || `item-${Date.now()}-${i}`,
-                        type: item.type,
-                        name: item.type === 'artwork' ? item.artworkName : item.title,
-                        price: item.price,
-                        quantity: item.quantity,
-                        discountPercent: item.discountPercent,
-                        imageUrl: item.type === 'artwork' ? item.artworkImageUrl : undefined
-                    })),
-                    buyer: draft.buyer.name ? {
-                        name: draft.buyer.name,
-                        email: draft.buyer.email,
-                        message: draft.buyer.message,
-                    } : undefined,
-                    subtotal: totals.subtotal,
-                    discountTotal: totals.discountTotal,
-                    taxPercent: draft.isApplySalesTax ? draft.taxPercent : 0,
-                    tax: totals.tax, // Note: tax calculation might need location? Simple calc for now.
-                    total: totals.total,
-                }
+                const isUuid = /^[0-9a-f]{8}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{12}$/i.test(existingInvoice.id)
+                if (isUuid) {
+                    const payload = mapUpdateInvoicePayload(draft)
+                    await invoiceApis.updateInvoice(existingInvoice.id, payload)
+                    const resolvedCode = invoiceCode || existingInvoice.invoiceCode
+                    if (resolvedCode) {
+                        const refreshed = await invoiceApis.getInvoiceByCode(resolvedCode)
+                        const updatedInvoice = mapInvoiceResponseToCheckoutInvoice(refreshed)
+                        saveInvoiceToStorage(updatedInvoice)
+                    }
+                } else {
+                    // Fallback to local update if invoice id isn't a backend id
+                    const updatedInvoice: CheckoutInvoice = {
+                        ...existingInvoice,
+                        items: draft.items.map((item, i) => ({
+                            id: item.id || `item-${Date.now()}-${i}`,
+                            type: item.type,
+                            name: item.type === 'artwork' ? item.artworkName : item.title,
+                            price: item.price,
+                            quantity: item.quantity,
+                            discountPercent: item.discountPercent,
+                            imageUrl: item.type === 'artwork' ? item.artworkImageUrl : undefined,
+                        })),
+                        buyer: draft.buyer.name ? {
+                            name: draft.buyer.name,
+                            email: draft.buyer.email,
+                            message: draft.buyer.message,
+                        } : undefined,
+                        subtotal: totals.subtotal,
+                        discountTotal: totals.discountTotal,
+                        taxPercent: draft.isApplySalesTax ? draft.taxPercent : 0,
+                        tax: totals.tax,
+                        total: totals.total,
+                    }
 
-                saveInvoiceToStorage(updatedInvoice)
+                    saveInvoiceToStorage(updatedInvoice)
+                }
                 router.push('/artist/invoices')
             } else {
                 // Create Logic
@@ -153,7 +184,7 @@ export const QuickSellCreateInvoicePageView = ({
         } catch (err) {
             console.error('Failed to save invoice:', err)
         }
-    }, [draft, isValid, isLoading, createInvoice, router, isEditMode, existingInvoice, totals])
+    }, [draft, isValid, isLoading, createInvoice, router, isEditMode, existingInvoice, totals, invoiceCode])
 
     // -- render --
     const leftColumn = (

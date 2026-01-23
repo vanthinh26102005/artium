@@ -8,6 +8,7 @@ import { Plus, MoreHorizontal, Search, Eye, Trash2, Mail, ExternalLink, Edit2, L
 
 // shared
 import { Button } from '@shared/components/ui/button'
+import invoiceApis from '@shared/apis/invoiceApis'
 import {
     DropdownMenu,
     DropdownMenuContent,
@@ -48,8 +49,12 @@ export const QuickSellInvoicesListView = () => {
         return true
     })
 
-    const handleDelete = (code: string) => {
+    const handleDelete = (code: string, id?: string) => {
         if (confirm('Are you sure you want to delete this invoice?')) {
+            const isUuid = id && /^[0-9a-f]{8}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{12}$/i.test(id)
+            if (isUuid) {
+                invoiceApis.deleteInvoice(id).catch(() => undefined)
+            }
             deleteInvoiceFromStorage(code)
             setInvoices(prev => prev.filter(i => i.invoiceCode !== code))
         }
@@ -132,7 +137,7 @@ export const QuickSellInvoicesListView = () => {
                                 <InvoiceCard
                                     key={invoice.invoiceCode}
                                     invoice={invoice}
-                                    onDelete={() => handleDelete(invoice.invoiceCode)}
+                                    onDelete={() => handleDelete(invoice.invoiceCode, invoice.id)}
                                     onSendClick={() => handleOpenSendModal(invoice)}
                                 />
                             ))

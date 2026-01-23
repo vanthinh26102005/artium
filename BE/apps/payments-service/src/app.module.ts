@@ -42,6 +42,7 @@ import {
   CreatePaymentHandler,
   CreatePayoutHandler,
   GetInvoiceHandler,
+  GetInvoiceByNumberHandler,
   GetInvoicesByCollectorHandler,
   GetInvoicesBySellerHandler,
   GetPaymentMethodsHandler,
@@ -99,6 +100,7 @@ export const CommandHandlers = [
 
 export const QueryHandlers = [
   GetInvoiceHandler,
+  GetInvoiceByNumberHandler,
   GetInvoicesBySellerHandler,
   GetInvoicesByCollectorHandler,
 

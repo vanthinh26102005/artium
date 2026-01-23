@@ -21,6 +21,7 @@ import {
   GetPaymentMethodsQuery,
   // Invoice Queries
   GetInvoiceQuery,
+  GetInvoiceByNumberQuery,
   GetInvoicesBySellerQuery,
   GetInvoicesByCollectorQuery,
   // Payout Queries
@@ -151,6 +152,12 @@ export class PaymentsMicroserviceController {
   async getInvoice(@Payload() data: { invoiceId: string }) {
     this.logger.debug(`Getting invoice: ${data.invoiceId}`);
     return this.queryBus.execute(new GetInvoiceQuery(data.invoiceId));
+  }
+
+  @MessagePattern({ cmd: 'get_invoice_by_number' })
+  async getInvoiceByNumber(@Payload() data: { invoiceNumber: string }) {
+    this.logger.debug(`Getting invoice by number: ${data.invoiceNumber}`);
+    return this.queryBus.execute(new GetInvoiceByNumberQuery(data.invoiceNumber));
   }
 
   @MessagePattern({ cmd: 'get_invoices_by_seller' })

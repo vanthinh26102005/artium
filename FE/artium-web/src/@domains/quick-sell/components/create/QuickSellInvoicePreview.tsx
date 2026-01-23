@@ -17,7 +17,7 @@ export const QuickSellInvoicePreview = ({
 }: QuickSellInvoicePreviewProps) => {
     // -- derived --
     const hasItems = draft.items.length > 0
-    const invoiceNumber = "IV-A85D-00000245" // Mock for preview
+    const invoiceNumber = 'Preview'
 
     // -- render --
     return (
@@ -115,7 +115,7 @@ export const QuickSellInvoicePreview = ({
                                 </button>
                             </div>
 
-                            {/* Mock Card Form */}
+                            {/* Card Form */}
                             <div className="space-y-4 rounded-[12px] border border-[#E5E5E5] p-5 bg-[#FDFDFD]">
                                 <div className="flex items-center gap-2 mb-2">
                                     <CreditCard className="h-4 w-4 text-[#191414]" />

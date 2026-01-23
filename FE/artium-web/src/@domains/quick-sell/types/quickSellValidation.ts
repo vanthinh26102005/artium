@@ -57,6 +57,14 @@ export const validateLineItem = (item: QuickSellLineItem, index: number): Valida
 export const validateBuyerInfo = (buyer: QuickSellInvoiceDraft['buyer']): ValidationError[] => {
   const errors: ValidationError[] = []
 
+  if (!buyer.email.trim()) {
+    errors.push({
+      field: 'buyer.email',
+      message: 'Email is required',
+    })
+    return errors
+  }
+
   // Email format validation (optional but if provided must be valid)
   if (buyer.email && !/^[^\s@]+@[^\s@]+\.[^\s@]+$/.test(buyer.email)) {
     errors.push({
@@ -124,6 +132,10 @@ export const validateInvoiceDraft = (draft: QuickSellInvoiceDraft): ValidationRe
 export const canSubmitDraft = (draft: QuickSellInvoiceDraft): boolean => {
   // Must have at least 1 item
   if (draft.items.length === 0) return false
+
+  if (!draft.buyer.email || !/^[^\s@]+@[^\s@]+\.[^\s@]+$/.test(draft.buyer.email)) {
+    return false
+  }
 
   // All items must have valid prices
   for (const item of draft.items) {

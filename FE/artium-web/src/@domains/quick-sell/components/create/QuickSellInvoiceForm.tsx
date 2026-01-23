@@ -19,7 +19,7 @@ import type {
 } from '../../types/quickSellDraft'
 import { createCustomLineItem, createArtworkLineItem } from '../../types/quickSellDraft'
 import { validateInvoiceDraft } from '../../types/quickSellValidation'
-import type { MockArtwork } from '../../mocks/mockArtworks'
+import type { QuickSellArtworkOption } from './QuickSellArtworkPickerModal'
 import { QuickSellCustomItemRow } from './QuickSellCustomItemRow'
 import { QuickSellArtworkItemRow } from './QuickSellArtworkItemRow'
 import { QuickSellArtworkPickerModal } from './QuickSellArtworkPickerModal'
@@ -66,7 +66,7 @@ export const QuickSellInvoiceForm = ({
     }, [draft, onChange])
 
     const handleSelectArtwork = useCallback(
-        (artwork: MockArtwork) => {
+        (artwork: QuickSellArtworkOption) => {
             const newItem = createArtworkLineItem({
                 id: artwork.id,
                 name: artwork.name,
@@ -258,8 +258,8 @@ export const QuickSellInvoiceForm = ({
                     <Button
                         type="button"
                         variant="outline"
-                        disabled
-                        className="h-[44px] flex-1 rounded-full border border-[#E5E5E5] bg-white text-[13px] font-semibold text-[#989898] cursor-not-allowed opacity-50"
+                        onClick={handleAddCustomItem}
+                        className="h-[44px] flex-1 rounded-full border border-blue-600 bg-white text-[13px] font-semibold text-blue-600 hover:bg-blue-50"
                     >
                         Add a custom item
                     </Button>

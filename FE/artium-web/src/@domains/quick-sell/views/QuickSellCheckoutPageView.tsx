@@ -14,6 +14,7 @@ import { QuickSellPaidState } from '../components/checkout/QuickSellPaidState'
 // shared
 import { Button } from '@shared/components/ui/button'
 import { Dialog, DialogContent } from '@shared/components/ui/dialog'
+import invoiceApis from '@shared/apis/invoiceApis'
 
 // types & utils
 import type { CheckoutInvoice, CheckoutDraft, CheckoutBuyerAddress } from '../types/checkoutTypes'
@@ -24,8 +25,10 @@ import {
     getCheckoutDraft,
     saveCheckoutDraft,
     deleteInvoiceFromStorage,
+    saveInvoiceToStorage,
 } from '../utils/checkoutStorage'
 import { calculateMockShipping, calculateMockTax, isAddressValidForPricing } from '../utils/mockPricingServices'
+import { mapInvoiceResponseToCheckoutInvoice } from '../utils/mapInvoiceResponse'
 
 type QuickSellCheckoutPageViewProps = {
     invoiceCode: string
@@ -52,15 +55,35 @@ export const QuickSellCheckoutPageView = ({
 
     // -- effects --
     useEffect(() => {
-        const loadData = () => {
-            const storedInvoice = getInvoiceFromStorage(invoiceCode)
-            const storedDraft = getCheckoutDraft(invoiceCode)
+        let isMounted = true
 
-            if (storedInvoice) setInvoice(storedInvoice)
-            if (storedDraft) setCheckoutDraft(storedDraft)
-            setIsLoading(false)
+        const loadData = async () => {
+            try {
+                const apiInvoice = await invoiceApis.getInvoiceByCode(invoiceCode)
+                const mappedInvoice = mapInvoiceResponseToCheckoutInvoice(apiInvoice)
+
+                if (!isMounted) return
+                setInvoice(mappedInvoice)
+                saveInvoiceToStorage(mappedInvoice)
+            } catch (err) {
+                const storedInvoice = getInvoiceFromStorage(invoiceCode)
+                if (storedInvoice && isMounted) {
+                    setInvoice(storedInvoice)
+                }
+            } finally {
+                const storedDraft = getCheckoutDraft(invoiceCode)
+                if (storedDraft && isMounted) setCheckoutDraft(storedDraft)
+                if (isMounted) setIsLoading(false)
+            }
         }
-        setTimeout(loadData, 300)
+
+        setTimeout(() => {
+            loadData()
+        }, 300)
+
+        return () => {
+            isMounted = false
+        }
     }, [invoiceCode])
 
     // -- effect: handle pending state from payment return --
@@ -155,10 +178,14 @@ export const QuickSellCheckoutPageView = ({
 
     const handleDelete = useCallback(() => {
         if (confirm('Are you sure you want to delete this invoice?')) {
+            const isUuid = invoice?.id && /^[0-9a-f]{8}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{12}$/i.test(invoice.id)
+            if (isUuid) {
+                invoiceApis.deleteInvoice(invoice.id).catch(() => undefined)
+            }
             deleteInvoiceFromStorage(invoiceCode)
             router.push('/artist/invoices')
         }
-    }, [invoiceCode, router])
+    }, [invoiceCode, router, invoice?.id])
 
     // -- LOADING --
     if (isLoading) {

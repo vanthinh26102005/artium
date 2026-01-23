@@ -28,11 +28,23 @@ export type CheckoutInvoice = {
     quantity: number
     discountPercent: number
     imageUrl?: string
+    artworkId?: string
+    artworkName?: string
+    artworkImageUrl?: string
+    title?: string
+    artistName?: string
+    year?: string
+    dimensions?: string
+    materials?: string
   }>
   buyer?: {
     name: string
     email: string
     message?: string
+  }
+  seller?: {
+    name?: string
+    email?: string
   }
   subtotal: number
   discountTotal: number
