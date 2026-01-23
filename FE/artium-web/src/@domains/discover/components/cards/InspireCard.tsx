@@ -1,3 +1,6 @@
+// next
+import { useRouter } from 'next/router'
+
 // @domains - discover
 import { type DiscoverInspireItem } from '@domains/discover/mock/mockInspire'
 
@@ -7,16 +10,21 @@ type InspireCardProps = {
 
 export const InspireCard = ({ item }: InspireCardProps) => {
   // -- state --
+  const router = useRouter()
 
   // -- derived --
   const isImageLayout = item.layoutVariant === 'image'
 
   // -- handlers --
+  const handleClick = () => {
+    router.push(`/editorial/${item.id}`)
+  }
 
   // -- render --
   return (
     <article
-      className={`rounded-2xl border border-slate-200 bg-white shadow-[0_6px_16px_rgba(15,23,42,0.08)] ${isImageLayout ? 'overflow-hidden' : 'p-6'
+      onClick={handleClick}
+      className={`cursor-pointer rounded-2xl border border-slate-200 bg-white shadow-[0_6px_16px_rgba(15,23,42,0.08)] transition-all duration-300 hover:-translate-y-1 hover:shadow-[0_12px_24px_rgba(15,23,42,0.12)] ${isImageLayout ? 'overflow-hidden' : 'p-6'
         }`}
     >
       {isImageLayout ? (
