@@ -61,6 +61,7 @@
     "react-select-country-list": "^2.2.3",
     "react-share": "^5.2.2",
     "react-tsparticles": "^2.12.2",
+    "react-zoom-pan-pinch": "^3.7.0",
     "recharts": "^3.6.0",
     "tailwindcss-animate": "^1.0.7",
     "tsparticles-slim": "^2.12.0",
