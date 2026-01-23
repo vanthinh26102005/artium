@@ -1,8 +1,5 @@
 import { CommandHandler, ICommandHandler } from '@nestjs/cqrs';
-import {
-  Logger,
-  Inject,
-} from '@nestjs/common';
+import { Logger, Inject } from '@nestjs/common';
 import { RpcException } from '@nestjs/microservices';
 import { RpcExceptionHelper } from '@app/common';
 import {

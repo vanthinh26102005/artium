@@ -1,72 +1,72 @@
 // third-party
-import { create } from "zustand";
-import { signOut } from "next-auth/react";
+import { create } from 'zustand'
+import { signOut } from 'next-auth/react'
 
 // @shared - types
-import type { UserPayload } from "@shared/types/auth";
+import type { UserPayload } from '@shared/types/auth'
 
-const AUTH_STORAGE_KEY = "artium.auth-storage";
+const AUTH_STORAGE_KEY = 'artium.auth-storage'
 
 type AuthPayload = {
-  accessToken: string;
-  refreshToken: string;
-  user: UserPayload;
-};
+  accessToken: string
+  refreshToken: string
+  user: UserPayload
+}
 
 type AuthState = {
-  accessToken: string | null;
-  refreshToken: string | null;
-  user: UserPayload | null;
-  isAuthenticated: boolean;
-  isHydrated: boolean;
-  setAuth: (payload: AuthPayload) => void;
-  clearAuth: () => void;
-  hydrateAuth: () => void;
-  refreshMe: () => Promise<void>;
-  logout: () => Promise<void>;
-};
+  accessToken: string | null
+  refreshToken: string | null
+  user: UserPayload | null
+  isAuthenticated: boolean
+  isHydrated: boolean
+  setAuth: (payload: AuthPayload) => void
+  clearAuth: () => void
+  hydrateAuth: () => void
+  refreshMe: () => Promise<void>
+  logout: () => Promise<void>
+}
 
-const isBrowser = () => typeof window !== "undefined";
+const isBrowser = () => typeof window !== 'undefined'
 
 const getIsAuthenticated = (user: UserPayload | null, accessToken: string | null) =>
-  Boolean(user && accessToken);
+  Boolean(user && accessToken)
 
 const readStoredAuth = () => {
   if (!isBrowser()) {
-    return null;
+    return null
   }
 
-  const rawAuth = window.localStorage.getItem(AUTH_STORAGE_KEY);
+  const rawAuth = window.localStorage.getItem(AUTH_STORAGE_KEY)
   if (!rawAuth) {
-    return null;
+    return null
   }
 
   try {
-    return JSON.parse(rawAuth) as AuthPayload;
+    return JSON.parse(rawAuth) as AuthPayload
   } catch {
-    return null;
+    return null
   }
-};
+}
 
 const writeStoredAuth = (payload: AuthPayload) => {
   if (!isBrowser()) {
-    return;
+    return
   }
 
   try {
-    window.localStorage.setItem(AUTH_STORAGE_KEY, JSON.stringify(payload));
+    window.localStorage.setItem(AUTH_STORAGE_KEY, JSON.stringify(payload))
   } catch {
-    window.localStorage.removeItem(AUTH_STORAGE_KEY);
+    window.localStorage.removeItem(AUTH_STORAGE_KEY)
   }
-};
+}
 
 const clearStoredAuth = () => {
   if (!isBrowser()) {
-    return;
+    return
   }
 
-  window.localStorage.removeItem(AUTH_STORAGE_KEY);
-};
+  window.localStorage.removeItem(AUTH_STORAGE_KEY)
+}
 
 export const useAuthStore = create<AuthState>((set, get) => ({
   accessToken: null,
@@ -75,7 +75,7 @@ export const useAuthStore = create<AuthState>((set, get) => ({
   isAuthenticated: false,
   isHydrated: false,
   setAuth: ({ accessToken, refreshToken, user }) => {
-    writeStoredAuth({ accessToken, refreshToken, user });
+    writeStoredAuth({ accessToken, refreshToken, user })
 
     set({
       accessToken,
@@ -83,28 +83,28 @@ export const useAuthStore = create<AuthState>((set, get) => ({
       user,
       isAuthenticated: getIsAuthenticated(user, accessToken),
       isHydrated: true,
-    });
+    })
   },
   clearAuth: () => {
-    clearStoredAuth();
+    clearStoredAuth()
 
     set({
       accessToken: null,
       refreshToken: null,
       user: null,
       isAuthenticated: false,
-    });
+    })
   },
   hydrateAuth: () => {
     if (!isBrowser()) {
-      return;
+      return
     }
 
-    const storedAuth = readStoredAuth();
+    const storedAuth = readStoredAuth()
 
     if (!storedAuth) {
-      set({ isHydrated: true });
-      return;
+      set({ isHydrated: true })
+      return
     }
 
     set({
@@ -113,52 +113,52 @@ export const useAuthStore = create<AuthState>((set, get) => ({
       user: storedAuth.user ?? null,
       isAuthenticated: getIsAuthenticated(storedAuth.user ?? null, storedAuth.accessToken ?? null),
       isHydrated: true,
-    });
+    })
   },
   refreshMe: async () => {
-    const { accessToken, refreshToken, user: currentUser } = get();
+    const { accessToken, refreshToken, user: currentUser } = get()
 
     if (!accessToken || !refreshToken) {
-      return;
+      return
     }
 
     try {
-      const { default: usersApi } = await import("@shared/apis/usersApi");
-      const user = await usersApi.getMe();
+      const { default: usersApi } = await import('@shared/apis/usersApi')
+      const user = await usersApi.getMe()
       if (!user || (!user.id && !user.email)) {
         if (currentUser) {
-          return;
+          return
         }
 
-        get().clearAuth();
-        return;
+        get().clearAuth()
+        return
       }
 
-      writeStoredAuth({ accessToken, refreshToken, user });
+      writeStoredAuth({ accessToken, refreshToken, user })
 
       set({
         user,
         isAuthenticated: getIsAuthenticated(user, accessToken),
-      });
+      })
     } catch (error) {
       const status =
-        error && typeof error === "object" && "status" in error
+        error && typeof error === 'object' && 'status' in error
           ? (error as { status?: number }).status
-          : undefined;
+          : undefined
 
       if ((status === 401 || status === 403) && !currentUser) {
-        get().clearAuth();
+        get().clearAuth()
       }
     }
   },
   logout: async () => {
-    get().clearAuth();
+    get().clearAuth()
 
     if (isBrowser()) {
-      await signOut({ redirect: false });
-      window.location.assign("/login");
+      await signOut({ redirect: false })
+      window.location.assign('/login')
     }
   },
-}));
+}))
 
-export type { AuthPayload, AuthState };
+export type { AuthPayload, AuthState }

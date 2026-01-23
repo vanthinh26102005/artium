@@ -28,9 +28,7 @@ export const EditorialHero = ({ items }: EditorialHeroProps) => {
   // -- derived --
   const slides = useMemo(() => (items.length > 0 ? items : []), [items])
   const activeItem = slides[activeIndex] ?? slides[0]
-  const formattedDate = activeItem
-    ? formatPublishedDate(activeItem.publishedAt)
-    : ''
+  const formattedDate = activeItem ? formatPublishedDate(activeItem.publishedAt) : ''
 
   // -- handlers --
   const goToSlide = (index: number, direction: 'next' | 'prev') => {
@@ -92,14 +90,14 @@ export const EditorialHero = ({ items }: EditorialHeroProps) => {
         const translateClass = isActive
           ? 'translate-x-0'
           : slideDirection === 'next'
-          ? 'translate-x-4'
-          : '-translate-x-4'
+            ? 'translate-x-4'
+            : '-translate-x-4'
         return (
           <div
             key={slide.id}
             className={`absolute inset-0 h-full w-full transition-all duration-[1200ms] ease-out ${
               isActive
-                ? `scale-100 opacity-100 blur-0 ${translateClass}`
+                ? `blur-0 scale-100 opacity-100 ${translateClass}`
                 : `scale-[1.02] opacity-0 blur-[2px] ${translateClass}`
             }`}
             aria-hidden={!isActive}
@@ -126,17 +124,17 @@ export const EditorialHero = ({ items }: EditorialHeroProps) => {
             WebkitBackdropFilter: 'blur(22px) saturate(170%)',
           }}
         >
-          <div className="inline-flex w-fit items-center rounded-full border border-white/30 bg-white/15 px-3 py-1 text-[12px] font-semibold leading-tight uppercase tracking-[0.14em] text-white">
+          <div className="inline-flex w-fit items-center rounded-full border border-white/30 bg-white/15 px-3 py-1 text-[12px] leading-tight font-semibold tracking-[0.14em] text-white uppercase">
             {activeItem.category}
           </div>
 
           <div className="space-y-3">
-            <h1 className="text-[30px] font-semibold leading-none text-white sm:text-[34px] lg:text-[38px]">
+            <h1 className="text-[30px] leading-none font-semibold text-white sm:text-[34px] lg:text-[38px]">
               {activeItem.title}
             </h1>
 
             <div className="flex flex-wrap items-center gap-3 text-white/90">
-              <span className="line-clamp-1 text-[20px] font-normal leading-tight text-white">
+              <span className="line-clamp-1 text-[20px] leading-tight font-normal text-white">
                 by {activeItem.author}
               </span>
               <span className="h-1 w-1 rounded-full bg-white/60" />
@@ -175,9 +173,7 @@ export const EditorialHero = ({ items }: EditorialHeroProps) => {
                   goToSlide(index, index > activeIndex ? 'next' : 'prev')
                 }}
                 className={`h-2.5 rounded-full transition ${
-                  index === activeIndex
-                    ? 'w-6 bg-white'
-                    : 'w-2.5 bg-white/50 hover:bg-white/80'
+                  index === activeIndex ? 'w-6 bg-white' : 'w-2.5 bg-white/50 hover:bg-white/80'
                 }`}
               />
             ))}

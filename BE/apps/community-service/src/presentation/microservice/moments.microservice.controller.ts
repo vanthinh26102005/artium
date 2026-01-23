@@ -52,7 +52,9 @@ export class MomentsMicroserviceController {
   }
 
   @MessagePattern({ cmd: 'get_moment' })
-  async getMoment(@Payload() data: { id: string }): Promise<MomentObject | null> {
+  async getMoment(
+    @Payload() data: { id: string },
+  ): Promise<MomentObject | null> {
     this.logger.log(`[Microservice] Getting moment: ${data.id}`);
     return this.queryBus.execute(new GetMomentQuery(data.id));
   }

@@ -2,7 +2,11 @@
 
 import * as React from 'react'
 import { type VariantProps } from 'class-variance-authority'
-import { Button as AriaButton, composeRenderProps, type ButtonProps as AriaButtonProps } from 'react-aria-components'
+import {
+  Button as AriaButton,
+  composeRenderProps,
+  type ButtonProps as AriaButtonProps,
+} from 'react-aria-components'
 import { Slottable } from '@radix-ui/react-slot'
 import { Loader2 } from 'lucide-react'
 
@@ -13,7 +17,15 @@ interface ButtonProps extends AriaButtonProps, VariantProps<typeof buttonVariant
   loading?: boolean
 }
 
-const Button = ({ className, loading = false, children, isDisabled, variant, size, ...props }: ButtonProps) => {
+const Button = ({
+  className,
+  loading = false,
+  children,
+  isDisabled,
+  variant,
+  size,
+  ...props
+}: ButtonProps) => {
   return (
     <AriaButton
       className={composeRenderProps(className, (className) =>

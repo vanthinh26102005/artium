@@ -1,5 +1,6 @@
 import { IQueryHandler, QueryHandler } from '@nestjs/cqrs';
 import { Inject, Logger } from '@nestjs/common';
+import { SortDirection } from '@app/common';
 import { ListArtworkFoldersQuery } from '../ListArtworkFolders.query';
 import {
   IArtworkFolderRepository,
@@ -34,7 +35,10 @@ export class ListArtworkFoldersHandler implements IQueryHandler<ListArtworkFolde
       where.parentId = query.options.parentId;
     }
 
-    const folders = await this.folderRepo.find({ where });
+    const folders = await this.folderRepo.find({
+      where,
+      orderBy: { position: SortDirection.ASC },
+    });
 
     // If includeCounts is requested, add itemCount to each folder
     if (query.includeCounts && folders.length > 0) {

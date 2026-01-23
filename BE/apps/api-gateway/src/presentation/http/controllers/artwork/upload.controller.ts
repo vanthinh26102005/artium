@@ -71,7 +71,7 @@ export class UploadController {
   @UseInterceptors(FileInterceptor('file'))
   @ApiConsumes('multipart/form-data')
   @ApiOperation({
-    summary: 'Upload artwork image',  
+    summary: 'Upload artwork image',
     description:
       'Uploads an artwork image to Google Cloud Storage with optimization',
   })
@@ -139,7 +139,7 @@ export class UploadController {
     });
 
     if (dto.sellerId === 'undefined' || dto.artworkId === 'undefined') {
-       throw new Error('sellerId or artworkId is "undefined" string');
+      throw new Error('sellerId or artworkId is "undefined" string');
     }
 
     return sendRpc<ArtworkImageInput>(
@@ -213,8 +213,8 @@ export class UploadController {
       dto: JSON.stringify(dto),
     });
 
-     if (dto.sellerId === 'undefined' || dto.artworkId === 'undefined') {
-       throw new Error('sellerId or artworkId is "undefined" string');
+    if (dto.sellerId === 'undefined' || dto.artworkId === 'undefined') {
+      throw new Error('sellerId or artworkId is "undefined" string');
     }
 
     return sendRpc<ArtworkImageInput[]>(

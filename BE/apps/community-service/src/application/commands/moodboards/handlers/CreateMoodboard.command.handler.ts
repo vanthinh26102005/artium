@@ -5,9 +5,10 @@ import { CreateMoodboardCommand } from '../CreateMoodboard.command';
 import { IMoodboardRepository, Moodboard } from '../../../../domain';
 
 @CommandHandler(CreateMoodboardCommand)
-export class CreateMoodboardHandler
-  implements ICommandHandler<CreateMoodboardCommand, Moodboard>
-{
+export class CreateMoodboardHandler implements ICommandHandler<
+  CreateMoodboardCommand,
+  Moodboard
+> {
   private readonly logger = new Logger(CreateMoodboardHandler.name);
 
   constructor(

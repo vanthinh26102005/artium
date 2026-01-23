@@ -1,10 +1,10 @@
 // next
-import Image from "next/image";
+import Image from 'next/image'
 
 type SocialAuthButtonsProps = {
-  onGoogleClick?: () => void;
-  isGoogleLoading?: boolean;
-};
+  onGoogleClick?: () => void
+  isGoogleLoading?: boolean
+}
 
 export const SocialAuthButtons = ({
   onGoogleClick,
@@ -26,7 +26,7 @@ export const SocialAuthButtons = ({
           width={24}
           height={24}
         />
-        <span>{isGoogleLoading ? "Connecting..." : "Google"}</span>
+        <span>{isGoogleLoading ? 'Connecting...' : 'Google'}</span>
       </button>
 
       {/* apple */}
@@ -34,14 +34,9 @@ export const SocialAuthButtons = ({
         type="button"
         className="flex flex-1 items-center justify-center gap-3 rounded-[32px] border border-black/10 px-5 py-3 text-sm font-semibold text-[#191414] transition hover:bg-black/5"
       >
-        <Image
-          src="/images/auth/apple-svgrepo-com.svg"
-          alt="Apple"
-          width={24}
-          height={24}
-        />
+        <Image src="/images/auth/apple-svgrepo-com.svg" alt="Apple" width={24} height={24} />
         <span className="pt-1">Apple</span>
       </button>
     </div>
-  );
-};
+  )
+}

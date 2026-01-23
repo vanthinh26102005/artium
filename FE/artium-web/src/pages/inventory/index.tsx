@@ -1,36 +1,33 @@
 // next
-import dynamic from "next/dynamic";
+import dynamic from 'next/dynamic'
 
 // @shared - layout
-import { SidebarLayout } from "@shared/components/layout/SidebarLayout";
+import { SidebarLayout } from '@shared/components/layout/SidebarLayout'
 
 // @shared - types
-import type { NextPageWithLayout } from "@shared/types/next";
+import type { NextPageWithLayout } from '@shared/types/next'
 
 // @domains - auth
-import { useRequireAuth } from "@domains/auth/hooks/useRequireAuth";
+import { useRequireAuth } from '@domains/auth/hooks/useRequireAuth'
 
 // @domains - inventory
 const InventoryPage = dynamic(
-  () =>
-    import("@domains/inventory/views/InventoryPage").then(
-      (module) => module.InventoryPage,
-    ),
+  () => import('@domains/inventory/views/InventoryPage').then((module) => module.InventoryPage),
   { ssr: false },
-);
+)
 
 const InventoryRoute: NextPageWithLayout = () => {
   // -- state --
-  useRequireAuth();
+  useRequireAuth()
 
   // -- derived --
 
   // -- handlers --
 
   // -- render --
-  return <InventoryPage />;
-};
+  return <InventoryPage />
+}
 
-InventoryRoute.getLayout = (page) => <SidebarLayout>{page}</SidebarLayout>;
+InventoryRoute.getLayout = (page) => <SidebarLayout>{page}</SidebarLayout>
 
-export default InventoryRoute;
+export default InventoryRoute

@@ -16,7 +16,7 @@ export const useGetEditorials = (): UseGetEditorialsReturn => {
   // -- derived data --
   const featured = useMemo(
     () => EDITORIAL_ITEMS.find((item) => item.featured) ?? EDITORIAL_ITEMS[0],
-    []
+    [],
   )
 
   const heroItems = useMemo(() => {
@@ -26,10 +26,7 @@ export const useGetEditorials = (): UseGetEditorialsReturn => {
 
   const latestItems = useMemo(() => {
     return [...EDITORIAL_ITEMS]
-      .sort(
-        (a, b) =>
-          new Date(b.publishedAt).getTime() - new Date(a.publishedAt).getTime()
-      )
+      .sort((a, b) => new Date(b.publishedAt).getTime() - new Date(a.publishedAt).getTime())
       .slice(0, 10)
   }, [])
 

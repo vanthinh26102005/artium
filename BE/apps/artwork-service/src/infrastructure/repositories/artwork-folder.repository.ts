@@ -1,9 +1,7 @@
-import { FindManyOptions, FindOneOptions, WhereOperator } from '@app/common';
+import { FindManyOptions, FindOneOptions, WhereOperator, RpcExceptionHelper } from '@app/common';
 import {
-  BadRequestException,
   Injectable,
   Logger,
-  NotFoundException,
 } from '@nestjs/common';
 import { InjectRepository } from '@nestjs/typeorm';
 import { mapToTypeOrmWhere, SortDirection } from '@app/common';
@@ -156,7 +154,7 @@ export class ArtworkFolderRepository implements IArtworkFolderRepository {
         sellerId: Equal(sellerId),
         parent: IsNull(),
       },
-      order: { name: SortDirection.ASC },
+      order: { position: SortDirection.ASC },
     });
   }
 
@@ -165,15 +163,33 @@ export class ArtworkFolderRepository implements IArtworkFolderRepository {
     transactionManager?: EntityManager,
   ): Promise<ArtworkFolder[]> {
     const repo = this.getRepo(transactionManager);
-    const roots = await this.findRootFolders(sellerId, transactionManager);
 
-    const trees = await Promise.all(
-      roots.map((root) =>
-        repo.manager.getTreeRepository(ArtworkFolder).findDescendantsTree(root),
-      ),
-    );
+    // Fetch all folders for this seller
+    const allFolders = await repo.find({
+      where: { sellerId: Equal(sellerId) },
+      order: { position: SortDirection.ASC },
+    });
 
-    return trees;
+    // Build tree structure manually
+    const folderMap = new Map<string, ArtworkFolder & { children: ArtworkFolder[] }>();
+    const roots: (ArtworkFolder & { children: ArtworkFolder[] })[] = [];
+
+    // First pass: create map with empty children arrays
+    allFolders.forEach((folder) => {
+      folderMap.set(folder.id, { ...folder, children: [] });
+    });
+
+    // Second pass: build parent-child relationships
+    allFolders.forEach((folder) => {
+      const folderWithChildren = folderMap.get(folder.id)!;
+      if (folder.parentId && folderMap.has(folder.parentId)) {
+        folderMap.get(folder.parentId)!.children.push(folderWithChildren);
+      } else {
+        roots.push(folderWithChildren);
+      }
+    });
+
+    return roots;
   }
 
   async findChildren(
@@ -185,7 +201,7 @@ export class ArtworkFolderRepository implements IArtworkFolderRepository {
       where: {
         parent: { id: parentId },
       },
-      order: { name: SortDirection.ASC },
+      order: { position: SortDirection.ASC },
     });
   }
 
@@ -202,7 +218,7 @@ export class ArtworkFolderRepository implements IArtworkFolderRepository {
     });
 
     if (!folderToMove) {
-      throw new NotFoundException(`Folder with ID ${folderId} not found.`);
+      throw RpcExceptionHelper.notFound(`Folder with ID ${folderId} not found.`);
     }
 
     let newParent: ArtworkFolder | null = null;
@@ -211,13 +227,13 @@ export class ArtworkFolderRepository implements IArtworkFolderRepository {
       newParent = await repo.findOne({ where: { id: newParentId } });
 
       if (!newParent) {
-        throw new NotFoundException(
+        throw RpcExceptionHelper.notFound(
           `New parent folder with ID ${newParentId} not found.`,
         );
       }
 
       if (newParent.id === folderId) {
-        throw new BadRequestException(`Cannot move a folder into itself.`);
+        throw RpcExceptionHelper.badRequest(`Cannot move a folder into itself.`);
       }
     }
 
@@ -231,13 +247,33 @@ export class ArtworkFolderRepository implements IArtworkFolderRepository {
     folderId: string,
     transactionManager?: EntityManager,
   ): Promise<void> {
-    const repo =
-      this.getRepo(transactionManager).manager.getTreeRepository(ArtworkFolder);
+    const repo = this.getRepo(transactionManager);
     const folder = await this.findById(folderId, transactionManager);
 
-    if (folder) {
-      await repo.remove(folder);
+    if (!folder) return;
+
+    // Get all descendant folder IDs recursively
+    const descendantIds = await this.getDescendantIds(folderId, transactionManager);
+    const allFolderIds = [folderId, ...descendantIds];
+
+    // Delete all folders (cascade will handle artworks if configured)
+    await repo.delete({ id: In(allFolderIds) });
+  }
+
+  private async getDescendantIds(
+    folderId: string,
+    transactionManager?: EntityManager,
+  ): Promise<string[]> {
+    const children = await this.findChildren(folderId, transactionManager);
+    const descendantIds: string[] = [];
+
+    for (const child of children) {
+      descendantIds.push(child.id);
+      const childDescendants = await this.getDescendantIds(child.id, transactionManager);
+      descendantIds.push(...childDescendants);
     }
+
+    return descendantIds;
   }
 
   async findArtworksInFolder(
@@ -257,15 +293,14 @@ export class ArtworkFolderRepository implements IArtworkFolderRepository {
     folderId: string,
     transactionManager?: EntityManager,
   ): Promise<number> {
-    const repo =
-      this.getRepo(transactionManager).manager.getTreeRepository(ArtworkFolder);
     const folder = await this.findById(folderId, transactionManager);
     if (!folder) return 0;
 
-    const descendants = await repo.findDescendants(folder);
-    const folderIds = descendants.map((f) => f.id);
+    // Get all descendant folder IDs
+    const descendantIds = await this.getDescendantIds(folderId, transactionManager);
+    const folderIds = [folderId, ...descendantIds];
 
-    // Count artworks in all descendant folders including the parent
+    // Count artworks in all folders including the parent
     return this.getRepo(transactionManager)
       .manager.getRepository(Artwork)
       .count({

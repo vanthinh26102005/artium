@@ -1,4 +1,8 @@
-import { DynamicDatabaseModule, ITransactionService, TransactionService } from '@app/common';
+import {
+  DynamicDatabaseModule,
+  ITransactionService,
+  TransactionService,
+} from '@app/common';
 import { OutboxEntity, OutboxModule } from '@app/outbox';
 import { Module, OnApplicationBootstrap } from '@nestjs/common';
 import { ConfigModule } from '@nestjs/config';

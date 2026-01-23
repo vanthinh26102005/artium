@@ -1,5 +1,5 @@
 import { CommandHandler, ICommandHandler } from '@nestjs/cqrs';
-import { Logger, HttpException } from '@nestjs/common';
+import { Inject, Logger, HttpException } from '@nestjs/common';
 import { RpcException } from '@nestjs/microservices';
 import { RpcExceptionHelper } from '@app/common';
 import { CreateStripeCustomerCommand } from '../CreateStripeCustomer.command';
@@ -7,6 +7,7 @@ import { OutboxService } from '@app/outbox';
 import { ExchangeName, RoutingKey } from '@app/rabbitmq';
 import { StripeCustomerCreatedEvent } from '../../../../domain/events';
 import { StripeService } from 'apps/payments-service/src/infrastructure';
+import { IStripeCustomerRepository } from '../../../../domain/interfaces';
 
 @CommandHandler(CreateStripeCustomerCommand)
 export class CreateStripeCustomerHandler implements ICommandHandler<CreateStripeCustomerCommand> {
@@ -14,6 +15,8 @@ export class CreateStripeCustomerHandler implements ICommandHandler<CreateStripe
 
   constructor(
     private readonly stripeService: StripeService,
+    @Inject(IStripeCustomerRepository)
+    private readonly stripeCustomerRepo: IStripeCustomerRepository,
     private readonly outboxService: OutboxService,
   ) {}
 
@@ -27,6 +30,16 @@ export class CreateStripeCustomerHandler implements ICommandHandler<CreateStripe
     );
 
     try {
+      // Check if customer already exists
+      const existingCustomer = await this.stripeCustomerRepo.findByUserId(
+        data.userId,
+      );
+      if (existingCustomer) {
+        throw RpcExceptionHelper.conflict(
+          `Stripe customer already exists for user: ${data.userId}`,
+        );
+      }
+
       const metadata: Record<string, string> = {
         userId: data.userId,
         ...data.metadata,
@@ -38,7 +51,16 @@ export class CreateStripeCustomerHandler implements ICommandHandler<CreateStripe
         metadata,
       );
 
-      this.logger.log(`Stripe customer created successfully: ${customer.id}`);
+      // Save customer locally
+      await this.stripeCustomerRepo.create({
+        userId: data.userId,
+        stripeId: customer.id,
+        email: customer.email!,
+        name: customer.name || null,
+        isActive: true,
+      });
+
+      this.logger.log(`Stripe customer created and saved: ${customer.id}`);
 
       const event = new StripeCustomerCreatedEvent(
         data.userId,

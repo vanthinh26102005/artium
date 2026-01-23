@@ -1,4 +1,9 @@
-import { FindManyOptions, FindOneOptions, mapToTypeOrmWhere, WhereOperator } from '@app/common';
+import {
+  FindManyOptions,
+  FindOneOptions,
+  mapToTypeOrmWhere,
+  WhereOperator,
+} from '@app/common';
 import { Injectable, Logger } from '@nestjs/common';
 import { InjectRepository } from '@nestjs/typeorm';
 import {
@@ -122,10 +127,7 @@ export class MoodboardRepository implements IMoodboardRepository {
     manager?: EntityManager,
   ): Promise<number> {
     const typeOrmWhere = mapToTypeOrmWhere(where);
-    const result = await this.getRepo(manager).update(
-      typeOrmWhere,
-      data,
-    );
+    const result = await this.getRepo(manager).update(typeOrmWhere, data);
     return result.affected ?? 0;
   }
 
@@ -154,7 +156,11 @@ export class MoodboardRepository implements IMoodboardRepository {
     options?: FindManyOptions<Moodboard>,
     manager?: EntityManager,
   ): Promise<Moodboard[]> {
-    const where: WhereOperator<Moodboard> = { ...options?.where, userId, isPrivate: false };
+    const where: WhereOperator<Moodboard> = {
+      ...options?.where,
+      userId,
+      isPrivate: false,
+    };
     return this.find({ ...options, where }, manager);
   }
 
@@ -210,10 +216,7 @@ export class MoodboardRepository implements IMoodboardRepository {
     const repo = this.getRepo(manager);
     for (let i = 0; i < moodboardIds.length; i++) {
       // Ensure we only update moodboards belonging to the user
-      await repo.update(
-        { id: moodboardIds[i], userId },
-        { displayOrder: i },
-      );
+      await repo.update({ id: moodboardIds[i], userId }, { displayOrder: i });
     }
   }
 }
@@ -250,13 +253,13 @@ export class MoodboardArtworkRepository implements IMoodboardArtworkRepository {
   ): Promise<MoodboardArtwork | null> {
     const repo = this.getRepo(manager);
     const criteria = typeof id === 'object' ? id : { id }; // id maps to moodboard_id
-    
+
     // For update to work uniquely on composite key, we usually need both keys.
     // If id is string, it's just moodboard_id, might update many rows?
     // Repository.update(criteria, data) updates all matching.
     // IRepository.update expects to update ONE item or by ID.
     // We'll implement strict findOne then save.
-    
+
     const entity = await repo.findOneBy(criteria);
     if (!entity) return null;
 
@@ -271,23 +274,26 @@ export class MoodboardArtworkRepository implements IMoodboardArtworkRepository {
     return (result.affected ?? 0) > 0;
   }
 
-  async findById(id: any, manager?: EntityManager): Promise<MoodboardArtwork | null> {
-     const repo = this.getRepo(manager);
-     const criteria = typeof id === 'object' ? id : { id };
-     return repo.findOneBy(criteria);
+  async findById(
+    id: any,
+    manager?: EntityManager,
+  ): Promise<MoodboardArtwork | null> {
+    const repo = this.getRepo(manager);
+    const criteria = typeof id === 'object' ? id : { id };
+    return repo.findOneBy(criteria);
   }
 
   async findOne(
     options: FindOneOptions<MoodboardArtwork>,
     manager?: EntityManager,
   ): Promise<MoodboardArtwork | null> {
-     const { where, orderBy, ...rest } = options;
-     const typeOrmOptions: TypeOrmFindOneOptions<MoodboardArtwork> = {
-       ...rest,
-       where: mapToTypeOrmWhere(where),
-       order: orderBy as FindOptionsOrder<MoodboardArtwork>,
-     };
-     return this.getRepo(manager).findOne(typeOrmOptions);
+    const { where, orderBy, ...rest } = options;
+    const typeOrmOptions: TypeOrmFindOneOptions<MoodboardArtwork> = {
+      ...rest,
+      where: mapToTypeOrmWhere(where),
+      order: orderBy as FindOptionsOrder<MoodboardArtwork>,
+    };
+    return this.getRepo(manager).findOne(typeOrmOptions);
   }
 
   async find(
@@ -295,11 +301,11 @@ export class MoodboardArtworkRepository implements IMoodboardArtworkRepository {
     manager?: EntityManager,
   ): Promise<MoodboardArtwork[]> {
     const { where, orderBy, ...rest } = options;
-     const typeOrmOptions: TypeOrmFindManyOptions<MoodboardArtwork> = {
-       ...rest,
-       where: mapToTypeOrmWhere(where),
-       order: orderBy as FindOptionsOrder<MoodboardArtwork>,
-     };
+    const typeOrmOptions: TypeOrmFindManyOptions<MoodboardArtwork> = {
+      ...rest,
+      where: mapToTypeOrmWhere(where),
+      order: orderBy as FindOptionsOrder<MoodboardArtwork>,
+    };
     return this.getRepo(manager).find(typeOrmOptions);
   }
 
@@ -315,8 +321,8 @@ export class MoodboardArtworkRepository implements IMoodboardArtworkRepository {
     where: WhereOperator<MoodboardArtwork>,
     manager?: EntityManager,
   ): Promise<boolean> {
-     const typeOrmWhere = mapToTypeOrmWhere(where);
-     return this.getRepo(manager).exist({ where: typeOrmWhere });
+    const typeOrmWhere = mapToTypeOrmWhere(where);
+    return this.getRepo(manager).exist({ where: typeOrmWhere });
   }
 
   async createMany(
@@ -333,18 +339,18 @@ export class MoodboardArtworkRepository implements IMoodboardArtworkRepository {
     data: Partial<MoodboardArtwork>,
     manager?: EntityManager,
   ): Promise<number> {
-     const typeOrmWhere = mapToTypeOrmWhere(where);
-     const result = await this.getRepo(manager).update(typeOrmWhere, data);
-     return result.affected ?? 0;
+    const typeOrmWhere = mapToTypeOrmWhere(where);
+    const result = await this.getRepo(manager).update(typeOrmWhere, data);
+    return result.affected ?? 0;
   }
 
   async deleteMany(
     where: WhereOperator<MoodboardArtwork>,
     manager?: EntityManager,
   ): Promise<number> {
-     const typeOrmWhere = mapToTypeOrmWhere(where);
-     const result = await this.getRepo(manager).delete(typeOrmWhere);
-     return result.affected ?? 0;
+    const typeOrmWhere = mapToTypeOrmWhere(where);
+    const result = await this.getRepo(manager).delete(typeOrmWhere);
+    return result.affected ?? 0;
   }
 
   // --- Custom Methods ---
@@ -376,10 +382,13 @@ export class MoodboardArtworkRepository implements IMoodboardArtworkRepository {
     moodboardId: string,
     manager?: EntityManager,
   ): Promise<MoodboardArtwork[]> {
-    return this.find({
-      where: { id: moodboardId },
-      orderBy: { displayOrder: 'asc' },
-    }, manager);
+    return this.find(
+      {
+        where: { id: moodboardId },
+        orderBy: { displayOrder: 'asc' },
+      },
+      manager,
+    );
   }
 
   async findByArtworkId(

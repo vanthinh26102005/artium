@@ -1,35 +1,21 @@
 // react
-import { useState } from "react";
+import { useState } from 'react'
 
 // third-party
-import {
-  Bookmark,
-  DollarSign,
-  Eye,
-  Heart,
-  Pencil,
-  Share2,
-  Trash2,
-  X,
-} from "lucide-react";
+import { Bookmark, DollarSign, Eye, Heart, Pencil, Share2, Trash2, X } from 'lucide-react'
 
 // @shared - components
-import { Button } from "@shared/components/ui/button";
-import {
-  Dialog,
-  DialogOverlay,
-  DialogPortal,
-  DialogPrimitive,
-} from "@shared/components/ui/dialog";
+import { Button } from '@shared/components/ui/button'
+import { Dialog, DialogOverlay, DialogPortal, DialogPrimitive } from '@shared/components/ui/dialog'
 
 // @domains - inventory
-import { type InventoryArtwork } from "@domains/inventory/types/inventoryArtwork";
+import { type InventoryArtwork } from '@domains/inventory/types/inventoryArtwork'
 
 type InventoryArtworkDetailsPanelProps = {
-  isOpen: boolean;
-  artwork: InventoryArtwork | null;
-  onClose: () => void;
-};
+  isOpen: boolean
+  artwork: InventoryArtwork | null
+  onClose: () => void
+}
 
 export const InventoryArtworkDetailsPanel = ({
   isOpen,
@@ -37,20 +23,16 @@ export const InventoryArtworkDetailsPanel = ({
   onClose,
 }: InventoryArtworkDetailsPanelProps) => {
   // -- state --
-  const [activeSection, setActiveSection] = useState<"artwork" | "creator">(
-    "artwork",
-  );
+  const [activeSection, setActiveSection] = useState<'artwork' | 'creator'>('artwork')
 
   if (!artwork) {
-    return null;
+    return null
   }
 
   const priceLabel =
-    typeof artwork.price === "number"
-      ? `US$${artwork.price.toLocaleString("en-US")}`
-      : "—";
+    typeof artwork.price === 'number' ? `US$${artwork.price.toLocaleString('en-US')}` : '—'
 
-  const isArtworkSection = activeSection === "artwork";
+  const isArtworkSection = activeSection === 'artwork'
 
   // -- render --
   return (
@@ -58,21 +40,19 @@ export const InventoryArtworkDetailsPanel = ({
       open={isOpen}
       onOpenChange={(open) => {
         if (!open) {
-          onClose();
+          onClose()
         }
       }}
     >
       <DialogPortal>
-        <DialogOverlay className="bg-black/40 backdrop-blur-sm data-[state=open]:animate-in data-[state=closed]:animate-out data-[state=closed]:fade-out-0 data-[state=open]:fade-in-0 data-[state=open]:duration-300 data-[state=closed]:duration-200" />
+        <DialogOverlay className="data-[state=open]:animate-in data-[state=closed]:animate-out data-[state=closed]:fade-out-0 data-[state=open]:fade-in-0 bg-black/40 backdrop-blur-sm data-[state=closed]:duration-200 data-[state=open]:duration-300" />
         <DialogPrimitive.Content
-          className="fixed right-0 top-0 z-210 flex h-full w-[99vw] max-w-[1530px] flex-col bg-white shadow-2xl outline-none data-[state=open]:animate-slide-in-right data-[state=closed]:animate-slide-out-right"
+          className="data-[state=open]:animate-slide-in-right data-[state=closed]:animate-slide-out-right fixed top-0 right-0 z-210 flex h-full w-[99vw] max-w-[1530px] flex-col bg-white shadow-2xl outline-none"
           onOpenAutoFocus={(event) => event.preventDefault()}
         >
           {/* Header */}
           <div className="flex items-center justify-between border-b border-slate-200 px-8 py-4">
-            <h2 className="text-xl font-semibold text-slate-900">
-              Artwork Information Details
-            </h2>
+            <h2 className="text-xl font-semibold text-slate-900">Artwork Information Details</h2>
             <button
               type="button"
               onClick={onClose}
@@ -123,17 +103,13 @@ export const InventoryArtworkDetailsPanel = ({
 
               <div className="space-y-6">
                 <div>
-                  <p className="text-sm font-semibold uppercase text-slate-400">
-                    {artwork.status}
-                  </p>
-                  <h3 className="mt-2 text-[36px] font-semibold leading-[44px] text-slate-900">
+                  <p className="text-sm font-semibold text-slate-400 uppercase">{artwork.status}</p>
+                  <h3 className="mt-2 text-[36px] leading-[44px] font-semibold text-slate-900">
                     {artwork.title}
                   </h3>
                   <p className="mt-2 text-lg text-slate-500">
-                    Created and listed by{" "}
-                    <span className="font-semibold text-slate-900">
-                      {artwork.creatorName}
-                    </span>
+                    Created and listed by{' '}
+                    <span className="font-semibold text-slate-900">{artwork.creatorName}</span>
                   </p>
                   <div className="mt-4 flex flex-wrap items-center gap-4 text-lg text-slate-600">
                     <span>oil</span>
@@ -148,11 +124,9 @@ export const InventoryArtworkDetailsPanel = ({
                 </div>
 
                 <div>
-                  <p className="text-3xl font-semibold text-slate-900">
-                    {priceLabel}
-                  </p>
+                  <p className="text-3xl font-semibold text-slate-900">{priceLabel}</p>
                   <p className="mt-2 text-lg text-slate-500">
-                    Only {artwork.status === "Hidden" ? "0" : "7"} available.
+                    Only {artwork.status === 'Hidden' ? '0' : '7'} available.
                   </p>
                 </div>
 
@@ -176,36 +150,28 @@ export const InventoryArtworkDetailsPanel = ({
                 </Button>
 
                 <div className="border-t border-slate-200 pt-4 text-lg text-slate-600">
-                  <div className="flex items-center justify-between text-sm font-semibold uppercase text-slate-400">
+                  <div className="flex items-center justify-between text-sm font-semibold text-slate-400 uppercase">
                     <span>Shipping and taxes</span>
                     <span>^</span>
                   </div>
                   <p className="mt-3">Ships from Ashburn, Maryland</p>
-                  <p className="mt-1">
-                    Flat 5% fee for domestic, 8% for international
-                  </p>
+                  <p className="mt-1">Flat 5% fee for domestic, 8% for international</p>
                   <p className="mt-1">Shipped within 7 days in a crate</p>
                   <p className="mt-1">Artium insures your order</p>
-                  <button
-                    type="button"
-                    className="mt-2 text-lg font-medium underline"
-                  >
+                  <button type="button" className="mt-2 text-lg font-medium underline">
                     Learn more
                   </button>
                 </div>
 
                 <div className="border-t border-slate-200 pt-4 text-lg text-slate-600">
-                  <div className="flex items-center justify-between text-sm font-semibold uppercase text-slate-400">
+                  <div className="flex items-center justify-between text-sm font-semibold text-slate-400 uppercase">
                     <span>Artium satisfaction guarantee</span>
                     <span>^</span>
                   </div>
                   <p className="mt-3">Secure checkout</p>
                   <p className="mt-1">100% money-back guarantee</p>
                   <p className="mt-1">Authenticity guarantee</p>
-                  <button
-                    type="button"
-                    className="mt-2 text-lg font-medium underline"
-                  >
+                  <button type="button" className="mt-2 text-lg font-medium underline">
                     Learn more
                   </button>
                 </div>
@@ -216,22 +182,22 @@ export const InventoryArtworkDetailsPanel = ({
               <div className="flex items-center justify-center gap-12 text-xl font-semibold text-slate-500">
                 <button
                   type="button"
-                  onClick={() => setActiveSection("artwork")}
+                  onClick={() => setActiveSection('artwork')}
                   className={`pb-2 ${
                     isArtworkSection
-                      ? "border-b-2 border-slate-900 text-slate-900"
-                      : "text-slate-500"
+                      ? 'border-b-2 border-slate-900 text-slate-900'
+                      : 'text-slate-500'
                   }`}
                 >
                   About the Artwork
                 </button>
                 <button
                   type="button"
-                  onClick={() => setActiveSection("creator")}
+                  onClick={() => setActiveSection('creator')}
                   className={`pb-2 ${
                     !isArtworkSection
-                      ? "border-b-2 border-slate-900 text-slate-900"
-                      : "text-slate-500"
+                      ? 'border-b-2 border-slate-900 text-slate-900'
+                      : 'text-slate-500'
                   }`}
                 >
                   About the Creator
@@ -239,13 +205,11 @@ export const InventoryArtworkDetailsPanel = ({
               </div>
 
               <div className="mt-8 text-lg text-slate-600">
-                <p className="text-base font-semibold uppercase text-slate-400">
-                  About the {isArtworkSection ? "Artwork" : "Creator"}
+                <p className="text-base font-semibold text-slate-400 uppercase">
+                  About the {isArtworkSection ? 'Artwork' : 'Creator'}
                 </p>
                 <p className="mt-3">
-                  {isArtworkSection
-                    ? "jakarta bi loi"
-                    : "Creator details coming soon."}
+                  {isArtworkSection ? 'jakarta bi loi' : 'Creator details coming soon.'}
                 </p>
               </div>
             </div>
@@ -270,5 +234,5 @@ export const InventoryArtworkDetailsPanel = ({
         </DialogPrimitive.Content>
       </DialogPortal>
     </Dialog>
-  );
-};
+  )
+}

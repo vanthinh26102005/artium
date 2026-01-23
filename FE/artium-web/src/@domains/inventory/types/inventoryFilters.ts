@@ -1,8 +1,7 @@
 export type InventoryFilters = {
-  status?: string;
-  minPrice?: number;
-  maxPrice?: number;
-};
+  status?: string
+  minPrice?: number
+  maxPrice?: number
+}
 
-export const DEFAULT_INVENTORY_FILTERS: InventoryFilters = {
-};
+export const DEFAULT_INVENTORY_FILTERS: InventoryFilters = {}

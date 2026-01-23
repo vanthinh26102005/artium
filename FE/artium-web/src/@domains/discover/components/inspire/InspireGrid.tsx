@@ -1,6 +1,6 @@
 // @domains - discover
-import { InspireCard } from "@domains/discover/components/cards/InspireCard";
-import { mockInspire } from "@domains/discover/mock/mockInspire";
+import { InspireCard } from '@domains/discover/components/cards/InspireCard'
+import { mockInspire } from '@domains/discover/mock/mockInspire'
 
 export const InspireGrid = () => {
   // -- state --
@@ -19,5 +19,5 @@ export const InspireGrid = () => {
         ))}
       </div>
     </section>
-  );
-};
+  )
+}

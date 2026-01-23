@@ -5,6 +5,10 @@ import {
   GetArtworksQueryDto,
   UpdateArtworkInput,
   UserPayload,
+  ArtworkImageInput,
+  BulkMoveArtworksInput,
+  BulkDeleteArtworksInput,
+  BulkUpdateArtworkStatusInput,
 } from '@app/common';
 import {
   Body,
@@ -195,6 +199,66 @@ export class ArtworkController {
     );
   }
 
+  @Post(':id/images')
+  @HttpCode(HttpStatus.OK)
+  @UseGuards(JwtAuthGuard)
+  @ApiBearerAuth()
+  @ApiOperation({
+    summary: 'Add images to artwork',
+    description: 'Adds new images to an existing artwork',
+  })
+  @ApiParam({
+    name: 'id',
+    description: 'The unique identifier of the artwork',
+    type: 'string',
+  })
+  @ApiBody({
+    schema: {
+      type: 'object',
+      required: ['images'],
+      properties: {
+        images: {
+          type: 'array',
+          items: {
+            type: 'object',
+            required: ['publicId', 'url', 'secureUrl'],
+            properties: {
+              publicId: { type: 'string' },
+              url: { type: 'string' },
+              secureUrl: { type: 'string' },
+              format: { type: 'string' },
+              width: { type: 'number' },
+              height: { type: 'number' },
+              size: { type: 'number' },
+              bucket: { type: 'string' },
+              altText: { type: 'string' },
+              order: { type: 'number' },
+              isPrimary: { type: 'boolean' },
+            },
+          },
+        },
+      },
+    },
+  })
+  @ApiResponse({
+    status: 200,
+    description: 'Images added successfully',
+    type: ArtworkObject,
+  })
+  @ApiNotFoundResponse({
+    description: 'Artwork not found',
+  })
+  async addImagesToArtwork(
+    @Param('id') id: string,
+    @Body() body: { images: ArtworkImageInput[] },
+  ) {
+    return sendRpc<ArtworkObject>(
+      this.artworkClient,
+      { cmd: 'add_images_to_artwork' },
+      { id, images: body.images },
+    );
+  }
+
   @Delete(':id')
   @HttpCode(HttpStatus.OK)
   @UseGuards(JwtAuthGuard)
@@ -240,44 +304,64 @@ export class ArtworkController {
     summary: 'Bulk move artworks to folder',
     description: 'Moves multiple artworks to a folder (or root when folderId is null).',
   })
-  @ApiBody({
-    schema: {
-      type: 'object',
-      required: ['artworkIds'],
-      properties: {
-        artworkIds: {
-          type: 'array',
-          items: { type: 'string' },
-        },
-        folderId: {
-          type: 'string',
-          nullable: true,
-        },
-        sellerId: {
-          type: 'string',
-          nullable: true,
-        },
-      },
-    },
-  })
+  @ApiBody({ type: BulkMoveArtworksInput })
   @ApiResponse({
     status: 200,
     description: 'Artworks moved successfully',
   })
   async bulkMoveArtworks(
-    @Request() req: { user: UserPayload },
-    @Body()
-    body: { artworkIds: string[]; folderId?: string | null; sellerId?: string },
+    @Body() body: BulkMoveArtworksInput,
   ) {
-    const sellerId = req.user?.id ?? body.sellerId;
     return sendRpc<{ movedCount: number }>(
       this.artworkClient,
       { cmd: 'bulk_move_artworks' },
-      {
-        artworkIds: body.artworkIds,
-        folderId: body.folderId ?? null,
-        sellerId,
-      },
+      body,
+    );
+  }
+
+  @Delete('bulk')
+  @HttpCode(HttpStatus.OK)
+  @UseGuards(JwtAuthGuard)
+  @ApiBearerAuth()
+  @ApiOperation({
+    summary: 'Bulk delete artworks',
+    description: 'Delete multiple artworks at once',
+  })
+  @ApiBody({ type: BulkDeleteArtworksInput })
+  @ApiResponse({
+    status: 200,
+    description: 'Artworks deleted successfully',
+  })
+  async bulkDeleteArtworks(
+    @Body() body: BulkDeleteArtworksInput,
+  ) {
+    return sendRpc<{ deletedCount: number; success: boolean }>(
+      this.artworkClient,
+      { cmd: 'bulk_delete_artworks' },
+      body,
+    );
+  }
+
+  @Post('bulk/status')
+  @HttpCode(HttpStatus.OK)
+  @UseGuards(JwtAuthGuard)
+  @ApiBearerAuth()
+  @ApiOperation({
+    summary: 'Bulk update artwork status',
+    description: 'Update status for multiple artworks at once',
+  })
+  @ApiBody({ type: BulkUpdateArtworkStatusInput })
+  @ApiResponse({
+    status: 200,
+    description: 'Artwork statuses updated successfully',
+  })
+  async bulkUpdateArtworkStatus(
+    @Body() body: BulkUpdateArtworkStatusInput,
+  ) {
+    return sendRpc<{ updatedCount: number }>(
+      this.artworkClient,
+      { cmd: 'bulk_update_artwork_status' },
+      body,
     );
   }
 }

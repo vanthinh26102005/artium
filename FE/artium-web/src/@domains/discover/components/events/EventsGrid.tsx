@@ -1,22 +1,19 @@
 // react
-import { useState } from "react";
+import { useState } from 'react'
 
 // @domains - discover
-import { EventCard } from "@domains/discover/components/cards/EventCard";
-import {
-  mockEvents,
-  type EventStatus,
-} from "@domains/discover/mock/mockEvents";
+import { EventCard } from '@domains/discover/components/cards/EventCard'
+import { mockEvents, type EventStatus } from '@domains/discover/mock/mockEvents'
 
 const buildInitialStatuses = () =>
   mockEvents.reduce<Record<string, EventStatus>>((acc, event) => {
-    acc[event.id] = event.status;
-    return acc;
-  }, {});
+    acc[event.id] = event.status
+    return acc
+  }, {})
 
 export const EventsGrid = () => {
   // -- state --
-  const [statusById, setStatusById] = useState(buildInitialStatuses);
+  const [statusById, setStatusById] = useState(buildInitialStatuses)
 
   // -- derived --
 
@@ -25,8 +22,8 @@ export const EventsGrid = () => {
     setStatusById((prev) => ({
       ...prev,
       [eventId]: nextStatus,
-    }));
-  };
+    }))
+  }
 
   // -- render --
   return (
@@ -37,13 +34,11 @@ export const EventsGrid = () => {
           <EventCard
             key={event.id}
             event={event}
-            status={statusById[event.id] ?? "rsvp"}
-            onStatusChange={(nextStatus) =>
-              handleStatusChange(event.id, nextStatus)
-            }
+            status={statusById[event.id] ?? 'rsvp'}
+            onStatusChange={(nextStatus) => handleStatusChange(event.id, nextStatus)}
           />
         ))}
       </div>
     </section>
-  );
-};
+  )
+}

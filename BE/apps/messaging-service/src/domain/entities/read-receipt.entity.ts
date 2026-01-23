@@ -14,18 +14,18 @@ export class ReadReceipt extends AbstractEntity {
   @PrimaryGeneratedColumn('uuid')
   id: string;
 
-  @Column()
+  @Column({ type: 'varchar' })
   conversationId: string;
 
-  @Column()
+  @Column({ type: 'varchar' })
   messageId: string;
 
-  @Column()
+  @Column({ type: 'varchar' })
   userId: string;
 
-  @Column()
+  @Column({ type: 'timestamp' })
   readAt: Date;
 
-  @Column({ nullable: true })
+  @Column({ type: 'timestamp', nullable: true })
   deliveredAt: Date;
 }

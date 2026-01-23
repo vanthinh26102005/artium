@@ -1,19 +1,19 @@
 // react
-import type { ChangeEvent } from "react";
+import type { ChangeEvent } from 'react'
 
 // @shared - components
-import { Button } from "@shared/components/ui/button";
+import { Button } from '@shared/components/ui/button'
 
-const PAGE_SIZE_OPTIONS = [10, 20, 50];
+const PAGE_SIZE_OPTIONS = [10, 20, 50]
 
 type PaginationProps = {
-  page: number;
-  totalPages: number;
-  total: number;
-  pageSize: number;
-  onPageChange: (nextPage: number) => void;
-  onPageSizeChange: (nextSize: number) => void;
-};
+  page: number
+  totalPages: number
+  total: number
+  pageSize: number
+  onPageChange: (nextPage: number) => void
+  onPageSizeChange: (nextSize: number) => void
+}
 
 export const Pagination = ({
   page,
@@ -26,21 +26,21 @@ export const Pagination = ({
   // -- state --
 
   // -- derived --
-  const isPrevDisabled = page <= 1;
-  const isNextDisabled = page >= totalPages;
+  const isPrevDisabled = page <= 1
+  const isNextDisabled = page >= totalPages
 
   // -- handlers --
   const handlePrev = () => {
-    onPageChange(page - 1);
-  };
+    onPageChange(page - 1)
+  }
 
   const handleNext = () => {
-    onPageChange(page + 1);
-  };
+    onPageChange(page + 1)
+  }
 
   const handlePageSizeChange = (event: ChangeEvent<HTMLSelectElement>) => {
-    onPageSizeChange(Number(event.target.value));
-  };
+    onPageSizeChange(Number(event.target.value))
+  }
 
   // -- render --
   return (
@@ -88,5 +88,5 @@ export const Pagination = ({
         </Button>
       </div>
     </div>
-  );
-};
+  )
+}

@@ -24,7 +24,9 @@ export class CreatePaymentHandler implements ICommandHandler<CreatePaymentComman
 
       // Validate amount
       if (data.amount <= 0) {
-        throw RpcExceptionHelper.badRequest('Payment amount must be greater than 0');
+        throw RpcExceptionHelper.badRequest(
+          'Payment amount must be greater than 0',
+        );
       }
 
       // Calculate net amount (after platform fee)

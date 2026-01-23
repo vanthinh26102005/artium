@@ -41,7 +41,7 @@ export class UploadMicroserviceController {
     });
 
     if (dto.sellerId === 'undefined' || dto.artworkId === 'undefined') {
-        throw new RpcException('sellerId or artworkId is "undefined" string');
+      throw new RpcException('sellerId or artworkId is "undefined" string');
     }
 
     const uploadResult = await this.gcsStorage.uploadFile(dto.file, {
@@ -71,13 +71,13 @@ export class UploadMicroserviceController {
     @Payload() dto: UploadArtworkImagesDto,
   ): Promise<ArtworkImageInput[]> {
     this.logger.log(`[Microservice] Uploading multiple artwork images`, {
-        sellerId: dto.sellerId,
-        artworkId: dto.artworkId,
-        filesCount: dto.files?.length,
+      sellerId: dto.sellerId,
+      artworkId: dto.artworkId,
+      filesCount: dto.files?.length,
     });
 
     if (dto.sellerId === 'undefined' || dto.artworkId === 'undefined') {
-        throw new RpcException('sellerId or artworkId is "undefined" string');
+      throw new RpcException('sellerId or artworkId is "undefined" string');
     }
 
     const results = await Promise.all(
@@ -112,7 +112,7 @@ export class UploadMicroserviceController {
     @Payload() dto: UploadAvatarDto,
   ): Promise<{ url: string; secureUrl: string }> {
     this.logger.log(`[Microservice] Uploading avatar`, {
-        userId: dto.userId,
+      userId: dto.userId,
     });
 
     const uploadResult = await this.gcsStorage.uploadFile(dto.file, {

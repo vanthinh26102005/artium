@@ -1,6 +1,6 @@
 // @domains - discover
-import { MomentCard } from "@domains/discover/components/cards/MomentCard";
-import { mockMoments } from "@domains/discover/mock/mockMoments";
+import { MomentCard } from '@domains/discover/components/cards/MomentCard'
+import { mockMoments } from '@domains/discover/mock/mockMoments'
 
 export const MomentsGrid = () => {
   // -- state --
@@ -19,5 +19,5 @@ export const MomentsGrid = () => {
         ))}
       </div>
     </section>
-  );
-};
+  )
+}

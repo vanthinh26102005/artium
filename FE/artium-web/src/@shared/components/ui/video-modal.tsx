@@ -17,7 +17,7 @@ const VideoModalOverlay = React.forwardRef<
   <DialogPrimitive.Overlay
     ref={ref}
     className={cn(
-      'fixed inset-0 z-50 backdrop-blur-xl data-[state=closed]:animate-modal-fade-out data-[state=open]:animate-modal-fade-in',
+      'data-[state=closed]:animate-modal-fade-out data-[state=open]:animate-modal-fade-in fixed inset-0 z-50 backdrop-blur-xl',
       className,
     )}
     {...props}
@@ -34,8 +34,8 @@ const VideoModalContent = React.forwardRef<
     <DialogPrimitive.Content
       ref={ref}
       className={cn(
-        'fixed left-1/2 top-1/2 z-50 flex h-screen w-screen -translate-x-1/2 -translate-y-1/2 items-center justify-center p-3',
-        'transition-all data-[state=closed]:animate-modal-fade-out data-[state=open]:animate-modal-fade-in data-[state=closed]:slide-out-to-left-1/2 data-[state=closed]:slide-out-to-top-[50%] data-[state=open]:slide-in-from-left-1/2 data-[state=open]:slide-in-from-top-[50%]',
+        'fixed top-1/2 left-1/2 z-50 flex h-screen w-screen -translate-x-1/2 -translate-y-1/2 items-center justify-center p-3',
+        'data-[state=closed]:animate-modal-fade-out data-[state=open]:animate-modal-fade-in data-[state=closed]:slide-out-to-left-1/2 data-[state=closed]:slide-out-to-top-[50%] data-[state=open]:slide-in-from-left-1/2 data-[state=open]:slide-in-from-top-[50%] transition-all',
         className,
       )}
       {...props}
@@ -62,7 +62,7 @@ const VideoModalTitle = React.forwardRef<
 >(({ className, ...props }, ref) => (
   <DialogPrimitive.Title
     ref={ref}
-    className={cn('mb-4 text-2xl font-bold text-white dark:text-gray-50 md:text-4xl', className)}
+    className={cn('mb-4 text-2xl font-bold text-white md:text-4xl dark:text-gray-50', className)}
     {...props}
   />
 ))
@@ -159,8 +159,8 @@ const CloseIcon = React.forwardRef<
   <VideoModalClose
     ref={ref}
     className={cn(
-      'rounded-full border border-white  p-2 text-white transition duration-300 hover:bg-white/10',
-      isMobile ? 'absolute right-4 top-4 lg:hidden' : 'hidden self-start lg:block',
+      'rounded-full border border-white p-2 text-white transition duration-300 hover:bg-white/10',
+      isMobile ? 'absolute top-4 right-4 lg:hidden' : 'hidden self-start lg:block',
       className,
     )}
     {...props}

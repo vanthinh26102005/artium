@@ -1,56 +1,49 @@
 // react
-import { useEffect, useId, useMemo, useState } from "react";
+import { useEffect, useId, useMemo, useState } from 'react'
 
 // next
-import Image from "next/image";
+import Image from 'next/image'
 
 // third-party
-import PhotoSwipeLightbox from "photoswipe/lightbox";
+import PhotoSwipeLightbox from 'photoswipe/lightbox'
 
 // @shared - utils
-import { cn } from "@shared/lib/utils";
+import { cn } from '@shared/lib/utils'
 
 type MomentImageViewerProps = {
-  imageUrl: string;
-  alt: string;
-  className?: string;
-};
+  imageUrl: string
+  alt: string
+  className?: string
+}
 
-export const MomentImageViewer = ({
-  imageUrl,
-  alt,
-  className,
-}: MomentImageViewerProps) => {
-  const [imageSize, setImageSize] = useState({ width: 1400, height: 1000 });
-  const galleryId = useId();
-  const galleryDomId = useMemo(
-    () => `moment-gallery-${galleryId.replace(/:/g, "")}`,
-    [galleryId]
-  );
+export const MomentImageViewer = ({ imageUrl, alt, className }: MomentImageViewerProps) => {
+  const [imageSize, setImageSize] = useState({ width: 1400, height: 1000 })
+  const galleryId = useId()
+  const galleryDomId = useMemo(() => `moment-gallery-${galleryId.replace(/:/g, '')}`, [galleryId])
 
   useEffect(() => {
     const lightbox = new PhotoSwipeLightbox({
       gallery: `#${galleryDomId}`,
-      children: "a",
+      children: 'a',
       bgOpacity: 0.9,
       spacing: 0.12,
       wheelToZoom: true,
-      showHideAnimationType: "fade",
-      pswpModule: () => import("photoswipe"),
-    });
+      showHideAnimationType: 'fade',
+      pswpModule: () => import('photoswipe'),
+    })
 
-    lightbox.init();
+    lightbox.init()
     return () => {
-      lightbox.destroy();
-    };
-  }, [galleryDomId]);
+      lightbox.destroy()
+    }
+  }, [galleryDomId])
 
   return (
     <div
       id={galleryDomId}
       className={cn(
-        "relative w-full h-full bg-slate-900 rounded-2xl lg:rounded-3xl overflow-hidden group",
-        className
+        'group relative h-full w-full overflow-hidden rounded-2xl bg-slate-900 lg:rounded-3xl',
+        className,
       )}
     >
       <a
@@ -58,7 +51,7 @@ export const MomentImageViewer = ({
         data-pswp-width={imageSize.width}
         data-pswp-height={imageSize.height}
         aria-label={`Open image ${alt}`}
-        className="group relative block h-full w-full cursor-zoom-in focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-blue-500/40 focus-visible:ring-offset-2"
+        className="group relative block h-full w-full cursor-zoom-in focus-visible:ring-2 focus-visible:ring-blue-500/40 focus-visible:ring-offset-2 focus-visible:outline-none"
       >
         <Image
           src={imageUrl}
@@ -71,12 +64,12 @@ export const MomentImageViewer = ({
             setImageSize({
               width: img.naturalWidth,
               height: img.naturalHeight,
-            });
+            })
           }}
         />
 
         <div className="absolute inset-0 bg-gradient-to-t from-black/40 via-transparent to-transparent opacity-0 transition-opacity duration-300 group-hover:opacity-100 group-focus-visible:opacity-100" />
       </a>
     </div>
-  );
-};
+  )
+}

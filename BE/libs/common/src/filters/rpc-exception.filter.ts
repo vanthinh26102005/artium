@@ -30,8 +30,7 @@ export class AllRpcExceptionsFilter extends BaseRpcExceptionFilter {
           typeof response === 'string'
             ? response
             : (response as any).message || exception.message,
-        errors:
-          typeof response === 'object' ? (response as any).errors : null,
+        errors: typeof response === 'object' ? (response as any).errors : null,
       };
 
       this.logger.error(
@@ -43,14 +42,19 @@ export class AllRpcExceptionsFilter extends BaseRpcExceptionFilter {
     }
 
     // Handle validation errors (class-validator)
-    if (exception?.response?.message && Array.isArray(exception.response.message)) {
+    if (
+      exception?.response?.message &&
+      Array.isArray(exception.response.message)
+    ) {
       const errorResponse = {
         statusCode: HttpStatus.BAD_REQUEST,
         message: 'Validation failed',
         errors: exception.response.message,
       };
 
-      this.logger.error(`RPC Validation Error: ${JSON.stringify(errorResponse.errors)}`);
+      this.logger.error(
+        `RPC Validation Error: ${JSON.stringify(errorResponse.errors)}`,
+      );
 
       return throwError(() => errorResponse);
     }

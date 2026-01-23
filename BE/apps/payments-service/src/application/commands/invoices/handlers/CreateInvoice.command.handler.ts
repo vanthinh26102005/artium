@@ -39,7 +39,9 @@ export class CreateInvoiceHandler implements ICommandHandler<CreateInvoiceComman
 
       // Validate items
       if (!data.items || data.items.length === 0) {
-        throw RpcExceptionHelper.badRequest('Invoice must have at least one item');
+        throw RpcExceptionHelper.badRequest(
+          'Invoice must have at least one item',
+        );
       }
 
       // Calculate totals
@@ -84,7 +86,9 @@ export class CreateInvoiceHandler implements ICommandHandler<CreateInvoiceComman
       // Create invoice items
       const itemsToCreate = data.items.map((item) => {
         const lineTotal = item.quantity * item.unitPrice;
-        const itemTaxAmount = item.taxRate ? lineTotal * (item.taxRate / 100) : 0;
+        const itemTaxAmount = item.taxRate
+          ? lineTotal * (item.taxRate / 100)
+          : 0;
 
         return {
           invoiceId: invoice.id,

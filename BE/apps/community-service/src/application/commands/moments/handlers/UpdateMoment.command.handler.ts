@@ -5,9 +5,10 @@ import { UpdateMomentCommand } from '../UpdateMoment.command';
 import { IMomentRepository, Moment } from '../../../../domain';
 
 @CommandHandler(UpdateMomentCommand)
-export class UpdateMomentHandler
-  implements ICommandHandler<UpdateMomentCommand, Moment | null>
-{
+export class UpdateMomentHandler implements ICommandHandler<
+  UpdateMomentCommand,
+  Moment | null
+> {
   private readonly logger = new Logger(UpdateMomentHandler.name);
 
   constructor(

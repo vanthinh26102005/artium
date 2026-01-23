@@ -53,11 +53,7 @@ export class PaymentsController {
   @ApiResponse({ status: 400, description: 'Invalid input data' })
   @ApiResponse({ status: 401, description: 'Unauthorized' })
   async createPaymentIntent(@Body() data: CreatePaymentIntentDto) {
-    return sendRpc(
-      this.paymentsClient,
-      { cmd: 'create_payment_intent' },
-      data,
-    );
+    return sendRpc(this.paymentsClient, { cmd: 'create_payment_intent' }, data);
   }
 
   @Post('stripe/payment-intent/confirm')
@@ -113,11 +109,7 @@ export class PaymentsController {
   @ApiResponse({ status: 401, description: 'Unauthorized' })
   @ApiResponse({ status: 404, description: 'Payment intent not found' })
   async createRefund(@Body() data: CreateRefundDto) {
-    return sendRpc(
-      this.paymentsClient,
-      { cmd: 'create_refund' },
-      data,
-    );
+    return sendRpc(this.paymentsClient, { cmd: 'create_refund' }, data);
   }
 
   @Post('stripe/payment-methods/attach')
@@ -131,13 +123,12 @@ export class PaymentsController {
   })
   @ApiResponse({ status: 400, description: 'Invalid input data' })
   @ApiResponse({ status: 401, description: 'Unauthorized' })
-  @ApiResponse({ status: 404, description: 'Customer or payment method not found' })
+  @ApiResponse({
+    status: 404,
+    description: 'Customer or payment method not found',
+  })
   async attachPaymentMethod(@Body() data: AttachPaymentMethodDto) {
-    return sendRpc(
-      this.paymentsClient,
-      { cmd: 'attach_payment_method' },
-      data,
-    );
+    return sendRpc(this.paymentsClient, { cmd: 'attach_payment_method' }, data);
   }
 
   @Post('stripe/webhook')

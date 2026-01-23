@@ -1,5 +1,5 @@
 import { ApiProperty, ApiPropertyOptional } from '@nestjs/swagger';
-import { IsNotEmpty, IsOptional, IsString } from 'class-validator';
+import { IsNotEmpty, IsOptional, IsString, IsUrl } from 'class-validator';
 
 export class ConfirmPaymentIntentDto {
   @ApiProperty({
@@ -17,4 +17,12 @@ export class ConfirmPaymentIntentDto {
   @IsOptional()
   @IsString()
   stripePaymentMethodId?: string;
+
+  @ApiPropertyOptional({
+    description: 'Return URL for redirect-based payment methods',
+    example: 'https://yourapp.com/payments/complete',
+  })
+  @IsOptional()
+  @IsString()
+  returnUrl?: string;
 }

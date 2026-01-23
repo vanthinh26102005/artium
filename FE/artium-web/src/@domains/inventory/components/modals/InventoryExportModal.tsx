@@ -1,52 +1,48 @@
 // react
-import { useState } from "react";
+import { useState } from 'react'
 
 // @shared - components
-import { Button } from "@shared/components/ui/button";
+import { Button } from '@shared/components/ui/button'
 import {
   Dialog,
   DialogContent,
   DialogFooter,
   DialogHeader,
   DialogTitle,
-} from "@shared/components/ui/dialog";
-import { RadioGroup, RadioGroupItem } from "@shared/components/ui/radio-group";
+} from '@shared/components/ui/dialog'
+import { RadioGroup, RadioGroupItem } from '@shared/components/ui/radio-group'
 
 type InventoryExportModalProps = {
-  isOpen: boolean;
-  onClose: () => void;
-  onExport?: (format: ExportFormat) => void;
-};
+  isOpen: boolean
+  onClose: () => void
+  onExport?: (format: ExportFormat) => void
+}
 
-type ExportFormat = "csv" | "xlsx" | "pdf";
+type ExportFormat = 'csv' | 'xlsx' | 'pdf'
 
 const EXPORT_OPTIONS: { value: ExportFormat; label: string }[] = [
-  { value: "csv", label: "CSV" },
-  { value: "xlsx", label: "XLSX" },
-  { value: "pdf", label: "PDF" },
-];
+  { value: 'csv', label: 'CSV' },
+  { value: 'xlsx', label: 'XLSX' },
+  { value: 'pdf', label: 'PDF' },
+]
 
-export const InventoryExportModal = ({
-  isOpen,
-  onClose,
-  onExport,
-}: InventoryExportModalProps) => {
+export const InventoryExportModal = ({ isOpen, onClose, onExport }: InventoryExportModalProps) => {
   // -- state --
-  const [selectedFormat, setSelectedFormat] = useState<ExportFormat>("csv");
+  const [selectedFormat, setSelectedFormat] = useState<ExportFormat>('csv')
 
   // -- derived --
 
   // -- handlers --
   const handleExport = () => {
-    onExport?.(selectedFormat);
-    onClose();
-  };
+    onExport?.(selectedFormat)
+    onClose()
+  }
 
   const handleOpenChange = (open: boolean) => {
     if (!open) {
-      onClose();
+      onClose()
     }
-  };
+  }
 
   // -- render --
   return (
@@ -55,8 +51,8 @@ export const InventoryExportModal = ({
         size="2xl"
         className="overflow-hidden rounded-3xl border border-white/30 bg-white/95 p-0 shadow-[0_8px_32px_0_rgba(31,38,135,0.37)] backdrop-blur-xl"
         style={{
-          backdropFilter: "blur(20px) saturate(180%)",
-          WebkitBackdropFilter: "blur(20px) saturate(180%)",
+          backdropFilter: 'blur(20px) saturate(180%)',
+          WebkitBackdropFilter: 'blur(20px) saturate(180%)',
         }}
       >
         <div className="flex flex-col">
@@ -72,7 +68,7 @@ export const InventoryExportModal = ({
           {/* Content */}
           <div className="px-6 py-6">
             <div className="space-y-3">
-              <p className="text-sm font-bold uppercase tracking-wider text-slate-500 lg:text-base">
+              <p className="text-sm font-bold tracking-wider text-slate-500 uppercase lg:text-base">
                 Choose format
               </p>
               <RadioGroup
@@ -121,5 +117,5 @@ export const InventoryExportModal = ({
         </div>
       </DialogContent>
     </Dialog>
-  );
-};
+  )
+}

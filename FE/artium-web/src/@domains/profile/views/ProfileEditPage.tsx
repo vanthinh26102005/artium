@@ -1,107 +1,100 @@
 // react
-import {
-  useEffect,
-  useMemo,
-  useRef,
-  useState,
-  ChangeEvent,
-  FormEvent,
-} from "react";
+import { useEffect, useMemo, useRef, useState, ChangeEvent, FormEvent } from 'react'
 
 // next
-import { useRouter } from "next/router";
+import { useRouter } from 'next/router'
 
 // third-party
-import { useController, useForm, useWatch, SubmitHandler } from "react-hook-form";
+import { useController, useForm, useWatch, SubmitHandler } from 'react-hook-form'
 
 // internal - components
-import { Metadata } from "@/components/SEO/Metadata";
+import { Metadata } from '@/components/SEO/Metadata'
 
 // @shared - ui
-import { Portal } from "@shared/components/ui/Portal";
+import { Portal } from '@shared/components/ui/Portal'
 
 // @domains - profile
-import { AboutMeSection } from "@domains/profile/components/edit-profile/AboutMeSection";
-import { ArtisticDirectionSection } from "@domains/profile/components/edit-profile/ArtisticDirectionSection";
-import { ArtWorldConnectionSection } from "@domains/profile/components/edit-profile/ArtWorldConnectionSection";
-import { BankDetailsSection } from "@domains/profile/components/edit-profile/BankDetailsSection";
-import { BasicInformationSection } from "@domains/profile/components/edit-profile/BasicInformationSection";
-import { EditProfileHeader } from "@domains/profile/components/edit-profile/EditProfileHeader";
-import { SaveStatusToast } from "@domains/profile/components/edit-profile/SaveStatusToast";
-import { WhatInspiresMeSection } from "@domains/profile/components/edit-profile/WhatInspiresMeSection";
-import { profileOverviewData } from "@domains/profile/constants/mockProfileData";
-import { useProfileDraftData } from "@domains/profile/hooks/useProfileDraftData";
-import { FormValues } from "@domains/profile/types/editProfile";
-import { ProfileAbout, ProfileUser } from "@domains/profile/types";
-import { saveProfileDraft } from "@domains/profile/utils/profileDraftStorage";
+import { AboutMeSection } from '@domains/profile/components/edit-profile/AboutMeSection'
+import { ArtisticDirectionSection } from '@domains/profile/components/edit-profile/ArtisticDirectionSection'
+import { ArtWorldConnectionSection } from '@domains/profile/components/edit-profile/ArtWorldConnectionSection'
+import { BankDetailsSection } from '@domains/profile/components/edit-profile/BankDetailsSection'
+import { BasicInformationSection } from '@domains/profile/components/edit-profile/BasicInformationSection'
+import { EditProfileHeader } from '@domains/profile/components/edit-profile/EditProfileHeader'
+import { SaveStatusToast } from '@domains/profile/components/edit-profile/SaveStatusToast'
+import { WhatInspiresMeSection } from '@domains/profile/components/edit-profile/WhatInspiresMeSection'
+import { profileOverviewData } from '@domains/profile/constants/mockProfileData'
+import { useProfileDraftData } from '@domains/profile/hooks/useProfileDraftData'
+import { FormValues } from '@domains/profile/types/editProfile'
+import { ProfileAbout, ProfileUser } from '@domains/profile/types'
+import { saveProfileDraft } from '@domains/profile/utils/profileDraftStorage'
 
 type ProfileEditPageViewProps = {
-  username?: string | string[];
-};
+  username?: string | string[]
+}
 
-type SaveStatus = "idle" | "saving" | "success";
+type SaveStatus = 'idle' | 'saving' | 'success'
 
 const splitName = (displayName: string) => {
-  const parts = displayName.trim().split(" ");
-  if (parts.length === 0) return { firstName: "", lastName: "" };
+  const parts = displayName.trim().split(' ')
+  if (parts.length === 0) return { firstName: '', lastName: '' }
   return {
     firstName: parts[0],
-    lastName: parts.slice(1).join(" "),
-  };
-};
+    lastName: parts.slice(1).join(' '),
+  }
+}
 
 const buildInitialValues = (
   user: ProfileUser,
   about: ProfileAbout,
   resolvedUsername: string,
 ): FormValues => {
-  const { firstName, lastName } = splitName(user.displayName);
+  const { firstName, lastName } = splitName(user.displayName)
   return {
-    avatarUrl: user.avatarUrl || "",
-    username: resolvedUsername || user.username || "",
+    avatarUrl: user.avatarUrl || '',
+    username: resolvedUsername || user.username || '',
     firstName,
     lastName,
-    phoneNumber: "+84901234567",
-    addressLine1: "",
-    addressLine2: "",
-    district: "",
-    province: "",
-    country: "VN",
-    postalCode: "",
-    headline: user.headline || "",
-    biography: about.biography || user.bio || "",
-    websiteUrl: about.websiteUrl || "",
-    instagram: about.instagram || "",
-    twitter: about.twitter || "",
+    phoneNumber: '+84901234567',
+    addressLine1: '',
+    addressLine2: '',
+    district: '',
+    province: '',
+    country: 'VN',
+    postalCode: '',
+    headline: user.headline || '',
+    biography: about.biography || user.bio || '',
+    websiteUrl: about.websiteUrl || '',
+    instagram: about.instagram || '',
+    twitter: about.twitter || '',
     profileCategories: about.profileCategories || [],
     roles: about.roles || [],
     artisticVibes: about.artisticVibes || [],
     artisticValues: about.artisticValues || [],
     artisticMediums: about.artisticMediums || [],
-    connectionAffiliations: about.connectionAffiliations || "",
-    connectionSeenAt: about.connectionSeenAt || "",
-    connectionCurrently: about.connectionCurrently || "",
+    connectionAffiliations: about.connectionAffiliations || '',
+    connectionSeenAt: about.connectionSeenAt || '',
+    connectionCurrently: about.connectionCurrently || '',
     inspireVibes: about.inspireVibes || [],
     inspireValues: about.inspireValues || [],
     inspireMediums: about.inspireMediums || [],
-    bankName: "",
-    bankAccountHolder: "",
-    bankAccountNumber: "",
-    bankBranch: "",
-    bankSwiftCode: "",
-    bankAddress: "",
-  };
-};
+    bankName: '',
+    bankAccountHolder: '',
+    bankAccountNumber: '',
+    bankBranch: '',
+    bankSwiftCode: '',
+    bankAddress: '',
+  }
+}
 
 export const ProfileEditPageView = ({ username: _username }: ProfileEditPageViewProps) => {
-  const profileData = useProfileDraftData(profileOverviewData);
-  const usernameFromRoute = Array.isArray(_username) ? _username[0] : _username;
-  const resolvedUsername = profileData.user.username || usernameFromRoute || "";
-  const pageTitle = `Edit Profile | ${profileData.user.displayName}`;
+  const profileData = useProfileDraftData(profileOverviewData)
+  const usernameFromRoute = Array.isArray(_username) ? _username[0] : _username
+  const resolvedUsername = profileData.user.username || usernameFromRoute || ''
+  const pageTitle = `Edit Profile | ${profileData.user.displayName}`
   const initialValues = useMemo(
     () => buildInitialValues(profileData.user, profileData.about, resolvedUsername),
     [profileData.user, profileData.about, resolvedUsername],
-  );
+  )
   const formKey = useMemo(
     () =>
       [
@@ -109,32 +102,32 @@ export const ProfileEditPageView = ({ username: _username }: ProfileEditPageView
         initialValues.firstName,
         initialValues.lastName,
         initialValues.avatarUrl,
-      ].join("|"),
+      ].join('|'),
     [initialValues],
-  );
+  )
 
   return (
     <>
       <Metadata title={pageTitle} />
       <ProfileEditForm key={formKey} initialValues={initialValues} />
     </>
-  );
-};
+  )
+}
 
 type ProfileEditFormProps = {
-  initialValues: FormValues;
-};
+  initialValues: FormValues
+}
 
 const ProfileEditForm = ({ initialValues }: ProfileEditFormProps) => {
-  const router = useRouter();
+  const router = useRouter()
 
-  const [showExitConfirm, setShowExitConfirm] = useState(false);
-  const [saveStatus, setSaveStatus] = useState<SaveStatus>("idle");
-  const [avatarPreview, setAvatarPreview] = useState<string | null>(null);
-  const avatarInputRef = useRef<HTMLInputElement>(null);
-  const pendingRouteRef = useRef<string | null>(null);
-  const saveTimerRef = useRef<number | null>(null);
-  const toastTimerRef = useRef<number | null>(null);
+  const [showExitConfirm, setShowExitConfirm] = useState(false)
+  const [saveStatus, setSaveStatus] = useState<SaveStatus>('idle')
+  const [avatarPreview, setAvatarPreview] = useState<string | null>(null)
+  const avatarInputRef = useRef<HTMLInputElement>(null)
+  const pendingRouteRef = useRef<string | null>(null)
+  const saveTimerRef = useRef<number | null>(null)
+  const toastTimerRef = useRef<number | null>(null)
   const {
     control,
     register,
@@ -143,112 +136,112 @@ const ProfileEditForm = ({ initialValues }: ProfileEditFormProps) => {
     formState: { errors, isDirty, isSubmitting, submitCount },
   } = useForm<FormValues>({
     defaultValues: initialValues,
-    mode: "onChange",
-  });
+    mode: 'onChange',
+  })
   const { field: avatarField } = useController({
     control,
-    name: "avatarUrl",
+    name: 'avatarUrl',
     rules: {
-      required: "Profile picture is required.",
+      required: 'Profile picture is required.',
     },
-  });
-  const avatarValue = useWatch({ control, name: "avatarUrl" });
+  })
+  const avatarValue = useWatch({ control, name: 'avatarUrl' })
 
   useEffect(() => {
     return () => {
       if (saveTimerRef.current) {
-        window.clearTimeout(saveTimerRef.current);
+        window.clearTimeout(saveTimerRef.current)
       }
       if (toastTimerRef.current) {
-        window.clearTimeout(toastTimerRef.current);
+        window.clearTimeout(toastTimerRef.current)
       }
-    };
-  }, []);
+    }
+  }, [])
 
   useEffect(() => {
     const handleBeforeUnload = (event: BeforeUnloadEvent) => {
-      if (!isDirty) return;
-      event.preventDefault();
-      event.returnValue = "";
-    };
+      if (!isDirty) return
+      event.preventDefault()
+      event.returnValue = ''
+    }
 
-    window.addEventListener("beforeunload", handleBeforeUnload);
+    window.addEventListener('beforeunload', handleBeforeUnload)
 
     return () => {
-      window.removeEventListener("beforeunload", handleBeforeUnload);
-    };
-  }, [isDirty]);
+      window.removeEventListener('beforeunload', handleBeforeUnload)
+    }
+  }, [isDirty])
 
   useEffect(() => {
     router.beforePopState(({ as }) => {
-      if (!isDirty) return true;
-      pendingRouteRef.current = as;
-      setShowExitConfirm(true);
-      return false;
-    });
+      if (!isDirty) return true
+      pendingRouteRef.current = as
+      setShowExitConfirm(true)
+      return false
+    })
 
     return () => {
-      router.beforePopState(() => true);
-    };
-  }, [isDirty, router]);
+      router.beforePopState(() => true)
+    }
+  }, [isDirty, router])
 
   // Intercept all navigation attempts via links
   useEffect(() => {
     const handleRouteChangeStart = (url: string) => {
       // Allow navigation if no unsaved changes
-      if (!isDirty) return;
+      if (!isDirty) return
 
       // Check if navigating to same page
-      if (router.asPath === url) return;
+      if (router.asPath === url) return
 
       // Prevent navigation and show confirmation modal
-      pendingRouteRef.current = url;
-      setShowExitConfirm(true);
-      router.events.emit('routeChangeError');
-      throw 'Route change aborted by user confirmation';
-    };
+      pendingRouteRef.current = url
+      setShowExitConfirm(true)
+      router.events.emit('routeChangeError')
+      throw 'Route change aborted by user confirmation'
+    }
 
-    router.events.on('routeChangeStart', handleRouteChangeStart);
+    router.events.on('routeChangeStart', handleRouteChangeStart)
 
     return () => {
-      router.events.off('routeChangeStart', handleRouteChangeStart);
-    };
-  }, [isDirty, router]);
+      router.events.off('routeChangeStart', handleRouteChangeStart)
+    }
+  }, [isDirty, router])
 
   // Lock body scroll when modal is open
   useEffect(() => {
     if (showExitConfirm) {
-      const scrollY = window.scrollY;
-      document.body.style.position = 'fixed';
-      document.body.style.top = `-${scrollY}px`;
-      document.body.style.width = '100%';
-      document.body.style.overflow = 'hidden';
+      const scrollY = window.scrollY
+      document.body.style.position = 'fixed'
+      document.body.style.top = `-${scrollY}px`
+      document.body.style.width = '100%'
+      document.body.style.overflow = 'hidden'
 
       return () => {
-        document.body.style.position = '';
-        document.body.style.top = '';
-        document.body.style.width = '';
-        document.body.style.overflow = '';
-        window.scrollTo(0, scrollY);
-      };
+        document.body.style.position = ''
+        document.body.style.top = ''
+        document.body.style.width = ''
+        document.body.style.overflow = ''
+        window.scrollTo(0, scrollY)
+      }
     }
-  }, [showExitConfirm]);
+  }, [showExitConfirm])
 
   const handleFormSubmit: SubmitHandler<FormValues> = async (data) => {
-    const payload = { ...data };
-    setSaveStatus("saving");
+    const payload = { ...data }
+    setSaveStatus('saving')
     if (saveTimerRef.current) {
-      window.clearTimeout(saveTimerRef.current);
+      window.clearTimeout(saveTimerRef.current)
     }
     if (toastTimerRef.current) {
-      window.clearTimeout(toastTimerRef.current);
+      window.clearTimeout(toastTimerRef.current)
     }
     await new Promise<void>((resolve) => {
       saveTimerRef.current = window.setTimeout(() => {
-        resolve();
-      }, 1200);
-    });
-    reset(payload, { keepSubmitCount: true });
+        resolve()
+      }, 1200)
+    })
+    reset(payload, { keepSubmitCount: true })
     saveProfileDraft(
       {
         avatarUrl: payload.avatarUrl,
@@ -257,64 +250,64 @@ const ProfileEditForm = ({ initialValues }: ProfileEditFormProps) => {
         lastName: payload.lastName.trim(),
       },
       { emit: false },
-    );
-    setSaveStatus("success");
+    )
+    setSaveStatus('success')
     toastTimerRef.current = window.setTimeout(() => {
-      setSaveStatus("idle");
-    }, 2400);
-  };
+      setSaveStatus('idle')
+    }, 2400)
+  }
 
   const handleFormSubmitEvent = (event: FormEvent<HTMLFormElement>) => {
-    void handleSubmit(handleFormSubmit)(event);
-  };
+    void handleSubmit(handleFormSubmit)(event)
+  }
 
   const handleFormChange = () => {
-    if (saveStatus === "success") {
-      setSaveStatus("idle");
+    if (saveStatus === 'success') {
+      setSaveStatus('idle')
     }
-  };
+  }
 
   const handleAvatarPick = () => {
-    avatarInputRef.current?.click();
-  };
+    avatarInputRef.current?.click()
+  }
 
   const handleAvatarChange = (event: ChangeEvent<HTMLInputElement>) => {
-    const file = event.target.files?.[0];
-    if (!file) return;
-    const reader = new FileReader();
+    const file = event.target.files?.[0]
+    if (!file) return
+    const reader = new FileReader()
     reader.onload = () => {
-      const result = typeof reader.result === "string" ? reader.result : "";
-      if (!result) return;
-      setAvatarPreview(result);
-      avatarField.onChange(result);
-    };
-    reader.readAsDataURL(file);
-  };
+      const result = typeof reader.result === 'string' ? reader.result : ''
+      if (!result) return
+      setAvatarPreview(result)
+      avatarField.onChange(result)
+    }
+    reader.readAsDataURL(file)
+  }
 
   const handleAvatarRemove = () => {
-    setAvatarPreview(null);
-    avatarField.onChange("");
-  };
+    setAvatarPreview(null)
+    avatarField.onChange('')
+  }
 
-  const avatarSrc = avatarPreview || avatarValue || "";
-  const showErrors = submitCount > 0;
-  const isSaving = saveStatus === "saving" || isSubmitting;
+  const avatarSrc = avatarPreview || avatarValue || ''
+  const showErrors = submitCount > 0
+  const isSaving = saveStatus === 'saving' || isSubmitting
 
   const handleConfirmExit = () => {
-    setShowExitConfirm(false);
-    const nextRoute = pendingRouteRef.current;
-    pendingRouteRef.current = null;
+    setShowExitConfirm(false)
+    const nextRoute = pendingRouteRef.current
+    pendingRouteRef.current = null
     if (nextRoute) {
-      router.push(nextRoute);
-      return;
+      router.push(nextRoute)
+      return
     }
-    router.back();
-  };
+    router.back()
+  }
 
   const handleCancelExit = () => {
-    pendingRouteRef.current = null;
-    setShowExitConfirm(false);
-  };
+    pendingRouteRef.current = null
+    setShowExitConfirm(false)
+  }
 
   return (
     <>
@@ -356,11 +349,11 @@ const ProfileEditForm = ({ initialValues }: ProfileEditFormProps) => {
         </form>
       </div>
 
-      {saveStatus !== "idle" ? (
+      {saveStatus !== 'idle' ? (
         <Portal>
           <SaveStatusToast
-            status={saveStatus === "saving" ? "saving" : "success"}
-            onClose={() => setSaveStatus("idle")}
+            status={saveStatus === 'saving' ? 'saving' : 'success'}
+            onClose={() => setSaveStatus('idle')}
           />
         </Portal>
       ) : null}
@@ -394,5 +387,5 @@ const ProfileEditForm = ({ initialValues }: ProfileEditFormProps) => {
         </Portal>
       ) : null}
     </>
-  );
-};
+  )
+}

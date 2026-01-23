@@ -24,7 +24,9 @@ export class MarkInvoiceAsPaidHandler implements ICommandHandler<MarkInvoiceAsPa
 
       const invoice = await this.invoiceRepo.findById(invoiceId);
       if (!invoice) {
-        throw RpcExceptionHelper.notFound(`Invoice with ID ${invoiceId} not found`);
+        throw RpcExceptionHelper.notFound(
+          `Invoice with ID ${invoiceId} not found`,
+        );
       }
 
       if (invoice.status === InvoiceStatus.PAID) {
@@ -32,7 +34,9 @@ export class MarkInvoiceAsPaidHandler implements ICommandHandler<MarkInvoiceAsPa
       }
 
       if (invoice.status === InvoiceStatus.CANCELLED) {
-        throw RpcExceptionHelper.badRequest('Cannot mark cancelled invoice as paid');
+        throw RpcExceptionHelper.badRequest(
+          'Cannot mark cancelled invoice as paid',
+        );
       }
 
       const result = await this.invoiceRepo.markAsPaid(

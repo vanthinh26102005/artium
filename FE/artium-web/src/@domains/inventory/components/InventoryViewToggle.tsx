@@ -1,32 +1,29 @@
 // third-party
-import { LayoutGrid, List } from "lucide-react";
+import { LayoutGrid, List } from 'lucide-react'
 
 // @domains - inventory
-import { type InventoryViewMode } from "@domains/inventory/types/inventoryUi";
+import { type InventoryViewMode } from '@domains/inventory/types/inventoryUi'
 
 type InventoryViewToggleProps = {
-  viewMode: InventoryViewMode;
-  onChange: (viewMode: InventoryViewMode) => void;
-};
+  viewMode: InventoryViewMode
+  onChange: (viewMode: InventoryViewMode) => void
+}
 
-export const InventoryViewToggle = ({
-  viewMode,
-  onChange,
-}: InventoryViewToggleProps) => {
+export const InventoryViewToggle = ({ viewMode, onChange }: InventoryViewToggleProps) => {
   // -- state --
 
   // -- derived --
   const baseButtonClassName =
-    "inline-flex items-center gap-1 rounded-full px-3 py-1.5 text-sm font-semibold transition";
+    'inline-flex items-center gap-1 rounded-full px-3 py-1.5 text-sm font-semibold transition'
 
   // -- handlers --
   const handleGridClick = () => {
-    onChange("grid");
-  };
+    onChange('grid')
+  }
 
   const handleListClick = () => {
-    onChange("list");
-  };
+    onChange('list')
+  }
 
   // -- render --
   return (
@@ -34,11 +31,11 @@ export const InventoryViewToggle = ({
       <button
         type="button"
         onClick={handleGridClick}
-        aria-pressed={viewMode === "grid"}
+        aria-pressed={viewMode === 'grid'}
         className={`${baseButtonClassName} ${
-          viewMode === "grid"
-            ? "bg-white text-slate-900 shadow-sm"
-            : "text-slate-500 hover:text-slate-700"
+          viewMode === 'grid'
+            ? 'bg-white text-slate-900 shadow-sm'
+            : 'text-slate-500 hover:text-slate-700'
         }`}
       >
         <LayoutGrid className="h-3.5 w-3.5" />
@@ -47,16 +44,16 @@ export const InventoryViewToggle = ({
       <button
         type="button"
         onClick={handleListClick}
-        aria-pressed={viewMode === "list"}
+        aria-pressed={viewMode === 'list'}
         className={`${baseButtonClassName} ${
-          viewMode === "list"
-            ? "bg-white text-slate-900 shadow-sm"
-            : "text-slate-500 hover:text-slate-700"
+          viewMode === 'list'
+            ? 'bg-white text-slate-900 shadow-sm'
+            : 'text-slate-500 hover:text-slate-700'
         }`}
       >
         <List className="h-3.5 w-3.5" />
         List
       </button>
     </div>
-  );
-};
+  )
+}

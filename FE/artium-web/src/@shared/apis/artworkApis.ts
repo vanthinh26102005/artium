@@ -1,144 +1,132 @@
-import { apiFetch } from "@shared/services/apiClient";
+import { apiFetch } from '@shared/services/apiClient'
 
 type ArtworkImage = {
-  url?: string;
-  secureUrl?: string;
-};
+  url?: string
+  secureUrl?: string
+}
 
 type ArtworkFolderRef = {
-  id: string;
-};
+  id: string
+}
 
 export type ArtworkApiItem = {
-  id: string;
-  sellerId: string;
-  title: string;
-  creatorName?: string | null;
-  displayStatus?: "Draft" | "Hidden";
-  status?: string;
-  createdAt?: string;
-  updatedAt?: string;
-  price?: number | string | null;
-  thumbnailUrl?: string | null;
-  images?: ArtworkImage[];
-  folder?: ArtworkFolderRef | null;
-  folderId?: string | null;
-};
+  id: string
+  sellerId: string
+  title: string
+  creatorName?: string | null
+  displayStatus?: 'Draft' | 'Hidden'
+  status?: string
+  createdAt?: string
+  updatedAt?: string
+  price?: number | string | null
+  thumbnailUrl?: string | null
+  images?: ArtworkImage[]
+  folder?: ArtworkFolderRef | null
+  folderId?: string | null
+}
 
 export type ListArtworksParams = {
-  sellerId?: string;
-  folderId?: string | null;
-  status?: string;
-  q?: string;
-  skip?: number;
-  take?: number;
-  minPrice?: number;
-  maxPrice?: number;
-  sortBy?: string;
-  sortOrder?: string;
-};
+  sellerId?: string
+  folderId?: string | null
+  status?: string
+  q?: string
+  skip?: number
+  take?: number
+  minPrice?: number
+  maxPrice?: number
+  sortBy?: string
+  sortOrder?: string
+}
 
 export type CreateArtworkInput = {
-  sellerId: string;
-  title: string;
-  creatorName?: string | null;
-  description?: string;
-  creationYear?: number;
-  editionRun?: string;
-  materials?: string;
-  location?: string;
-  price?: string;
-  currency?: string;
-  quantity?: number;
-  status?: string;
-  isPublished?: boolean;
-  folderId?: string | null;
-  tagIds?: string[];
-  images?: Array<{
-    publicId: string;
-    secureUrl: string;
-    url?: string;
-    format?: string;
-    size?: number;
-    width?: number;
-    height?: number;
-    isPrimary?: boolean;
-  }>;
-};
+  sellerId: string
+  title: string
+  creatorName?: string | null
+  description?: string
+  creationYear?: number
+  editionRun?: string
+  materials?: string
+  location?: string
+  price?: string
+  currency?: string
+  quantity?: number
+  status?: string
+  isPublished?: boolean
+  folderId?: string | null
+  tagIds?: string[]
+}
 
-export type UpdateArtworkInput = Partial<CreateArtworkInput>;
+export type UpdateArtworkInput = Partial<CreateArtworkInput>
 
 type BulkMoveInput = {
-  artworkIds: string[];
-  folderId?: string | null;
-  sellerId: string;
-};
+  artworkIds: string[]
+  folderId?: string | null
+  sellerId: string
+}
 
 const ARTWORK_BASE_URL = (
   process.env.NEXT_PUBLIC_ARTWORK_API_URL ??
   process.env.NEXT_PUBLIC_API_URL ??
-  ""
-).replace(/\/$/, "");
+  ''
+).replace(/\/$/, '')
 
 const normalizeArtworkPath = (path: string) => {
-  const base = ARTWORK_BASE_URL.toLowerCase();
-  if (base.endsWith("/artworks") || base.endsWith("/artwork")) {
-    return path.replace(/^\/artworks?/, "");
+  const base = ARTWORK_BASE_URL.toLowerCase()
+  if (base.endsWith('/artworks') || base.endsWith('/artwork')) {
+    return path.replace(/^\/artworks?/, '')
   }
-  return path;
-};
+  return path
+}
 
 const buildQuery = (params?: Record<string, string | number | boolean | null | undefined>) => {
   if (!params) {
-    return "";
+    return ''
   }
 
   const entries = Object.entries(params).filter(
-    ([, value]) => value !== undefined && value !== null && value !== "",
-  );
+    ([, value]) => value !== undefined && value !== null && value !== '',
+  )
 
   if (entries.length === 0) {
-    return "";
+    return ''
   }
 
-  const query = new URLSearchParams(
-    entries.map(([key, value]) => [key, String(value)]),
-  );
-  return `?${query.toString()}`;
-};
+  const query = new URLSearchParams(entries.map(([key, value]) => [key, String(value)]))
+  return `?${query.toString()}`
+}
 
 const apiWithBase = async <T>(path: string, options?: Parameters<typeof apiFetch<T>>[1]) => {
-       return apiFetch<T>(normalizeArtworkPath(path), { ...options, baseUrl: ARTWORK_BASE_URL });
-};
+  return apiFetch<T>(normalizeArtworkPath(path), { ...options, baseUrl: ARTWORK_BASE_URL })
+}
 
 type ArtworkPagination = {
-  total: number;
-  skip: number;
-  take: number;
-  totalPages: number;
-  currentPage: number;
-  hasNext: boolean;
-  hasPrev: boolean;
-};
+  total: number
+  skip: number
+  take: number
+  totalPages: number
+  currentPage: number
+  hasNext: boolean
+  hasPrev: boolean
+}
 
 type ArtworkListResponse = {
-  data?: ArtworkApiItem[];
-  pagination?: ArtworkPagination;
-};
+  data?: ArtworkApiItem[]
+  pagination?: ArtworkPagination
+}
 
 const normalizeArtworkList = (
   response: ArtworkApiItem[] | ArtworkListResponse,
 ): ArtworkApiItem[] => {
   if (Array.isArray(response)) {
-    return response;
+    return response
   }
 
   if (response?.data && Array.isArray(response.data)) {
-    return response.data;
+    return response.data
   }
 
-  return [];
-};
+  return []
+}
 
 const normalizeArtworkPage = (
   response: ArtworkApiItem[] | ArtworkListResponse,
@@ -147,11 +135,11 @@ const normalizeArtworkPage = (
     return {
       data: response.data,
       pagination: response.pagination,
-    };
+    }
   }
 
-  const data = normalizeArtworkList(response);
-  const take = data.length;
+  const data = normalizeArtworkList(response)
+  const take = data.length
   return {
     data,
     pagination: {
@@ -163,48 +151,65 @@ const normalizeArtworkPage = (
       hasNext: false,
       hasPrev: false,
     },
-  };
-};
+  }
+}
 
 const artworkApis = {
   listArtworks: async (params?: ListArtworksParams) => {
     const response = await apiWithBase<ArtworkApiItem[] | ArtworkListResponse>(
       `/artworks${buildQuery(params)}`,
       {
-        cache: "no-store",
+        cache: 'no-store',
       },
-    );
-    return normalizeArtworkList(response);
+    )
+    return normalizeArtworkList(response)
   },
   listArtworksPaginated: async (params?: ListArtworksParams) => {
     const response = await apiWithBase<ArtworkApiItem[] | ArtworkListResponse>(
       `/artworks${buildQuery(params)}`,
       {
-        cache: "no-store",
+        cache: 'no-store',
       },
-    );
-    return normalizeArtworkPage(response);
+    )
+    return normalizeArtworkPage(response)
   },
   getArtworkById: (id: string) => apiWithBase<ArtworkApiItem | null>(`/artworks/${id}`),
   createArtwork: (input: CreateArtworkInput) =>
-    apiWithBase<ArtworkApiItem>("/artworks", {
-      method: "POST",
+    apiWithBase<ArtworkApiItem>('/artworks', {
+      method: 'POST',
       body: JSON.stringify(input),
     }),
   updateArtwork: (id: string, input: UpdateArtworkInput) =>
     apiWithBase<ArtworkApiItem>(`/artworks/${id}`, {
-      method: "PUT",
+      method: 'PUT',
       body: JSON.stringify(input),
     }),
   deleteArtwork: (id: string) =>
     apiWithBase<{ success: boolean }>(`/artworks/${id}`, {
-      method: "DELETE",
+      method: 'DELETE',
+    }),
+  addImagesToArtwork: (
+    id: string,
+    images: Array<{
+      publicId: string
+      secureUrl: string
+      url?: string
+      format?: string
+      size?: number
+      width?: number
+      height?: number
+      isPrimary?: boolean
+    }>,
+  ) =>
+    apiWithBase<ArtworkApiItem>(`/artworks/${id}/images`, {
+      method: 'POST',
+      body: JSON.stringify({ images }),
     }),
   bulkMoveArtworks: (input: BulkMoveInput) =>
     apiWithBase<{ movedCount: number }>(`/artworks/bulk/move`, {
-      method: "POST",
+      method: 'POST',
       body: JSON.stringify(input),
     }),
-};
+}
 
-export default artworkApis;
+export default artworkApis

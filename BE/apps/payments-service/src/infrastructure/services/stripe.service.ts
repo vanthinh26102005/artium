@@ -64,9 +64,12 @@ export class StripeService {
   async confirmPaymentIntent(
     paymentIntentId: string,
     paymentMethodId?: string,
+    returnUrl?: string,
   ): Promise<Stripe.PaymentIntent> {
     try {
-      const params: Stripe.PaymentIntentConfirmParams = {};
+      const params: Stripe.PaymentIntentConfirmParams = {
+        return_url: returnUrl || 'https://artium.app/payments/complete',
+      };
       if (paymentMethodId) params.payment_method = paymentMethodId;
 
       const paymentIntent = await this.stripe.paymentIntents.confirm(

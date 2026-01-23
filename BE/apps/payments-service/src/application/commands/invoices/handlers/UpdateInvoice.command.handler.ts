@@ -28,7 +28,9 @@ export class UpdateInvoiceHandler implements ICommandHandler<UpdateInvoiceComman
       // Check if invoice exists
       const invoice = await this.invoiceRepo.findById(invoiceId);
       if (!invoice) {
-        throw RpcExceptionHelper.notFound(`Invoice with ID ${invoiceId} not found`);
+        throw RpcExceptionHelper.notFound(
+          `Invoice with ID ${invoiceId} not found`,
+        );
       }
 
       // Can only update draft or sent invoices

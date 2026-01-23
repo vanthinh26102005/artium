@@ -6,7 +6,11 @@ export const IArtworkRepository = Symbol('IArtworkRepository');
 
 export interface IArtworkRepository extends IRepository<Artwork, string> {
   findAndCount(
-    options?: FindManyOptions<Artwork>,
+    options?: FindManyOptions<Artwork> & {
+      searchQuery?: string;
+      minPrice?: number;
+      maxPrice?: number;
+    },
     transactionManager?: EntityManager,
   ): Promise<[Artwork[], number]>;
 

@@ -1,27 +1,26 @@
 // react
-import { useState } from "react";
+import { useState } from 'react'
 
 // third-party
-import { MapPin } from "lucide-react";
+import { MapPin } from 'lucide-react'
 
 // @domains - discover
-import { ChangeLocationModal } from "@domains/discover/components/nearby/ChangeLocationModal";
-import { useNearbyLocation } from "@domains/discover/state/useNearbyLocation";
+import { ChangeLocationModal } from '@domains/discover/components/nearby/ChangeLocationModal'
+import { useNearbyLocation } from '@domains/discover/state/useNearbyLocation'
 
 export const NearbySection = () => {
   // -- state --
-  const { placeName, radiusMiles, setPlaceName, setRadiusMiles } =
-    useNearbyLocation();
-  const [isModalOpen, setIsModalOpen] = useState(false);
+  const { placeName, radiusMiles, setPlaceName, setRadiusMiles } = useNearbyLocation()
+  const [isModalOpen, setIsModalOpen] = useState(false)
 
   // -- derived --
 
   // -- handlers --
   const handleApply = (next: { location: string; radiusMiles: number }) => {
-    setPlaceName(next.location);
-    setRadiusMiles(next.radiusMiles);
-    setIsModalOpen(false);
-  };
+    setPlaceName(next.location)
+    setRadiusMiles(next.radiusMiles)
+    setIsModalOpen(false)
+  }
 
   // -- render --
   return (
@@ -55,5 +54,5 @@ export const NearbySection = () => {
         onApply={handleApply}
       />
     </section>
-  );
-};
+  )
+}

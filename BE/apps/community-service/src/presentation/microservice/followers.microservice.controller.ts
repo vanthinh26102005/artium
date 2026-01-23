@@ -40,17 +40,33 @@ export class FollowersMicroserviceController {
 
   @MessagePattern({ cmd: 'get_followers' })
   async getFollowers(
-    @Payload() data: { userId: string; options?: { skip?: number; take?: number } },
+    @Payload()
+    data: {
+      userId: string;
+      options?: { skip?: number; take?: number };
+    },
   ): Promise<FollowerObject[]> {
-    this.logger.log(`[Microservice] Getting followers for user: ${data.userId}`);
-    return this.queryBus.execute(new GetFollowersQuery(data.userId, data.options));
+    this.logger.log(
+      `[Microservice] Getting followers for user: ${data.userId}`,
+    );
+    return this.queryBus.execute(
+      new GetFollowersQuery(data.userId, data.options),
+    );
   }
 
   @MessagePattern({ cmd: 'get_following' })
   async getFollowing(
-    @Payload() data: { userId: string; options?: { skip?: number; take?: number } },
+    @Payload()
+    data: {
+      userId: string;
+      options?: { skip?: number; take?: number };
+    },
   ): Promise<FollowerObject[]> {
-    this.logger.log(`[Microservice] Getting following for user: ${data.userId}`);
-    return this.queryBus.execute(new GetFollowingQuery(data.userId, data.options));
+    this.logger.log(
+      `[Microservice] Getting following for user: ${data.userId}`,
+    );
+    return this.queryBus.execute(
+      new GetFollowingQuery(data.userId, data.options),
+    );
   }
 }

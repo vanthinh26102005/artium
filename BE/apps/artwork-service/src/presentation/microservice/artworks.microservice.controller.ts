@@ -6,12 +6,20 @@ import {
   UpdateArtworkCommand,
   DeleteArtworkCommand,
   BulkMoveArtworksCommand,
+  BulkDeleteArtworksCommand,
+  BulkUpdateArtworkStatusCommand,
+  AddImagesToArtworkCommand,
   GetArtworkQuery,
   ListArtworksQuery,
 } from '../../application';
-import { GetArtworksQueryDto, UserPayload } from '@app/common';
+import { GetArtworksQueryDto, UserPayload, ArtworkImageInput } from '@app/common';
 import { CreateArtworkInput } from '../../domain/dtos/artworks/create-artwork.input';
 import { UpdateArtworkInput } from '../../domain/dtos/artworks/update-artwork.input';
+import {
+  BulkDeleteArtworksInput,
+  BulkMoveArtworksInput,
+  BulkUpdateArtworkStatusInput,
+} from '../../domain';
 
 @Controller()
 export class ArtworkMicroserviceController {
@@ -54,14 +62,47 @@ export class ArtworkMicroserviceController {
   @MessagePattern({ cmd: 'bulk_move_artworks' })
   async bulkMoveArtworks(
     @Payload()
-    data: {
-      artworkIds: string[];
-      folderId?: string | null;
-      sellerId: string;
-    },
+    data: BulkMoveArtworksInput,
   ) {
     return this.commandBus.execute(
-      new BulkMoveArtworksCommand(data.artworkIds, data.folderId ?? null, data.sellerId),
+      new BulkMoveArtworksCommand(
+        data.artworkIds,
+        data.folderId ?? null,
+        data.sellerId,
+      ),
+    );
+  }
+
+  @MessagePattern({ cmd: 'bulk_delete_artworks' })
+  async bulkDeleteArtworks(
+    @Payload() data: BulkDeleteArtworksInput,
+  ) {
+    return this.commandBus.execute(
+      new BulkDeleteArtworksCommand(data.artworkIds, data.sellerId),
+    );
+  }
+
+  @MessagePattern({ cmd: 'bulk_update_artwork_status' })
+  async bulkUpdateArtworkStatus(
+    @Payload() data: BulkUpdateArtworkStatusInput,
+  ) {
+    // Cast string status to enum type expected by Command if necessary,
+    // but command likely takes string or similar enum.
+    return this.commandBus.execute(
+      new BulkUpdateArtworkStatusCommand(
+        data.artworkIds,
+        data.status as any,
+        data.sellerId,
+      ),
+    );
+  }
+
+  @MessagePattern({ cmd: 'add_images_to_artwork' })
+  async addImagesToArtwork(
+    @Payload() data: { id: string; images: ArtworkImageInput[] },
+  ) {
+    return this.commandBus.execute(
+      new AddImagesToArtworkCommand(data.id, data.images),
     );
   }
 }

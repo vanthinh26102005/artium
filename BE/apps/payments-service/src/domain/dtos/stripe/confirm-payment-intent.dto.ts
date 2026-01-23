@@ -17,4 +17,12 @@ export class ConfirmPaymentIntentDTO {
   @IsOptional()
   @IsString()
   stripePaymentMethodId?: string;
+
+  @ApiPropertyOptional({
+    description: 'Return URL for redirect-based payment methods',
+    example: 'https://yourapp.com/payments/complete',
+  })
+  @IsOptional()
+  @IsString()
+  returnUrl?: string;
 }

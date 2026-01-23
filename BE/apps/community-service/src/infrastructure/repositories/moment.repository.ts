@@ -1,4 +1,9 @@
-import { FindManyOptions, FindOneOptions, mapToTypeOrmWhere, WhereOperator } from '@app/common';
+import {
+  FindManyOptions,
+  FindOneOptions,
+  mapToTypeOrmWhere,
+  WhereOperator,
+} from '@app/common';
 import { Injectable, Logger } from '@nestjs/common';
 import { InjectRepository } from '@nestjs/typeorm';
 import {
@@ -32,7 +37,9 @@ export class MomentRepository implements IMomentRepository {
   // --- IRepository Implementation ---
 
   async create(
-    data: Omit<CreateMomentInput, 'taggedArtworkIds'> | Omit<Moment, 'id' | 'createdAt'>,
+    data:
+      | Omit<CreateMomentInput, 'taggedArtworkIds'>
+      | Omit<Moment, 'id' | 'createdAt'>,
     transactionManager?: EntityManager,
   ): Promise<Moment> {
     const repo = this.getRepo(transactionManager);
@@ -45,7 +52,7 @@ export class MomentRepository implements IMomentRepository {
     transactionManager?: EntityManager,
   ): Promise<Moment | null> {
     const repo = this.getRepo(transactionManager);
-    
+
     const entity = await repo.findOneBy({ id });
     if (!entity) return null;
 
@@ -155,7 +162,10 @@ export class MomentRepository implements IMomentRepository {
     options?: FindManyOptions<Moment>,
     transactionManager?: EntityManager,
   ): Promise<Moment[]> {
-    const where: WhereOperator<Moment> = { ...options?.where, isArchived: false };
+    const where: WhereOperator<Moment> = {
+      ...options?.where,
+      isArchived: false,
+    };
     return this.find({ ...options, where }, transactionManager);
   }
 
@@ -169,7 +179,10 @@ export class MomentRepository implements IMomentRepository {
     });
   }
 
-  async incrementViewCount(id: string, transactionManager?: EntityManager): Promise<void> {
+  async incrementViewCount(
+    id: string,
+    transactionManager?: EntityManager,
+  ): Promise<void> {
     const repo = this.getRepo(transactionManager);
     await repo.increment({ id }, 'viewCount', 1);
   }
@@ -192,19 +205,31 @@ export class MomentRepository implements IMomentRepository {
     await repo.increment({ id }, 'commentCount', increment);
   }
 
-  async archive(id: string, transactionManager?: EntityManager): Promise<Moment | null> {
+  async archive(
+    id: string,
+    transactionManager?: EntityManager,
+  ): Promise<Moment | null> {
     return this.update(id, { isArchived: true }, transactionManager);
   }
 
-  async unarchive(id: string, transactionManager?: EntityManager): Promise<Moment | null> {
+  async unarchive(
+    id: string,
+    transactionManager?: EntityManager,
+  ): Promise<Moment | null> {
     return this.update(id, { isArchived: false }, transactionManager);
   }
 
-  async pin(id: string, transactionManager?: EntityManager): Promise<Moment | null> {
+  async pin(
+    id: string,
+    transactionManager?: EntityManager,
+  ): Promise<Moment | null> {
     return this.update(id, { isPinned: true }, transactionManager);
   }
 
-  async unpin(id: string, transactionManager?: EntityManager): Promise<Moment | null> {
+  async unpin(
+    id: string,
+    transactionManager?: EntityManager,
+  ): Promise<Moment | null> {
     return this.update(id, { isPinned: false }, transactionManager);
   }
 }

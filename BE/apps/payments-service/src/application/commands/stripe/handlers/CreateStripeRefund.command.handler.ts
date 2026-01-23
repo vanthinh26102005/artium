@@ -7,6 +7,7 @@ import { RpcException } from '@nestjs/microservices';
 import { PaymentTransaction } from '../../../../domain/entities/payment-transaction.entity';
 import { PaymentRefundedEvent } from '../../../../domain/events';
 import { IPaymentTransactionRepository } from '../../../../domain/interfaces/payment-transaction.repository.interface';
+import { IStripeCustomerRepository } from '../../../../domain/interfaces/stripe-customer.repository.interface';
 import { StripeService } from '../../../../infrastructure/services/stripe.service';
 import { CreateStripeRefundCommand } from '../CreateStripeRefund.command';
 
@@ -18,6 +19,8 @@ export class CreateStripeRefundHandler implements ICommandHandler<CreateStripeRe
     private readonly stripeService: StripeService,
     @Inject(IPaymentTransactionRepository)
     private readonly transactionRepo: IPaymentTransactionRepository,
+    @Inject(IStripeCustomerRepository)
+    private readonly stripeCustomerRepo: IStripeCustomerRepository,
     private readonly outboxService: OutboxService,
   ) {}
 
@@ -48,7 +51,19 @@ export class CreateStripeRefundHandler implements ICommandHandler<CreateStripeRe
       }
 
       if (transaction.status !== TransactionStatus.SUCCEEDED) {
-        throw RpcExceptionHelper.badRequest('Can only refund succeeded transactions');
+        throw RpcExceptionHelper.badRequest(
+          'Can only refund succeeded transactions',
+        );
+      }
+
+      // Verify the original payer has a Stripe customer record
+      const stripeCustomer = await this.stripeCustomerRepo.findByUserId(
+        transaction.userId,
+      );
+      if (!stripeCustomer) {
+        throw RpcExceptionHelper.badRequest(
+          'Cannot process refund: original payer does not have a valid Stripe customer record.',
+        );
       }
 
       const refundAmount = data.amount || transaction.amount;

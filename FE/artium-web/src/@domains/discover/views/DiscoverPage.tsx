@@ -1,43 +1,40 @@
 // react
-import { useEffect } from "react";
+import { useEffect } from 'react'
 
 // next
-import dynamic from "next/dynamic";
-import { useRouter } from "next/router";
+import dynamic from 'next/dynamic'
+import { useRouter } from 'next/router'
 
 // internal - components
-import { Metadata } from "@/components/SEO/Metadata";
+import { Metadata } from '@/components/SEO/Metadata'
 
 // @domains - discover
-import { ArtworksGrid } from "@domains/discover/components/artworks/ArtworksGrid";
-import { DiscoverTabs } from "@domains/discover/components/DiscoverTabs";
-import { DiscoverToolbar } from "@domains/discover/components/DiscoverToolbar";
-import { EventsGrid } from "@domains/discover/components/events/EventsGrid";
-import { InspireGrid } from "@domains/discover/components/inspire/InspireGrid";
-import { MomentsGrid } from "@domains/discover/components/moments/MomentsGrid";
-import { ProfilesGrid } from "@domains/discover/components/profiles/ProfilesGrid";
-import {
-  DISCOVER_TABS,
-  type DiscoverTabKey,
-} from "@domains/discover/constants/discoverTabs";
-import { useDiscoverState } from "@domains/discover/state/useDiscoverState";
+import { ArtworksGrid } from '@domains/discover/components/artworks/ArtworksGrid'
+import { DiscoverTabs } from '@domains/discover/components/DiscoverTabs'
+import { DiscoverToolbar } from '@domains/discover/components/DiscoverToolbar'
+import { EventsGrid } from '@domains/discover/components/events/EventsGrid'
+import { InspireGrid } from '@domains/discover/components/inspire/InspireGrid'
+import { MomentsGrid } from '@domains/discover/components/moments/MomentsGrid'
+import { ProfilesGrid } from '@domains/discover/components/profiles/ProfilesGrid'
+import { DISCOVER_TABS, type DiscoverTabKey } from '@domains/discover/constants/discoverTabs'
+import { useDiscoverState } from '@domains/discover/state/useDiscoverState'
 
 const TopPicksMasonry = dynamic(
   () =>
-    import("@domains/discover/components/topPicks/TopPicksMasonry").then(
+    import('@domains/discover/components/topPicks/TopPicksMasonry').then(
       (mod) => mod.TopPicksMasonry,
     ),
   { ssr: false },
-);
+)
 
-const DEFAULT_TAB_KEY = DISCOVER_TABS[0].key;
+const DEFAULT_TAB_KEY = DISCOVER_TABS[0].key
 
 const isValidTabKey = (value: string): value is DiscoverTabKey =>
-  DISCOVER_TABS.some((tab) => tab.key === value);
+  DISCOVER_TABS.some((tab) => tab.key === value)
 
 export const DiscoverPage = () => {
   // -- state --
-  const router = useRouter();
+  const router = useRouter()
   const {
     searchQuery,
     setSearchQuery,
@@ -45,18 +42,17 @@ export const DiscoverPage = () => {
     setIsImageSearch,
     openFilters,
     setOpenFilters,
-  } = useDiscoverState();
+  } = useDiscoverState()
 
   // -- derived --
-  const tabParam = typeof router.query.tab === "string" ? router.query.tab : "";
-  const activeTabKey = isValidTabKey(tabParam) ? tabParam : DEFAULT_TAB_KEY;
-  const activeTab =
-    DISCOVER_TABS.find((tab) => tab.key === activeTabKey) ?? DISCOVER_TABS[0];
+  const tabParam = typeof router.query.tab === 'string' ? router.query.tab : ''
+  const activeTabKey = isValidTabKey(tabParam) ? tabParam : DEFAULT_TAB_KEY
+  const activeTab = DISCOVER_TABS.find((tab) => tab.key === activeTabKey) ?? DISCOVER_TABS[0]
 
   // -- handlers --
   const handleTabChange = (nextTab: DiscoverTabKey) => {
     if (nextTab === activeTabKey) {
-      return;
+      return
     }
 
     void router.push(
@@ -66,20 +62,20 @@ export const DiscoverPage = () => {
       },
       undefined,
       { shallow: true, scroll: false },
-    );
-  };
+    )
+  }
 
   const handleToggleFilterPanel = () => {
-    setOpenFilters((prev) => !prev);
-  };
+    setOpenFilters((prev) => !prev)
+  }
 
   useEffect(() => {
     if (!router.isReady) {
-      return;
+      return
     }
 
     if (isValidTabKey(tabParam)) {
-      return;
+      return
     }
 
     void router.replace(
@@ -89,20 +85,17 @@ export const DiscoverPage = () => {
       },
       undefined,
       { shallow: true, scroll: false },
-    );
-  }, [router.isReady, router.pathname, router.query, tabParam]);
+    )
+  }, [router.isReady, router.pathname, router.query, tabParam])
 
   // -- render --
   return (
     <>
       <Metadata title="Discover | Artium" />
-      <div className="w-full pb-25 pt-1">
+      <div className="w-full pt-1 pb-25">
         {/* header */}
         <div className="grid grid-cols-1 gap-4 py-3 xl:grid-cols-[1fr_auto] xl:items-center">
-          <DiscoverTabs
-            activeTabKey={activeTabKey}
-            onTabChange={handleTabChange}
-          />
+          <DiscoverTabs activeTabKey={activeTabKey} onTabChange={handleTabChange} />
           <DiscoverToolbar
             activeTabKey={activeTabKey}
             searchQuery={searchQuery}
@@ -115,13 +108,13 @@ export const DiscoverPage = () => {
         </div>
 
         {/* tab content */}
-        {activeTabKey === "top-picks" ? (
+        {activeTabKey === 'top-picks' ? (
           <>
             {/* top picks */}
             <TopPicksMasonry />
           </>
         ) : null}
-        {activeTabKey === "artworks" ? (
+        {activeTabKey === 'artworks' ? (
           <>
             {/* artworks */}
             <ArtworksGrid
@@ -130,45 +123,43 @@ export const DiscoverPage = () => {
             />
           </>
         ) : null}
-        {activeTabKey === "profiles" ? (
+        {activeTabKey === 'profiles' ? (
           <>
             {/* profiles */}
             <ProfilesGrid />
           </>
         ) : null}
-        {activeTabKey === "moments" ? (
+        {activeTabKey === 'moments' ? (
           <>
             {/* moments */}
             <MomentsGrid />
           </>
         ) : null}
-        {activeTabKey === "events" ? (
+        {activeTabKey === 'events' ? (
           <>
             {/* events */}
             <EventsGrid />
           </>
         ) : null}
-        {activeTabKey === "get-inspired" ? (
+        {activeTabKey === 'get-inspired' ? (
           <>
             {/* get inspired */}
             <InspireGrid />
           </>
         ) : null}
-        {activeTabKey !== "top-picks" &&
-        activeTabKey !== "artworks" &&
-        activeTabKey !== "profiles" &&
-        activeTabKey !== "moments" &&
-        activeTabKey !== "events" &&
-        activeTabKey !== "get-inspired" ? (
+        {activeTabKey !== 'top-picks' &&
+        activeTabKey !== 'artworks' &&
+        activeTabKey !== 'profiles' &&
+        activeTabKey !== 'moments' &&
+        activeTabKey !== 'events' &&
+        activeTabKey !== 'get-inspired' ? (
           <section className="mt-8">
             {/* placeholder */}
-            <h2 className="text-xl font-semibold text-slate-900">
-              {activeTab.label}
-            </h2>
+            <h2 className="text-xl font-semibold text-slate-900">{activeTab.label}</h2>
             <div className="mt-4 h-100 w-full rounded-2xl border border-slate-200 bg-slate-100" />
           </section>
         ) : null}
       </div>
     </>
-  );
-};
+  )
+}

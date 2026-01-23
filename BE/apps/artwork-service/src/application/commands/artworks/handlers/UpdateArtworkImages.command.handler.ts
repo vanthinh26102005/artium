@@ -29,7 +29,9 @@ export class UpdateArtworkImagesHandler implements ICommandHandler<UpdateArtwork
         this.logger.warn(
           `[${reqId}] artwork not found id=${command.artworkId}`,
         );
-        throw RpcExceptionHelper.notFound(`Artwork ${command.artworkId} not found`);
+        throw RpcExceptionHelper.notFound(
+          `Artwork ${command.artworkId} not found`,
+        );
       }
 
       const currentImages = existingArtwork.images || [];

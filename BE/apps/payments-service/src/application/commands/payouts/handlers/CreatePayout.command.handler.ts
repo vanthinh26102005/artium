@@ -24,7 +24,9 @@ export class CreatePayoutHandler implements ICommandHandler<CreatePayoutCommand>
 
       // Validate amount
       if (data.amount <= 0) {
-        throw RpcExceptionHelper.badRequest('Payout amount must be greater than 0');
+        throw RpcExceptionHelper.badRequest(
+          'Payout amount must be greater than 0',
+        );
       }
 
       // Calculate net amount (after transaction fee)
@@ -32,7 +34,9 @@ export class CreatePayoutHandler implements ICommandHandler<CreatePayoutCommand>
       const netAmount = data.amount - transactionFee;
 
       if (netAmount <= 0) {
-        throw RpcExceptionHelper.badRequest('Net payout amount must be greater than 0');
+        throw RpcExceptionHelper.badRequest(
+          'Net payout amount must be greater than 0',
+        );
       }
 
       // Create payout

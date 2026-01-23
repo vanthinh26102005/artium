@@ -1,27 +1,27 @@
 // react
-import { useEffect, useMemo, useState } from "react";
-import { createPortal } from "react-dom";
+import { useEffect, useMemo, useState } from 'react'
+import { createPortal } from 'react-dom'
 
 // third-party
-import { Search, X } from "lucide-react";
+import { Search, X } from 'lucide-react'
 
-const radiusOptions = [1, 5, 10, 20, 50, 100];
+const radiusOptions = [1, 5, 10, 20, 50, 100]
 const locationSuggestions = [
-  "Albuquerque, NM, USA",
-  "Santa Fe, NM, USA",
-  "Denver, CO, USA",
-  "Phoenix, AZ, USA",
-  "Austin, TX, USA",
-  "Portland, OR, USA",
-];
+  'Albuquerque, NM, USA',
+  'Santa Fe, NM, USA',
+  'Denver, CO, USA',
+  'Phoenix, AZ, USA',
+  'Austin, TX, USA',
+  'Portland, OR, USA',
+]
 
 type ChangeLocationModalProps = {
-  isOpen: boolean;
-  onClose: () => void;
-  location: string;
-  radiusMiles: number;
-  onApply: (next: { location: string; radiusMiles: number }) => void;
-};
+  isOpen: boolean
+  onClose: () => void
+  location: string
+  radiusMiles: number
+  onApply: (next: { location: string; radiusMiles: number }) => void
+}
 
 export const ChangeLocationModal = ({
   isOpen,
@@ -31,66 +31,64 @@ export const ChangeLocationModal = ({
   onApply,
 }: ChangeLocationModalProps) => {
   // -- state --
-  const [isMounted, setIsMounted] = useState(false);
-  const [locationInput, setLocationInput] = useState(location);
-  const [selectedLocation, setSelectedLocation] = useState(location);
-  const [radius, setRadius] = useState(radiusMiles);
+  const [isMounted, setIsMounted] = useState(false)
+  const [locationInput, setLocationInput] = useState(location)
+  const [selectedLocation, setSelectedLocation] = useState(location)
+  const [radius, setRadius] = useState(radiusMiles)
 
   // -- derived --
   const visibleSuggestions = useMemo(() => {
-    const value = locationInput.trim().toLowerCase();
+    const value = locationInput.trim().toLowerCase()
     if (!value) {
-      return locationSuggestions;
+      return locationSuggestions
     }
 
-    return locationSuggestions.filter((item) =>
-      item.toLowerCase().includes(value),
-    );
-  }, [locationInput]);
+    return locationSuggestions.filter((item) => item.toLowerCase().includes(value))
+  }, [locationInput])
 
   // -- handlers --
   const handleSelectLocation = (value: string) => {
-    setLocationInput(value);
-    setSelectedLocation(value);
-  };
+    setLocationInput(value)
+    setSelectedLocation(value)
+  }
 
   const handleApply = () => {
-    const nextLocation = locationInput.trim() || selectedLocation || location;
-    onApply({ location: nextLocation, radiusMiles: radius });
-  };
+    const nextLocation = locationInput.trim() || selectedLocation || location
+    onApply({ location: nextLocation, radiusMiles: radius })
+  }
 
   useEffect(() => {
-    setIsMounted(true);
-  }, []);
+    setIsMounted(true)
+  }, [])
 
   useEffect(() => {
     if (!isOpen) {
-      return;
+      return
     }
 
-    setLocationInput(location);
-    setSelectedLocation(location);
-    setRadius(radiusMiles);
-  }, [isOpen, location, radiusMiles]);
+    setLocationInput(location)
+    setSelectedLocation(location)
+    setRadius(radiusMiles)
+  }, [isOpen, location, radiusMiles])
 
   useEffect(() => {
     if (!isOpen) {
-      return;
+      return
     }
 
     const handleKeyDown = (event: KeyboardEvent) => {
-      if (event.key === "Escape") {
-        onClose();
+      if (event.key === 'Escape') {
+        onClose()
       }
-    };
+    }
 
-    document.addEventListener("keydown", handleKeyDown);
-    return () => document.removeEventListener("keydown", handleKeyDown);
-  }, [isOpen, onClose]);
+    document.addEventListener('keydown', handleKeyDown)
+    return () => document.removeEventListener('keydown', handleKeyDown)
+  }, [isOpen, onClose])
 
   // -- render --
   if (!isOpen || !isMounted) {
-    return null;
+    return null
   }
 
   return createPortal(
@@ -98,7 +96,7 @@ export const ChangeLocationModal = ({
       className="fixed inset-0 z-50 flex items-center justify-center bg-slate-900/40 px-4 py-6"
       onMouseDown={(event) => {
         if (event.target === event.currentTarget) {
-          onClose();
+          onClose()
         }
       }}
     >
@@ -111,12 +109,8 @@ export const ChangeLocationModal = ({
         {/* header */}
         <div className="flex items-start justify-between">
           <div>
-            <h2 className="text-lg font-semibold text-slate-900">
-              Change Location
-            </h2>
-            <p className="mt-1 text-sm text-slate-500">
-              Update your city and distance radius.
-            </p>
+            <h2 className="text-lg font-semibold text-slate-900">Change Location</h2>
+            <p className="mt-1 text-sm text-slate-500">Update your city and distance radius.</p>
           </div>
           <button
             type="button"
@@ -131,9 +125,7 @@ export const ChangeLocationModal = ({
         {/* form */}
         <div className="mt-6 space-y-4">
           {/* location */}
-          <label className="text-sm font-medium text-slate-700">
-            Location
-          </label>
+          <label className="text-sm font-medium text-slate-700">Location</label>
           <div className="flex items-center gap-2 rounded-full border border-slate-200 bg-white px-3 py-2 text-sm text-slate-700 shadow-sm">
             <Search className="h-4 w-4 text-slate-400" />
             <input
@@ -149,7 +141,7 @@ export const ChangeLocationModal = ({
           <div className="space-y-2">
             <button
               type="button"
-              onClick={() => handleSelectLocation("Current location (mock)")}
+              onClick={() => handleSelectLocation('Current location (mock)')}
               className="w-full rounded-xl border border-slate-200 px-4 py-2 text-left text-sm text-slate-700"
             >
               Use my current location
@@ -162,8 +154,8 @@ export const ChangeLocationModal = ({
                   onClick={() => handleSelectLocation(item)}
                   className={`w-full rounded-xl border px-4 py-2 text-left text-sm transition ${
                     item === selectedLocation
-                      ? "border-blue-200 bg-blue-50 text-blue-700"
-                      : "border-slate-200 text-slate-600"
+                      ? 'border-blue-200 bg-blue-50 text-blue-700'
+                      : 'border-slate-200 text-slate-600'
                   }`}
                 >
                   {item}
@@ -209,5 +201,5 @@ export const ChangeLocationModal = ({
       </div>
     </div>,
     document.body,
-  );
-};
+  )
+}

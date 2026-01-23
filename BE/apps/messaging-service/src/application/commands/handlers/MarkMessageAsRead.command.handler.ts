@@ -1,7 +1,4 @@
-import {
-  Injectable,
-  Logger,
-} from '@nestjs/common';
+import { Injectable, Logger } from '@nestjs/common';
 import { CommandHandler, ICommandHandler } from '@nestjs/cqrs';
 import { InjectRepository } from '@nestjs/typeorm';
 import { Repository } from 'typeorm';
@@ -65,7 +62,9 @@ export class MarkMessageAsReadCommandHandler implements ICommandHandler<
         this.logger.warn(
           `User ${userId} attempted to mark their own message ${messageId} as read`,
         );
-        throw RpcExceptionHelper.forbidden('Cannot mark your own message as read');
+        throw RpcExceptionHelper.forbidden(
+          'Cannot mark your own message as read',
+        );
       }
 
       // Check if read receipt already exists

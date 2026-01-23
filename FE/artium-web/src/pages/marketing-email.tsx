@@ -1,6 +1,6 @@
-import { SidebarLayout } from "@shared/components/layout/SidebarLayout";
-import type { NextPageWithLayout } from "@shared/types/next";
-import { Metadata } from "@/components/SEO/Metadata";
+import { SidebarLayout } from '@shared/components/layout/SidebarLayout'
+import type { NextPageWithLayout } from '@shared/types/next'
+import { Metadata } from '@/components/SEO/Metadata'
 
 const MarketingEmailPage: NextPageWithLayout = () => {
   return (
@@ -13,9 +13,9 @@ const MarketingEmailPage: NextPageWithLayout = () => {
         </p>
       </div>
     </>
-  );
-};
+  )
+}
 
-MarketingEmailPage.getLayout = (page) => <SidebarLayout>{page}</SidebarLayout>;
+MarketingEmailPage.getLayout = (page) => <SidebarLayout>{page}</SidebarLayout>
 
-export default MarketingEmailPage;
+export default MarketingEmailPage

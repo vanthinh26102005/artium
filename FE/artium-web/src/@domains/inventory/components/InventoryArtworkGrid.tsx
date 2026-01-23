@@ -1,14 +1,14 @@
 // @domains - inventory
-import { InventoryArtworkGridViewItem } from "@domains/inventory/components/InventoryArtworkGridViewItem";
-import { type InventoryArtwork } from "@domains/inventory/types/inventoryArtwork";
+import { DraggableArtworkItem } from '@domains/inventory/components/DraggableArtworkItem'
+import { type InventoryArtwork } from '@domains/inventory/types/inventoryArtwork'
 
 type InventoryArtworkGridProps = {
-  artworks: InventoryArtwork[];
-  onEdit: (artwork: InventoryArtwork) => void;
-  onDelete: (artwork: InventoryArtwork) => void;
-  onMove: (artwork: InventoryArtwork) => void;
-  onOpenDetails: (artwork: InventoryArtwork) => void;
-};
+  artworks: InventoryArtwork[]
+  onEdit: (artwork: InventoryArtwork) => void
+  onDelete: (artwork: InventoryArtwork) => void
+  onMove: (artwork: InventoryArtwork) => void
+  onOpenDetails: (artwork: InventoryArtwork) => void
+}
 
 export const InventoryArtworkGrid = ({
   artworks,
@@ -27,7 +27,7 @@ export const InventoryArtworkGrid = ({
   return (
     <div className="grid grid-cols-2 gap-5 sm:grid-cols-3 lg:grid-cols-4 xl:grid-cols-5">
       {artworks.map((artwork) => (
-        <InventoryArtworkGridViewItem
+        <DraggableArtworkItem
           key={artwork.id}
           artwork={artwork}
           onEdit={onEdit}
@@ -37,5 +37,5 @@ export const InventoryArtworkGrid = ({
         />
       ))}
     </div>
-  );
-};
+  )
+}

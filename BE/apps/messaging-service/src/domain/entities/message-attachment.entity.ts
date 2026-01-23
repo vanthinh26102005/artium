@@ -22,10 +22,10 @@ export class MessageAttachment extends AbstractEntity {
   @PrimaryGeneratedColumn('uuid')
   id: string;
 
-  @Column()
+  @Column('uuid')
   messageId: string;
 
-  @Column()
+  @Column('uuid')
   conversationId: string;
 
   @Column({
@@ -34,34 +34,34 @@ export class MessageAttachment extends AbstractEntity {
   })
   type: AttachmentType;
 
-  @Column()
+  @Column('text')
   url: string;
 
-  @Column({ nullable: true })
+  @Column({ type: 'text', nullable: true })
   thumbnailUrl: string;
 
-  @Column({ nullable: true })
+  @Column({ type: 'text', nullable: true })
   fileName: string;
 
-  @Column({ nullable: true })
+  @Column({ type: 'integer', nullable: true })
   fileSize: number;
 
-  @Column({ nullable: true })
+  @Column({ type: 'text', nullable: true })
   mimeType: string;
 
-  @Column({ nullable: true })
+  @Column({ type: 'integer', nullable: true })
   width: number;
 
-  @Column({ nullable: true })
+  @Column({ type: 'integer', nullable: true })
   height: number;
 
-  @Column({ nullable: true })
+  @Column({ type: 'integer', nullable: true })
   duration: number;
 
-  @Column({ nullable: true })
+  @Column({ type: 'uuid', nullable: true })
   artworkId: string;
 
-  @Column({ nullable: true })
+  @Column({ type: 'uuid', nullable: true })
   moodboardId: string;
 
   @Column({ type: 'jsonb', nullable: true })

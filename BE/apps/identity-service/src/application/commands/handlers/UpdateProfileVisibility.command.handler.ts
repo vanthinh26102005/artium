@@ -1,8 +1,5 @@
 import { CommandHandler, ICommandHandler } from '@nestjs/cqrs';
-import {
-  Logger,
-  Inject,
-} from '@nestjs/common';
+import { Logger, Inject } from '@nestjs/common';
 import { RpcException } from '@nestjs/microservices';
 import { RpcExceptionHelper } from '@app/common';
 import {
@@ -88,7 +85,9 @@ export class UpdateProfileVisibilityHandler implements ICommandHandler<
         );
 
       if (!updatedProfile) {
-        throw RpcExceptionHelper.notFound('Failed to update profile visibility');
+        throw RpcExceptionHelper.notFound(
+          'Failed to update profile visibility',
+        );
       }
 
       this.logger.log(
@@ -111,7 +110,9 @@ export class UpdateProfileVisibilityHandler implements ICommandHandler<
       }
 
       // Log unexpected errors and throw generic message
-      throw RpcExceptionHelper.badRequest('Failed to update profile visibility');
+      throw RpcExceptionHelper.badRequest(
+        'Failed to update profile visibility',
+      );
     }
   }
 }

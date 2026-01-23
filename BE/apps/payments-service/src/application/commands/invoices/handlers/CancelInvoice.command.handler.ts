@@ -22,7 +22,9 @@ export class CancelInvoiceHandler implements ICommandHandler<CancelInvoiceComman
 
       const invoice = await this.invoiceRepo.findById(invoiceId);
       if (!invoice) {
-        throw RpcExceptionHelper.notFound(`Invoice with ID ${invoiceId} not found`);
+        throw RpcExceptionHelper.notFound(
+          `Invoice with ID ${invoiceId} not found`,
+        );
       }
 
       if (invoice.status === InvoiceStatus.PAID) {

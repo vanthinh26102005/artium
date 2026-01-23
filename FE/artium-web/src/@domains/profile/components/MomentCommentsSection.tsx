@@ -1,21 +1,21 @@
 // react
-import { useState, type FormEvent } from "react";
+import { useState, type FormEvent } from 'react'
 
 // next
-import Image from "next/image";
+import Image from 'next/image'
 
 // @domains - profile
-import { MomentComment } from "@domains/profile/types";
+import { MomentComment } from '@domains/profile/types'
 
 // local
-import { CollapsibleSection } from "./CollapsibleSection";
+import { CollapsibleSection } from './CollapsibleSection'
 
 type MomentCommentsSectionProps = {
-  comments?: MomentComment[];
-  currentUser?: MomentComment["author"];
-  onAddComment?: (content: string) => void;
-  momentId: string;
-};
+  comments?: MomentComment[]
+  currentUser?: MomentComment['author']
+  onAddComment?: (content: string) => void
+  momentId: string
+}
 
 export const MomentCommentsSection = ({
   comments = [],
@@ -23,26 +23,24 @@ export const MomentCommentsSection = ({
   onAddComment,
   momentId,
 }: MomentCommentsSectionProps) => {
-  const [draft, setDraft] = useState("");
-  const trimmedDraft = draft.trim();
-  const canSubmit = trimmedDraft.length > 0;
+  const [draft, setDraft] = useState('')
+  const trimmedDraft = draft.trim()
+  const canSubmit = trimmedDraft.length > 0
 
   const handleSubmit = (event: FormEvent<HTMLFormElement>) => {
-    event.preventDefault();
+    event.preventDefault()
     if (!canSubmit || !onAddComment) {
-      return;
+      return
     }
-    onAddComment(trimmedDraft);
-    setDraft("");
-  };
+    onAddComment(trimmedDraft)
+    setDraft('')
+  }
 
   return (
     <CollapsibleSection title="Comments" defaultOpen={true}>
       {comments.length === 0 ? (
         <div className="rounded-xl bg-slate-50 p-6 text-center">
-          <p className="text-sm text-slate-500">
-            No comments yet. Be the first to comment!
-          </p>
+          <p className="text-sm text-slate-500">No comments yet. Be the first to comment!</p>
         </div>
       ) : (
         <div className="space-y-4">
@@ -62,18 +60,14 @@ export const MomentCommentsSection = ({
                   <p className="text-sm font-semibold text-slate-900">
                     {comment.author.displayName}
                   </p>
-                  <span className="text-xs text-slate-500">
-                    @{comment.author.username}
-                  </span>
+                  <span className="text-xs text-slate-500">@{comment.author.username}</span>
                 </div>
-                <p className="text-sm text-slate-700 leading-relaxed">
-                  {comment.content}
-                </p>
+                <p className="text-sm leading-relaxed text-slate-700">{comment.content}</p>
                 <p className="text-xs text-slate-400">
-                  {new Date(comment.createdAt).toLocaleDateString("en-US", {
-                    month: "short",
-                    day: "numeric",
-                    year: "numeric",
+                  {new Date(comment.createdAt).toLocaleDateString('en-US', {
+                    month: 'short',
+                    day: 'numeric',
+                    year: 'numeric',
                   })}
                 </p>
               </div>
@@ -82,7 +76,7 @@ export const MomentCommentsSection = ({
         </div>
       )}
 
-      <div className="mt-4 pt-4 border-t border-slate-200">
+      <div className="mt-4 border-t border-slate-200 pt-4">
         <form className="flex gap-3" onSubmit={handleSubmit}>
           <div className="relative h-10 w-10 flex-shrink-0 overflow-hidden rounded-full bg-slate-200">
             {currentUser?.avatarUrl ? (
@@ -101,7 +95,7 @@ export const MomentCommentsSection = ({
             value={draft}
             onChange={(event) => setDraft(event.target.value)}
             placeholder="Add a comment..."
-            className="flex-1 rounded-full border border-slate-200 bg-white px-4 py-2 text-sm text-slate-900 placeholder:text-slate-400 focus:border-blue-600 focus:outline-none focus:ring-1 focus:ring-blue-600"
+            className="flex-1 rounded-full border border-slate-200 bg-white px-4 py-2 text-sm text-slate-900 placeholder:text-slate-400 focus:border-blue-600 focus:ring-1 focus:ring-blue-600 focus:outline-none"
           />
           <button
             type="submit"
@@ -113,5 +107,5 @@ export const MomentCommentsSection = ({
         </form>
       </div>
     </CollapsibleSection>
-  );
-};
+  )
+}

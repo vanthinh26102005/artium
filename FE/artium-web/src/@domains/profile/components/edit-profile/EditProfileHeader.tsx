@@ -1,7 +1,7 @@
 type EditProfileHeaderProps = {
-  isDirty: boolean;
-  isSaving: boolean;
-};
+  isDirty: boolean
+  isSaving: boolean
+}
 
 export const EditProfileHeader = ({ isDirty, isSaving }: EditProfileHeaderProps) => {
   return (
@@ -12,8 +12,8 @@ export const EditProfileHeader = ({ isDirty, isSaving }: EditProfileHeaderProps)
         className="rounded-full bg-blue-600 px-6 py-3 text-sm font-semibold text-white shadow-sm transition hover:bg-blue-500 disabled:cursor-not-allowed disabled:bg-slate-300"
         disabled={!isDirty || isSaving}
       >
-        {isSaving ? "Saving..." : "Save Changes"}
+        {isSaving ? 'Saving...' : 'Save Changes'}
       </button>
     </div>
-  );
-};
+  )
+}

@@ -1,33 +1,32 @@
-import { useMemo, useState } from "react";
-import Link from "next/link";
-import { useRouter } from "next/router";
-import { ChevronDown, type LucideIcon } from "lucide-react";
+import { useMemo, useState } from 'react'
+import Link from 'next/link'
+import { useRouter } from 'next/router'
+import { ChevronDown, type LucideIcon } from 'lucide-react'
 
 interface GroupItem {
-  label: string;
-  href?: string;
+  label: string
+  href?: string
 }
 
 interface PageItemGroupProps {
-  label: string;
-  icon: LucideIcon;
-  items: GroupItem[];
-  badge?: "Pro" | "Premier";
+  label: string
+  icon: LucideIcon
+  items: GroupItem[]
+  badge?: 'Pro' | 'Premier'
 }
 
-const badgeStyles: Record<NonNullable<PageItemGroupProps["badge"]>, string> = {
-  Pro: "bg-blue-600 text-white",
-  Premier: "bg-amber-400 text-white",
-};
+const badgeStyles: Record<NonNullable<PageItemGroupProps['badge']>, string> = {
+  Pro: 'bg-blue-600 text-white',
+  Premier: 'bg-amber-400 text-white',
+}
 
 export const PageItemGroup = ({ label, icon: Icon, items, badge }: PageItemGroupProps) => {
-  const router = useRouter();
+  const router = useRouter()
   const hasActiveItem = useMemo(
-    () =>
-      items.some((item) => (item.href ? router.asPath.startsWith(item.href) : false)),
+    () => items.some((item) => (item.href ? router.asPath.startsWith(item.href) : false)),
     [items, router.asPath],
-  );
-  const [isOpen, setIsOpen] = useState(hasActiveItem);
+  )
+  const [isOpen, setIsOpen] = useState(hasActiveItem)
 
   return (
     <div>
@@ -39,12 +38,14 @@ export const PageItemGroup = ({ label, icon: Icon, items, badge }: PageItemGroup
         <Icon className="h-5 w-5 text-slate-700" />
         <span>{label}</span>
         {badge ? (
-          <span className={`ml-auto rounded-full px-2.5 py-1 text-sm font-semibold ${badgeStyles[badge]}`}>
+          <span
+            className={`ml-auto rounded-full px-2.5 py-1 text-sm font-semibold ${badgeStyles[badge]}`}
+          >
             {badge}
           </span>
         ) : null}
         <ChevronDown
-          className={`ml-auto h-4 w-4 text-slate-500 transition ${isOpen ? "rotate-180" : ""}`}
+          className={`ml-auto h-4 w-4 text-slate-500 transition ${isOpen ? 'rotate-180' : ''}`}
         />
       </button>
       {isOpen ? (
@@ -54,21 +55,21 @@ export const PageItemGroup = ({ label, icon: Icon, items, badge }: PageItemGroup
               <Link
                 key={item.label}
                 href={item.href}
-              className="block rounded-md px-3 py-1.5 text-sm font-medium text-[#191414] transition hover:bg-slate-100 hover:text-[#191414]"
-            >
-              {item.label}
-            </Link>
-          ) : (
-            <span
-              key={item.label}
-              className="block rounded-md px-3 py-1.5 text-sm font-medium text-[#191414]"
-            >
-              {item.label}
-            </span>
+                className="block rounded-md px-3 py-1.5 text-sm font-medium text-[#191414] transition hover:bg-slate-100 hover:text-[#191414]"
+              >
+                {item.label}
+              </Link>
+            ) : (
+              <span
+                key={item.label}
+                className="block rounded-md px-3 py-1.5 text-sm font-medium text-[#191414]"
+              >
+                {item.label}
+              </span>
             ),
           )}
         </div>
       ) : null}
     </div>
-  );
-};
+  )
+}

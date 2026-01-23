@@ -1,19 +1,20 @@
-import { Metadata } from "@/components/SEO/Metadata";
-import { MarketingLayout } from "@shared/components/layout/MarketingLayout";
-import type { NextPageWithLayout } from "@shared/types/next";
+import { Metadata } from '@/components/SEO/Metadata'
+import { MarketingLayout } from '@shared/components/layout/MarketingLayout'
+import type { NextPageWithLayout } from '@shared/types/next'
+import { PricingMain } from '@domains/pricing/components/PricingMain'
+import { PricingFooter } from '@domains/pricing/components/PricingFooter'
 
 const PricingPage: NextPageWithLayout = () => {
   return (
-    <div className="py-12">
+    <>
       <Metadata title="Pricing | Artium" />
-      <h1 className="text-3xl font-semibold text-slate-900">Pricing</h1>
-      <p className="mt-4 max-w-2xl text-base text-slate-600">
-        Flexible plans for collectors and creators will land here shortly.
-      </p>
-    </div>
-  );
-};
+      <PricingMain />
+    </>
+  )
+}
 
-PricingPage.getLayout = (page) => <MarketingLayout>{page}</MarketingLayout>;
+PricingPage.getLayout = (page) => (
+  <MarketingLayout preFooter={<PricingFooter />}>{page}</MarketingLayout>
+)
 
-export default PricingPage;
+export default PricingPage

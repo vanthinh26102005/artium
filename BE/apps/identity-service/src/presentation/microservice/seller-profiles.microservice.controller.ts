@@ -48,7 +48,9 @@ export class SellerProfilesMicroserviceController {
   async getSellerProfileByUserId(
     @Payload() data: { userId: string },
   ): Promise<SellerProfilePayload> {
-    return this.queryBus.execute(new GetSellerProfileByUserIdQuery(data.userId));
+    return this.queryBus.execute(
+      new GetSellerProfileByUserIdQuery(data.userId),
+    );
   }
 
   @MessagePattern({ cmd: 'get_seller_profile_by_slug' })

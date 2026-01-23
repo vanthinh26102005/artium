@@ -1,4 +1,8 @@
-import { ITransactionService, TransactionService, DynamicDatabaseModule } from '@app/common';
+import {
+  ITransactionService,
+  TransactionService,
+  DynamicDatabaseModule,
+} from '@app/common';
 import { AppRabbitMQModule } from '@app/rabbitmq';
 import { CacheModule } from '@nestjs/cache-manager';
 import { Logger, Module, OnApplicationBootstrap } from '@nestjs/common';

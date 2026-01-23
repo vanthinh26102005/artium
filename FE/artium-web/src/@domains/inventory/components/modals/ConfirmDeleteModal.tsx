@@ -1,17 +1,12 @@
 // @shared - components
-import {
-  Dialog,
-  DialogContent,
-  DialogHeader,
-  DialogTitle,
-} from "@shared/components/ui/dialog";
+import { Dialog, DialogContent, DialogHeader, DialogTitle } from '@shared/components/ui/dialog'
 
 type ConfirmDeleteModalProps = {
-  isOpen: boolean;
-  artworkTitle: string;
-  onCancel: () => void;
-  onConfirm: () => void;
-};
+  isOpen: boolean
+  artworkTitle: string
+  onCancel: () => void
+  onConfirm: () => void
+}
 
 export const ConfirmDeleteModal = ({
   isOpen,
@@ -26,9 +21,9 @@ export const ConfirmDeleteModal = ({
   // -- handlers --
   const handleOpenChange = (open: boolean) => {
     if (!open) {
-      onCancel();
+      onCancel()
     }
-  };
+  }
 
   // -- render --
   return (
@@ -37,25 +32,25 @@ export const ConfirmDeleteModal = ({
         size="lg"
         className="overflow-hidden rounded-3xl border border-white/30 bg-white/95 p-0 shadow-[0_8px_32px_0_rgba(31,38,135,0.37)] backdrop-blur-xl"
         style={{
-          backdropFilter: "blur(20px) saturate(180%)",
-          WebkitBackdropFilter: "blur(20px) saturate(180%)",
+          backdropFilter: 'blur(20px) saturate(180%)',
+          WebkitBackdropFilter: 'blur(20px) saturate(180%)',
         }}
       >
         <div className="flex flex-col">
           {/* Header */}
           <div className="px-6 pt-6">
             <DialogHeader className="px-0 text-left">
-              <DialogTitle className="text-base font-bold uppercase tracking-wider text-slate-900 lg:text-lg">
+              <DialogTitle className="text-base font-bold tracking-wider text-slate-900 uppercase lg:text-lg">
                 Delete artwork?
               </DialogTitle>
             </DialogHeader>
           </div>
 
           {/* Content */}
-          <div className="px-6 pb-6 pt-2 text-base text-slate-700">
-            This will delete the artwork{" "}
-            <span className="font-semibold text-slate-900">{artworkTitle}</span>. This action
-            cannot be undone.
+          <div className="px-6 pt-2 pb-6 text-base text-slate-700">
+            This will delete the artwork{' '}
+            <span className="font-semibold text-slate-900">{artworkTitle}</span>. This action cannot
+            be undone.
           </div>
 
           {/* Footer */}
@@ -78,5 +73,5 @@ export const ConfirmDeleteModal = ({
         </div>
       </DialogContent>
     </Dialog>
-  );
-};
+  )
+}

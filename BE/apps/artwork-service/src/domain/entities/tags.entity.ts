@@ -1,5 +1,11 @@
 import { AbstractEntity, TagStatus } from '@app/common';
-import { Column, Entity, Index, OneToMany, PrimaryGeneratedColumn } from 'typeorm';
+import {
+  Column,
+  Entity,
+  Index,
+  OneToMany,
+  PrimaryGeneratedColumn,
+} from 'typeorm';
 import { ArtworkTag } from './artwork-tag.entity';
 
 @Entity({ name: 'tags' })

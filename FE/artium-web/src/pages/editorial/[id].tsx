@@ -15,15 +15,11 @@ type EditorialDetailProps = {
   article: EditorialItem
 }
 
-const EditorialDetailPage: NextPageWithLayout<EditorialDetailProps> = ({
-  article,
-}) => {
+const EditorialDetailPage: NextPageWithLayout<EditorialDetailProps> = ({ article }) => {
   return <EditorialDetailView article={article} />
 }
 
-EditorialDetailPage.getLayout = (page) => (
-  <MarketingLayout>{page}</MarketingLayout>
-)
+EditorialDetailPage.getLayout = (page) => <MarketingLayout>{page}</MarketingLayout>
 
 export const getStaticPaths: GetStaticPaths = async () => {
   const paths = EDITORIAL_ITEMS.map((item) => ({
@@ -32,9 +28,7 @@ export const getStaticPaths: GetStaticPaths = async () => {
   return { paths, fallback: false }
 }
 
-export const getStaticProps: GetStaticProps<EditorialDetailProps> = async (
-  context
-) => {
+export const getStaticProps: GetStaticProps<EditorialDetailProps> = async (context) => {
   const id = context.params?.id as string
   const article = EDITORIAL_ITEMS.find((item) => item.id === id)
 

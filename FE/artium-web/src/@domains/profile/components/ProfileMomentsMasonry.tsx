@@ -1,34 +1,34 @@
 // third-party
-import Masonry from "react-masonry-css";
+import Masonry from 'react-masonry-css'
 
 // @domains - profile
-import { Moment } from "@domains/profile/constants/moments";
-import { MomentCard } from "@domains/profile/components/MomentCard";
+import { Moment } from '@domains/profile/constants/moments'
+import { MomentCard } from '@domains/profile/components/MomentCard'
 
 type ProfileMomentsMasonryProps = {
-  moments: Moment[];
-  hrefBase?: string;
-};
+  moments: Moment[]
+  hrefBase?: string
+}
 
 const breakpointColumns = {
   default: 4,
   1280: 3,
   1024: 2,
   640: 1,
-};
+}
 
 const aspectVariants = [
-  "aspect-[4/5]",
-  "aspect-[5/6]",
-  "aspect-[6/7]",
-  "aspect-[7/8]",
-  "aspect-[8/9]",
-];
+  'aspect-[4/5]',
+  'aspect-[5/6]',
+  'aspect-[6/7]',
+  'aspect-[7/8]',
+  'aspect-[8/9]',
+]
 
 const getAspectClass = (seed: string, index: number) => {
-  const hash = seed.split("").reduce((acc, char) => acc + char.charCodeAt(0), 0);
-  return aspectVariants[(hash + index * 3) % aspectVariants.length];
-};
+  const hash = seed.split('').reduce((acc, char) => acc + char.charCodeAt(0), 0)
+  return aspectVariants[(hash + index * 3) % aspectVariants.length]
+}
 
 export const ProfileMomentsMasonry = ({ moments, hrefBase }: ProfileMomentsMasonryProps) => {
   return (
@@ -38,7 +38,7 @@ export const ProfileMomentsMasonry = ({ moments, hrefBase }: ProfileMomentsMason
       columnClassName="space-y-6"
     >
       {moments.map((moment, index) => {
-        const aspect = getAspectClass(moment.id, index);
+        const aspect = getAspectClass(moment.id, index)
         return (
           <MomentCard
             key={moment.id}
@@ -47,8 +47,8 @@ export const ProfileMomentsMasonry = ({ moments, hrefBase }: ProfileMomentsMason
             className="break-inside-avoid"
             mediaClassName={aspect}
           />
-        );
+        )
       })}
     </Masonry>
-  );
-};
+  )
+}

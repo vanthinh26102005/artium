@@ -16,9 +16,14 @@ export class DynamicDatabaseModule {
           imports: [ConfigModule],
           inject: [ConfigService],
           useFactory: async (configService: ConfigService) => {
-            const strategy = configService.get<string>('DB_STRATEGY', 'ISOLATED');
+            const strategy = configService.get<string>(
+              'DB_STRATEGY',
+              'ISOLATED',
+            );
             logger.log(`[${serviceName}] DB_STRATEGY: ${strategy}`);
-            logger.log(`[${serviceName}] SHARED_DB_HOST: ${configService.get<string>('SHARED_DB_HOST')}`);
+            logger.log(
+              `[${serviceName}] SHARED_DB_HOST: ${configService.get<string>('SHARED_DB_HOST')}`,
+            );
 
             // CRITICAL: Ensure schema exists BEFORE TypeORM tries to synchronize
             // This prevents the 42P01 "undefined_table" error in SHARED mode
@@ -32,7 +37,9 @@ export class DynamicDatabaseModule {
             }
 
             const config = getDatabaseConfig(configService, serviceName);
-            logger.log(`[${serviceName}] TypeORM config: host=${(config as any).host}, db=${(config as any).database}, schema=${(config as any).schema || 'public'}`);
+            logger.log(
+              `[${serviceName}] TypeORM config: host=${(config as any).host}, db=${(config as any).database}, schema=${(config as any).schema || 'public'}`,
+            );
 
             return config;
           },

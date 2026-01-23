@@ -1,10 +1,15 @@
 import { CommandHandler, ICommandHandler } from '@nestjs/cqrs';
 import { Inject, Logger, HttpException } from '@nestjs/common';
 import { RpcException } from '@nestjs/microservices';
-import { RpcExceptionHelper, PaymentProvider, PaymentMethodType } from '@app/common';
+import {
+  RpcExceptionHelper,
+  PaymentProvider,
+  PaymentMethodType,
+} from '@app/common';
 import { AttachStripePaymentMethodCommand } from '../AttachStripePaymentMethod.command';
 import { StripeService } from '../../../../infrastructure/services/stripe.service';
 import { IPaymentMethodRepository } from '../../../../domain/interfaces/payment-method.repository.interface';
+import { IStripeCustomerRepository } from '../../../../domain/interfaces/stripe-customer.repository.interface';
 import { PaymentMethod } from '../../../../domain/entities/payment-method.entity';
 import { OutboxService } from '@app/outbox';
 import { ExchangeName, RoutingKey } from '@app/rabbitmq';
@@ -18,6 +23,8 @@ export class AttachStripePaymentMethodHandler implements ICommandHandler<AttachS
     private readonly stripeService: StripeService,
     @Inject(IPaymentMethodRepository)
     private readonly paymentMethodRepo: IPaymentMethodRepository,
+    @Inject(IStripeCustomerRepository)
+    private readonly stripeCustomerRepo: IStripeCustomerRepository,
     private readonly outboxService: OutboxService,
   ) {}
 
@@ -26,14 +33,24 @@ export class AttachStripePaymentMethodHandler implements ICommandHandler<AttachS
   ): Promise<PaymentMethod> {
     const { data } = command;
 
+    // Verify user has a Stripe customer
+    const stripeCustomer = await this.stripeCustomerRepo.findByUserId(
+      data.userId,
+    );
+    if (!stripeCustomer) {
+      throw RpcExceptionHelper.badRequest(
+        'User must register as a Stripe customer before attaching payment methods. Please call create_stripe_customer first.',
+      );
+    }
+
     this.logger.log(
-      `Attaching payment method ${data.paymentMethodId} to customer ${data.stripeCustomerId}`,
+      `Attaching payment method ${data.paymentMethodId} to customer ${stripeCustomer.stripeId}`,
     );
 
     try {
       const paymentMethod = await this.stripeService.attachPaymentMethod(
         data.paymentMethodId,
-        data.stripeCustomerId,
+        stripeCustomer.stripeId, // Use the verified Stripe customer ID
       );
 
       const card = paymentMethod.card;

@@ -80,12 +80,10 @@ export class GcsStorageService {
         (buffer as any).type === 'Buffer' &&
         Array.isArray((buffer as any).data)
       ) {
-        this.logger.warn(
-          `[${requestId}] converting JSON buffer to Buffer`,
-        );
+        this.logger.warn(`[${requestId}] converting JSON buffer to Buffer`);
         buffer = Buffer.from((buffer as any).data);
       } else {
-         this.logger.warn(
+        this.logger.warn(
           `[${requestId}] buffer argument is not a Buffer and does not look like a serialized Buffer. Received: ${typeof buffer}`,
         );
       }

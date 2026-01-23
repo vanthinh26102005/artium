@@ -5,9 +5,10 @@ import { DeleteMomentCommand } from '../DeleteMoment.command';
 import { IMomentRepository } from '../../../../domain';
 
 @CommandHandler(DeleteMomentCommand)
-export class DeleteMomentHandler
-  implements ICommandHandler<DeleteMomentCommand, boolean>
-{
+export class DeleteMomentHandler implements ICommandHandler<
+  DeleteMomentCommand,
+  boolean
+> {
   private readonly logger = new Logger(DeleteMomentHandler.name);
 
   constructor(

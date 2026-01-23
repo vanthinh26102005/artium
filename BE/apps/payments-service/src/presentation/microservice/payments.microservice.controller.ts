@@ -12,6 +12,7 @@ import {
   CreateInvoiceCommand,
   UpdateInvoiceCommand,
   CancelInvoiceCommand,
+  SaveInvoiceCommand,
   // Payout Commands
   CreatePayoutCommand,
   // Payment Queries
@@ -34,7 +35,11 @@ import {
   CreateRefundDTO,
   AttachPaymentMethodDTO,
 } from '../../domain/dtos/stripe';
-import { CreateInvoiceDTO, UpdateInvoiceDTO } from '../../domain/dtos/invoice';
+import {
+  CreateInvoiceDTO,
+  UpdateInvoiceDTO,
+  SaveInvoiceDTO,
+} from '../../domain/dtos/invoice';
 import { CreatePayoutDTO } from '../../domain/dtos/payout';
 
 @Controller()
@@ -68,13 +73,17 @@ export class PaymentsMicroserviceController {
 
   @MessagePattern({ cmd: 'create_refund' })
   async createRefund(@Payload() data: CreateRefundDTO) {
-    this.logger.debug(`Creating refund for payment intent: ${data.paymentIntentId}`);
+    this.logger.debug(
+      `Creating refund for payment intent: ${data.paymentIntentId}`,
+    );
     return this.commandBus.execute(new CreateStripeRefundCommand(data));
   }
 
   @MessagePattern({ cmd: 'attach_payment_method' })
   async attachPaymentMethod(@Payload() data: AttachPaymentMethodDTO) {
-    this.logger.debug(`Attaching payment method: ${data.paymentMethodId} to customer: ${data.stripeCustomerId}`);
+    this.logger.debug(
+      `Attaching payment method: ${data.paymentMethodId} to customer: ${data.stripeCustomerId}`,
+    );
     return this.commandBus.execute(new AttachStripePaymentMethodCommand(data));
   }
 
@@ -116,10 +125,20 @@ export class PaymentsMicroserviceController {
     return this.commandBus.execute(new CreateInvoiceCommand(data));
   }
 
+  @MessagePattern({ cmd: 'save_invoice' })
+  async saveInvoice(@Payload() data: SaveInvoiceDTO) {
+    this.logger.debug(`Saving invoice for seller: ${data.sellerId}`);
+    return this.commandBus.execute(new SaveInvoiceCommand(data));
+  }
+
   @MessagePattern({ cmd: 'update_invoice' })
-  async updateInvoice(@Payload() data: { invoiceId: string; data: UpdateInvoiceDTO }) {
+  async updateInvoice(
+    @Payload() data: { invoiceId: string; data: UpdateInvoiceDTO },
+  ) {
     this.logger.debug(`Updating invoice: ${data.invoiceId}`);
-    return this.commandBus.execute(new UpdateInvoiceCommand(data.invoiceId, data.data));
+    return this.commandBus.execute(
+      new UpdateInvoiceCommand(data.invoiceId, data.data),
+    );
   }
 
   @MessagePattern({ cmd: 'cancel_invoice' })
@@ -143,7 +162,9 @@ export class PaymentsMicroserviceController {
   @MessagePattern({ cmd: 'get_invoices_by_collector' })
   async getInvoicesByCollector(@Payload() data: { collectorId: string }) {
     this.logger.debug(`Getting invoices for collector: ${data.collectorId}`);
-    return this.queryBus.execute(new GetInvoicesByCollectorQuery(data.collectorId));
+    return this.queryBus.execute(
+      new GetInvoicesByCollectorQuery(data.collectorId),
+    );
   }
 
   // ==================== PAYOUTS ====================

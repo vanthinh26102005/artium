@@ -5,9 +5,10 @@ import { UnfollowUserCommand } from '../UnfollowUser.command';
 import { IFollowerRepository } from '../../../../domain';
 
 @CommandHandler(UnfollowUserCommand)
-export class UnfollowUserHandler
-  implements ICommandHandler<UnfollowUserCommand, boolean>
-{
+export class UnfollowUserHandler implements ICommandHandler<
+  UnfollowUserCommand,
+  boolean
+> {
   private readonly logger = new Logger(UnfollowUserHandler.name);
 
   constructor(
