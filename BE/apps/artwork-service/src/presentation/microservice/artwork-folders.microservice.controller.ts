@@ -8,6 +8,7 @@ import {
   CreateArtworkFolderInput,
   MoveFolderInput,
   UpdateArtworkFolderInput,
+  ReorderFoldersInput,
 } from '../../domain';
 
 import {
@@ -42,7 +43,11 @@ export class ArtworkFoldersMicroserviceController {
   @MessagePattern({ cmd: 'get_artwork_folders' })
   async getArtworkFolders(
     @Payload()
-    data: { sellerId?: string; parentId?: string; includeCounts?: string },
+    data: {
+      sellerId?: string;
+      parentId?: string;
+      includeCounts?: string;
+    },
   ): Promise<ArtworkFolderObject[]> {
     const includeCountsBool =
       data.includeCounts === 'true' || data.includeCounts === '1';
@@ -118,7 +123,7 @@ export class ArtworkFoldersMicroserviceController {
 
   @MessagePattern({ cmd: 'reorder_folders' })
   async reorderFolders(
-    @Payload() body: { sellerId: string; folderIds: string[] },
+    @Payload() body: ReorderFoldersInput,
   ): Promise<{ success: boolean; folders: ArtworkFolderObject[] }> {
     return this.commandBus.execute(
       new ReorderFoldersCommand(body.sellerId, body.folderIds),

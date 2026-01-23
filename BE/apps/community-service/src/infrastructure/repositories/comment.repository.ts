@@ -1,4 +1,9 @@
-import { FindManyOptions, FindOneOptions, mapToTypeOrmWhere, WhereOperator } from '@app/common';
+import {
+  FindManyOptions,
+  FindOneOptions,
+  mapToTypeOrmWhere,
+  WhereOperator,
+} from '@app/common';
 import { Injectable, Logger } from '@nestjs/common';
 import { InjectRepository } from '@nestjs/typeorm';
 import {
@@ -48,12 +53,12 @@ export class CommentRepository implements ICommentRepository {
     const entity = await repo.findOneBy({ id });
     if (!entity) return null;
     repo.merge(entity, data as Partial<Comment>);
-    
+
     // if ((data as UpdateCommentInput).isEdited === undefined && (data as any).content) {
     //      // Auto set edited flags if content changes? Logic usually in service, but repository handles data.
     //      // We stick to simple update here.
     // }
-    
+
     return repo.save(entity);
   }
 
@@ -144,10 +149,13 @@ export class CommentRepository implements ICommentRepository {
     options?: FindManyOptions<Comment>,
     manager?: EntityManager,
   ): Promise<Comment[]> {
-    return this.find({
-      ...options,
-      where: { ...options?.where, commentableType, commentableId },
-    }, manager);
+    return this.find(
+      {
+        ...options,
+        where: { ...options?.where, commentableType, commentableId },
+      },
+      manager,
+    );
   }
 
   async findReplies(
@@ -155,10 +163,13 @@ export class CommentRepository implements ICommentRepository {
     options?: FindManyOptions<Comment>,
     manager?: EntityManager,
   ): Promise<Comment[]> {
-    return this.find({
-      ...options,
-      where: { ...options?.where, parentCommentId },
-    }, manager);
+    return this.find(
+      {
+        ...options,
+        where: { ...options?.where, parentCommentId },
+      },
+      manager,
+    );
   }
 
   async findByUserId(
@@ -166,13 +177,19 @@ export class CommentRepository implements ICommentRepository {
     options?: FindManyOptions<Comment>,
     manager?: EntityManager,
   ): Promise<Comment[]> {
-    return this.find({
-      ...options,
-      where: { ...options?.where, userId },
-    }, manager);
+    return this.find(
+      {
+        ...options,
+        where: { ...options?.where, userId },
+      },
+      manager,
+    );
   }
 
-  async softDelete(id: string, manager?: EntityManager): Promise<Comment | null> {
+  async softDelete(
+    id: string,
+    manager?: EntityManager,
+  ): Promise<Comment | null> {
     return this.update(id, { isDeleted: true, deletedAt: new Date() }, manager);
   }
 

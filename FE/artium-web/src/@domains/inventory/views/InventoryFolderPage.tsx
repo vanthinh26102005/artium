@@ -358,6 +358,7 @@ export const InventoryFolderPage = () => {
             ) : (
               <InventoryArtworkList
                 artworks={pageItems}
+                forceFlatList
                 onEdit={handleEditArtwork}
                 onMove={handleMoveArtwork}
                 onDelete={handleOpenDeleteModal}

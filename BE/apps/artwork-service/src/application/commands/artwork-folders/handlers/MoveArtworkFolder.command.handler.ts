@@ -56,13 +56,16 @@ export class MoveArtworkFolderHandler implements ICommandHandler<MoveArtworkFold
       `[${reqId}] Moving folder ${folderId} → parent ${newParentId}`,
     );
 
-    if (!folderId) throw RpcExceptionHelper.badRequest('Folder ID is required.');
+    if (!folderId)
+      throw RpcExceptionHelper.badRequest('Folder ID is required.');
 
     try {
       const folder = await this.repo.findById(folderId);
       if (!folder) {
         this.logger.warn(`[${reqId}] Folder not found id=${folderId}`);
-        throw RpcExceptionHelper.notFound(`Folder with id=${folderId} not found`);
+        throw RpcExceptionHelper.notFound(
+          `Folder with id=${folderId} not found`,
+        );
       }
 
       // Self-parent validation
@@ -100,7 +103,9 @@ export class MoveArtworkFolderHandler implements ICommandHandler<MoveArtworkFold
         this.logger.error(
           `[${reqId}] Move operation failed for folder=${folderId}`,
         );
-        throw RpcExceptionHelper.internalError('Failed to move artwork folder.');
+        throw RpcExceptionHelper.internalError(
+          'Failed to move artwork folder.',
+        );
       }
 
       const updated = await this.repo.findById(folderId);

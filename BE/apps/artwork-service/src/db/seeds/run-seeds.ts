@@ -1,4 +1,4 @@
-import 'reflect-metadata';  
+import 'reflect-metadata';
 import { DataSource } from 'typeorm';
 import { v4 as uuidv4 } from 'uuid';
 import { ArtworkSeeder } from './artwork.seed';
@@ -55,7 +55,9 @@ function getDatabaseConfig() {
  * Ensures schema exists for SHARED mode before running seeds.
  * Uses TypeORM DataSource for reliable connection handling.
  */
-async function ensureSchemaExists(config: ReturnType<typeof getDatabaseConfig>) {
+async function ensureSchemaExists(
+  config: ReturnType<typeof getDatabaseConfig>,
+) {
   if (!config.schema) {
     return; // Not in SHARED mode
   }
@@ -75,7 +77,9 @@ async function ensureSchemaExists(config: ReturnType<typeof getDatabaseConfig>) 
   try {
     await tempDataSource.initialize();
     console.log(`🔧 Creating schema '${config.schema}' if not exists...`);
-    await tempDataSource.query(`CREATE SCHEMA IF NOT EXISTS "${config.schema}"`);
+    await tempDataSource.query(
+      `CREATE SCHEMA IF NOT EXISTS "${config.schema}"`,
+    );
     console.log(`✅ Schema '${config.schema}' ensured.\n`);
   } finally {
     if (tempDataSource.isInitialized) {
@@ -91,9 +95,11 @@ async function main() {
   console.log('🔧 Initializing Artwork Service Database Connection...\n');
 
   const dbConfig = getDatabaseConfig();
-  const strategy = process.env.DB_STRATEGY || 'ISOLATED';
+  const strategy = process.env.DB_STRATEGY || 'SHARED';
   console.log(`📋 Database Strategy: ${strategy}`);
-  console.log(`📋 Database: ${dbConfig.database}${dbConfig.schema ? ` (schema: ${dbConfig.schema})` : ''}\n`);
+  console.log(
+    `📋 Database: ${dbConfig.database}${dbConfig.schema ? ` (schema: ${dbConfig.schema})` : ''}\n`,
+  );
 
   // Ensure schema exists for SHARED mode
   await ensureSchemaExists(dbConfig);

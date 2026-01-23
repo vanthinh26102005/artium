@@ -1,8 +1,5 @@
 import { CommandHandler, ICommandHandler } from '@nestjs/cqrs';
-import {
-  Logger,
-  Inject,
-} from '@nestjs/common';
+import { Logger, Inject } from '@nestjs/common';
 import { RpcException } from '@nestjs/microservices';
 import { RpcExceptionHelper } from '@app/common';
 import {
@@ -66,7 +63,9 @@ export class UpdateVerificationStatusHandler implements ICommandHandler<
         );
 
       if (!updatedProfile) {
-        throw RpcExceptionHelper.notFound('Failed to update verification status');
+        throw RpcExceptionHelper.notFound(
+          'Failed to update verification status',
+        );
       }
 
       this.logger.log(
@@ -91,7 +90,9 @@ export class UpdateVerificationStatusHandler implements ICommandHandler<
         throw error;
       }
 
-      throw RpcExceptionHelper.badRequest('Failed to update verification status');
+      throw RpcExceptionHelper.badRequest(
+        'Failed to update verification status',
+      );
     }
   }
 }

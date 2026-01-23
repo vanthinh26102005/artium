@@ -64,9 +64,14 @@ export interface IMoodboardRepository extends IRepository<Moodboard, string> {
   ): Promise<void>;
 }
 
-export const IMoodboardArtworkRepository = Symbol('IMoodboardArtworkRepository');
+export const IMoodboardArtworkRepository = Symbol(
+  'IMoodboardArtworkRepository',
+);
 
-export interface IMoodboardArtworkRepository extends IRepository<MoodboardArtwork, any> {
+export interface IMoodboardArtworkRepository extends IRepository<
+  MoodboardArtwork,
+  any
+> {
   addArtwork(
     moodboardId: string,
     artworkId: string,

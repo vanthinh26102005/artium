@@ -5,9 +5,10 @@ import { DeleteMoodboardCommand } from '../DeleteMoodboard.command';
 import { IMoodboardRepository } from '../../../../domain';
 
 @CommandHandler(DeleteMoodboardCommand)
-export class DeleteMoodboardHandler
-  implements ICommandHandler<DeleteMoodboardCommand, boolean>
-{
+export class DeleteMoodboardHandler implements ICommandHandler<
+  DeleteMoodboardCommand,
+  boolean
+> {
   private readonly logger = new Logger(DeleteMoodboardHandler.name);
 
   constructor(

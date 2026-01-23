@@ -128,7 +128,7 @@ export class UploadController {
     @Body() dto: UploadArtworkImageDto,
   ): Promise<ArtworkImageInput> {
     const requestId = uuidv4();
-    
+
     // Explicitly trim strings if they exist
     if (typeof dto.sellerId === 'string') dto.sellerId = dto.sellerId.trim();
     if (typeof dto.artworkId === 'string') dto.artworkId = dto.artworkId.trim();
@@ -250,7 +250,7 @@ export class UploadController {
     @Body() dto: UploadArtworkImageDto,
   ): Promise<ArtworkImageInput[]> {
     const requestId = uuidv4();
-    
+
     // Explicitly trim strings if they exist
     if (typeof dto.sellerId === 'string') dto.sellerId = dto.sellerId.trim();
     if (typeof dto.artworkId === 'string') dto.artworkId = dto.artworkId.trim();

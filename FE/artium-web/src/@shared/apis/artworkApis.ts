@@ -54,16 +54,6 @@ export type CreateArtworkInput = {
   isPublished?: boolean
   folderId?: string | null
   tagIds?: string[]
-  images?: Array<{
-    publicId: string
-    secureUrl: string
-    url?: string
-    format?: string
-    size?: number
-    width?: number
-    height?: number
-    isPrimary?: boolean
-  }>
 }
 
 export type UpdateArtworkInput = Partial<CreateArtworkInput>
@@ -197,6 +187,23 @@ const artworkApis = {
   deleteArtwork: (id: string) =>
     apiWithBase<{ success: boolean }>(`/artworks/${id}`, {
       method: 'DELETE',
+    }),
+  addImagesToArtwork: (
+    id: string,
+    images: Array<{
+      publicId: string
+      secureUrl: string
+      url?: string
+      format?: string
+      size?: number
+      width?: number
+      height?: number
+      isPrimary?: boolean
+    }>,
+  ) =>
+    apiWithBase<ArtworkApiItem>(`/artworks/${id}/images`, {
+      method: 'POST',
+      body: JSON.stringify({ images }),
     }),
   bulkMoveArtworks: (input: BulkMoveInput) =>
     apiWithBase<{ movedCount: number }>(`/artworks/bulk/move`, {

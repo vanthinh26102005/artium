@@ -11,10 +11,7 @@ export interface ILikeRepository extends IRepository<Like, string> {
     transactionManager?: EntityManager,
   ): Promise<Like>;
 
-  delete(
-    userId: string,
-    transactionManager?: EntityManager,
-  ): Promise<boolean>;
+  delete(userId: string, transactionManager?: EntityManager): Promise<boolean>;
 
   findByEntity(
     likeableType: LikeableType,

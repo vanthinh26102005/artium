@@ -1,8 +1,5 @@
 import { CommandHandler, ICommandHandler } from '@nestjs/cqrs';
-import {
-  Logger,
-  Inject,
-} from '@nestjs/common';
+import { Logger, Inject } from '@nestjs/common';
 import { RpcException } from '@nestjs/microservices';
 import { RpcExceptionHelper } from '@app/common';
 import {
@@ -109,7 +106,9 @@ export class UpdatePaymentOnboardingHandler implements ICommandHandler<
         throw error;
       }
 
-      throw RpcExceptionHelper.badRequest('Failed to update payment onboarding');
+      throw RpcExceptionHelper.badRequest(
+        'Failed to update payment onboarding',
+      );
     }
   }
 }

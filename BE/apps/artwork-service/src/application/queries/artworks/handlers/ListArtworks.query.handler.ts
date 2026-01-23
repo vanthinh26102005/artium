@@ -41,6 +41,9 @@ export class ListArtworksHandler implements IQueryHandler<ListArtworksQuery> {
         folderId,
         sortBy,
         sortOrder,
+        q,
+        minPrice,
+        maxPrice,
         ...restOptions
       } = query.options;
 
@@ -52,6 +55,14 @@ export class ListArtworksHandler implements IQueryHandler<ListArtworksQuery> {
         } else {
           where.folderId = folderId;
         }
+      }
+
+      // Handle search query separately (not a direct entity property)
+      // This will be handled by the repository implementation
+
+      // Handle price range filters
+      if (minPrice !== undefined || maxPrice !== undefined) {
+        // These will be handled by the repository implementation
       }
 
       const orderBy: any = {};
@@ -67,6 +78,9 @@ export class ListArtworksHandler implements IQueryHandler<ListArtworksQuery> {
         skip,
         take,
         orderBy,
+        searchQuery: q,
+        minPrice,
+        maxPrice,
       });
 
       const artworkObjects = artworks.map((artwork) => ({

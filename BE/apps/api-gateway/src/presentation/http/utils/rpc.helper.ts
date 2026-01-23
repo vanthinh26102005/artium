@@ -139,7 +139,10 @@ export async function sendRpc<T>(
       throw new HttpException(
         {
           statusCode,
-          message: errorData.response.message || errorData.message || defaultErrorMessage,
+          message:
+            errorData.response.message ||
+            errorData.message ||
+            defaultErrorMessage,
           errors: errorData.response.errors || null,
         },
         statusCode,

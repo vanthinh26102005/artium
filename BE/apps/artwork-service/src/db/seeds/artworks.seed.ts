@@ -59,7 +59,10 @@ export const artworkFoldersSeed: Partial<ArtworkFolder>[] = [
 ];
 
 // Mapping of artwork titles to folder names for assignment after both are created
-export const artworkFolderAssignments: { artworkTitle: string; folderName: string }[] = [
+export const artworkFolderAssignments: {
+  artworkTitle: string;
+  folderName: string;
+}[] = [
   { artworkTitle: 'Sunset Over the Ocean', folderName: 'Sold Items' },
   { artworkTitle: 'City at Night', folderName: 'My Collection' },
 ];

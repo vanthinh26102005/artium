@@ -56,5 +56,7 @@ export const mapFolderToInventory = (item: ArtworkFolderApiItem): InventoryFolde
     name: item.name,
     isHidden: item.isHidden ?? false,
     itemCount: item.itemCount,
+    parentId: item.parentId ?? null,
+    children: item.children?.map(mapFolderToInventory),
   }
 }

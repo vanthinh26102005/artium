@@ -65,7 +65,9 @@ export class ArtworkComment extends AbstractEntity {
   @Column({ name: 'is_flagged', type: 'boolean', default: false })
   isFlagged!: boolean;
 
-  @ManyToOne(() => Artwork, (artwork) => artwork.comments, { onDelete: 'CASCADE' })
+  @ManyToOne(() => Artwork, (artwork) => artwork.comments, {
+    onDelete: 'CASCADE',
+  })
   @JoinColumn({ name: 'artwork_id' })
   artwork!: Artwork;
 

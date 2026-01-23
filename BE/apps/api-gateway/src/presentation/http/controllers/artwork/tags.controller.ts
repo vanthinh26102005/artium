@@ -173,11 +173,7 @@ export class TagsController {
     description: 'Invalid input data',
   })
   async createTag(@Body() input: CreateTagInput): Promise<TagObject> {
-    return sendRpc<TagObject>(
-      this.artworkClient,
-      { cmd: 'create_tag' },
-      input,
-    );
+    return sendRpc<TagObject>(this.artworkClient, { cmd: 'create_tag' }, input);
   }
 
   @Put(':id')

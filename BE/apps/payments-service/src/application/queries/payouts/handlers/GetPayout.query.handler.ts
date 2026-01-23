@@ -22,7 +22,9 @@ export class GetPayoutHandler implements IQueryHandler<GetPayoutQuery> {
 
       const payout = await this.payoutRepo.findById(payoutId);
       if (!payout) {
-        throw RpcExceptionHelper.notFound(`Payout with ID ${payoutId} not found`);
+        throw RpcExceptionHelper.notFound(
+          `Payout with ID ${payoutId} not found`,
+        );
       }
 
       return payout;

@@ -1,4 +1,8 @@
-import { ITransactionService, TransactionService, DynamicDatabaseModule } from '@app/common';
+import {
+  ITransactionService,
+  TransactionService,
+  DynamicDatabaseModule,
+} from '@app/common';
 import { MailerModule } from '@nestjs-modules/mailer';
 import { HandlebarsAdapter } from '@nestjs-modules/mailer/dist/adapters/handlebars.adapter';
 import { Module, OnApplicationBootstrap } from '@nestjs/common';
@@ -12,6 +16,7 @@ import {
   GetNotificationHistoryHandler,
   ListNotificationHistoriesHandler,
   SendEmailEventHandler,
+  NewMessageEventHandler,
   UpdateNotificationHistoryHandler,
 } from './application';
 import { SeederModule } from './db/seeder.module';
@@ -28,6 +33,7 @@ export const CommandHandlers = [
   UpdateNotificationHistoryHandler,
 
   SendEmailEventHandler,
+  NewMessageEventHandler,
 ];
 
 export const QueryHandlers = [

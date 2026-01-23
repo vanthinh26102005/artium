@@ -16,7 +16,10 @@ export interface CreateActivityInput {
   isPublic?: boolean;
 }
 
-export interface IActivityFeedRepository extends IRepository<ActivityFeed, string> {
+export interface IActivityFeedRepository extends IRepository<
+  ActivityFeed,
+  string
+> {
   create(
     data: CreateActivityInput,
     transactionManager?: EntityManager,

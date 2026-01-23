@@ -24,10 +24,10 @@ export class Conversation extends AbstractEntity {
   @PrimaryGeneratedColumn('uuid')
   id: string;
 
-  @Column({ nullable: true })
+  @Column({ type: 'varchar', nullable: true })
   name: string;
 
-  @Column({ default: false })
+  @Column({ type: 'boolean', default: false })
   isGroup: boolean;
 
   @Column({
@@ -37,37 +37,37 @@ export class Conversation extends AbstractEntity {
   })
   type: ConversationType;
 
-  @Column({ nullable: true })
+  @Column({ type: 'varchar', nullable: true })
   relatedEntityType: string;
 
-  @Column({ nullable: true })
+  @Column({ type: 'varchar', nullable: true })
   relatedEntityId: string;
 
-  @Column({ nullable: true })
+  @Column({ type: 'text', nullable: true })
   description: string;
 
-  @Column({ nullable: true })
+  @Column({ type: 'varchar', nullable: true })
   imageUrl: string;
 
-  @Column({ nullable: true })
+  @Column({ type: 'varchar', nullable: true })
   createdBy: string;
 
-  @Column({ default: 0 })
+  @Column({ type: 'int', default: 0 })
   messageCount: number;
 
   @Column({ type: 'text', nullable: true })
   lastMessageContent: string;
 
-  @Column({ nullable: true })
+  @Column({ type: 'varchar', nullable: true })
   lastMessageSenderId: string;
 
-  @Column({ nullable: true })
+  @Column({ type: 'timestamp', nullable: true })
   lastMessageAt: Date;
 
-  @Column({ default: false })
+  @Column({ type: 'boolean', default: false })
   isArchived: boolean;
 
-  @Column({ default: true })
+  @Column({ type: 'boolean', default: true })
   isActive: boolean;
 
   @OneToMany(() => Message, (message) => message.conversation)

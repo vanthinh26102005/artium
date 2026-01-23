@@ -4,9 +4,10 @@ import { GetFollowersQuery } from '../GetFollowers.query';
 import { IFollowerRepository, Follower } from '../../../../domain';
 
 @QueryHandler(GetFollowersQuery)
-export class GetFollowersHandler
-  implements IQueryHandler<GetFollowersQuery, Follower[]>
-{
+export class GetFollowersHandler implements IQueryHandler<
+  GetFollowersQuery,
+  Follower[]
+> {
   private readonly logger = new Logger(GetFollowersHandler.name);
 
   constructor(

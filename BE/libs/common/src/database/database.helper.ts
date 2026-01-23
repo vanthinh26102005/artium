@@ -133,8 +133,14 @@ export const getDatabaseConfig = (
         ...baseConfig,
         host: genericHost,
         port: config.get<number>('DB_PORT', 5432),
-        username: config.get<string>('DB_USERNAME', config.get<string>('DB_USER', 'postgres')),
-        password: config.get<string>('DB_PASSWORD', config.get<string>('DB_PASS', 'root')),
+        username: config.get<string>(
+          'DB_USERNAME',
+          config.get<string>('DB_USER', 'postgres'),
+        ),
+        password: config.get<string>(
+          'DB_PASSWORD',
+          config.get<string>('DB_PASS', 'root'),
+        ),
         database: config.get<string>('DB_NAME', `${serviceName}_db`),
       };
     }
@@ -144,8 +150,14 @@ export const getDatabaseConfig = (
     ...baseConfig,
     host: host,
     port: config.get<number>(`${envPrefix}_DB_PORT`, 5432),
-    username: config.get<string>(`${envPrefix}_DB_USERNAME`, config.get<string>(`${envPrefix}_DB_USER`, 'postgres')),
-    password: config.get<string>(`${envPrefix}_DB_PASSWORD`, config.get<string>(`${envPrefix}_DB_PASS`, 'root')),
+    username: config.get<string>(
+      `${envPrefix}_DB_USERNAME`,
+      config.get<string>(`${envPrefix}_DB_USER`, 'postgres'),
+    ),
+    password: config.get<string>(
+      `${envPrefix}_DB_PASSWORD`,
+      config.get<string>(`${envPrefix}_DB_PASS`, 'root'),
+    ),
     database: database || `${serviceName}_db`,
     // schema: undefined (defaults to public)
   };

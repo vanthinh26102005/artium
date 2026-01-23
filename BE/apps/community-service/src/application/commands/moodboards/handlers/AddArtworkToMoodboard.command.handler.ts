@@ -9,9 +9,10 @@ import {
 } from '../../../../domain';
 
 @CommandHandler(AddArtworkToMoodboardCommand)
-export class AddArtworkToMoodboardHandler
-  implements ICommandHandler<AddArtworkToMoodboardCommand, MoodboardArtwork>
-{
+export class AddArtworkToMoodboardHandler implements ICommandHandler<
+  AddArtworkToMoodboardCommand,
+  MoodboardArtwork
+> {
   private readonly logger = new Logger(AddArtworkToMoodboardHandler.name);
 
   constructor(

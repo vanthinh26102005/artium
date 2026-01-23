@@ -4,9 +4,10 @@ import { GetMoodboardQuery } from '../GetMoodboard.query';
 import { IMoodboardRepository, Moodboard } from '../../../../domain';
 
 @QueryHandler(GetMoodboardQuery)
-export class GetMoodboardHandler
-  implements IQueryHandler<GetMoodboardQuery, Moodboard | null>
-{
+export class GetMoodboardHandler implements IQueryHandler<
+  GetMoodboardQuery,
+  Moodboard | null
+> {
   private readonly logger = new Logger(GetMoodboardHandler.name);
 
   constructor(

@@ -18,6 +18,7 @@ import { InvoicesController } from './presentation/http/controllers/payment/invo
 import { PayoutsController } from './presentation/http/controllers/payment/payouts.controller';
 import { TagsController } from './presentation/http/controllers/artwork/tags.controller';
 import { UploadController } from './presentation/http/controllers/artwork/upload.controller';
+import { MessagingGateway } from './presentation/http/gateways/messaging.gateway';
 
 @Module({
   imports: [
@@ -71,5 +72,6 @@ import { UploadController } from './presentation/http/controllers/artwork/upload
     MessagingController,
     NotificationsController,
   ],
+  providers: [MessagingGateway],
 })
 export class ApiGatewayModule {}

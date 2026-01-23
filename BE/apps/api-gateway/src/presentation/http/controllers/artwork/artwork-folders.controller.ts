@@ -3,6 +3,7 @@ import {
   CreateArtworkFolderInput,
   MoveFolderInput,
   UpdateArtworkFolderInput,
+  ReorderFoldersInput,
 } from '@app/common';
 import { ArtworkFolderObject } from '@app/common';
 import {
@@ -38,6 +39,44 @@ export class ArtworkFoldersController {
     @Inject(MICROSERVICES.ARTWORK_SERVICE)
     private readonly artworkClient: ClientProxy,
   ) {}
+
+  @Put('reorder')
+  @ApiOperation({
+    summary: 'Reorder folders',
+    description:
+      'Reorder folders by providing an array of folder IDs in the desired order',
+  })
+  @ApiBody({
+    type: ReorderFoldersInput,
+    description: 'Reorder folders request',
+  })
+  @ApiResponse({
+    status: 200,
+    description: 'Folders reordered successfully',
+    schema: {
+      type: 'object',
+      properties: {
+        success: { type: 'boolean' },
+        folders: {
+          type: 'array',
+          items: { $ref: '#/components/schemas/ArtworkFolderObject' },
+        },
+      },
+    },
+  })
+  @ApiResponse({
+    status: 400,
+    description: 'Invalid input or folders not found',
+  })
+  async reorderFolders(
+    @Body() body: ReorderFoldersInput,
+  ): Promise<{ success: boolean; folders: ArtworkFolderObject[] }> {
+    return sendRpc<{ success: boolean; folders: ArtworkFolderObject[] }>(
+      this.artworkClient,
+      { cmd: 'reorder_folders' },
+      body,
+    );
+  }
 
   @Get(':id')
   @ApiOperation({
@@ -374,60 +413,6 @@ export class ArtworkFoldersController {
       this.artworkClient,
       { cmd: 'create_default_root_folder' },
       { sellerId },
-    );
-  }
-
-  @Put('reorder')
-  @ApiOperation({
-    summary: 'Reorder folders',
-    description:
-      'Reorder folders by providing an array of folder IDs in the desired order',
-  })
-  @ApiBody({
-    description: 'Reorder folders request',
-    schema: {
-      type: 'object',
-      required: ['sellerId', 'folderIds'],
-      properties: {
-        sellerId: {
-          type: 'string',
-          description: 'The seller ID who owns the folders',
-          example: '123e4567-e89b-12d3-a456-426614174000',
-        },
-        folderIds: {
-          type: 'array',
-          items: { type: 'string' },
-          description: 'Array of folder IDs in desired order',
-          example: ['folder-3', 'folder-1', 'folder-2'],
-        },
-      },
-    },
-  })
-  @ApiResponse({
-    status: 200,
-    description: 'Folders reordered successfully',
-    schema: {
-      type: 'object',
-      properties: {
-        success: { type: 'boolean' },
-        folders: {
-          type: 'array',
-          items: { $ref: '#/components/schemas/ArtworkFolderObject' },
-        },
-      },
-    },
-  })
-  @ApiResponse({
-    status: 400,
-    description: 'Invalid input or folders not found',
-  })
-  async reorderFolders(
-    @Body() body: { sellerId: string; folderIds: string[] },
-  ): Promise<{ success: boolean; folders: ArtworkFolderObject[] }> {
-    return sendRpc<{ success: boolean; folders: ArtworkFolderObject[] }>(
-      this.artworkClient,
-      { cmd: 'reorder_folders' },
-      body,
     );
   }
 

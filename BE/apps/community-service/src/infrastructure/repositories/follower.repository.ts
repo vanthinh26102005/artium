@@ -1,4 +1,9 @@
-import { FindManyOptions, FindOneOptions, mapToTypeOrmWhere, WhereOperator } from '@app/common';
+import {
+  FindManyOptions,
+  FindOneOptions,
+  mapToTypeOrmWhere,
+  WhereOperator,
+} from '@app/common';
 import { Injectable, Logger } from '@nestjs/common';
 import { InjectRepository } from '@nestjs/typeorm';
 import {
@@ -41,7 +46,7 @@ export class FollowerRepository implements IFollowerRepository {
     const repo = this.getRepo(transactionManager);
     // Handle composite key if id is object, else assume standard id (followingUserId)
     const criteria = typeof id === 'object' ? id : { id };
-    
+
     const entity = await repo.findOneBy(criteria);
     if (!entity) return null;
 
@@ -49,10 +54,7 @@ export class FollowerRepository implements IFollowerRepository {
     return repo.save(entity);
   }
 
-  async delete(
-    id: any,
-    transactionManager?: EntityManager,
-  ): Promise<boolean> {
+  async delete(id: any, transactionManager?: EntityManager): Promise<boolean> {
     const repo = this.getRepo(transactionManager);
     const criteria = typeof id === 'object' ? id : { id };
     const result = await repo.delete(criteria);
@@ -173,12 +175,15 @@ export class FollowerRepository implements IFollowerRepository {
     take?: number,
     manager?: EntityManager,
   ): Promise<Follower[]> {
-    return this.find({
-      where: { followedUserId: userId },
-      skip,
-      take: take ?? 20,
-      orderBy: { createdAt: 'desc' },
-    }, manager);
+    return this.find(
+      {
+        where: { followedUserId: userId },
+        skip,
+        take: take ?? 20,
+        orderBy: { createdAt: 'desc' },
+      },
+      manager,
+    );
   }
 
   async findFollowing(
@@ -187,19 +192,28 @@ export class FollowerRepository implements IFollowerRepository {
     take?: number,
     manager?: EntityManager,
   ): Promise<Follower[]> {
-    return this.find({
-      where: { id: userId }, // id is following_user_id
-      skip,
-      take: take ?? 20,
-      orderBy: { createdAt: 'desc' },
-    }, manager);
+    return this.find(
+      {
+        where: { id: userId }, // id is following_user_id
+        skip,
+        take: take ?? 20,
+        orderBy: { createdAt: 'desc' },
+      },
+      manager,
+    );
   }
 
-  async countFollowers(userId: string, manager?: EntityManager): Promise<number> {
+  async countFollowers(
+    userId: string,
+    manager?: EntityManager,
+  ): Promise<number> {
     return this.count({ followedUserId: userId }, manager);
   }
 
-  async countFollowing(userId: string, manager?: EntityManager): Promise<number> {
+  async countFollowing(
+    userId: string,
+    manager?: EntityManager,
+  ): Promise<number> {
     return this.count({ id: userId }, manager);
   }
 
@@ -245,7 +259,7 @@ export class FollowerRepository implements IFollowerRepository {
     return this.update(
       { id: followingUserId, followedUserId },
       preferences,
-      manager
+      manager,
     );
   }
 
@@ -258,7 +272,7 @@ export class FollowerRepository implements IFollowerRepository {
     await this.update(
       { id: followingUserId, followedUserId },
       { engagementScore: score },
-      manager
+      manager,
     );
   }
 
@@ -270,7 +284,7 @@ export class FollowerRepository implements IFollowerRepository {
     await this.update(
       { id: followingUserId, followedUserId },
       { lastViewedAt: new Date() },
-      manager
+      manager,
     );
   }
 

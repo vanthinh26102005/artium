@@ -4,9 +4,10 @@ import { ListUserMomentsQuery } from '../ListUserMoments.query';
 import { IMomentRepository, Moment } from '../../../../domain';
 
 @QueryHandler(ListUserMomentsQuery)
-export class ListUserMomentsHandler
-  implements IQueryHandler<ListUserMomentsQuery, Moment[]>
-{
+export class ListUserMomentsHandler implements IQueryHandler<
+  ListUserMomentsQuery,
+  Moment[]
+> {
   private readonly logger = new Logger(ListUserMomentsHandler.name);
 
   constructor(

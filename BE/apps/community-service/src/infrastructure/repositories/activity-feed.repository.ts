@@ -1,4 +1,9 @@
-import { FindManyOptions, FindOneOptions, mapToTypeOrmWhere, WhereOperator } from '@app/common';
+import {
+  FindManyOptions,
+  FindOneOptions,
+  mapToTypeOrmWhere,
+  WhereOperator,
+} from '@app/common';
 import { Injectable, Logger } from '@nestjs/common';
 import { InjectRepository } from '@nestjs/typeorm';
 import {
@@ -57,7 +62,10 @@ export class ActivityFeedRepository implements IActivityFeedRepository {
     return (result.affected ?? 0) > 0;
   }
 
-  async findById(id: string, manager?: EntityManager): Promise<ActivityFeed | null> {
+  async findById(
+    id: string,
+    manager?: EntityManager,
+  ): Promise<ActivityFeed | null> {
     return this.getRepo(manager).findOneBy({ id });
   }
 
@@ -136,7 +144,10 @@ export class ActivityFeedRepository implements IActivityFeedRepository {
     options?: FindManyOptions<ActivityFeed>,
     manager?: EntityManager,
   ): Promise<ActivityFeed[]> {
-    return this.find({ ...options, where: { ...options?.where, userId } }, manager);
+    return this.find(
+      { ...options, where: { ...options?.where, userId } },
+      manager,
+    );
   }
 
   async findFeedForUser(
@@ -147,11 +158,11 @@ export class ActivityFeedRepository implements IActivityFeedRepository {
     manager?: EntityManager,
   ): Promise<ActivityFeed[]> {
     const repo = this.getRepo(manager);
-    
+
     // User sees their own activity and activity of people they follow
     // AND public activities? Usually feed is friends + self.
     const userIds = [...followedUserIds, userId];
-    
+
     return repo.find({
       where: { userId: In(userIds) },
       order: { createdAt: 'DESC' },
@@ -165,7 +176,10 @@ export class ActivityFeedRepository implements IActivityFeedRepository {
     options?: FindManyOptions<ActivityFeed>,
     manager?: EntityManager,
   ): Promise<ActivityFeed[]> {
-    return this.find({ ...options, where: { ...options?.where, activityType } }, manager);
+    return this.find(
+      { ...options, where: { ...options?.where, activityType } },
+      manager,
+    );
   }
 
   async findByEntity(
@@ -181,7 +195,10 @@ export class ActivityFeedRepository implements IActivityFeedRepository {
     await repo.increment({ id }, 'viewCount', 1);
   }
 
-  async incrementInteractionCount(id: string, manager?: EntityManager): Promise<void> {
+  async incrementInteractionCount(
+    id: string,
+    manager?: EntityManager,
+  ): Promise<void> {
     const repo = this.getRepo(manager);
     await repo.increment({ id }, 'interactionCount', 1);
   }

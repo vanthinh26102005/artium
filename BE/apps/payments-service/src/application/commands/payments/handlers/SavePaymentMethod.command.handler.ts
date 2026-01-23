@@ -24,9 +24,8 @@ export class SavePaymentMethodHandler implements ICommandHandler<SavePaymentMeth
 
       // If this should be the default, update existing defaults first
       if (data.isDefault) {
-        const existingDefault = await this.paymentMethodRepo.findDefaultByUserId(
-          data.userId,
-        );
+        const existingDefault =
+          await this.paymentMethodRepo.findDefaultByUserId(data.userId);
         if (existingDefault) {
           await this.paymentMethodRepo.update(existingDefault.id, {
             isDefault: false,

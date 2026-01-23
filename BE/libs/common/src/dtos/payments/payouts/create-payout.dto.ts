@@ -64,7 +64,10 @@ export class CreatePayoutDto {
 
   @ApiProperty({
     description: 'Transaction IDs included in this payout',
-    example: ['123e4567-e89b-12d3-a456-426614174001', '123e4567-e89b-12d3-a456-426614174002'],
+    example: [
+      '123e4567-e89b-12d3-a456-426614174001',
+      '123e4567-e89b-12d3-a456-426614174002',
+    ],
   })
   @IsArray()
   @IsUUID('4', { each: true })

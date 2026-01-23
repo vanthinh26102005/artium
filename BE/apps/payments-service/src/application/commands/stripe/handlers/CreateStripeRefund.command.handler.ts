@@ -51,7 +51,9 @@ export class CreateStripeRefundHandler implements ICommandHandler<CreateStripeRe
       }
 
       if (transaction.status !== TransactionStatus.SUCCEEDED) {
-        throw RpcExceptionHelper.badRequest('Can only refund succeeded transactions');
+        throw RpcExceptionHelper.badRequest(
+          'Can only refund succeeded transactions',
+        );
       }
 
       // Verify the original payer has a Stripe customer record

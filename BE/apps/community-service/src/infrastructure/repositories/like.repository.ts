@@ -1,4 +1,9 @@
-import { FindManyOptions, FindOneOptions, mapToTypeOrmWhere, WhereOperator } from '@app/common';
+import {
+  FindManyOptions,
+  FindOneOptions,
+  mapToTypeOrmWhere,
+  WhereOperator,
+} from '@app/common';
 import { Injectable, Logger } from '@nestjs/common';
 import { InjectRepository } from '@nestjs/typeorm';
 import {
@@ -60,21 +65,21 @@ export class LikeRepository implements ILikeRepository {
     // Check if 2nd arg is EntityManager (standard IRepository call: delete(id, manager))
     // or if 2nd arg is undefined (standard IRepository call: delete(id))
     // Note: LikeableType is string/enum. EntityManager is object.
-    
+
     let transactionManager: EntityManager | undefined = manager;
-    
+
     if (likeableTypeOrManager && typeof likeableTypeOrManager !== 'string') {
-       // It's EntityManager
-       transactionManager = likeableTypeOrManager as EntityManager;
-       // Standard delete by ID
-       const repo = this.getRepo(transactionManager);
-       const result = await repo.delete(idOrUserId);
-       return (result.affected ?? 0) > 0;
+      // It's EntityManager
+      transactionManager = likeableTypeOrManager;
+      // Standard delete by ID
+      const repo = this.getRepo(transactionManager);
+      const result = await repo.delete(idOrUserId);
+      return (result.affected ?? 0) > 0;
     } else if (!likeableTypeOrManager && !likeableId) {
-       // Standard delete by ID with no manager
-       const repo = this.getRepo(undefined);
-       const result = await repo.delete(idOrUserId);
-       return (result.affected ?? 0) > 0;
+      // Standard delete by ID with no manager
+      const repo = this.getRepo(undefined);
+      const result = await repo.delete(idOrUserId);
+      return (result.affected ?? 0) > 0;
     }
 
     // Custom delete: delete(userId, likeableType, likeableId, manager)
@@ -82,7 +87,7 @@ export class LikeRepository implements ILikeRepository {
     const type = likeableTypeOrManager as LikeableType;
     const entityId = likeableId!;
     // manager is passed as 4th arg
-    
+
     const repo = this.getRepo(transactionManager);
     const result = await repo.delete({
       userId,
@@ -173,11 +178,14 @@ export class LikeRepository implements ILikeRepository {
     take?: number,
     manager?: EntityManager,
   ): Promise<Like[]> {
-    return this.find({
-      where: { likeableType, likeableId },
-      skip,
-      take,
-    }, manager);
+    return this.find(
+      {
+        where: { likeableType, likeableId },
+        skip,
+        take,
+      },
+      manager,
+    );
   }
 
   async findByUserId(
@@ -189,12 +197,15 @@ export class LikeRepository implements ILikeRepository {
   ): Promise<Like[]> {
     const where: any = { userId };
     if (likeableType) where.likeableType = likeableType;
-    
-    return this.find({
-      where,
-      skip,
-      take,
-    }, manager);
+
+    return this.find(
+      {
+        where,
+        skip,
+        take,
+      },
+      manager,
+    );
   }
 
   async isLiked(
@@ -229,6 +240,6 @@ export class LikeRepository implements ILikeRepository {
       .select('like.likeableId')
       .getMany();
 
-    return likes.map(like => like.likeableId);
+    return likes.map((like) => like.likeableId);
   }
 }

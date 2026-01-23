@@ -28,11 +28,7 @@ export class NotificationsController {
     description: 'Notifications retrieved successfully',
   })
   async getNotifications() {
-    return sendRpc(
-      this.notificationsClient,
-      { cmd: 'get_notifications' },
-      {},
-    );
+    return sendRpc(this.notificationsClient, { cmd: 'get_notifications' }, {});
   }
 
   @Get(':id')

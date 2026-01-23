@@ -56,7 +56,10 @@ export class TestimonialRepository implements ITestimonialRepository {
     return (result.affected ?? 0) > 0;
   }
 
-  async findById(id: string, manager?: EntityManager): Promise<Testimonial | null> {
+  async findById(
+    id: string,
+    manager?: EntityManager,
+  ): Promise<Testimonial | null> {
     return this.getRepo(manager).findOneBy({ id });
   }
 
@@ -135,7 +138,10 @@ export class TestimonialRepository implements ITestimonialRepository {
     options?: FindManyOptions<Testimonial>,
     manager?: EntityManager,
   ): Promise<Testimonial[]> {
-    return this.find({ ...options, where: { ...options?.where, artworkId } }, manager);
+    return this.find(
+      { ...options, where: { ...options?.where, artworkId } },
+      manager,
+    );
   }
 
   async findBySellerId(
@@ -143,7 +149,10 @@ export class TestimonialRepository implements ITestimonialRepository {
     options?: FindManyOptions<Testimonial>,
     manager?: EntityManager,
   ): Promise<Testimonial[]> {
-    return this.find({ ...options, where: { ...options?.where, sellerId } }, manager);
+    return this.find(
+      { ...options, where: { ...options?.where, sellerId } },
+      manager,
+    );
   }
 
   async findByBuyerId(
@@ -151,7 +160,10 @@ export class TestimonialRepository implements ITestimonialRepository {
     options?: FindManyOptions<Testimonial>,
     manager?: EntityManager,
   ): Promise<Testimonial[]> {
-    return this.find({ ...options, where: { ...options?.where, buyerId } }, manager);
+    return this.find(
+      { ...options, where: { ...options?.where, buyerId } },
+      manager,
+    );
   }
 
   async findApproved(
@@ -159,10 +171,13 @@ export class TestimonialRepository implements ITestimonialRepository {
     options?: FindManyOptions<Testimonial>,
     manager?: EntityManager,
   ): Promise<Testimonial[]> {
-    return this.find({
-      ...options,
-      where: { ...options?.where, sellerId, isApproved: true },
-    }, manager);
+    return this.find(
+      {
+        ...options,
+        where: { ...options?.where, sellerId, isApproved: true },
+      },
+      manager,
+    );
   }
 
   async approve(
@@ -170,11 +185,18 @@ export class TestimonialRepository implements ITestimonialRepository {
     approvedBy: string,
     manager?: EntityManager,
   ): Promise<Testimonial | null> {
-    return this.update(id, { isApproved: true, approvedBy, approvedAt: new Date() }, manager);
+    return this.update(
+      id,
+      { isApproved: true, approvedBy, approvedAt: new Date() },
+      manager,
+    );
   }
 
-  async reject(id: string, manager?: EntityManager): Promise<Testimonial | null> {
-    // Rejection might just mean not approved, or deleted. 
+  async reject(
+    id: string,
+    manager?: EntityManager,
+  ): Promise<Testimonial | null> {
+    // Rejection might just mean not approved, or deleted.
     // Assuming just setting isApproved to false.
     return this.update(id, { isApproved: false }, manager);
   }
@@ -192,7 +214,11 @@ export class TestimonialRepository implements ITestimonialRepository {
     response: string,
     manager?: EntityManager,
   ): Promise<Testimonial | null> {
-    return this.update(id, { sellerResponse: response, sellerRespondedAt: new Date() }, manager);
+    return this.update(
+      id,
+      { sellerResponse: response, sellerRespondedAt: new Date() },
+      manager,
+    );
   }
 
   async incrementHelpfulCount(
@@ -219,7 +245,7 @@ export class TestimonialRepository implements ITestimonialRepository {
       .where('testimonial.sellerId = :sellerId', { sellerId })
       .andWhere('testimonial.isApproved = :isApproved', { isApproved: true })
       .getRawOne();
-    
+
     return parseFloat(avg) || 0;
   }
 
@@ -234,7 +260,7 @@ export class TestimonialRepository implements ITestimonialRepository {
       .where('testimonial.artworkId = :artworkId', { artworkId })
       .andWhere('testimonial.isApproved = :isApproved', { isApproved: true })
       .getRawOne();
-    
+
     return parseFloat(avg) || 0;
   }
 

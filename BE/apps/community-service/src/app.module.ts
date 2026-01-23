@@ -93,7 +93,10 @@ export const QueryHandlers = [
 export const Repositories = [
   { provide: IMomentRepository, useClass: MomentRepository },
   { provide: IMoodboardRepository, useClass: MoodboardRepository },
-  { provide: IMoodboardArtworkRepository, useClass: MoodboardArtworkRepository },
+  {
+    provide: IMoodboardArtworkRepository,
+    useClass: MoodboardArtworkRepository,
+  },
   { provide: IFollowerRepository, useClass: FollowerRepository },
 ];
 
