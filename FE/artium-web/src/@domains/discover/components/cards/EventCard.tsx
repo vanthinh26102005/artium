@@ -2,7 +2,15 @@
 import { useEffect, useRef, useState } from 'react'
 
 // third-party
-import { CheckCircle2, ChevronDown, HelpCircle, Mail, Share2, XCircle } from 'lucide-react'
+import {
+  CheckCircle2,
+  ChevronDown,
+  Crown,
+  HelpCircle,
+  Mail,
+  Share2,
+  XCircle,
+} from "lucide-react";
 
 // @domains - discover
 import { ShareSocialModal } from '@domains/discover/components/share/ShareSocialModal'
@@ -15,18 +23,20 @@ type EventCardProps = {
 }
 
 const statusStyles: Record<EventStatus, string> = {
-  going: 'border-blue-200 bg-blue-100 text-blue-700',
-  maybe: 'border-amber-200 bg-amber-100 text-amber-700',
-  notGoing: 'border-rose-200 bg-rose-100 text-rose-700',
-  rsvp: 'border-slate-200 bg-white text-slate-700',
-}
+  going: "border-blue-200 bg-blue-100 text-blue-700",
+  maybe: "border-amber-200 bg-amber-100 text-amber-700",
+  notGoing: "border-rose-200 bg-rose-100 text-rose-700",
+  rsvp: "border-slate-200 bg-white text-slate-700",
+  hosting: "border-purple-200 bg-purple-100 text-purple-700",
+};
 
 const statusLabels: Record<EventStatus, string> = {
-  going: 'Going',
-  maybe: 'Maybe',
-  notGoing: 'Not Going',
-  rsvp: 'RSVP',
-}
+  going: "Going",
+  maybe: "Maybe",
+  notGoing: "Not Going",
+  rsvp: "RSVP",
+  hosting: "Hosting",
+};
 
 const StatusIcon = ({ status }: { status: EventStatus }) => {
   // -- state --
@@ -48,8 +58,12 @@ const StatusIcon = ({ status }: { status: EventStatus }) => {
     return <XCircle className="h-4 w-4" />
   }
 
-  return null
-}
+  if (status === "hosting") {
+    return <Crown className="h-4 w-4" />;
+  }
+
+  return null;
+};
 
 export const EventCard = ({ event, status, onStatusChange }: EventCardProps) => {
   // -- state --
@@ -157,11 +171,13 @@ export const EventCard = ({ event, status, onStatusChange }: EventCardProps) => 
         <h3 className="text-base font-semibold text-slate-900">{event.title}</h3>
 
         {/* attendees */}
-        {typeof event.attendees === 'number' ? (
-          <div className="text-xs text-slate-500">
-            {event.attendees} attendee{event.attendees === 1 ? '' : 's'}
-          </div>
-        ) : null}
+        <div className="text-xs text-slate-500">
+          {typeof event.attendees === "number" ? (
+            `${event.attendees} attendee${event.attendees === 1 ? "" : "s"}`
+          ) : (
+            <span className="invisible">No attendees</span>
+          )}
+        </div>
 
         {/* actions */}
         <div className="relative z-10 flex items-center gap-2 pt-2">
@@ -173,7 +189,7 @@ export const EventCard = ({ event, status, onStatusChange }: EventCardProps) => 
                 setIsShareModalOpen(false)
                 setIsRsvpOpen((prev) => !prev)
               }}
-              className={`inline-flex w-full items-center justify-center gap-2 rounded-full border px-4 py-2 text-sm font-semibold ${statusStyles[status]}`}
+              className={`inline-flex w-full whitespace-nowrap items-center justify-center gap-2 rounded-full border px-4 py-2 text-sm font-semibold ${statusStyles[status]}`}
             >
               <StatusIcon status={status} />
               {statusLabels[status]}

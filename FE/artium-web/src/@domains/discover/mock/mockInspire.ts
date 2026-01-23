@@ -8,103 +8,34 @@ export interface DiscoverInspireItem {
   date: string
   layoutVariant: InspireLayoutVariant
   imageUrl?: string
+  avatarUrl?: string
 }
 
-export const mockInspire: DiscoverInspireItem[] = [
-  {
-    id: 'in-001',
-    categoryLabel: 'Featured Artist',
-    title: 'Joanna Turland',
-    subtitle: 'Curated by Artium Editors',
-    date: 'Aug 12, 2024',
-    layoutVariant: 'image',
-  },
-  {
-    id: 'in-002',
-    categoryLabel: 'Curated Collection',
-    title: 'Mid Century Modern Art',
-    subtitle: 'Textures, woods, and warm palettes',
-    date: 'Aug 10, 2024',
-    layoutVariant: 'image',
-  },
-  {
-    id: 'in-003',
-    categoryLabel: 'Pattern Study',
-    title: 'Rhythmic Patterns and Ornamentals',
-    subtitle: 'Tiles, repeats, and bold motifs',
-    date: 'Aug 9, 2024',
-    layoutVariant: 'image',
-  },
-  {
-    id: 'in-004',
-    categoryLabel: 'Featured Artist',
-    title: 'Niki Hare',
-    subtitle: 'Curated by Artium Editors',
-    date: 'Aug 8, 2024',
-    layoutVariant: 'image',
-  },
-  {
-    id: 'in-005',
-    categoryLabel: 'Studio Notes',
-    title: 'Painting with mineral pigments',
-    subtitle: 'Color stories from the desert',
-    date: 'Aug 7, 2024',
-    layoutVariant: 'text',
-  },
-  {
-    id: 'in-006',
-    categoryLabel: 'Collector Guide',
-    title: 'Starting a print collection',
-    subtitle: 'Small editions, big impact',
-    date: 'Aug 6, 2024',
-    layoutVariant: 'text',
-  },
-  {
-    id: 'in-007',
-    categoryLabel: 'Editorial',
-    title: 'Glass and light installations',
-    subtitle: 'A field guide to luminous work',
-    date: 'Aug 5, 2024',
-    layoutVariant: 'image',
-  },
-  {
-    id: 'in-008',
-    categoryLabel: 'Curated Collection',
-    title: 'Quiet Morning Palettes',
-    subtitle: 'Soft gradients and airy marks',
-    date: 'Aug 4, 2024',
-    layoutVariant: 'image',
-  },
-  {
-    id: 'in-009',
-    categoryLabel: 'Editorial',
-    title: 'Ceramics from the coast',
-    subtitle: 'Salt, sand, and smooth forms',
-    date: 'Aug 3, 2024',
-    layoutVariant: 'text',
-  },
-  {
-    id: 'in-010',
-    categoryLabel: 'Artist Interview',
-    title: 'A conversation on shadow studies',
-    subtitle: 'With Lara M. on process',
-    date: 'Aug 2, 2024',
-    layoutVariant: 'text',
-  },
-  {
-    id: 'in-011',
-    categoryLabel: 'Pattern Study',
-    title: 'Woven geometry',
-    subtitle: 'Contemporary textile patterns',
-    date: 'Aug 1, 2024',
-    layoutVariant: 'image',
-  },
-  {
-    id: 'in-012',
-    categoryLabel: 'Curator Picks',
-    title: 'Sculpture for small spaces',
-    subtitle: 'Balance, weight, and light',
-    date: 'Jul 30, 2024',
-    layoutVariant: 'text',
-  },
+// @domains - editorial
+import { EDITORIAL_ITEMS } from '@domains/editorial/data/editorials'
+
+// Mock avatar images
+const MOCK_AVATARS = [
+  'https://images.unsplash.com/photo-1494790108377-be9c29b29330?auto=format&fit=crop&q=80&w=100&h=100',
+  'https://images.unsplash.com/photo-1507003211169-0a1dd7228f2d?auto=format&fit=crop&q=80&w=100&h=100',
+  'https://images.unsplash.com/photo-1438761681033-6461ffad8d80?auto=format&fit=crop&q=80&w=100&h=100',
+  'https://images.unsplash.com/photo-1472099645785-5658abf4ff4e?auto=format&fit=crop&q=80&w=100&h=100',
+  'https://images.unsplash.com/photo-1500648767791-00dcc994a43e?auto=format&fit=crop&q=80&w=100&h=100',
 ]
+
+export const mockInspire: DiscoverInspireItem[] = EDITORIAL_ITEMS.slice(0, 50).map(
+  (item, index) => ({
+    id: item.id,
+    categoryLabel: item.category || 'Editorial',
+    title: item.title,
+    subtitle: item.author,
+    date: new Date(item.publishedAt).toLocaleDateString('en-US', {
+      month: 'short',
+      day: 'numeric',
+      year: 'numeric',
+    }),
+    layoutVariant: 'image',
+    imageUrl: item.imageUrl,
+    avatarUrl: MOCK_AVATARS[index % MOCK_AVATARS.length],
+  }),
+)
