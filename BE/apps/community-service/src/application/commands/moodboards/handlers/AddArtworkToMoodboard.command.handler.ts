@@ -83,7 +83,7 @@ export class AddArtworkToMoodboardHandler implements ICommandHandler<
           isFavorite: command.input.isFavorite ?? false,
           artworkTitle: command.input.artworkTitle,
           artworkImageUrl: command.input.artworkImageUrl,
-          artworkPrice: command.input.artworkPrice,
+          artworkPrice: command.input.artworkPrice?.toString(),
           artworkSellerId: command.input.artworkSellerId,
           viewCount: 0,
           hasInquired: false,

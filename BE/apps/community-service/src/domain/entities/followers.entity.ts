@@ -15,7 +15,7 @@ export class Follower extends AbstractEntity {
   @PrimaryColumn('uuid', { name: 'following_user_id' })
   id!: string;
 
-  @PrimaryColumn({ name: 'followed_user_id', type: 'string' })
+  @PrimaryColumn({ name: 'followed_user_id', type: 'uuid' })
   followedUserId!: string;
 
   @Column({ name: 'is_mutual', type: 'boolean', default: false })

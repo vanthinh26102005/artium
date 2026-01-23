@@ -5,9 +5,9 @@ import { Metadata } from '@/components/SEO/Metadata'
 import { MoodboardsSection } from '@domains/profile/components/MoodboardsSection'
 import { ProfileHero } from '@domains/profile/components/ProfileHero'
 import { ProfileTabs } from '@domains/profile/components/ProfileTabs'
-import { profileOverviewData } from '@domains/profile/constants/mockProfileData'
 import { PROFILE_TABS } from '@domains/profile/constants/profileTabs'
 import { useProfileDraftData } from '@domains/profile/hooks/useProfileDraftData'
+import { useProfileOverview } from '@domains/profile/hooks/useProfileOverview'
 
 type ProfileMoodboardsPageViewProps = {
   username?: string | string[]
@@ -16,9 +16,11 @@ type ProfileMoodboardsPageViewProps = {
 export const ProfileMoodboardsPageView = ({
   username: _username,
 }: ProfileMoodboardsPageViewProps) => {
-  const profileData = useProfileDraftData(profileOverviewData)
   const usernameFromRoute = Array.isArray(_username) ? _username[0] : _username
-  const resolvedUsername = usernameFromRoute || profileData.user.username
+  const { data: baseData, isLoading, error, resolvedUsername } = useProfileOverview({
+    username: usernameFromRoute,
+  })
+  const profileData = useProfileDraftData(baseData)
   const pageTitle = `${profileData.user.displayName} (@${resolvedUsername}) | Moodboards`
   const baseHref = `/profile/${resolvedUsername}`
 
@@ -27,7 +29,17 @@ export const ProfileMoodboardsPageView = ({
       <Metadata title={pageTitle} />
       <div className="space-y-4">
         <div className="container">
-          <ProfileHero user={profileData.user} stats={profileData.stats} />
+          {isLoading ? (
+            <div className="rounded-2xl border border-slate-200 bg-white p-6 text-sm text-slate-500">
+              Loading profile...
+            </div>
+          ) : error ? (
+            <div className="rounded-2xl border border-rose-200 bg-rose-50 p-6 text-sm text-rose-600">
+              {error}
+            </div>
+          ) : (
+            <ProfileHero user={profileData.user} stats={profileData.stats} />
+          )}
         </div>
         <div className="container">
           <ProfileTabs

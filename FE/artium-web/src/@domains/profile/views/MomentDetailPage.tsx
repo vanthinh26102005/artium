@@ -1,17 +1,17 @@
 // react
-import { useMemo, useState } from 'react'
+import { useEffect, useMemo, useState } from 'react'
 
 // internal - components
 import { Metadata } from '@/components/SEO/Metadata'
 
 // @shared - components
 import { SiteHeader } from '@shared/components/layout/SiteHeader'
-import { useMockAuth } from '@shared/mocks/mockAuth'
 
 // @domains - profile
 import { MomentDetailView } from '@domains/profile/components/MomentDetailView'
 import { useGetMomentDetails } from '@domains/profile/hooks/useGetMomentDetails'
 import { MomentComment } from '@domains/profile/types'
+import { useAuthStore } from '@domains/auth/stores/useAuthStore'
 
 type MomentDetailPageProps = {
   username: string
@@ -20,23 +20,24 @@ type MomentDetailPageProps = {
 
 export const MomentDetailPage = ({ username, momentId }: MomentDetailPageProps) => {
   // Fetch moment details using custom hook
-  const { data: momentData, isLoading } = useGetMomentDetails(momentId)
+  const { data: momentData, isLoading, error } = useGetMomentDetails(momentId, { username })
   const [moment, setMoment] = useState(momentData)
   const [comments, setComments] = useState<MomentComment[]>([])
-  const { user } = useMockAuth()
+  const user = useAuthStore((state) => state.user)
   const currentUser = useMemo(
     () => ({
-      username: user.username,
-      displayName: user.username,
-      avatarUrl: user.avatarUrl,
+      username: user?.username || 'guest',
+      displayName: user?.displayName || user?.username || 'Guest',
+      avatarUrl: user?.avatarUrl || '/images/logo-dark-mode.png',
     }),
     [user],
   )
 
-  // Update local state when data changes
-  if (momentData && momentData.id !== moment.id) {
-    setMoment(momentData)
-  }
+  useEffect(() => {
+    if (momentData) {
+      setMoment(momentData)
+    }
+  }, [momentData])
 
   // Loading state
   if (isLoading) {
@@ -50,25 +51,47 @@ export const MomentDetailPage = ({ username, momentId }: MomentDetailPageProps) 
     )
   }
 
+  if (error || !moment) {
+    return (
+      <div className="flex h-screen items-center justify-center bg-slate-50">
+        <div className="text-center">
+          <p className="text-sm text-slate-500">
+            {error?.message || 'Moment not found.'}
+          </p>
+        </div>
+      </div>
+    )
+  }
+
   const handleLike = () => {
-    setMoment((prev) => ({
-      ...prev,
-      isLiked: !prev.isLiked,
-      stats: {
-        ...prev.stats,
-        likes: prev.isLiked ? prev.stats.likes - 1 : prev.stats.likes + 1,
-      },
-    }))
+    setMoment((prev) => {
+      if (!prev) return prev
+      return {
+        ...prev,
+        isLiked: !prev.isLiked,
+        stats: {
+          ...prev.stats,
+          likes: prev.isLiked ? prev.stats.likes - 1 : prev.stats.likes + 1,
+        },
+      }
+    })
   }
 
   const handleSave = () => {
-    setMoment((prev) => ({
-      ...prev,
-      isSaved: !prev.isSaved,
-    }))
+    setMoment((prev) => {
+      if (!prev) return prev
+      return {
+        ...prev,
+        isSaved: !prev.isSaved,
+      }
+    })
   }
 
   const handleShare = () => {
+    if (!moment) {
+      return
+    }
+
     if (navigator.share) {
       navigator.share({
         title: moment.title,
@@ -83,6 +106,10 @@ export const MomentDetailPage = ({ username, momentId }: MomentDetailPageProps) 
   }
 
   const handleAddComment = (content: string) => {
+    if (!moment) {
+      return
+    }
+
     const nextComment: MomentComment = {
       id: `${moment.id}-${Date.now()}`,
       author: currentUser,
@@ -91,13 +118,16 @@ export const MomentDetailPage = ({ username, momentId }: MomentDetailPageProps) 
     }
 
     setComments((prev) => [nextComment, ...prev])
-    setMoment((prev) => ({
-      ...prev,
-      stats: {
-        ...prev.stats,
-        comments: prev.stats.comments + 1,
-      },
-    }))
+    setMoment((prev) => {
+      if (!prev) return prev
+      return {
+        ...prev,
+        stats: {
+          ...prev.stats,
+          comments: prev.stats.comments + 1,
+        },
+      }
+    })
   }
 
   const pageTitle = `${moment.author.displayName} on Artium: "${moment.title}"`

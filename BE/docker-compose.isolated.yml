@@ -28,3 +28,8 @@ services:
     depends_on:
       db-events:
         condition: service_healthy
+
+  community-service:
+    depends_on:
+      db-community:
+        condition: service_healthy

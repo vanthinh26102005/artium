@@ -21,6 +21,8 @@ import { TagsController } from './presentation/http/controllers/artwork/tags.con
 import { UploadController } from './presentation/http/controllers/artwork/upload.controller';
 import { MessagingGateway } from './presentation/http/gateways/messaging.gateway';
 import { EventsController } from './presentation/http/controllers/events/events.controller';
+import { CommunityMomentsController } from './presentation/http/controllers/community/moments.controller';
+import { CommunityMoodboardsController } from './presentation/http/controllers/community/moodboards.controller';
 
 @Module({
   imports: [
@@ -58,6 +60,10 @@ import { EventsController } from './presentation/http/controllers/events/events.
         name: MICROSERVICES.EVENTS_SERVICE,
         ...getMicroserviceConfig(MICROSERVICES.EVENTS_SERVICE),
       },
+      {
+        name: MICROSERVICES.COMMUNITY_SERVICE,
+        ...getMicroserviceConfig(MICROSERVICES.COMMUNITY_SERVICE),
+      },
     ]),
   ],
   controllers: [
@@ -79,6 +85,8 @@ import { EventsController } from './presentation/http/controllers/events/events.
     MessagingController,
     NotificationsController,
     EventsController,
+    CommunityMomentsController,
+    CommunityMoodboardsController,
   ],
   providers: [MessagingGateway],
 })

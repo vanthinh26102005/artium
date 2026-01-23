@@ -7,7 +7,7 @@ export class Moodboard extends AbstractEntity {
   @PrimaryGeneratedColumn('uuid', { name: 'moodboard_id' })
   id!: string;
 
-  @Column({ name: 'user_id', type: 'string' })
+  @Column({ name: 'user_id', type: 'uuid' })
   userId!: string;
 
   @Column({ type: 'varchar', length: 255 })

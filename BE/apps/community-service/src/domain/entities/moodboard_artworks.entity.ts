@@ -18,7 +18,7 @@ export class MoodboardArtwork extends AbstractEntity {
   @PrimaryColumn('uuid', { name: 'moodboard_id' })
   id!: string;
 
-  @PrimaryColumn({ name: 'artwork_id', type: 'string' })
+  @PrimaryColumn({ name: 'artwork_id', type: 'uuid' })
   artworkId!: string;
 
   @Column({ name: 'display_order', type: 'int', default: 0 })
@@ -58,7 +58,7 @@ export class MoodboardArtwork extends AbstractEntity {
   })
   artworkPrice?: string | null;
 
-  @Column({ name: 'artwork_seller_id', type: 'string', nullable: true })
+  @Column({ name: 'artwork_seller_id', type: 'uuid', nullable: true })
   artworkSellerId?: string | null;
 
   @Column({

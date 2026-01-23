@@ -2,6 +2,7 @@
 import { useRouter } from 'next/router'
 import Link from 'next/link'
 import Image from 'next/image'
+import { useEffect, useState } from 'react'
 
 // third-party
 import { Bookmark, Heart, Share2 } from 'lucide-react'
@@ -19,8 +20,10 @@ import {
 
 // @domains - profile
 import { MediaViewer } from '@domains/profile/components/MediaViewer'
-import { MOMENTS } from '@domains/profile/constants/moments'
-import { profileOverviewData } from '@domains/profile/constants/mockProfileData'
+import profileApis from '@shared/apis/profileApis'
+import { useProfileOverview } from '@domains/profile/hooks/useProfileOverview'
+import { mapMomentToProfileDetail } from '@domains/profile/utils/profileApiMapper'
+import type { Moment } from '@domains/profile/constants/moments'
 
 type ProfileMomentDetailPageViewProps = {
   username?: string | string[]
@@ -32,24 +35,75 @@ export const ProfileMomentDetailPageView = ({
   momentId: _momentId,
 }: ProfileMomentDetailPageViewProps) => {
   const router = useRouter()
-  const profileData = profileOverviewData
   const usernameFromRoute = Array.isArray(_username) ? _username[0] : _username
-  const resolvedUsername = usernameFromRoute || profileData.user.username
+  const { data: baseData, isLoading, error, resolvedUsername } = useProfileOverview({
+    username: usernameFromRoute,
+  })
+  const profileData = baseData
   const momentId = Array.isArray(_momentId) ? _momentId[0] : _momentId
-  const moment = MOMENTS.find((item) => item.id === momentId)
+  const [moment, setMoment] = useState<Moment | null>(null)
+  const [momentLoading, setMomentLoading] = useState(false)
   const baseHref = `/profile/${resolvedUsername}/moments`
 
   const hasArtwork = moment?.artworkPreview !== undefined
+
+  useEffect(() => {
+    let isActive = true
+
+    const loadMoment = async () => {
+      if (!momentId) {
+        setMoment(null)
+        return
+      }
+
+      setMomentLoading(true)
+
+      try {
+        const response = await profileApis.getMoment(momentId)
+        if (!isActive) return
+        if (!response) {
+          setMoment(null)
+          return
+        }
+        setMoment(mapMomentToProfileDetail(response, profileData.user))
+      } catch {
+        if (!isActive) return
+        setMoment(null)
+      } finally {
+        if (isActive) {
+          setMomentLoading(false)
+        }
+      }
+    }
+
+    void loadMoment()
+
+    return () => {
+      isActive = false
+    }
+  }, [momentId, profileData.user])
 
   if (!momentId) {
     return null
   }
 
-  if (!moment) {
+  if (isLoading || momentLoading) {
     return (
       <div className="min-h-screen bg-slate-100">
         <div className="container space-y-6 py-10">
-          <h1 className="text-2xl font-semibold text-slate-900">Moment not found</h1>
+          <h1 className="text-2xl font-semibold text-slate-900">Loading moment...</h1>
+        </div>
+      </div>
+    )
+  }
+
+  if (error || !moment) {
+    return (
+      <div className="min-h-screen bg-slate-100">
+        <div className="container space-y-6 py-10">
+          <h1 className="text-2xl font-semibold text-slate-900">
+            {error ? 'Failed to load moment' : 'Moment not found'}
+          </h1>
           <p className="text-slate-600">
             The moment you are looking for does not exist or has been removed.
           </p>

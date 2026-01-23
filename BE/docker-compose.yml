@@ -205,6 +205,36 @@ services:
     networks:
       - infra_network
 
+  db-community:
+    image: postgres:17
+    container_name: db-community
+    profiles: ["isolated"]
+    environment:
+      POSTGRES_USER: community_user
+      POSTGRES_PASSWORD: "1"
+      POSTGRES_DB: community_db
+      TZ: Asia/Ho_Chi_Minh
+    ports:
+      - "5439:5432"
+    volumes:
+      - postgres_community_data:/var/lib/postgresql/data
+    healthcheck:
+      test: ["CMD-SHELL", "pg_isready -U community_user -d community_db"]
+      interval: 10s
+      timeout: 5s
+      retries: 5
+    restart: unless-stopped
+    deploy:
+      resources:
+        limits:
+          cpus: "0.50"
+          memory: "768M"
+        reservations:
+          cpus: "0.50"
+          memory: "512M"
+    networks:
+      - infra_network
+
   # ---------------------------
   # Messaging & Cache
   # ---------------------------
@@ -295,6 +325,8 @@ services:
       NOTIFICATIONS_SERVICE_PORT: 3106
       EVENTS_SERVICE_HOST: events-service
       EVENTS_SERVICE_PORT: 3107
+      COMMUNITY_SERVICE_HOST: community-service
+      COMMUNITY_SERVICE_PORT: 3108
       JWT_SECRET: REMOVED_SECRET
       TZ: Asia/Ho_Chi_Minh
     volumes:
@@ -307,6 +339,7 @@ services:
       - messaging-service
       - notifications-service
       - events-service
+      - community-service
     deploy:
       resources:
         limits:
@@ -645,6 +678,55 @@ services:
       - infra_network
       - services_network
 
+  community-service:
+    container_name: community-service
+    build:
+      context: .
+      dockerfile: ./apps/community-service/Dockerfile
+    image: dgpthinh/community-service:v1
+    command: yarn dev:community
+    ports:
+      - "3007:3007"
+    environment:
+      PORT: 3007
+      MICROSERVICE_PORT: 3108
+      MICROSERVICE_HOST: 0.0.0.0
+      DB_STRATEGY: ${DB_STRATEGY:-SHARED}
+      DB_SYNCHRONIZE: "true"
+      SHARED_DB_HOST: db-shared
+      SHARED_DB_PORT: 5432
+      SHARED_DB_USERNAME: postgres
+      SHARED_DB_PASSWORD: "1"
+      SHARED_DB_NAME: artium_global
+      DB_HOST: db-community
+      DB_PORT: 5432
+      DB_USER: community_user
+      DB_PASS: "1"
+      DB_NAME: community_db
+      REDIS_HOST: redis
+      REDIS_PORT: 6379
+      RABBITMQ_URI: amqp://myuser:mypassword@rabbitmq:5672
+      TZ: Asia/Ho_Chi_Minh
+    volumes:
+      - .:/app
+      - community_node_modules:/app/node_modules
+    depends_on:
+      rabbitmq:
+        condition: service_healthy
+      redis:
+        condition: service_started
+    deploy:
+      resources:
+        limits:
+          cpus: "0.30"
+          memory: "384M"
+        reservations:
+          cpus: "0.25"
+          memory: "256M"
+    networks:
+      - infra_network
+      - services_network
+
 volumes:
   postgres_shared_data:
   postgres_identity_data:
@@ -653,6 +735,7 @@ volumes:
   postgres_messaging_data:
   postgres_payments_data:
   postgres_events_data:
+  postgres_community_data:
 
   gateway_node_modules:
   identity_node_modules:
@@ -661,6 +744,7 @@ volumes:
   messaging_node_modules:
   payments_node_modules:
   events_node_modules:
+  community_node_modules:
 
   rabbitmq_data:
   redis_data:

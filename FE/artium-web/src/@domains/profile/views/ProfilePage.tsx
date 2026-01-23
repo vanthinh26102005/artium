@@ -12,9 +12,9 @@ import { ProfileAboutSection } from '@domains/profile/components/ProfileAboutSec
 import { ProfileHero } from '@domains/profile/components/ProfileHero'
 import { ProfileSalesStatsSection } from '@domains/profile/components/ProfileSalesStatsSection'
 import { ProfileTabs } from '@domains/profile/components/ProfileTabs'
-import { profileOverviewData } from '@domains/profile/constants/mockProfileData'
 import { PROFILE_TABS } from '@domains/profile/constants/profileTabs'
 import { useProfileDraftData } from '@domains/profile/hooks/useProfileDraftData'
+import { useProfileOverview } from '@domains/profile/hooks/useProfileOverview'
 import { ProfileTabKey } from '@domains/profile/types'
 
 type ProfilePageViewProps = {
@@ -24,11 +24,11 @@ type ProfilePageViewProps = {
 export const ProfilePageView = ({ username: _username }: ProfilePageViewProps) => {
   const [activeTab, setActiveTab] = useState<ProfileTabKey>('overview')
 
-  // Placeholder for future data fetching by username.
-  const profileData = useProfileDraftData(profileOverviewData)
-
   const usernameFromRoute = Array.isArray(_username) ? _username[0] : _username
-  const resolvedUsername = usernameFromRoute || profileData.user.username
+  const { data: baseData, isLoading, error, resolvedUsername } = useProfileOverview({
+    username: usernameFromRoute,
+  })
+  const profileData = useProfileDraftData(baseData)
   const pageTitle = `${profileData.user.displayName} (@${resolvedUsername}) | Artium`
   const baseHref = `/profile/${resolvedUsername}`
 
@@ -83,7 +83,17 @@ export const ProfilePageView = ({ username: _username }: ProfilePageViewProps) =
       <Metadata title={pageTitle} />
       <div className="space-y-4">
         <div className="container">
-          <ProfileHero user={profileData.user} stats={profileData.stats} />
+          {isLoading ? (
+            <div className="rounded-2xl border border-slate-200 bg-white p-6 text-sm text-slate-500">
+              Loading profile...
+            </div>
+          ) : error ? (
+            <div className="rounded-2xl border border-rose-200 bg-rose-50 p-6 text-sm text-rose-600">
+              {error}
+            </div>
+          ) : (
+            <ProfileHero user={profileData.user} stats={profileData.stats} />
+          )}
         </div>
         <div className="container">
           <ProfileTabs

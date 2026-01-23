@@ -29,7 +29,7 @@ export class ListUserMomentsHandler implements IQueryHandler<
       where,
       skip: options.skip,
       take: options.take ?? 20,
-      orderBy: { createdAt: 'DESC' },
+      orderBy: { createdAt: 'desc' },
     });
 
     return moments;

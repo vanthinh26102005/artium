@@ -25,7 +25,7 @@ export class ActivityFeed extends AbstractEntity {
 
   @Column({
     name: 'user_id',
-    type: 'string',
+    type: 'uuid',
     comment: 'User who performed the activity',
   })
   userId!: string;
@@ -40,12 +40,12 @@ export class ActivityFeed extends AbstractEntity {
   @Column({ name: 'entity_type', type: 'varchar', length: 50, nullable: true })
   entityType: string | null;
 
-  @Column({ name: 'entity_id', type: 'string', nullable: true })
+  @Column({ name: 'entity_id', type: 'uuid', nullable: true })
   entityId: string | null;
 
   @Column({
     name: 'target_user_id',
-    type: 'string',
+    type: 'uuid',
     nullable: true,
     comment: 'User affected by activity (e.g., followed user)',
   })
