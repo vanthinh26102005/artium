@@ -20,11 +20,30 @@ import {
 // @domains - auth
 import { useAuthStore } from '@domains/auth/stores/useAuthStore'
 
-// @shared - mocks
-import { MOCK_ARTWORKS } from '@shared/mocks/data/mockArtworks'
+// @domains - artwork detail
+import { getArtworkDetailById } from '@domains/artwork-detail/mock/mockArtworkDetail'
+import { ArtworkDetail } from '@domains/artwork-detail/types'
 
 type BuyerCheckoutPageViewProps = {
     artworkId: string
+}
+
+const artworkDetailToCheckout = (artwork: ArtworkDetail): ArtworkForCheckout => {
+    const numericPriceMatch = artwork.priceLabel.match(/[\d.,]+/)
+    const price = numericPriceMatch
+        ? parseFloat(numericPriceMatch[0].replace(/,/g, ''))
+        : 0
+
+    return {
+        id: artwork.id,
+        title: artwork.title,
+        artistName: artwork.artistName,
+        price,
+        priceLabel: artwork.priceLabel,
+        coverUrl: artwork.coverUrl,
+        medium: artwork.medium,
+        dimensions: artwork.dimensions,
+    }
 }
 
 export const BuyerCheckoutPageView = ({ artworkId }: BuyerCheckoutPageViewProps) => {
@@ -44,23 +63,9 @@ export const BuyerCheckoutPageView = ({ artworkId }: BuyerCheckoutPageViewProps)
 
     // -- find artwork --
     const artwork: ArtworkForCheckout | null = useMemo(() => {
-        const found = MOCK_ARTWORKS.find((a) => a.id === artworkId)
-        if (!found) return null
-
-        // Parse price from label (e.g., "$6,800" -> 6800)
-        const priceMatch = found.priceLabel.match(/[\d,]+/)
-        const price = priceMatch ? parseFloat(priceMatch[0].replace(/,/g, '')) : 0
-
-        return {
-            id: found.id,
-            title: found.title,
-            artistName: found.artistName,
-            price,
-            priceLabel: found.priceLabel,
-            coverUrl: found.coverUrl,
-            medium: found.medium,
-            dimensions: found.dimensions,
-        }
+        const detail = getArtworkDetailById(artworkId)
+        if (!detail) return null
+        return artworkDetailToCheckout(detail)
     }, [artworkId])
 
     // -- effect: prefill user info --
