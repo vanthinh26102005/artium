@@ -9,7 +9,7 @@ export interface DiscoverMoment {
     isVerified?: boolean
   }
   contents: Array<{
-    video?: { title: string; processedThumb: string }
+    video?: { title: string; processedThumb: string; videoUrl: string }
     image?: { imageMedium: string }
     artwork?: { imageMedium: string }
   }>
@@ -19,6 +19,9 @@ export interface DiscoverMoment {
   }
 }
 
+const SAMPLE_VIDEO_URL =
+  'http://commondatastorage.googleapis.com/gtv-videos-bucket/sample/BigBuckBunny.mp4'
+
 export const mockMoments: DiscoverMoment[] = [
   {
     id: 'mo-001',
@@ -27,7 +30,7 @@ export const mockMoments: DiscoverMoment[] = [
       id: 'u-101',
       username: 'christina',
       fullName: 'Christina Jimenez',
-      avatarUrl: 'https://i.pravatar.cc/64?img=71',
+      avatarUrl: 'https://i.pravatar.cc/64?u=71',
       isVerified: true,
     },
     contents: [
@@ -35,6 +38,7 @@ export const mockMoments: DiscoverMoment[] = [
         video: {
           title: 'Layering texture',
           processedThumb: 'https://picsum.photos/seed/moment-01/600/760',
+          videoUrl: SAMPLE_VIDEO_URL,
         },
       },
     ],
@@ -47,7 +51,7 @@ export const mockMoments: DiscoverMoment[] = [
       id: 'u-101',
       username: 'christina',
       fullName: 'Christina Jimenez',
-      avatarUrl: 'https://i.pravatar.cc/64?img=71',
+      avatarUrl: 'https://i.pravatar.cc/64?u=71',
       isVerified: true,
     },
     contents: [
@@ -55,6 +59,7 @@ export const mockMoments: DiscoverMoment[] = [
         video: {
           title: 'Detail study',
           processedThumb: 'https://picsum.photos/seed/moment-02/600/760',
+          videoUrl: SAMPLE_VIDEO_URL,
         },
       },
     ],
@@ -67,7 +72,7 @@ export const mockMoments: DiscoverMoment[] = [
       id: 'u-102',
       username: 'sora',
       fullName: 'Sora Park',
-      avatarUrl: 'https://i.pravatar.cc/64?img=72',
+      avatarUrl: 'https://i.pravatar.cc/64?u=72',
       isVerified: true,
     },
     contents: [
@@ -75,6 +80,7 @@ export const mockMoments: DiscoverMoment[] = [
         video: {
           title: 'Color blocking',
           processedThumb: 'https://picsum.photos/seed/moment-03/600/760',
+          videoUrl: SAMPLE_VIDEO_URL,
         },
       },
     ],
@@ -87,7 +93,7 @@ export const mockMoments: DiscoverMoment[] = [
       id: 'u-103',
       username: 'naomi',
       fullName: 'Naomi Wells',
-      avatarUrl: 'https://i.pravatar.cc/64?img=73',
+      avatarUrl: 'https://i.pravatar.cc/64?u=73',
       isVerified: true,
     },
     contents: [
@@ -106,7 +112,7 @@ export const mockMoments: DiscoverMoment[] = [
       id: 'u-104',
       username: 'zoe',
       fullName: 'Zoe Hart',
-      avatarUrl: 'https://i.pravatar.cc/64?img=74',
+      avatarUrl: 'https://i.pravatar.cc/64?u=74',
       isVerified: false,
     },
     contents: [
@@ -114,6 +120,7 @@ export const mockMoments: DiscoverMoment[] = [
         video: {
           title: 'Fabric study',
           processedThumb: 'https://picsum.photos/seed/moment-05/600/760',
+          videoUrl: SAMPLE_VIDEO_URL,
         },
       },
     ],
@@ -126,7 +133,7 @@ export const mockMoments: DiscoverMoment[] = [
       id: 'u-105',
       username: 'jules',
       fullName: 'Jules Bennett',
-      avatarUrl: 'https://i.pravatar.cc/64?img=75',
+      avatarUrl: 'https://i.pravatar.cc/64?u=75',
       isVerified: true,
     },
     contents: [
@@ -145,7 +152,7 @@ export const mockMoments: DiscoverMoment[] = [
       id: 'u-106',
       username: 'nina',
       fullName: 'Nina Lovelace',
-      avatarUrl: 'https://i.pravatar.cc/64?img=76',
+      avatarUrl: 'https://i.pravatar.cc/64?u=76',
       isVerified: true,
     },
     contents: [
@@ -153,6 +160,7 @@ export const mockMoments: DiscoverMoment[] = [
         video: {
           title: 'Garden series',
           processedThumb: 'https://picsum.photos/seed/moment-07/600/760',
+          videoUrl: SAMPLE_VIDEO_URL,
         },
       },
     ],
@@ -165,7 +173,7 @@ export const mockMoments: DiscoverMoment[] = [
       id: 'u-107',
       username: 'leo',
       fullName: 'Leo Cruz',
-      avatarUrl: 'https://i.pravatar.cc/64?img=77',
+      avatarUrl: 'https://i.pravatar.cc/64?u=77',
       isVerified: false,
     },
     contents: [
@@ -184,7 +192,7 @@ export const mockMoments: DiscoverMoment[] = [
       id: 'u-108',
       username: 'komy',
       fullName: 'Komy Thomas',
-      avatarUrl: 'https://i.pravatar.cc/64?img=78',
+      avatarUrl: 'https://i.pravatar.cc/64?u=78',
       isVerified: true,
     },
     contents: [
@@ -192,6 +200,7 @@ export const mockMoments: DiscoverMoment[] = [
         video: {
           title: 'Light test',
           processedThumb: 'https://picsum.photos/seed/moment-09/600/760',
+          videoUrl: SAMPLE_VIDEO_URL,
         },
       },
     ],
@@ -204,7 +213,7 @@ export const mockMoments: DiscoverMoment[] = [
       id: 'u-109',
       username: 'aria',
       fullName: 'Aria Solis',
-      avatarUrl: 'https://i.pravatar.cc/64?img=79',
+      avatarUrl: 'https://i.pravatar.cc/64?u=79',
       isVerified: true,
     },
     contents: [
@@ -223,7 +232,7 @@ export const mockMoments: DiscoverMoment[] = [
       id: 'u-110',
       username: 'lucas',
       fullName: 'Lucas Mint',
-      avatarUrl: 'https://i.pravatar.cc/64?img=80',
+      avatarUrl: 'https://i.pravatar.cc/64?u=80',
       isVerified: false,
     },
     contents: [
@@ -231,6 +240,7 @@ export const mockMoments: DiscoverMoment[] = [
         video: {
           title: 'Palette swap',
           processedThumb: 'https://picsum.photos/seed/moment-11/600/760',
+          videoUrl: SAMPLE_VIDEO_URL,
         },
       },
     ],
@@ -243,7 +253,7 @@ export const mockMoments: DiscoverMoment[] = [
       id: 'u-111',
       username: 'ella',
       fullName: 'Ella Marino',
-      avatarUrl: 'https://i.pravatar.cc/64?img=81',
+      avatarUrl: 'https://i.pravatar.cc/64?u=81',
       isVerified: true,
     },
     contents: [
@@ -262,7 +272,7 @@ export const mockMoments: DiscoverMoment[] = [
       id: 'u-112',
       username: 'ren',
       fullName: 'Ren Tan',
-      avatarUrl: 'https://i.pravatar.cc/64?img=82',
+      avatarUrl: 'https://i.pravatar.cc/64?u=82',
       isVerified: false,
     },
     contents: [
@@ -270,6 +280,7 @@ export const mockMoments: DiscoverMoment[] = [
         video: {
           title: 'Reflections',
           processedThumb: 'https://picsum.photos/seed/moment-13/600/760',
+          videoUrl: SAMPLE_VIDEO_URL,
         },
       },
     ],
@@ -282,7 +293,7 @@ export const mockMoments: DiscoverMoment[] = [
       id: 'u-113',
       username: 'sol',
       fullName: 'Sol Avery',
-      avatarUrl: 'https://i.pravatar.cc/64?img=83',
+      avatarUrl: 'https://i.pravatar.cc/64?u=83',
       isVerified: true,
     },
     contents: [
@@ -301,7 +312,7 @@ export const mockMoments: DiscoverMoment[] = [
       id: 'u-114',
       username: 'mila',
       fullName: 'Mila Goodwin',
-      avatarUrl: 'https://i.pravatar.cc/64?img=84',
+      avatarUrl: 'https://i.pravatar.cc/64?u=84',
       isVerified: true,
     },
     contents: [
@@ -309,6 +320,7 @@ export const mockMoments: DiscoverMoment[] = [
         video: {
           title: 'Knits',
           processedThumb: 'https://picsum.photos/seed/moment-15/600/760',
+          videoUrl: SAMPLE_VIDEO_URL,
         },
       },
     ],
@@ -321,7 +333,7 @@ export const mockMoments: DiscoverMoment[] = [
       id: 'u-115',
       username: 'jay',
       fullName: 'Jay Monroe',
-      avatarUrl: 'https://i.pravatar.cc/64?img=85',
+      avatarUrl: 'https://i.pravatar.cc/64?u=85',
       isVerified: true,
     },
     contents: [
@@ -340,7 +352,7 @@ export const mockMoments: DiscoverMoment[] = [
       id: 'u-116',
       username: 'ivy',
       fullName: 'Ivy Chen',
-      avatarUrl: 'https://i.pravatar.cc/64?img=86',
+      avatarUrl: 'https://i.pravatar.cc/64?u=86',
       isVerified: false,
     },
     contents: [
@@ -348,6 +360,7 @@ export const mockMoments: DiscoverMoment[] = [
         video: {
           title: 'Pigments',
           processedThumb: 'https://picsum.photos/seed/moment-17/600/760',
+          videoUrl: SAMPLE_VIDEO_URL,
         },
       },
     ],
@@ -360,7 +373,7 @@ export const mockMoments: DiscoverMoment[] = [
       id: 'u-117',
       username: 'noah',
       fullName: 'Noah Pierce',
-      avatarUrl: 'https://i.pravatar.cc/64?img=87',
+      avatarUrl: 'https://i.pravatar.cc/64?u=87',
       isVerified: true,
     },
     contents: [
@@ -379,7 +392,7 @@ export const mockMoments: DiscoverMoment[] = [
       id: 'u-118',
       username: 'zo',
       fullName: 'Zo McLean',
-      avatarUrl: 'https://i.pravatar.cc/64?img=88',
+      avatarUrl: 'https://i.pravatar.cc/64?u=88',
       isVerified: false,
     },
     contents: [
@@ -387,6 +400,7 @@ export const mockMoments: DiscoverMoment[] = [
         video: {
           title: 'Studio recap',
           processedThumb: 'https://picsum.photos/seed/moment-19/600/760',
+          videoUrl: SAMPLE_VIDEO_URL,
         },
       },
     ],
@@ -399,7 +413,7 @@ export const mockMoments: DiscoverMoment[] = [
       id: 'u-119',
       username: 'zenia',
       fullName: 'Zenia Mazzucato',
-      avatarUrl: 'https://i.pravatar.cc/64?img=89',
+      avatarUrl: 'https://i.pravatar.cc/64?u=89',
       isVerified: true,
     },
     contents: [
