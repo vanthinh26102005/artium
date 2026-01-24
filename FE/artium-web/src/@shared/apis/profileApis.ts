@@ -175,6 +175,15 @@ type CreateMoodboardInput = {
   tags?: string[]
 }
 
+type SearchSellerProfilesResponse = {
+  data: SellerProfilePayload[]
+  meta: {
+    total: number
+    skip: number
+    take: number
+  }
+}
+
 const buildQuery = (params?: Record<string, string | number | boolean | null | undefined>) => {
   if (!params) return ''
   const entries = Object.entries(params).filter(
@@ -261,6 +270,14 @@ export const profileApis = {
       body: JSON.stringify(input),
       auth: true,
     }),
+  searchSellerProfiles: (searchQuery: string, options?: { skip?: number; take?: number }) =>
+    apiFetch<SearchSellerProfilesResponse>(
+      `/identity/seller-profiles${buildQuery({ searchQuery, ...options })}`,
+      {
+        auth: false,
+        cache: 'no-store',
+      },
+    ),
 }
 
 export type {
@@ -274,6 +291,7 @@ export type {
   LikeStatusResponse,
   CreateMomentInput,
   CreateMoodboardInput,
+  SearchSellerProfilesResponse,
 }
 
 export default profileApis

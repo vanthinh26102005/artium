@@ -2,7 +2,7 @@ import { useEffect, useRef, useState } from 'react'
 import Image from 'next/image'
 import Link from 'next/link'
 import { useRouter } from 'next/router'
-import { Bell, Camera, DollarSign, FileText, ImagePlus, Plus, Search, Video } from 'lucide-react'
+import { Bell, Camera, DollarSign, FileText, ImagePlus, Plus, Search, Video, User } from 'lucide-react'
 import { useAuthStore } from '@domains/auth/stores/useAuthStore'
 import {
   DropdownMenu,
@@ -10,6 +10,7 @@ import {
   DropdownMenuItem,
   DropdownMenuTrigger,
 } from '@shared/components/ui/dropdown-menu'
+import { profileApis, type SellerProfilePayload } from '@shared/apis/profileApis'
 
 const navLinks = [
   { href: '/discover', label: 'Discover' },
@@ -26,8 +27,13 @@ export const SiteHeader = ({ variant = 'default' }: SiteHeaderProps) => {
   const user = useAuthStore((state) => state.user)
   const [isScrolled, setIsScrolled] = useState(false)
   const [isSearchOpen, setIsSearchOpen] = useState(false)
+  const [searchQuery, setSearchQuery] = useState('')
+  const [searchResults, setSearchResults] = useState<SellerProfilePayload[]>([])
+  const [isSearching, setIsSearching] = useState(false)
+  const [showResults, setShowResults] = useState(false)
   const desktopInputRef = useRef<HTMLInputElement>(null)
   const mobileInputRef = useRef<HTMLInputElement>(null)
+  const searchResultsRef = useRef<HTMLDivElement>(null)
   const sidebarPrefixes = [
     '/homepage',
     '/messages',
@@ -91,6 +97,9 @@ export const SiteHeader = ({ variant = 'default' }: SiteHeaderProps) => {
 
   useEffect(() => {
     if (!isSearchOpen) {
+      setSearchQuery('')
+      setSearchResults([])
+      setShowResults(false)
       return
     }
 
@@ -98,6 +107,51 @@ export const SiteHeader = ({ variant = 'default' }: SiteHeaderProps) => {
     const targetInput = isMobile ? mobileInputRef.current : desktopInputRef.current
     targetInput?.focus()
   }, [isSearchOpen])
+
+  // Debounced search effect
+  useEffect(() => {
+    if (!searchQuery.trim()) {
+      setSearchResults([])
+      setShowResults(false)
+      return
+    }
+
+    const timeoutId = setTimeout(async () => {
+      try {
+        setIsSearching(true)
+        const response = await profileApis.searchSellerProfiles(searchQuery.trim(), { take: 5 })
+        setSearchResults(response?.data || [])
+        setShowResults(true)
+      } catch (error) {
+        console.error('Search error:', error)
+        setSearchResults([])
+        setShowResults(false)
+      } finally {
+        setIsSearching(false)
+      }
+    }, 300) // 300ms debounce
+
+    return () => clearTimeout(timeoutId)
+  }, [searchQuery])
+
+  // Click outside to close results
+  useEffect(() => {
+    if (!showResults) return
+
+    const handleClickOutside = (event: MouseEvent) => {
+      if (
+        searchResultsRef.current &&
+        !searchResultsRef.current.contains(event.target as Node) &&
+        !desktopInputRef.current?.contains(event.target as Node) &&
+        !mobileInputRef.current?.contains(event.target as Node)
+      ) {
+        setShowResults(false)
+      }
+    }
+
+    document.addEventListener('mousedown', handleClickOutside)
+    return () => document.removeEventListener('mousedown', handleClickOutside)
+  }, [showResults])
 
   // Transparent header pages (Editorial & Pricing) - transparent at top, white when scrolled
   const getTransparentHeaderClasses = () => {
@@ -227,32 +281,97 @@ export const SiteHeader = ({ variant = 'default' }: SiteHeaderProps) => {
                 </button>
               ) : null}
               <div className={desktopSearchClasses}>
-                <div className="flex h-11 w-full items-center gap-3 rounded-full border border-slate-200 bg-white/90 px-4 text-sm text-slate-900 shadow-sm focus-within:border-slate-300 focus-within:ring-2 focus-within:ring-slate-200">
-                  <button
-                    type="button"
-                    aria-label="Close search"
-                    onClick={() => setIsSearchOpen(false)}
-                    className="text-slate-500 transition hover:text-slate-700"
-                  >
-                    <Search className="h-4 w-4" />
-                  </button>
-                  <input
-                    ref={desktopInputRef}
-                    type="text"
-                    placeholder='Try "Dreamy" artworks'
-                    inputMode="search"
-                    autoComplete="off"
-                    autoCorrect="off"
-                    spellCheck={false}
-                    className="h-full flex-1 bg-transparent text-sm text-slate-900 placeholder:text-slate-400 focus:outline-none"
-                  />
-                  <button
-                    type="button"
-                    aria-label="Visual search"
-                    className="text-slate-500 transition hover:text-slate-700"
-                  >
-                    <Camera className="h-4 w-4" />
-                  </button>
+                <div className="relative w-full">
+                  <div className="flex h-11 w-full items-center gap-3 rounded-full border border-slate-200 bg-white/90 px-4 text-sm text-slate-900 shadow-sm focus-within:border-slate-300 focus-within:ring-2 focus-within:ring-slate-200">
+                    <button
+                      type="button"
+                      aria-label="Close search"
+                      onClick={() => setIsSearchOpen(false)}
+                      className="text-slate-500 transition hover:text-slate-700"
+                    >
+                      <Search className="h-4 w-4" />
+                    </button>
+                    <input
+                      ref={desktopInputRef}
+                      type="text"
+                      placeholder="Search artists by name..."
+                      inputMode="search"
+                      autoComplete="off"
+                      autoCorrect="off"
+                      spellCheck={false}
+                      value={searchQuery}
+                      onChange={(e) => setSearchQuery(e.target.value)}
+                      className="h-full flex-1 bg-transparent text-sm text-slate-900 placeholder:text-slate-400 focus:outline-none"
+                    />
+                    {isSearching && (
+                      <div className="h-4 w-4 animate-spin rounded-full border-2 border-slate-300 border-t-slate-600" />
+                    )}
+                  </div>
+                  {showResults && searchResults && searchResults.length > 0 && (
+                    <div
+                      ref={searchResultsRef}
+                      className="absolute left-0 right-0 top-full mt-2 max-h-96 overflow-y-auto rounded-2xl border border-slate-200 bg-white shadow-xl"
+                    >
+                      {searchResults.map((profile) => (
+                        <button
+                          key={profile.id || profile.profileId}
+                          type="button"
+                          onClick={() => {
+                            router.push(`/profile/${profile.slug}`)
+                            setIsSearchOpen(false)
+                            setShowResults(false)
+                            setSearchQuery('')
+                          }}
+                          className="flex w-full items-center gap-3 border-b border-slate-100 px-4 py-3 text-left transition last:border-b-0 hover:bg-slate-50"
+                        >
+                          {profile.profileImageUrl ? (
+                            <Image
+                              src={profile.profileImageUrl}
+                              alt={profile.displayName}
+                              width={40}
+                              height={40}
+                              className="h-10 w-10 rounded-full object-cover"
+                            />
+                          ) : (
+                            <div className="flex h-10 w-10 items-center justify-center rounded-full bg-slate-200">
+                              <User className="h-5 w-5 text-slate-500" />
+                            </div>
+                          )}
+                          <div className="flex-1 min-w-0">
+                            <div className="font-semibold text-slate-900 truncate">
+                              {profile.displayName}
+                            </div>
+                            {profile.location && (
+                              <div className="text-sm text-slate-500 truncate">{profile.location}</div>
+                            )}
+                          </div>
+                          {profile.isVerified && (
+                            <div className="flex h-5 w-5 items-center justify-center rounded-full bg-blue-500">
+                              <svg
+                                className="h-3 w-3 text-white"
+                                fill="currentColor"
+                                viewBox="0 0 20 20"
+                              >
+                                <path
+                                  fillRule="evenodd"
+                                  d="M16.707 5.293a1 1 0 010 1.414l-8 8a1 1 0 01-1.414 0l-4-4a1 1 0 011.414-1.414L8 12.586l7.293-7.293a1 1 0 011.414 0z"
+                                  clipRule="evenodd"
+                                />
+                              </svg>
+                            </div>
+                          )}
+                        </button>
+                      ))}
+                    </div>
+                  )}
+                  {showResults && searchQuery.trim() && searchResults && searchResults.length === 0 && !isSearching && (
+                    <div
+                      ref={searchResultsRef}
+                      className="absolute left-0 right-0 top-full mt-2 rounded-2xl border border-slate-200 bg-white p-4 text-center text-sm text-slate-500 shadow-xl"
+                    >
+                      No artists found for "{searchQuery}"
+                    </div>
+                  )}
                 </div>
               </div>
             </>
@@ -372,32 +491,91 @@ export const SiteHeader = ({ variant = 'default' }: SiteHeaderProps) => {
       {shouldShowSearch ? (
         <div className={mobileSearchClasses}>
           <div className="px-6 pb-4 sm:px-8 lg:px-12">
-            <div className="flex h-11 w-full items-center gap-3 rounded-full border border-slate-200 bg-white/90 px-4 text-sm text-slate-900 shadow-sm focus-within:border-slate-300 focus-within:ring-2 focus-within:ring-slate-200">
-              <button
-                type="button"
-                aria-label="Close search"
-                onClick={() => setIsSearchOpen(false)}
-                className="text-slate-500 transition hover:text-slate-700"
-              >
-                <Search className="h-4 w-4" />
-              </button>
-              <input
-                ref={mobileInputRef}
-                type="text"
-                placeholder='Try "Dreamy" artworks'
-                inputMode="search"
-                autoComplete="off"
-                autoCorrect="off"
-                spellCheck={false}
-                className="h-full flex-1 bg-transparent text-sm text-slate-900 placeholder:text-slate-400 focus:outline-none"
-              />
-              <button
-                type="button"
-                aria-label="Visual search"
-                className="text-slate-500 transition hover:text-slate-700"
-              >
-                <Camera className="h-4 w-4" />
-              </button>
+            <div className="relative">
+              <div className="flex h-11 w-full items-center gap-3 rounded-full border border-slate-200 bg-white/90 px-4 text-sm text-slate-900 shadow-sm focus-within:border-slate-300 focus-within:ring-2 focus-within:ring-slate-200">
+                <button
+                  type="button"
+                  aria-label="Close search"
+                  onClick={() => setIsSearchOpen(false)}
+                  className="text-slate-500 transition hover:text-slate-700"
+                >
+                  <Search className="h-4 w-4" />
+                </button>
+                <input
+                  ref={mobileInputRef}
+                  type="text"
+                  placeholder="Search artists by name..."
+                  inputMode="search"
+                  autoComplete="off"
+                  autoCorrect="off"
+                  spellCheck={false}
+                  value={searchQuery}
+                  onChange={(e) => setSearchQuery(e.target.value)}
+                  className="h-full flex-1 bg-transparent text-sm text-slate-900 placeholder:text-slate-400 focus:outline-none"
+                />
+                {isSearching && (
+                  <div className="h-4 w-4 animate-spin rounded-full border-2 border-slate-300 border-t-slate-600" />
+                )}
+              </div>
+              {showResults && searchResults && searchResults.length > 0 && (
+                <div className="absolute left-0 right-0 top-full z-10 mt-2 max-h-96 overflow-y-auto rounded-2xl border border-slate-200 bg-white shadow-xl">
+                  {searchResults.map((profile) => (
+                    <button
+                      key={profile.id || profile.profileId}
+                      type="button"
+                      onClick={() => {
+                        router.push(`/profile/${profile.slug}`)
+                        setIsSearchOpen(false)
+                        setShowResults(false)
+                        setSearchQuery('')
+                      }}
+                      className="flex w-full items-center gap-3 border-b border-slate-100 px-4 py-3 text-left transition last:border-b-0 hover:bg-slate-50"
+                    >
+                      {profile.profileImageUrl ? (
+                        <Image
+                          src={profile.profileImageUrl}
+                          alt={profile.displayName}
+                          width={40}
+                          height={40}
+                          className="h-10 w-10 rounded-full object-cover"
+                        />
+                      ) : (
+                        <div className="flex h-10 w-10 items-center justify-center rounded-full bg-slate-200">
+                          <User className="h-5 w-5 text-slate-500" />
+                        </div>
+                      )}
+                      <div className="flex-1 min-w-0">
+                        <div className="font-semibold text-slate-900 truncate">
+                          {profile.displayName}
+                        </div>
+                        {profile.location && (
+                          <div className="text-sm text-slate-500 truncate">{profile.location}</div>
+                        )}
+                      </div>
+                      {profile.isVerified && (
+                        <div className="flex h-5 w-5 items-center justify-center rounded-full bg-blue-500">
+                          <svg
+                            className="h-3 w-3 text-white"
+                            fill="currentColor"
+                            viewBox="0 0 20 20"
+                          >
+                            <path
+                              fillRule="evenodd"
+                              d="M16.707 5.293a1 1 0 010 1.414l-8 8a1 1 0 01-1.414 0l-4-4a1 1 0 011.414-1.414L8 12.586l7.293-7.293a1 1 0 011.414 0z"
+                              clipRule="evenodd"
+                            />
+                          </svg>
+                        </div>
+                      )}
+                    </button>
+                  ))}
+                </div>
+              )}
+              {showResults && searchQuery.trim() && searchResults && searchResults.length === 0 && !isSearching && (
+                <div className="absolute left-0 right-0 top-full z-10 mt-2 rounded-2xl border border-slate-200 bg-white p-4 text-center text-sm text-slate-500 shadow-xl">
+                  No artists found for "{searchQuery}"
+                </div>
+              )}
             </div>
           </div>
         </div>
