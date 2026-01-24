@@ -11,6 +11,7 @@ import {
   DropdownMenuTrigger,
 } from '@shared/components/ui/dropdown-menu'
 import { profileApis, type SellerProfilePayload } from '@shared/apis/profileApis'
+import { PostMomentModal } from '@domains/moments/components/modals/PostMomentModal'
 
 const navLinks = [
   { href: '/discover', label: 'Discover' },
@@ -31,6 +32,7 @@ export const SiteHeader = ({ variant = 'default' }: SiteHeaderProps) => {
   const [searchResults, setSearchResults] = useState<SellerProfilePayload[]>([])
   const [isSearching, setIsSearching] = useState(false)
   const [showResults, setShowResults] = useState(false)
+  const [isPostMomentModalOpen, setIsPostMomentModalOpen] = useState(false)
   const desktopInputRef = useRef<HTMLInputElement>(null)
   const mobileInputRef = useRef<HTMLInputElement>(null)
   const searchResultsRef = useRef<HTMLDivElement>(null)
@@ -207,6 +209,7 @@ export const SiteHeader = ({ variant = 'default' }: SiteHeaderProps) => {
   const logoSrc = useWhiteNav
     ? '/images/logo/logo-and-text-dark-mode.png'
     : '/images/logo/logo-and-text-light-mode.png'
+
   const createMenuItems = [
     {
       title: 'Upload inventory',
@@ -218,13 +221,13 @@ export const SiteHeader = ({ variant = 'default' }: SiteHeaderProps) => {
       title: 'Post a Moment',
       description:
         "Videos of your thoughts, comments, or anything you'd like to share. These will appear in your profile and the feed",
-      href: `/profile/${encodeURIComponent(profileHandle)}/moments`,
+      action: () => setIsPostMomentModalOpen(true),
       icon: Video,
     },
     {
       title: 'Create an Invoice',
       description: 'Easily create and send invoices for your artwork sales',
-      href: '/sales/records',
+      href: '/artist/invoices/create',
       icon: FileText,
     },
   ]
@@ -256,12 +259,12 @@ export const SiteHeader = ({ variant = 'default' }: SiteHeaderProps) => {
                   key={link.href}
                   href={link.href}
                   className={`rounded-full px-4 py-2 transition-colors ${useWhiteNav
-                      ? isActive
-                        ? 'text-white'
-                        : 'text-white/70 hover:bg-white/20 hover:text-white'
-                      : isActive
-                        ? 'bg-slate-100 text-slate-900'
-                        : 'text-slate-600 hover:bg-slate-100/80 hover:text-slate-900'
+                    ? isActive
+                      ? 'text-white'
+                      : 'text-white/70 hover:bg-white/20 hover:text-white'
+                    : isActive
+                      ? 'bg-slate-100 text-slate-900'
+                      : 'text-slate-600 hover:bg-slate-100/80 hover:text-slate-900'
                     }`}
                 >
                   {link.label}
@@ -415,8 +418,8 @@ export const SiteHeader = ({ variant = 'default' }: SiteHeaderProps) => {
                     type="button"
                     aria-label="Create"
                     className={`inline-flex h-11 w-11 cursor-pointer items-center justify-center rounded-full border shadow-sm transition ${isLandingVariant
-                        ? 'border-white/20 bg-transparent text-white hover:border-white/30 hover:bg-white/10'
-                        : 'border-slate-200 bg-white text-slate-700 hover:border-slate-300 hover:text-slate-900'
+                      ? 'border-white/20 bg-transparent text-white hover:border-white/30 hover:bg-white/10'
+                      : 'border-slate-200 bg-white text-slate-700 hover:border-slate-300 hover:text-slate-900'
                       }`}
                   >
                     <Plus className="h-4 w-4" />
@@ -433,7 +436,13 @@ export const SiteHeader = ({ variant = 'default' }: SiteHeaderProps) => {
                       return (
                         <DropdownMenuItem
                           key={item.title}
-                          onSelect={() => router.push(item.href)}
+                          onSelect={() => {
+                            if (item.action) {
+                              item.action()
+                            } else if (item.href) {
+                              router.push(item.href)
+                            }
+                          }}
                           className="flex w-full cursor-pointer items-start gap-4 rounded-2xl! border border-slate-200/80 bg-white px-4 py-3 text-left text-slate-900 shadow-sm transition hover:border-slate-300 hover:bg-slate-50/60 hover:shadow-md focus:bg-white"
                         >
                           <span className="flex h-10 w-10 shrink-0 items-center justify-center rounded-xl bg-slate-100 text-slate-700">
@@ -457,8 +466,8 @@ export const SiteHeader = ({ variant = 'default' }: SiteHeaderProps) => {
                 type="button"
                 aria-label="Notifications"
                 className={`inline-flex h-11 w-11 cursor-pointer items-center justify-center rounded-full border shadow-sm transition ${isLandingVariant
-                    ? 'border-white/20 bg-transparent text-white hover:border-white/30 hover:bg-white/10'
-                    : 'border-slate-200 bg-white text-slate-700 hover:border-slate-300 hover:text-slate-900'
+                  ? 'border-white/20 bg-transparent text-white hover:border-white/30 hover:bg-white/10'
+                  : 'border-slate-200 bg-white text-slate-700 hover:border-slate-300 hover:text-slate-900'
                   }`}
               >
                 <Bell className="h-4 w-4" />
@@ -487,8 +496,8 @@ export const SiteHeader = ({ variant = 'default' }: SiteHeaderProps) => {
                   router.push('/login')
                 }}
                 className={`cursor-pointer rounded-full px-5 py-2.5 text-sm font-semibold shadow-sm transition ${isLandingVariant
-                    ? 'border border-white/20 bg-transparent text-white hover:border-white/30 hover:bg-white/10'
-                    : 'border border-slate-200 bg-white text-slate-800 hover:border-slate-300'
+                  ? 'border border-white/20 bg-transparent text-white hover:border-white/30 hover:bg-white/10'
+                  : 'border border-slate-200 bg-white text-slate-800 hover:border-slate-300'
                   }`}
               >
                 Login
@@ -499,8 +508,8 @@ export const SiteHeader = ({ variant = 'default' }: SiteHeaderProps) => {
                   router.push('/')
                 }}
                 className={`cursor-pointer rounded-full px-5 py-2.5 text-sm font-semibold shadow-sm transition ${isLandingVariant
-                    ? 'bg-white text-black hover:bg-white/90'
-                    : 'bg-blue-600 text-white hover:bg-blue-700'
+                  ? 'bg-white text-black hover:bg-white/90'
+                  : 'bg-blue-600 text-white hover:bg-blue-700'
                   }`}
               >
                 Get Started
@@ -620,6 +629,7 @@ export const SiteHeader = ({ variant = 'default' }: SiteHeaderProps) => {
           </div>
         </div>
       ) : null}
+      <PostMomentModal open={isPostMomentModalOpen} onOpenChange={setIsPostMomentModalOpen} />
     </header>
   )
 }
