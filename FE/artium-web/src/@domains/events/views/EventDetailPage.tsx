@@ -31,6 +31,7 @@ import { useHostingEventsStore } from "@domains/events/state/useHostingEventsSto
 import { useEventsStore } from "@domains/events/state/useEventsStore";
 import { useEventDetailStore } from "@domains/events/state/useEventDetailStore";
 import { mockHostingEvents, type HostingEvent } from "@domains/events/mock/mockHostingEvents";
+import { mockHomeEvents } from "@domains/home/mock/mockHomeEvents";
 import { type EventStatus, type Event } from "@domains/events/components/cards/EventCard";
 import { ToastPortal } from "@domains/events/components/ui/ToastPortal";
 
@@ -72,6 +73,8 @@ const normalizeEventToDetail = (
 export const EventDetailPage = () => {
   const router = useRouter();
   const eventId = router.query.id;
+  const source = router.query.source as string | undefined;
+  const isHomePageContext = router.pathname.startsWith("/homepage");
 
   const hostingEvents = useHostingEventsStore((state) => state.events);
   const discoverEvents = useEventsStore((state) => state.allEvents);
@@ -99,6 +102,7 @@ export const EventDetailPage = () => {
       hostingEvents.find((item) => item.id === id) ||
       discoverEvents.find((item) => item.id === id) ||
       mockHostingEvents.find((item) => item.id === id) ||
+      mockHomeEvents.find((item) => item.id === id) ||
       null
     );
   }, [eventId, hostingEvents, discoverEvents]);
@@ -145,13 +149,6 @@ export const EventDetailPage = () => {
     setInvitedCount(event.id, invited);
   }, [event, invitations, setInvitedCount]);
 
-  useEffect(() => {
-    if (!event) return;
-    const current = guestStatsMap[event.id];
-    if (current && current.rsvpStatus !== sourceRsvp) {
-      setRsvpStatus(event.id, sourceRsvp);
-    }
-  }, [event, guestStatsMap, setRsvpStatus, sourceRsvp]);
 
   const handleRsvpChange = (status: EventStatus) => {
     if (!event) return;
@@ -207,14 +204,43 @@ export const EventDetailPage = () => {
 
         <Breadcrumb className="text-sm">
           <BreadcrumbList>
-            <BreadcrumbItem>
-              <BreadcrumbLink
-                asChild
-                className="text-slate-500 font-medium hover:text-slate-700"
-              >
-                <Link href="/events">Events</Link>
-              </BreadcrumbLink>
-            </BreadcrumbItem>
+            {isHomePageContext ? (
+              <BreadcrumbItem>
+                <BreadcrumbLink
+                  asChild
+                  className="text-slate-500 font-medium hover:text-slate-700"
+                >
+                  <Link href="/homepage">Home</Link>
+                </BreadcrumbLink>
+              </BreadcrumbItem>
+            ) : source === "events" ? (
+              <BreadcrumbItem>
+                <BreadcrumbLink
+                  asChild
+                  className="text-slate-500 font-medium hover:text-slate-700"
+                >
+                  <Link href="/events">Events</Link>
+                </BreadcrumbLink>
+              </BreadcrumbItem>
+            ) : event.id.startsWith("home-ev-") ? (
+              <BreadcrumbItem>
+                <BreadcrumbLink
+                  asChild
+                  className="text-slate-500 font-medium hover:text-slate-700"
+                >
+                  <Link href="/homepage">Home</Link>
+                </BreadcrumbLink>
+              </BreadcrumbItem>
+            ) : (
+              <BreadcrumbItem>
+                <BreadcrumbLink
+                  asChild
+                  className="text-slate-500 font-medium hover:text-slate-700"
+                >
+                  <Link href="/events">Events</Link>
+                </BreadcrumbLink>
+              </BreadcrumbItem>
+            )}
             <BreadcrumbSeparator />
             <BreadcrumbItem>
               <BreadcrumbPage className="font-semibold text-slate-900">
@@ -243,7 +269,14 @@ export const EventDetailPage = () => {
             maybe={maybeCount}
             invited={invitedCount}
             onSeeAll={() => {
-              router.push(`/events/${event.id}/guests?tab=going`);
+              const baseRoute = isHomePageContext ? "/homepage/events" : "/events";
+              router.push({
+                pathname: `${baseRoute}/${event.id}/guests`,
+                query: {
+                  tab: "going",
+                  ...(source ? { source } : {}),
+                },
+              });
             }}
           />
         </div>

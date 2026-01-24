@@ -7,6 +7,7 @@ import { BadgeCheck, Pen, FileText, ChevronUp, ChevronDown, Lock, DollarSign, Sh
 import { Button } from '@shared/components/ui/button'
 import { ArtworkDetail } from '../../types'
 import { SatisfactionGuaranteeModal } from './SatisfactionGuaranteeModal'
+import { ToastPortal } from '@domains/events/components/ui/ToastPortal'
 
 type ArtworkInfoProps = {
     artwork: ArtworkDetail
@@ -16,8 +17,17 @@ export const ArtworkInfo = ({ artwork }: ArtworkInfoProps) => {
     const router = useRouter()
     const [isGuaranteeExpanded, setIsGuaranteeExpanded] = useState(true)
     const [isModalOpen, setIsModalOpen] = useState(false)
+    const [toast, setToast] = useState<{ message: string; variant: 'success' | 'error' } | null>(null)
 
     const handlePurchase = () => {
+        if (artwork.isSold) {
+            setToast({
+                message: 'This artwork is temporarily out of stock.',
+                variant: 'error',
+            })
+            setTimeout(() => setToast(null), 3000)
+            return
+        }
         router.push(`/checkout/${artwork.id}`)
     }
 
@@ -142,6 +152,14 @@ export const ArtworkInfo = ({ artwork }: ArtworkInfoProps) => {
                 isOpen={isModalOpen}
                 onClose={() => setIsModalOpen(false)}
             />
+
+            {toast && (
+                <ToastPortal
+                    message={toast.message}
+                    variant={toast.variant}
+                    onClose={() => setToast(null)}
+                />
+            )}
         </>
     )
 }

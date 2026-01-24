@@ -5,6 +5,7 @@ import { useShallow } from "zustand/react/shallow";
 // @domains - events
 import { type Event, type EventStatus } from "@domains/events/components/cards/EventCard";
 import { eventImages } from "@domains/events/mock/mockHostingEvents";
+import { mockHomeEvents } from "@domains/home/mock/mockHomeEvents";
 
 type EventsState = {
     allEvents: Event[];
@@ -87,7 +88,7 @@ const generateMockEvents = (): Event[] => {
 };
 
 export const useEventsStore = create<EventsState>((set) => ({
-    allEvents: generateMockEvents(),
+    allEvents: [...generateMockEvents(), ...mockHomeEvents.map(e => ({ ...e, rsvpStatus: 'rsvp' as EventStatus }))],
 
     updateRsvpStatus: (eventId, status) => {
         set((state) => ({

@@ -212,10 +212,13 @@ export const EventCard = ({
             {isRsvpOpen ? (
               <>
                 <div
-                  className="fixed inset-0 z-30"
-                  onClick={() => setIsRsvpOpen(false)}
+                  className="fixed inset-0 z-[100]"
+                  onClick={(e) => {
+                    e.stopPropagation();
+                    setIsRsvpOpen(false);
+                  }}
                 />
-                <div className="absolute left-0 top-full z-40 mt-2 w-full min-w-[10rem] rounded-xl border border-slate-200 bg-white p-2 shadow-lg">
+                <div className="absolute left-0 top-full z-[101] mt-2 w-full min-w-[10rem] rounded-xl border border-slate-200 bg-white p-2 shadow-xl">
                   {[
                     { value: "going" as EventStatus, label: "Going" },
                     { value: "maybe" as EventStatus, label: "Maybe" },
