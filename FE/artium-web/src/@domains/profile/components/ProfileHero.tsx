@@ -1,6 +1,7 @@
 // next
 import Image from 'next/image'
 import Link from 'next/link'
+import React from 'react'
 
 // third-party
 import { BadgeCheck, MapPin, Pencil, Share, UserPlus, UserCheck } from 'lucide-react'
@@ -29,6 +30,16 @@ const formatStat = (value: number) => {
 export const ProfileHero = ({ user, stats, userId, isOwner = false }: ProfileHeroProps) => {
   const authUser = useAuthStore((state) => state.user)
   const targetUserId = userId || authUser?.id || ''
+  const [localFollowersCount, setLocalFollowersCount] = React.useState(stats.followers)
+  const [localFollowingCount, setLocalFollowingCount] = React.useState(stats.following)
+
+  React.useEffect(() => {
+    setLocalFollowersCount(stats.followers)
+  }, [stats.followers])
+
+  React.useEffect(() => {
+    setLocalFollowingCount(stats.following)
+  }, [stats.following])
 
   // Use follow hook
   const {
@@ -39,11 +50,11 @@ export const ProfileHero = ({ user, stats, userId, isOwner = false }: ProfileHer
     targetUserId,
     onFollowChange: (following) => {
       console.log(`[ProfileHero] Follow status changed: ${following}`)
+      setLocalFollowersCount((prev) => (following ? prev + 1 : Math.max(0, prev - 1)))
     },
   })
-  
-  const handleShare = async () => {
-    if (typeof window === 'undefined') {
+
+  const handleShare = async () => {    if (typeof window === 'undefined') {
       return
     }
 
@@ -108,9 +119,9 @@ export const ProfileHero = ({ user, stats, userId, isOwner = false }: ProfileHer
             <div className="inline-flex h-full items-center justify-end lg:w-[500px] lg:justify-center">
               <StatBlock label="artworks" value={stats.artworks} />
               <Divider />
-              <StatBlock label="followers" value={stats.followers} />
+              <StatBlock label="followers" value={localFollowersCount} />
               <Divider />
-              <StatBlock label="following" value={stats.following} />
+              <StatBlock label="following" value={localFollowingCount} />
             </div>
           </div>
           <div className="mt-8 inline-flex h-[50px] w-full items-stretch justify-center gap-2">
@@ -169,9 +180,9 @@ export const ProfileHero = ({ user, stats, userId, isOwner = false }: ProfileHer
           <div className="flex items-center justify-start gap-3 text-sm text-slate-600">
             <StatBlock label="artworks" value={stats.artworks} compact />
             <Divider />
-            <StatBlock label="followers" value={stats.followers} compact />
+            <StatBlock label="followers" value={localFollowersCount} compact />
             <Divider />
-            <StatBlock label="following" value={stats.following} compact />
+            <StatBlock label="following" value={localFollowingCount} compact />
           </div>
           <div className="inline-flex h-[44px] w-full items-stretch justify-start gap-2">
             {isOwner ? (
