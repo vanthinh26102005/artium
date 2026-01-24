@@ -7,8 +7,15 @@ import { HostingEvent } from '@domains/events/state/useHostingEventsStore'
 import { ChevronRight } from 'lucide-react'
 import { useRouter } from 'next/router'
 import { useState } from 'react'
+import { mockHomeArtworks } from '@domains/home/mock/mockHomeArtworks'
 
 // --- Mock Data ---
+
+const priceFormatter = new Intl.NumberFormat('en-US', {
+    style: 'currency',
+    currency: 'USD',
+    maximumFractionDigits: 0,
+})
 
 // Multiple event images for variety
 const MOCK_EVENT_IMAGES = [
@@ -175,109 +182,7 @@ const EVENTS: (Event & { locationType: 'in-person' | 'online'; description: stri
     },
 ]
 
-const NEW_ARTWORKS = Array(12)
-    .fill(null)
-    .map((_, i) => {
-        const baseItems = [
-            {
-                image:
-                    'https://images.unsplash.com/photo-1541961017774-22349e4a1262?auto=format&fit=crop&q=80&w=600&h=800',
-                title: 'Indigo Drift',
-                artist: 'Misha Cittadini',
-                avatarUrl: 'https://images.unsplash.com/photo-1494790108377-be9c29b29330?auto=format&fit=crop&q=80&w=100&h=100',
-                price: '$4,200',
-            },
-            {
-                image:
-                    'https://images.unsplash.com/photo-1547891654-e66ed7ebb968?auto=format&fit=crop&q=80&w=600&h=800',
-                title: 'The Wave',
-                artist: 'Misha Cittadini',
-                avatarUrl: 'https://images.unsplash.com/photo-1494790108377-be9c29b29330?auto=format&fit=crop&q=80&w=100&h=100',
-                price: '$4,200',
-            },
-            {
-                image:
-                    'https://images.unsplash.com/photo-1578301978693-85fa9c0320b9?auto=format&fit=crop&q=80&w=600&h=800',
-                title: 'Soft Horizon I',
-                artist: 'Misha Cittadini',
-                avatarUrl: 'https://images.unsplash.com/photo-1494790108377-be9c29b29330?auto=format&fit=crop&q=80&w=100&h=100',
-                price: '$880',
-            },
-            {
-                image:
-                    'https://images.unsplash.com/flagged/photo-1572392640988-ba48d1a74457?q=80&w=1964&auto=format&fit=crop&ixlib=rb-4.1.0&ixid=M3wxMjA3fDB8MHxwaG90by1wYWdlfHx8fGVufDB8fHx8fA%3D%3D',
-                title: 'Soft Horizon II',
-                artist: 'Misha Cittadini',
-                avatarUrl: 'https://images.unsplash.com/photo-1494790108377-be9c29b29330?auto=format&fit=crop&q=80&w=100&h=100',
-                price: '$880',
-            },
-            {
-                image:
-                    'https://images.unsplash.com/photo-1482160549825-59d1b23cb208?auto=format&fit=crop&q=80&w=600&h=800',
-                title: 'Soon Comes Night',
-                artist: 'Misha Cittadini',
-                avatarUrl: 'https://images.unsplash.com/photo-1494790108377-be9c29b29330?auto=format&fit=crop&q=80&w=100&h=100',
-                price: '$5,000',
-            },
-            {
-                image:
-                    'https://images.unsplash.com/photo-1541961017774-22349e4a1262?auto=format&fit=crop&q=80&w=600&h=800',
-                title: 'Abstract Flow',
-                artist: 'Elena Rodriguez',
-                avatarUrl: 'https://images.unsplash.com/photo-1438761681033-6461ffad8d80?auto=format&fit=crop&q=80&w=100&h=100',
-                price: '$3,800',
-            },
-            {
-                image:
-                    'https://plus.unsplash.com/premium_photo-1675813863340-b7e84c4a1fb0?q=80&w=1587&auto=format&fit=crop&ixlib=rb-4.1.0&ixid=M3wxMjA3fDB8MHxwaG90by1wYWdlfHx8fGVufDB8fHx8fA%3D%3D',
-                title: 'Golden Hour',
-                artist: 'Alex Chen',
-                avatarUrl: 'https://images.unsplash.com/photo-1507003211169-0a1dd7228f2d?auto=format&fit=crop&q=80&w=100&h=100',
-                price: '$2,500',
-            },
-            {
-                image:
-                    'https://images.unsplash.com/photo-1513364776144-60967b0f800f?auto=format&fit=crop&q=80&w=600&h=800',
-                title: 'Color Splash',
-                artist: 'Sophie Martin',
-                avatarUrl: 'https://images.unsplash.com/photo-1534528741775-53994a69daeb?auto=format&fit=crop&q=80&w=100&h=100',
-                price: '$1,900',
-            },
-            {
-                image:
-                    'https://images.unsplash.com/photo-1460661419201-fd4cecdf8a8b?auto=format&fit=crop&q=80&w=600&h=800',
-                title: 'Palette Dreams',
-                artist: 'James Walker',
-                avatarUrl: 'https://images.unsplash.com/photo-1472099645785-5658abf4ff4e?auto=format&fit=crop&q=80&w=100&h=100',
-                price: '$6,200',
-            },
-            {
-                image:
-                    'https://images.unsplash.com/photo-1533158326339-7f3cf2404354?auto=format&fit=crop&q=80&w=600&h=800',
-                title: 'Urban Canvas',
-                artist: 'Nina Thompson',
-                avatarUrl: 'https://images.unsplash.com/photo-1544005313-94ddf0286df2?auto=format&fit=crop&q=80&w=100&h=100',
-                price: '$4,800',
-            },
-            {
-                image:
-                    'https://images.unsplash.com/photo-1518640467707-6811f4a6ab73?auto=format&fit=crop&q=80&w=600&h=800',
-                title: 'Serenity Blue',
-                artist: 'David Park',
-                avatarUrl: 'https://images.unsplash.com/photo-1500648767791-00dcc994a43e?auto=format&fit=crop&q=80&w=100&h=100',
-                price: '$3,200',
-            },
-            {
-                image:
-                    'https://images.unsplash.com/photo-1555448248-2571daf6344b?auto=format&fit=crop&q=80&w=600&h=800',
-                title: 'Vibrant Motion',
-                artist: 'Lisa Wong',
-                avatarUrl: 'https://images.unsplash.com/photo-1517841905240-472988babdf9?auto=format&fit=crop&q=80&w=100&h=100',
-                price: '$5,500',
-            },
-        ]
-        return { ...baseItems[i % baseItems.length], id: i }
-    })
+const NEW_ARTWORKS = mockHomeArtworks.slice(0, 12)
 
 // --- Components ---
 
@@ -338,41 +243,49 @@ const EditorialCard = ({
 }
 
 
-const ArtworkCard = ({ item }: { item: (typeof NEW_ARTWORKS)[0] }) => (
-    <div className="group w-[240px] shrink-0 cursor-pointer rounded-xl border border-slate-200 bg-white p-3 transition-shadow hover:shadow-md md:w-[280px]">
-        <div className="relative mb-3 aspect-3/4 overflow-hidden rounded-lg bg-slate-100">
-            <img
-                src={item.image}
-                alt={item.title}
-                className="h-full w-full object-cover transition-transform duration-300 group-hover:scale-105"
-            />
-        </div>
-        <div className="space-y-3">
-            <div className="flex items-center gap-2">
+const ArtworkCard = ({ item }: { item: (typeof NEW_ARTWORKS)[0] }) => {
+    const router = useRouter()
+    const priceLabel = item.isSold ? 'Sold' : priceFormatter.format(item.price)
+
+    return (
+        <div
+            className="group w-[240px] shrink-0 cursor-pointer rounded-xl border border-slate-200 bg-white p-3 transition-shadow hover:shadow-md md:w-[280px]"
+            onClick={() => router.push(`/artworks/${item.id}`)}
+        >
+            <div className="relative mb-3 aspect-3/4 overflow-hidden rounded-lg bg-slate-100">
                 <img
-                    src={item.avatarUrl}
-                    alt={item.artist}
-                    className="h-5 w-5 rounded-full object-cover"
+                    src={item.imageMedium}
+                    alt={item.title}
+                    className="h-full w-full object-cover transition-transform duration-300 group-hover:scale-105"
                 />
-                <span className="truncate text-xs font-semibold text-slate-900">{item.artist}</span>
-                <svg className="h-3 w-3 text-yellow-500" fill="currentColor" viewBox="0 0 20 20">
-                    <path
-                        fillRule="evenodd"
-                        d="M10 18a8 8 0 100-16 8 8 0 000 16zm3.707-9.293a1 1 0 00-1.414-1.414L9 10.586 7.707 9.293a1 1 0 00-1.414 1.414l2 2a1 1 0 001.414 0l4-4z"
-                        clipRule="evenodd"
-                    />
-                </svg>
             </div>
-            <h3 className="line-clamp-1 text-sm font-bold text-slate-900">{item.title}</h3>
-            <div className="flex items-center">
-                <span className="inline-flex items-center gap-1 rounded-full border border-slate-200 px-2 py-0.5 text-xs font-semibold text-slate-900">
-                    <span className="h-1.5 w-1.5 rounded-full bg-blue-600"></span>
-                    {item.price}
-                </span>
+            <div className="space-y-3">
+                <div className="flex items-center gap-2">
+                    <img
+                        src={item.creator.coverImage || `https://i.pravatar.cc/64?u=${item.creator.username}`}
+                        alt={item.creator.fullName}
+                        className="h-5 w-5 rounded-full object-cover"
+                    />
+                    <span className="truncate text-xs font-semibold text-slate-900">{item.creator.fullName}</span>
+                    <svg className="h-3 w-3 text-yellow-500" fill="currentColor" viewBox="0 0 20 20">
+                        <path
+                            fillRule="evenodd"
+                            d="M10 18a8 8 0 100-16 8 8 0 000 16zm3.707-9.293a1 1 0 00-1.414-1.414L9 10.586 7.707 9.293a1 1 0 00-1.414 1.414l2 2a1 1 0 001.414 0l4-4z"
+                            clipRule="evenodd"
+                        />
+                    </svg>
+                </div>
+                <h3 className="line-clamp-1 text-sm font-bold text-slate-900">{item.title}</h3>
+                <div className="flex items-center">
+                    <span className="inline-flex items-center gap-1 rounded-full border border-slate-200 px-2 py-0.5 text-xs font-semibold text-slate-900">
+                        <span className={`h-1.5 w-1.5 rounded-full ${item.isSold ? 'bg-slate-400' : 'bg-blue-600'}`}></span>
+                        {priceLabel}
+                    </span>
+                </div>
             </div>
         </div>
-    </div>
-)
+    )
+}
 
 const DiscoverBanner = () => (
     <div className="flex min-h-[300px] w-full flex-col overflow-hidden bg-slate-50 lg:flex-row">

@@ -10,6 +10,13 @@ import { EventCard, Event, EventStatus } from '@domains/events/components/cards/
 import { HostingEvent } from '@domains/events/state/useHostingEventsStore'
 import { InviteEventModal } from '@domains/events/modals/InviteEventModal'
 import { ShareEventModal } from '@domains/events/modals/ShareEventModal'
+import { mockHomeArtworks } from '@domains/home/mock/mockHomeArtworks'
+
+const priceFormatter = new Intl.NumberFormat('en-US', {
+    style: 'currency',
+    currency: 'USD',
+    maximumFractionDigits: 0,
+})
 
 // Use real editorial data for the editorials section
 const EDITORIALS_DATA = EDITORIAL_ITEMS.slice(0, 20).map((item) => ({
@@ -163,80 +170,7 @@ const EVENTS_DATA_INITIAL: (Event & { locationType: 'in-person' | 'online'; desc
 ]
 
 // Mock data for artworks section
-const ARTWORKS_DATA = [
-    {
-        id: 1,
-        title: 'Indigo Drift',
-        artist: 'Misha Cittadini',
-        imageUrl: 'https://images.unsplash.com/photo-1541961017774-22349e4a1262?auto=format&fit=crop&q=80&w=600&h=800',
-    },
-    {
-        id: 2,
-        title: 'The Wave',
-        artist: 'Misha Cittadini',
-        imageUrl: 'https://images.unsplash.com/photo-1547891654-e66ed7ebb968?auto=format&fit=crop&q=80&w=600&h=600',
-    },
-    {
-        id: 3,
-        title: 'Soft Horizon I',
-        artist: 'Misha Cittadini',
-        imageUrl: 'https://images.unsplash.com/photo-1578301978693-85fa9c0320b9?auto=format&fit=crop&q=80&w=600&h=700',
-    },
-    {
-        id: 4,
-        title: 'Abstract Dreams',
-        artist: 'Elena Rodriguez',
-        imageUrl: 'https://images.unsplash.com/photo-1547826039-bfc35e0f1ea8?auto=format&fit=crop&q=80&w=600&h=800',
-    },
-    {
-        id: 5,
-        title: 'Color Symphony',
-        artist: 'James Chen',
-        imageUrl: 'https://images.unsplash.com/photo-1574169208507-84376144848b?auto=format&fit=crop&q=80&w=600&h=500',
-    },
-    {
-        id: 6,
-        title: 'Urban Pulse',
-        artist: 'Sarah Kim',
-        imageUrl: 'https://images.unsplash.com/photo-1620619767323-b95a89183081?auto=format&fit=crop&q=80&w=600&h=700',
-    },
-    {
-        id: 7,
-        title: 'Ethereal Light',
-        artist: 'Marcus Lee',
-        imageUrl: 'https://images.unsplash.com/photo-1550684848-fac1c5b4e853?auto=format&fit=crop&q=80&w=600&h=600',
-    },
-    {
-        id: 8,
-        title: 'Midnight Blues',
-        artist: 'Ana Torres',
-        imageUrl: 'https://images.unsplash.com/photo-1513364776144-60967b0f800f?auto=format&fit=crop&q=80&w=600&h=900',
-    },
-    {
-        id: 9,
-        title: 'Crimson Tide',
-        artist: 'David Kim',
-        imageUrl: 'https://images.unsplash.com/photo-1549490349-8643362247b5?auto=format&fit=crop&q=80&w=600&h=700',
-    },
-    {
-        id: 10,
-        title: 'Golden Hour',
-        artist: 'Sarah Jenkins',
-        imageUrl: 'https://plus.unsplash.com/premium_photo-1675813863340-b7e84c4a1fb0?q=80&w=1587&auto=format&fit=crop&ixlib=rb-4.1.0&ixid=M3wxMjA3fDB8MHxwaG90by1wYWdlfHx8fGVufDB8fHx8fA%3D%3D',
-    },
-    {
-        id: 11,
-        title: 'Neon Dreams',
-        artist: 'Max Power',
-        imageUrl: 'https://images.unsplash.com/photo-1563089145-599997674d42?auto=format&fit=crop&q=80&w=600&h=500',
-    },
-    {
-        id: 12,
-        title: 'Tranquility',
-        artist: 'Emma Watson',
-        imageUrl: 'https://images.unsplash.com/photo-1579541814924-49fef17c5be5?q=80&w=1340&auto=format&fit=crop&ixlib=rb-4.1.0&ixid=M3wxMjA3fDB8MHxwaG90by1wYWdlfHx8fGVufDB8fHx8fA%3D%3D',
-    },
-]
+const ARTWORKS_DATA = mockHomeArtworks
 
 const SectionDetail: NextPageWithLayout = () => {
     const router = useRouter()
@@ -314,16 +248,23 @@ const SectionDetail: NextPageWithLayout = () => {
                         {section === 'new-artworks' && ARTWORKS_DATA.map((item) => (
                             <div
                                 key={item.id}
+                                onClick={() => router.push(`/artworks/${item.id}`)}
                                 className="mb-6 cursor-pointer break-inside-avoid overflow-hidden rounded-xl border border-slate-200 bg-white shadow-sm transition-shadow hover:shadow-md"
                             >
                                 <img
-                                    src={item.imageUrl}
+                                    src={item.imageMedium}
                                     alt={item.title}
                                     className="h-auto w-full object-cover"
                                 />
                                 <div className="p-4">
                                     <h3 className="mb-1 font-bold text-slate-900">{item.title}</h3>
-                                    <p className="text-sm text-slate-500">By {item.artist}</p>
+                                    <p className="mb-3 text-sm text-slate-500">By {item.creator.fullName}</p>
+                                    <div className="flex items-center">
+                                        <span className="inline-flex items-center gap-1 rounded-full border border-slate-200 px-2 py-0.5 text-xs font-semibold text-slate-900">
+                                            <span className={`h-1.5 w-1.5 rounded-full ${item.isSold ? 'bg-slate-400' : 'bg-blue-600'}`}></span>
+                                            {item.isSold ? 'Sold' : priceFormatter.format(item.price)}
+                                        </span>
+                                    </div>
                                 </div>
                             </div>
                         ))}
