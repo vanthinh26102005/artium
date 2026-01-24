@@ -176,12 +176,11 @@ type CreateMoodboardInput = {
 }
 
 type SearchSellerProfilesResponse = {
-  data: SellerProfilePayload[]
-  meta: {
-    total: number
-    skip: number
-    take: number
-  }
+  items: SellerProfilePayload[]
+  total: number
+  skip: number
+  take: number
+  hasMore: boolean
 }
 
 const buildQuery = (params?: Record<string, string | number | boolean | null | undefined>) => {
