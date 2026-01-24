@@ -1,5 +1,18 @@
 import { type Event, type EventStatus } from '@domains/events/components/cards/EventCard'
-import { eventImages } from '@domains/events/mock/mockHostingEvents'
+
+const EVENT_IMAGES = [
+  'https://images.unsplash.com/photo-1540575467063-178a50c2df87?auto=format&fit=crop&q=80&w=800&h=500',
+  'https://images.unsplash.com/photo-1501281668745-f7f57925c3b4?auto=format&fit=crop&q=80&w=800&h=500',
+  'https://images.unsplash.com/photo-1492684223066-81342ee5ff30?auto=format&fit=crop&q=80&w=800&h=500',
+  'https://images.unsplash.com/photo-1514525253161-7a46d19cd819?auto=format&fit=crop&q=80&w=800&h=500',
+  'https://images.unsplash.com/photo-1513364776144-60967b0f800f?auto=format&fit=crop&q=80&w=800&h=500',
+  'https://images.unsplash.com/photo-1551972873-b7e8754e8e26?auto=format&fit=crop&q=80&w=800&h=500',
+  'https://images.unsplash.com/photo-1470229722913-7c0e2dbbafd3?auto=format&fit=crop&q=80&w=800&h=500',
+  'https://images.unsplash.com/photo-1429962714451-bb934ecdc4ec?auto=format&fit=crop&q=80&w=800&h=500',
+  'https://media.istockphoto.com/id/2205849231/photo/abstract-collage-artwork-mixed-media-composition-with-vintage-photographs-geometric-shapes.webp?a=1&b=1&s=612x612&w=0&k=20&c=BRUKU8TlnjtFoodGRQSrRRPNtxN6u-IfShdlRwiFq4o=',
+  'https://images.unsplash.com/photo-1460661419201-fd4cecdf8a8b?w=900&auto=format&fit=crop&q=60&ixlib=rb-4.1.0&ixid=M3wxMjA3fDB8MHxzZWFyY2h8OHx8YXJ0fGVufDB8fDB8fHww',
+  'https://images.unsplash.com/photo-1482160549825-59d1b23cb208?w=900&auto=format&fit=crop&q=60&ixlib=rb-4.1.0&ixid=M3wxMjA3fDB8MHxzZWFyY2h8MTR8fGFydHxlbnwwfHwwfHx8MA%3D%3D',
+]
 
 export const generateMockEvents = (
   count: number = 260,
@@ -72,7 +85,7 @@ export const generateMockEvents = (
       types: types[i % types.length],
       visibility: i % 4 === 0 ? 'private' : 'public',
       attendees: Math.floor(Math.random() * 500) + 2,
-      coverImageUrl: eventImages[i % eventImages.length],
+      coverImageUrl: EVENT_IMAGES[i % EVENT_IMAGES.length],
       rsvpStatus: rsvpStatuses[i % rsvpStatuses.length],
     })
   }
