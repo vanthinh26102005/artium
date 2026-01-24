@@ -10,7 +10,11 @@ import { EventCard, Event, EventStatus } from '@domains/events/components/cards/
 import { HostingEvent } from '@domains/events/state/useHostingEventsStore'
 import { InviteEventModal } from '@domains/events/modals/InviteEventModal'
 import { ShareEventModal } from '@domains/events/modals/ShareEventModal'
+import { mockHomeEvents } from '@domains/home/mock/mockHomeEvents'
 import { mockHomeArtworks } from '@domains/home/mock/mockHomeArtworks'
+import { ToastPortal } from '@domains/events/components/ui/ToastPortal'
+import { useEventsStore } from '@domains/events/state/useEventsStore'
+import { useShallow } from 'zustand/react/shallow'
 
 const priceFormatter = new Intl.NumberFormat('en-US', {
     style: 'currency',
@@ -175,18 +179,24 @@ const ARTWORKS_DATA = mockHomeArtworks
 const SectionDetail: NextPageWithLayout = () => {
     const router = useRouter()
     const { section } = router.query
-    const [events, setEvents] = useState(EVENTS_DATA_INITIAL)
+    const events = useEventsStore(useShallow(state =>
+        state.allEvents.filter(e => e.id.startsWith('home-ev-'))
+    ))
+    const updateRsvpStatus = useEventsStore(state => state.updateRsvpStatus)
+
     const [inviteModalOpen, setInviteModalOpen] = useState(false)
     const [inviteModalEvent, setInviteModalEvent] = useState<HostingEvent | null>(null)
     const [shareModalOpen, setShareModalOpen] = useState(false)
     const [shareModalEvent, setShareModalEvent] = useState<HostingEvent | null>(null)
+    const [toast, setToast] = useState<{ message: string; variant: 'success' | 'error' } | null>(null)
 
     const handleRsvpChange = (eventId: string, status: EventStatus) => {
-        setEvents(prev => prev.map(event =>
-            event.id === eventId
-                ? { ...event, rsvpStatus: status }
-                : event
-        ))
+        updateRsvpStatus(eventId, status)
+        setToast({
+            message: 'Your response updated!',
+            variant: 'success',
+        })
+        setTimeout(() => setToast(null), 3000)
     }
 
     const handleInvite = (event: Event) => {
@@ -312,6 +322,14 @@ const SectionDetail: NextPageWithLayout = () => {
                         open={shareModalOpen}
                         onOpenChange={setShareModalOpen}
                         event={shareModalEvent}
+                    />
+                )}
+
+                {toast && (
+                    <ToastPortal
+                        message={toast.message}
+                        variant={toast.variant}
+                        onClose={() => setToast(null)}
                     />
                 )}
             </div>

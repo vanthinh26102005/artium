@@ -4,10 +4,14 @@ import { EventCard, Event, EventStatus } from '@domains/events/components/cards/
 import { InviteEventModal } from '@domains/events/modals/InviteEventModal'
 import { ShareEventModal } from '@domains/events/modals/ShareEventModal'
 import { HostingEvent } from '@domains/events/state/useHostingEventsStore'
+import { useEventsStore } from '@domains/events/state/useEventsStore'
+import { useShallow } from 'zustand/react/shallow'
 import { ChevronRight } from 'lucide-react'
 import { useRouter } from 'next/router'
 import { useState } from 'react'
 import { mockHomeArtworks } from '@domains/home/mock/mockHomeArtworks'
+import { mockHomeEvents } from '@domains/home/mock/mockHomeEvents'
+import { ToastPortal } from '@domains/events/components/ui/ToastPortal'
 
 // --- Mock Data ---
 
@@ -50,137 +54,7 @@ const EDITORIALS = EDITORIAL_ITEMS.slice(0, 10).map((item, index) => ({
     avatarUrl: MOCK_AVATARS[index % MOCK_AVATARS.length],
 }))
 
-// Event data formatted for EventCard component (with HostingEvent fields for modals)
-const EVENTS: (Event & { locationType: 'in-person' | 'online'; description: string; createdAt: string })[] = [
-    {
-        id: 'event-1',
-        title: 'ARTEXPO New York',
-        location: 'New York, NY, USA',
-        locationType: 'in-person',
-        startDateTime: '2025-04-09T22:00:00',
-        endDateTime: '2025-04-09T23:00:00',
-        timeZone: 'America/New_York',
-        types: ['art-fair'],
-        visibility: 'public',
-        attendees: 3,
-        coverImageUrl: MOCK_EVENT_IMAGES[0],
-        rsvpStatus: 'rsvp',
-        description: 'The largest art trade show in America, featuring contemporary and fine art.',
-        createdAt: '2025-01-01T00:00:00Z',
-    },
-    {
-        id: 'event-2',
-        title: 'Art Basel Miami Beach',
-        location: 'Miami Beach, FL, USA',
-        locationType: 'in-person',
-        startDateTime: '2025-12-06T18:00:00',
-        endDateTime: '2025-12-06T22:00:00',
-        timeZone: 'America/New_York',
-        types: ['art-fair'],
-        visibility: 'public',
-        attendees: 12,
-        coverImageUrl: MOCK_EVENT_IMAGES[1],
-        rsvpStatus: 'rsvp',
-        description: 'Premier international art fair showcasing modern and contemporary works.',
-        createdAt: '2025-01-01T00:00:00Z',
-    },
-    {
-        id: 'event-3',
-        title: 'Frieze London',
-        location: "Regent's Park, London, UK",
-        locationType: 'in-person',
-        startDateTime: '2025-10-11T10:00:00',
-        endDateTime: '2025-10-11T18:00:00',
-        timeZone: 'Europe/London',
-        types: ['art-fair'],
-        visibility: 'public',
-        attendees: 8,
-        coverImageUrl: MOCK_EVENT_IMAGES[2],
-        rsvpStatus: 'rsvp',
-        description: 'Leading contemporary art fair held annually in London.',
-        createdAt: '2025-01-01T00:00:00Z',
-    },
-    {
-        id: 'event-4',
-        title: 'The Armory Show',
-        location: 'Javits Center, New York, NY, USA',
-        locationType: 'in-person',
-        startDateTime: '2025-09-05T12:00:00',
-        endDateTime: '2025-09-05T20:00:00',
-        timeZone: 'America/New_York',
-        types: ['art-fair'],
-        visibility: 'public',
-        attendees: 5,
-        coverImageUrl: MOCK_EVENT_IMAGES[3],
-        rsvpStatus: 'rsvp',
-        description: 'One of the most influential art fairs in the United States.',
-        createdAt: '2025-01-01T00:00:00Z',
-    },
-    {
-        id: 'event-5',
-        title: 'Art Paris',
-        location: 'Grand Palais Éphémère, Paris, France',
-        locationType: 'in-person',
-        startDateTime: '2025-04-03T14:00:00',
-        endDateTime: '2025-04-03T22:00:00',
-        timeZone: 'Europe/Paris',
-        types: ['art-fair'],
-        visibility: 'public',
-        attendees: 7,
-        coverImageUrl: MOCK_EVENT_IMAGES[4],
-        rsvpStatus: 'rsvp',
-        description: 'Spring art fair dedicated to modern and contemporary art.',
-        createdAt: '2025-01-01T00:00:00Z',
-    },
-    {
-        id: 'event-6',
-        title: 'TEFAF Maastricht',
-        location: 'MECC Maastricht, Netherlands',
-        locationType: 'in-person',
-        startDateTime: '2025-03-09T11:00:00',
-        endDateTime: '2025-03-09T19:00:00',
-        timeZone: 'Europe/Amsterdam',
-        types: ['art-fair'],
-        visibility: 'private',
-        attendees: 4,
-        coverImageUrl: MOCK_EVENT_IMAGES[5],
-        rsvpStatus: 'rsvp',
-        description: "The world's premier art and antiques fair.",
-        createdAt: '2025-01-01T00:00:00Z',
-    },
-    {
-        id: 'event-7',
-        title: 'Documenta',
-        location: 'Kassel, Germany',
-        locationType: 'in-person',
-        startDateTime: '2025-06-18T09:00:00',
-        endDateTime: '2025-06-18T18:00:00',
-        timeZone: 'Europe/Berlin',
-        types: ['exhibition'],
-        visibility: 'public',
-        attendees: 15,
-        coverImageUrl: MOCK_EVENT_IMAGES[6],
-        rsvpStatus: 'rsvp',
-        description: 'Exhibition of contemporary art held every five years.',
-        createdAt: '2025-01-01T00:00:00Z',
-    },
-    {
-        id: 'event-8',
-        title: 'Venice Biennale',
-        location: 'Giardini, Venice, Italy',
-        locationType: 'in-person',
-        startDateTime: '2025-04-20T10:00:00',
-        endDateTime: '2025-04-20T19:00:00',
-        timeZone: 'Europe/Rome',
-        types: ['exhibition'],
-        visibility: 'public',
-        attendees: 20,
-        coverImageUrl: MOCK_EVENT_IMAGES[7],
-        rsvpStatus: 'rsvp',
-        description: 'Prestigious international art exhibition showcasing global artists.',
-        createdAt: '2025-01-01T00:00:00Z',
-    },
-]
+// MOCK_EVENT_IMAGES and EVENTS definitions removed as we now use mockHomeEvents
 
 const NEW_ARTWORKS = mockHomeArtworks.slice(0, 12)
 
@@ -324,13 +198,18 @@ const DiscoverBanner = () => (
 
 export const DashboardView = () => {
     const router = useRouter()
-    // State to manage events with RSVP status updates
-    const [events, setEvents] = useState(EVENTS)
+    // Subscribe to home events from the store
+    const events = useEventsStore(useShallow(state =>
+        state.allEvents.filter(e => e.id.startsWith('home-ev-'))
+    ))
+    const updateRsvpStatus = useEventsStore(state => state.updateRsvpStatus)
+
     // State for modals - using HostingEvent type for modal compatibility
     const [inviteModalOpen, setInviteModalOpen] = useState(false)
     const [inviteModalEvent, setInviteModalEvent] = useState<HostingEvent | null>(null)
     const [shareModalOpen, setShareModalOpen] = useState(false)
     const [shareModalEvent, setShareModalEvent] = useState<HostingEvent | null>(null)
+    const [toast, setToast] = useState<{ message: string; variant: 'success' | 'error' } | null>(null)
 
     const navigateToSection = (section: string) => {
         router.push({
@@ -340,11 +219,12 @@ export const DashboardView = () => {
     }
 
     const handleRsvpChange = (eventId: string, status: EventStatus) => {
-        setEvents(prev => prev.map(event =>
-            event.id === eventId
-                ? { ...event, rsvpStatus: status }
-                : event
-        ))
+        updateRsvpStatus(eventId, status)
+        setToast({
+            message: 'Your response updated!',
+            variant: 'success',
+        })
+        setTimeout(() => setToast(null), 3000)
     }
 
     const handleInvite = (event: Event) => {
@@ -407,6 +287,7 @@ export const DashboardView = () => {
                                     onRsvpChange={handleRsvpChange}
                                     onInvite={handleInvite}
                                     onShare={handleShare}
+                                    onClick={(id) => router.push(`/events/${id}`)}
                                 />
                             </div>
                         ))}
@@ -453,6 +334,14 @@ export const DashboardView = () => {
                     open={shareModalOpen}
                     onOpenChange={setShareModalOpen}
                     event={shareModalEvent}
+                />
+            )}
+
+            {toast && (
+                <ToastPortal
+                    message={toast.message}
+                    variant={toast.variant}
+                    onClose={() => setToast(null)}
                 />
             )}
         </div>
