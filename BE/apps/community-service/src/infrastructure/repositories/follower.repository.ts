@@ -166,7 +166,7 @@ export class FollowerRepository implements IFollowerRepository {
     followedUserId: string,
     manager?: EntityManager,
   ): Promise<boolean> {
-    return this.delete({ id: followingUserId, followedUserId }, manager);
+    return this.delete({ followingUserId, followedUserId }, manager);
   }
 
   async findFollowers(
@@ -242,7 +242,7 @@ export class FollowerRepository implements IFollowerRepository {
     manager?: EntityManager,
   ): Promise<void> {
     await this.update(
-      { id: followingUserId, followedUserId },
+      { followingUserId, followedUserId },
       { isMutual },
       manager,
     );
@@ -257,7 +257,7 @@ export class FollowerRepository implements IFollowerRepository {
     // We can't use helper methods easily here because we need to update selective fields
     // But update supports partial
     return this.update(
-      { id: followingUserId, followedUserId },
+      { followingUserId, followedUserId },
       preferences,
       manager,
     );
@@ -270,7 +270,7 @@ export class FollowerRepository implements IFollowerRepository {
     manager?: EntityManager,
   ): Promise<void> {
     await this.update(
-      { id: followingUserId, followedUserId },
+      { followingUserId, followedUserId },
       { engagementScore: score },
       manager,
     );
@@ -282,7 +282,7 @@ export class FollowerRepository implements IFollowerRepository {
     manager?: EntityManager,
   ): Promise<void> {
     await this.update(
-      { id: followingUserId, followedUserId },
+      { followingUserId, followedUserId },
       { lastViewedAt: new Date() },
       manager,
     );

@@ -3,10 +3,12 @@ import Image from 'next/image'
 import Link from 'next/link'
 
 // third-party
-import { BadgeCheck, MapPin, Pencil, Share } from 'lucide-react'
+import { BadgeCheck, MapPin, Pencil, Share, UserPlus, UserCheck } from 'lucide-react'
 
 // @shared - utils
 import { cn } from '@shared/lib/utils'
+import { useFollowUser } from '@shared/hooks/useFollowUser'
+import { useAuthStore } from '@domains/auth/stores/useAuthStore'
 
 // @domains - profile
 import { ProfileStats, ProfileUser } from '@domains/profile/types'
@@ -14,6 +16,8 @@ import { ProfileStats, ProfileUser } from '@domains/profile/types'
 type ProfileHeroProps = {
   user: ProfileUser
   stats: ProfileStats
+  userId?: string
+  isOwner?: boolean
 }
 
 const formatStat = (value: number) => {
@@ -22,7 +26,22 @@ const formatStat = (value: number) => {
   return value.toString()
 }
 
-export const ProfileHero = ({ user, stats }: ProfileHeroProps) => {
+export const ProfileHero = ({ user, stats, userId, isOwner = false }: ProfileHeroProps) => {
+  const authUser = useAuthStore((state) => state.user)
+  const targetUserId = userId || authUser?.id || ''
+
+  // Use follow hook
+  const {
+    isFollowing,
+    isLoading: isFollowLoading,
+    toggleFollow,
+  } = useFollowUser({
+    targetUserId,
+    onFollowChange: (following) => {
+      console.log(`[ProfileHero] Follow status changed: ${following}`)
+    },
+  })
+
   const handleShare = async () => {
     if (typeof window === 'undefined') {
       return
@@ -95,15 +114,45 @@ export const ProfileHero = ({ user, stats }: ProfileHeroProps) => {
             </div>
           </div>
           <div className="mt-8 inline-flex h-[50px] w-full items-stretch justify-center gap-2">
-            <Link
-              href={`/profile/${user.username}/edit`}
-              className="inline-flex items-center justify-center gap-2 rounded-full border border-black/10 px-6 py-3 text-sm font-semibold text-slate-900 hover:shadow-md"
-            >
-              <Pencil className="h-4 w-4" />
-              <span className="ml-1 text-[12px] font-medium lg:ml-2 lg:text-[16px]">
-                Edit Profile
-              </span>
-            </Link>
+            {isOwner ? (
+              <Link
+                href={`/profile/${user.username}/edit`}
+                className="inline-flex items-center justify-center gap-2 rounded-full border border-black/10 px-6 py-3 text-sm font-semibold text-slate-900 hover:shadow-md"
+              >
+                <Pencil className="h-4 w-4" />
+                <span className="ml-1 text-[12px] font-medium lg:ml-2 lg:text-[16px]">
+                  Edit Profile
+                </span>
+              </Link>
+            ) : (
+              <button
+                onClick={toggleFollow}
+                disabled={isFollowLoading}
+                className={cn(
+                  'inline-flex items-center justify-center gap-2 rounded-full px-6 py-3 text-sm font-semibold transition',
+                  isFollowing
+                    ? 'border border-slate-300 bg-white text-slate-700 hover:border-slate-400 hover:bg-slate-50'
+                    : 'border-0 bg-blue-600 text-white hover:bg-blue-700',
+                  isFollowLoading && 'opacity-60 cursor-not-allowed',
+                )}
+              >
+                {isFollowing ? (
+                  <>
+                    <UserCheck className="h-4 w-4" />
+                    <span className="ml-1 text-[12px] font-medium lg:ml-2 lg:text-[16px]">
+                      Following
+                    </span>
+                  </>
+                ) : (
+                  <>
+                    <UserPlus className="h-4 w-4" />
+                    <span className="ml-1 text-[12px] font-medium lg:ml-2 lg:text-[16px]">
+                      Follow
+                    </span>
+                  </>
+                )}
+              </button>
+            )}
             <button
               onClick={handleShare}
               className="inline-flex items-center justify-center gap-2 rounded-full border border-black/10 px-6 py-3 text-sm font-semibold text-slate-900 hover:shadow-md"
@@ -125,13 +174,39 @@ export const ProfileHero = ({ user, stats }: ProfileHeroProps) => {
             <StatBlock label="following" value={stats.following} compact />
           </div>
           <div className="inline-flex h-[44px] w-full items-stretch justify-start gap-2">
-            <Link
-              href={`/profile/${user.username}/edit`}
-              className="inline-flex items-center justify-center gap-2 rounded-full border border-black/10 px-4 py-2 text-sm font-semibold text-slate-900 hover:shadow-sm"
-            >
-              <Pencil className="h-4 w-4" />
-              <span className="text-[12px] font-medium">Edit Profile</span>
-            </Link>
+            {isOwner ? (
+              <Link
+                href={`/profile/${user.username}/edit`}
+                className="inline-flex items-center justify-center gap-2 rounded-full border border-black/10 px-4 py-2 text-sm font-semibold text-slate-900 hover:shadow-sm"
+              >
+                <Pencil className="h-4 w-4" />
+                <span className="text-[12px] font-medium">Edit Profile</span>
+              </Link>
+            ) : (
+              <button
+                onClick={toggleFollow}
+                disabled={isFollowLoading}
+                className={cn(
+                  'inline-flex items-center justify-center gap-2 rounded-full px-4 py-2 text-sm font-semibold transition',
+                  isFollowing
+                    ? 'border border-slate-300 bg-white text-slate-700 hover:border-slate-400 hover:bg-slate-50'
+                    : 'border-0 bg-blue-600 text-white hover:bg-blue-700',
+                  isFollowLoading && 'opacity-60 cursor-not-allowed',
+                )}
+              >
+                {isFollowing ? (
+                  <>
+                    <UserCheck className="h-4 w-4" />
+                    <span className="text-[12px] font-medium">Following</span>
+                  </>
+                ) : (
+                  <>
+                    <UserPlus className="h-4 w-4" />
+                    <span className="text-[12px] font-medium">Follow</span>
+                  </>
+                )}
+              </button>
+            )}
             <button
               onClick={handleShare}
               className="inline-flex items-center justify-center gap-2 rounded-full border border-black/10 px-4 py-2 text-sm font-semibold text-slate-900 hover:shadow-sm"

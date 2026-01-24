@@ -121,11 +121,9 @@ export const SiteHeader = ({ variant = 'default' }: SiteHeaderProps) => {
       try {
         setIsSearching(true)
         const response = await profileApis.searchSellerProfiles(searchQuery.trim(), { take: 5 })
-        console.log('Search response:', response)
         setSearchResults(response?.items || [])
         setShowResults(true)
       } catch (error) {
-        console.error('Search error:', error)
         setSearchResults([])
         setShowResults(false)
       } finally {
@@ -330,6 +328,7 @@ export const SiteHeader = ({ variant = 'default' }: SiteHeaderProps) => {
                             key={profile.id || profile.profileId}
                             type="button"
                             onClick={() => {
+                              console.log('[SiteHeader] Navigating to profile:', profile.slug, profile.displayName)
                               router.push(`/profile/${profile.slug}`)
                               setIsSearchOpen(false)
                               setShowResults(false)
@@ -555,6 +554,7 @@ export const SiteHeader = ({ variant = 'default' }: SiteHeaderProps) => {
                         key={profile.id || profile.profileId}
                         type="button"
                         onClick={() => {
+                          console.log('[SiteHeader Mobile] Navigating to profile:', profile.slug, profile.displayName)
                           router.push(`/profile/${profile.slug}`)
                           setIsSearchOpen(false)
                           setShowResults(false)

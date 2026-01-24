@@ -63,16 +63,19 @@ export const ProfilePageView = ({ username: _username }: ProfilePageViewProps) =
   })
 
   const usernameFromRoute = Array.isArray(_username) ? _username[0] : _username
-  const { data: baseData, isLoading, error, resolvedUsername } = useProfileOverview({
+  const { data: baseData, sellerProfile, isLoading, error, resolvedUsername } = useProfileOverview({
     username: usernameFromRoute,
   })
-  const profileData = useProfileDraftData(baseData)
+  const profileDataWithDraft = useProfileDraftData(baseData)
   const authUser = useAuthStore((state) => state.user)
   const isAuthenticated = Boolean(authUser?.id)
   const isOwner =
     isAuthenticated &&
-    resolvedUsername &&
-    authUser?.username?.toLowerCase() === resolvedUsername.toLowerCase()
+    sellerProfile &&
+    authUser?.id === sellerProfile.userId
+
+  const profileData = isOwner ? profileDataWithDraft : baseData
+
   const pageTitle = `${profileData.user.displayName} (@${resolvedUsername}) | Artium`
   const baseHref = `/profile/${resolvedUsername}`
   const moments = useMemo(
@@ -262,7 +265,12 @@ export const ProfilePageView = ({ username: _username }: ProfilePageViewProps) =
               {error}
             </div>
           ) : (
-            <ProfileHero user={profileData.user} stats={profileData.stats} />
+            <ProfileHero
+              user={profileData.user}
+              stats={profileData.stats}
+              userId={sellerProfile?.userId}
+              isOwner={isOwner || false}
+            />
           )}
         </div>
         {!isOwner && !isLoading && !error ? (

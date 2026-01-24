@@ -31,26 +31,52 @@ export const useProfileOverview = ({
   const [isLoading, setIsLoading] = useState(false)
   const [error, setError] = useState<string | null>(null)
 
+  console.log('[useProfileOverview] Hook render - username:', username, 'authUser:', authUser?.id)
+
   useEffect(() => {
+    console.log('[useProfileOverview] useEffect RUNNING - username:', username, 'authUser:', authUser?.id)
     let isActive = true
 
     const loadProfile = async () => {
+      console.log('[useProfileOverview] loadProfile START - username:', username)
       setIsLoading(true)
       setError(null)
 
       try {
-        const profile = authUser?.id
-            ? await profileApis.getSellerProfileByUserId(authUser.id)
-            : null
+        let profile: SellerProfilePayload | null = null
+
+        if (username) {
+          console.log('[useProfileOverview] Fetching profile by slug:', username)
+          try {
+            profile = await profileApis.getSellerProfileBySlug(username)
+            console.log('[useProfileOverview] Profile by slug fetched:', profile?.displayName, profile?.slug)
+          } catch (err) {
+            console.error('[useProfileOverview] Error fetching by slug:', err)
+            throw err
+          }
+        } else if (authUser?.id) {
+          console.log('[useProfileOverview] Fetching own profile by userId:', authUser.id)
+          try {
+            profile = await profileApis.getSellerProfileByUserId(authUser.id)
+            console.log('[useProfileOverview] Own profile fetched successfully:', profile?.displayName)
+          } catch (err) {
+            console.error('[useProfileOverview] Error fetching profile by user ID:', err)
+            throw err
+          }
+        } else {
+          console.warn('[useProfileOverview] No username and no authUser.id - cannot fetch')
+        }
 
         if (!isActive) return
         if (!profile) {
+          console.error('[useProfileOverview] No profile found!')
           setSellerProfile(null)
           setData(fallbackProfile)
           setError('Profile not found.')
           return
         }
 
+        console.log('[useProfileOverview] Profile loaded successfully, fetching related data...')
         setSellerProfile(profile)
 
         const [artworksResponse, momentsResponse, moodboardsResponse] = await Promise.all([
@@ -87,6 +113,7 @@ export const useProfileOverview = ({
           moodboards: moodboardsResponse,
         })
 
+        console.log('[useProfileOverview] Data mapped successfully for:', mapped.user.displayName)
         setData(mapped)
       } catch (fetchError) {
         if (!isActive) return

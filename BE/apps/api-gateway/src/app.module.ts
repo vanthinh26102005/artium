@@ -23,6 +23,7 @@ import { MessagingGateway } from './presentation/http/gateways/messaging.gateway
 import { EventsController } from './presentation/http/controllers/events/events.controller';
 import { CommunityMomentsController } from './presentation/http/controllers/community/moments.controller';
 import { CommunityMoodboardsController } from './presentation/http/controllers/community/moodboards.controller';
+import { FollowersController } from './presentation/http/controllers/community/followers.controller';
 
 @Module({
   imports: [
@@ -87,6 +88,7 @@ import { CommunityMoodboardsController } from './presentation/http/controllers/c
     EventsController,
     CommunityMomentsController,
     CommunityMoodboardsController,
+    FollowersController,
   ],
   providers: [MessagingGateway],
 })
