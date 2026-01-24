@@ -224,7 +224,7 @@ const SectionDetail: NextPageWithLayout = () => {
     return (
         <>
             <Metadata title={`${getTitle()} | Artium`} />
-            <div className="w-full px-6 py-8">
+            <div className="w-full min-h-[80vh] px-6 py-8 pb-48">
                 <div className="mb-8">
                     <Link
                         href="/homepage"
@@ -294,6 +294,7 @@ const SectionDetail: NextPageWithLayout = () => {
                                     onRsvpChange={handleRsvpChange}
                                     onInvite={handleInvite}
                                     onShare={handleShare}
+                                    onClick={(id) => router.push(`/homepage/events/${id}`)}
                                 />
                             </div>
                         ))}

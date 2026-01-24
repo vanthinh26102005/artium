@@ -287,7 +287,7 @@ export const DashboardView = () => {
                                     onRsvpChange={handleRsvpChange}
                                     onInvite={handleInvite}
                                     onShare={handleShare}
-                                    onClick={(id) => router.push(`/events/${id}`)}
+                                    onClick={(id) => router.push(`/homepage/events/${id}`)}
                                 />
                             </div>
                         ))}

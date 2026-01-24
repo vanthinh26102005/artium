@@ -232,7 +232,7 @@ export const YourEventsSection = () => {
                   setShareModalEvent(toHostingEvent(event));
                   setShareModalOpen(true);
                 }}
-                onClick={(id) => router.push(`/events/${id}`)}
+                onClick={(id) => router.push(`/events/${id}?source=events`)}
               />
             ))}
           </div>
