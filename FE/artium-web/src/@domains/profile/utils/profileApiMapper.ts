@@ -25,26 +25,6 @@ const DEFAULT_ARTWORK = '/images/placeholder-artwork.jpg'
 
 const ensureText = (value?: string | null) => (value ?? '').toString()
 
-/**
- * Generate a URL-friendly slug from a display name.
- * Matches the backend slug generation logic.
- * @param displayName - The display name to convert
- * @param suffix - Optional suffix to append (e.g., index number for uniqueness)
- */
-export const generateSlug = (displayName: string, suffix?: string | number): string => {
-  const safeDisplayName = displayName || 'item'
-  let slug = safeDisplayName
-    .toLowerCase()
-    .replace(/[^a-z0-9]+/g, '-')
-    .replace(/^-|-$/g, '')
-
-  if (suffix !== undefined && suffix !== null) {
-    slug += `-${suffix}`
-  }
-
-  return slug
-}
-
 const formatCurrency = (amount: number, currency?: string | null) => {
   const code = (currency ?? 'USD').toUpperCase()
   try {

@@ -74,10 +74,10 @@ export const ProfilePageView = ({ username: _username }: ProfilePageViewProps) =
     sellerProfile &&
     authUser?.id === sellerProfile.userId
 
-  const profileData = isOwner ? profileDataWithDraft : baseData
+  const profileData = baseData
 
   const pageTitle = `${profileData.user.displayName} (@${resolvedUsername}) | Artium`
-  const baseHref = `/profile/${resolvedUsername}`
+  const baseHref = `/profile/${encodeURIComponent(resolvedUsername)}`
   const moments = useMemo(
     () => [...createdMoments, ...profileData.moments],
     [createdMoments, profileData.moments],
@@ -240,7 +240,7 @@ export const ProfilePageView = ({ username: _username }: ProfilePageViewProps) =
             />
             <ProfileAboutSection
               about={profileData.about}
-              editHref={`/profile/${resolvedUsername}/edit`}
+              editHref={`/profile/${encodeURIComponent(resolvedUsername)}/edit`}
             />
             <ProfileSalesStatsSection
               displayName={profileData.user.displayName}
@@ -273,7 +273,7 @@ export const ProfilePageView = ({ username: _username }: ProfilePageViewProps) =
             />
           )}
         </div>
-        {!isOwner && !isLoading && !error ? (
+        {isOwner && !isLoading && !error ? (
           <div className="container">
             <section className="overflow-hidden rounded-3xl border border-slate-200 bg-white shadow-sm">
               <div className="flex flex-col gap-6 px-6 py-6 sm:px-8 lg:flex-row lg:items-center lg:justify-between">

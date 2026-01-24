@@ -218,7 +218,7 @@ export const SiteHeader = ({ variant = 'default' }: SiteHeaderProps) => {
       title: 'Post a Moment',
       description:
         "Videos of your thoughts, comments, or anything you'd like to share. These will appear in your profile and the feed",
-      href: `/profile/${profileHandle}/moments`,
+      href: `/profile/${encodeURIComponent(profileHandle)}/moments`,
       icon: Video,
     },
     {
@@ -329,7 +329,7 @@ export const SiteHeader = ({ variant = 'default' }: SiteHeaderProps) => {
                             type="button"
                             onClick={() => {
                               console.log('[SiteHeader] Navigating to profile:', profile.slug, profile.displayName)
-                              router.push(`/profile/${profile.slug}`)
+                              router.push(`/profile/${encodeURIComponent(profile.slug)}`)
                               setIsSearchOpen(false)
                               setShowResults(false)
                               setSearchQuery('')
@@ -464,7 +464,7 @@ export const SiteHeader = ({ variant = 'default' }: SiteHeaderProps) => {
                 <Bell className="h-4 w-4" />
               </button>
               <Link
-                href={`/profile/${profileHandle}`}
+                href={`/profile/${encodeURIComponent(profileHandle)}`}
                 className={`hidden cursor-pointer items-center gap-2 text-base font-semibold sm:inline-flex ${isLandingVariant ? 'text-white' : 'text-slate-700 hover:text-slate-900'
                   }`}
               >

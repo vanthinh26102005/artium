@@ -140,6 +140,7 @@ type ProfileEditFormProps = {
 const ProfileEditForm = ({ initialValues, sellerProfile }: ProfileEditFormProps) => {
   const router = useRouter()
   const authUser = useAuthStore((state) => state.user)
+  const refreshMe = useAuthStore((state) => state.refreshMe)
 
   const [showExitConfirm, setShowExitConfirm] = useState(false)
   const [saveStatus, setSaveStatus] = useState<SaveStatus>('idle')
@@ -258,13 +259,6 @@ const ProfileEditForm = ({ initialValues, sellerProfile }: ProfileEditFormProps)
     return `https://${trimmed}`
   }
 
-  const toSlug = (value: string) =>
-    value
-      .trim()
-      .toLowerCase()
-      .replace(/[^a-z0-9]+/g, '-')
-      .replace(/^-+|-+$/g, '')
-
   const buildLocation = (district: string, province: string, country: string) => {
     const parts = [district.trim(), province.trim(), country.trim()].filter(Boolean)
     return parts.length > 0 ? parts.join(', ') : undefined
@@ -299,7 +293,7 @@ const ProfileEditForm = ({ initialValues, sellerProfile }: ProfileEditFormProps)
 
     try {
       const displayName = [data.firstName.trim(), data.lastName.trim()].filter(Boolean).join(' ')
-      const slug = toSlug(data.username)
+      const slug = data.username.trim()
       const businessAddress = {
         line1: data.addressLine1?.trim() || null,
         line2: data.addressLine2?.trim() || null,
@@ -324,6 +318,7 @@ const ProfileEditForm = ({ initialValues, sellerProfile }: ProfileEditFormProps)
       }
 
       await profileApis.updateSellerProfile(sellerProfileId, payload)
+      await refreshMe()
 
       reset(data, { keepSubmitCount: true })
       saveProfileDraft(
@@ -336,6 +331,16 @@ const ProfileEditForm = ({ initialValues, sellerProfile }: ProfileEditFormProps)
         { emit: false },
       )
       setSaveStatus('success')
+
+      // If slug changed, redirect to new edit URL
+      if (slug && slug !== sellerProfile.slug) {
+        window.setTimeout(() => {
+          void router.replace(`/profile/${encodeURIComponent(slug)}/edit`, undefined, {
+            shallow: true,
+          })
+        }, 1000)
+      }
+
       toastTimerRef.current = window.setTimeout(() => {
         setSaveStatus('idle')
       }, 2400)
