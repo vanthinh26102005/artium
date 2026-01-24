@@ -23,6 +23,7 @@ import { cn } from "@shared/lib/utils";
 import { EventsPagination } from "@domains/events/components/ui/EventsPagination";
 import { useHostingEventsStore, type HostingEvent } from "@domains/events/state/useHostingEventsStore";
 import { useEventsStore } from "@domains/events/state/useEventsStore";
+import { mockHomeEvents } from "@domains/home/mock/mockHomeEvents";
 import { type Event } from "@domains/events/components/cards/EventCard";
 import { useEventDetailStore } from "@domains/events/state/useEventDetailStore";
 import eventsApis from "@shared/apis/eventsApis";
@@ -99,7 +100,9 @@ const buildGuestLists = (
 export const EventGuestsPage = () => {
   const router = useRouter();
   const eventId = router.query.id;
+  const source = router.query.source as string | undefined;
   const tabParam = router.query.tab as GuestTab | undefined;
+  const isHomePageContext = router.pathname.startsWith("/homepage");
 
   const hostingEvents = useHostingEventsStore((state) => state.events);
   const hostingLoaded = useHostingEventsStore((state) => state.hasLoaded);
@@ -132,7 +135,9 @@ export const EventGuestsPage = () => {
     if (!id) return null;
     const found =
       hostingEvents.find((item) => item.id === id) ||
+      // mockHostingEvents.find((item) => item.id === id) ||
       discoverEvents.find((item) => item.id === id) ||
+      mockHomeEvents.find((item) => item.id === id) ||
       fetchedEvent ||
       null;
     return found ? normalizeEvent(found) : null;
@@ -281,21 +286,59 @@ export const EventGuestsPage = () => {
       <div className="mx-auto flex max-w-6xl flex-col gap-5 px-4 pb-10 pt-6 sm:px-6 lg:px-0">
         <Breadcrumb className="text-sm">
           <BreadcrumbList>
-            <BreadcrumbItem>
-              <BreadcrumbLink
-                asChild
-                className="text-slate-700 hover:text-slate-900"
-              >
-                <Link href="/events">Events</Link>
-              </BreadcrumbLink>
-            </BreadcrumbItem>
+            {isHomePageContext ? (
+              <BreadcrumbItem>
+                <BreadcrumbLink
+                  asChild
+                  className="text-slate-700 hover:text-slate-900"
+                >
+                  <Link href="/homepage">Home</Link>
+                </BreadcrumbLink>
+              </BreadcrumbItem>
+            ) : source === "events" ? (
+              <BreadcrumbItem>
+                <BreadcrumbLink
+                  asChild
+                  className="text-slate-700 hover:text-slate-900"
+                >
+                  <Link href="/events">Events</Link>
+                </BreadcrumbLink>
+              </BreadcrumbItem>
+            ) : event.id.startsWith("home-ev-") ? (
+              <BreadcrumbItem>
+                <BreadcrumbLink
+                  asChild
+                  className="text-slate-700 hover:text-slate-900"
+                >
+                  <Link href="/homepage">Home</Link>
+                </BreadcrumbLink>
+              </BreadcrumbItem>
+            ) : (
+              <BreadcrumbItem>
+                <BreadcrumbLink
+                  asChild
+                  className="text-slate-700 hover:text-slate-900"
+                >
+                  <Link href="/events">Events</Link>
+                </BreadcrumbLink>
+              </BreadcrumbItem>
+            )}
             <BreadcrumbSeparator />
             <BreadcrumbItem>
               <BreadcrumbLink
                 asChild
                 className="text-slate-600 hover:text-slate-800"
               >
-                <Link href={`/events/${event.id}`}>{event.title}</Link>
+                <Link
+                  href={{
+                    pathname: isHomePageContext
+                      ? `/homepage/events/${event.id}`
+                      : `/events/${event.id}`,
+                    query: source ? { source } : undefined,
+                  }}
+                >
+                  {event.title}
+                </Link>
               </BreadcrumbLink>
             </BreadcrumbItem>
             <BreadcrumbSeparator />

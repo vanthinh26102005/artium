@@ -1,5 +1,6 @@
 import { ArtworkDetail } from '../types'
 import { DiscoverArtwork, mockArtworks } from '@domains/discover/mock/mockArtworks'
+import { mockHomeArtworks } from '@domains/home/mock/mockHomeArtworks'
 import { TopPicksArtwork, mockTopPicksArtworks } from '@domains/discover/mock/mockTopPicksArtworks'
 
 // Price formatter
@@ -40,6 +41,7 @@ export const convertToArtworkDetail = (artwork: DiscoverArtwork): ArtworkDetail 
         title: artwork.title,
         artistName: artwork.creator.fullName,
         priceLabel: artwork.isSold ? 'Sold' : priceFormatter.format(artwork.price),
+        isSold: artwork.isSold,
         coverUrl: artwork.imageMedium,
         // Cố định data để tránh Hydration error
         likesCount: 31,
@@ -129,6 +131,10 @@ export const getArtworkDetailById = (id: string): ArtworkDetail | null => {
         const artwork = mockTopPicksArtworks.find(a => a.id === id)
         if (artwork) return convertTopPicksToArtworkDetail(artwork)
     }
+
+    // Check in home artworks
+    const homeArtwork = mockHomeArtworks.find(a => a.id === id)
+    if (homeArtwork) return convertToArtworkDetail(homeArtwork)
 
     // Check in discover artworks
     const artwork = mockArtworks.find(a => a.id === id)
