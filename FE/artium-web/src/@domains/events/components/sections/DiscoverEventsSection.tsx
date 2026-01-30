@@ -11,15 +11,17 @@ import { X } from "lucide-react";
 import { useDebounce } from "@shared/hooks/useDebounce";
 
 // @domains - events
+// @domains - events
 import { EventFiltersBar } from "@domains/events/components/filters/EventFiltersBar";
 import { EventCard, type EventStatus } from "@domains/events/components/cards/EventCard";
-import { useEventsStore, useDiscoverEvents } from "@domains/events/state/useEventsStore";
+import { useEventsStore } from "@domains/events/state/useEventsStore";
 import { InviteEventModal } from "@domains/events/modals/InviteEventModal";
 import { ShareEventModal } from "@domains/events/modals/ShareEventModal";
 import { EventsPagination } from "@domains/events/components/ui/EventsPagination";
 import { ToastPortal } from "@domains/events/components/ui/ToastPortal";
 import { type EventStatusValue } from "@domains/events/constants/eventFilterOptions";
 import { type EventsHostingSortValue } from "@domains/events/constants/hostingSortOptions";
+import { mockHomeEvents } from "@domains/home/mock/mockHomeEvents";
 
 const DEFAULT_STATUS_FILTER: EventStatusValue = "all";
 const DEFAULT_DATE_SORT: EventsHostingSortValue = "eventDateNewest";
@@ -44,10 +46,9 @@ export const DiscoverEventsSection = () => {
   const [shareModalEvent, setShareModalEvent] = useState<any>(null);
   const [toast, setToast] = useState<{ message: string; variant: "success" | "error" } | null>(null);
 
-  const events = useDiscoverEvents();
-  const isLoading = useEventsStore((state) => state.isLoading);
-  const hasLoaded = useEventsStore((state) => state.hasLoaded);
-  const loadDiscoverEvents = useEventsStore((state) => state.loadDiscoverEvents);
+  // Use mock data for events
+  const events = useMemo(() => mockHomeEvents, []);
+  const isLoading = false;
   const updateRsvpStatus = useEventsStore((state) => state.updateRsvpStatus);
 
   // Track previous page to detect actual page changes (not initial mount)
@@ -125,12 +126,6 @@ export const DiscoverEventsSection = () => {
     const startIndex = (currentPage - 1) * itemsPerPage;
     return filteredAndSortedEvents.slice(startIndex, startIndex + itemsPerPage);
   }, [filteredAndSortedEvents, currentPage, itemsPerPage]);
-
-  useEffect(() => {
-    if (!hasLoaded) {
-      void loadDiscoverEvents();
-    }
-  }, [hasLoaded, loadDiscoverEvents]);
 
   // -- handlers --
   const handleRsvpChange = (eventId: string, status: EventStatus) => {
@@ -214,7 +209,7 @@ export const DiscoverEventsSection = () => {
             {paginatedEvents.map((event) => (
               <EventCard
                 key={event.id}
-                event={event}
+                event={event as any}
                 onRsvpChange={handleRsvpChange}
                 onInvite={(event) => {
                   setInviteModalEvent(event);
