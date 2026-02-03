@@ -1,54 +1,106 @@
+# Artium Web - Frontend
 
-## 1. Prerequisites
-- **Node.js**: v18.18.0 (Strict requirement from `.nvmrc`)
-- **Package Manager**: npm (v9+ recommended)
+This directory contains the frontend application for Artium, built with **Next.js 16**, **React 19**, and **Tailwind CSS v4**.
 
-## 2. Installation
-```bash
-# Install dependencies
-npm install
+## 🛠️ Tech Stack
 
-# If you encounter legacy peer dep issues (likely with React 18 / MUI 5 / Next 13 mix):
-npm install --legacy-peer-deps
-```
+- **Framework**: [Next.js 16](https://nextjs.org/) (App Router)
+- **Library**: [React 19](https://react.dev/)
+- **Styling**: [Tailwind CSS v4](https://tailwindcss.com/)
+- **UI Components**: [Radix UI](https://www.radix-ui.com/) (Headless primitives), [Shadcn UI](https://ui.shadcn.com/) patterns
+- **State Management**: [Zustand](https://github.com/pmndrs/zustand)
+- **Forms**: [React Hook Form](https://react-hook-form.com/)
+- **Icons**: [Lucide React](https://lucide.dev/), [Heroicons](https://heroicons.com/)
 
-## 3. Environment Setup
-Create a `.env` file in the root directory. Copy the content below:
+## 📋 Prerequisites
+
+- **Node.js**: v18.18.0 or higher (v20+ Recommended for Next.js 16)
+- **Package Manager**: npm (v9+) or yarn
+
+## 🚀 Installation
+
+1. Navigate to the frontend directory:
+
+   ```bash
+   cd FE/artium-web
+   ```
+
+2. Install dependencies:
+
+   ```bash
+   npm install
+   # or if using yarn
+   yarn install
+   ```
+
+   > **Note**: If you encounter dependency conflicts (common with React 19/Next 16 in some environments), you can try:
+   >
+   > ```bash
+   > npm install --legacy-peer-deps
+   > ```
+
+## ⚙️ Environment Configuration
+
+Create a `.env` file in the root of `FE/artium-web`. You can refer to the following template:
 
 ```env
-# Network & API
-NEXT_PUBLIC_API_URL=https://api.staging.artium.co # or your new backend URL
-NEXT_PUBLIC_WEB_BASE_URL=http://localhost:3000
-NEXT_PUBLIC_WEB_BASE_URL_DEV=localhost.cohdev.co
-PORT=3000
+# 🌐 Network & API
+NEXT_PUBLIC_API_URL=http://localhost:3001      # URL of your NestJS backend gateway
+NEXT_PUBLIC_WEB_BASE_URL=http://localhost:3000 # URL of this frontend application
 
-# Authentication & Cookies
+# 🔐 Authentication & Cookies
 NEXT_PUBLIC_COOKIE_DOMAIN=localhost
-NEXT_PUBLIC_ADMIN_URL=https://admin.staging.artium.co
 
-# Third Party Keys (Stubs for Dev)
-GOOGLE_MAPS_API_KEY=AIzaSy...
-GOOGLE_ANALYTICS_GA4=G-XXXXXX
+# 💳 Payments (If applicable)
 NEXT_PUBLIC_STRIPE_PUBLISHABLE_KEY=pk_test_...
-PAYPAL_CLIENT_ID=sb-....
-SENTRY_DNS_URL=https://...
 
-# Internal Flags
+# 🗺️ Third Party Services
+# GOOGLE_MAPS_API_KEY=...
+# GOOGLE_ANALYTICS_GA4=...
+
+# 🛠️ Internal Flags
 NEXT_PUBLIC_App_ENV=development
-ANALYZE=false
 ```
 
-## 4. Running Development Server
+## 🏃 Running the Application
+
+### Development Server
+
+Start the development server with hot-reloading:
+
 ```bash
-# Standard Dev Mode
 npm run dev
-
-# If you need HTTPS (required for some auth/cookie features):
-npm run dev:ssl
 ```
 
-## 5. Build for Production
+Open [http://localhost:3000](http://localhost:3000) with your browser to see the result.
+
+### Production Build
+
+To build the application for production:
+
 ```bash
 npm run build
-npm start
 ```
+
+To start the production server after building:
+
+```bash
+npm run start
+```
+
+### Linting
+
+To check for code quality issues:
+
+```bash
+npm run lint
+```
+
+## 📂 Project Structure
+
+- `src/app`: Next.js App Router pages and layouts.
+- `src/components`: Reusable UI components and specific feature widgets.
+- `src/lib`: Utility functions, helpers, and configurations.
+- `src/hooks`: Custom React hooks.
+- `src/store`: Zustand state stores for global state management.
+- `public`: Static assets (images, fonts, robots.txt).
