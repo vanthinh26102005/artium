@@ -16,15 +16,19 @@ export const mapCreateInvoicePayload = (draft: QuickSellInvoiceDraft): CreateInv
     .filter((item): item is ArtworkLineItem => item.type === 'artwork')
     .map((item) => ({
       id: item.artworkId,
-      price: item.price * item.quantity, // Total price for quantity
+      price: item.price,
+      quantity: item.quantity,
       discountPercent: item.discountPercent,
+      artworkName: item.artworkName,
+      artworkImageUrl: item.artworkImageUrl,
     }))
 
   const customItems = draft.items
     .filter((item): item is CustomLineItem => item.type === 'custom')
     .map((item) => ({
       title: item.title,
-      price: item.price * item.quantity, // Total price for quantity
+      price: item.price,
+      quantity: item.quantity,
       discountPercent: item.discountPercent,
     }))
 
@@ -32,6 +36,7 @@ export const mapCreateInvoicePayload = (draft: QuickSellInvoiceDraft): CreateInv
   const collector = {
     name: draft.buyer.name || '',
     email: draft.buyer.email || '',
+    phone: draft.buyer.phone || undefined,
     message: draft.buyer.message || undefined,
   }
 
@@ -44,6 +49,8 @@ export const mapCreateInvoicePayload = (draft: QuickSellInvoiceDraft): CreateInv
     isApplySalesTax: draft.isApplySalesTax,
     taxPercent: draft.isApplySalesTax ? draft.taxPercent : undefined,
     taxZipcode: draft.taxZipCode || undefined,
+    shippingFee: draft.shippingFee,
+    isArtistHandlesShipping: draft.isArtistHandlesShipping,
   }
 
   // Debug log in development

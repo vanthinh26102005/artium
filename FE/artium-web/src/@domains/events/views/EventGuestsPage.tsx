@@ -23,11 +23,12 @@ import { cn } from "@shared/lib/utils";
 import { EventsPagination } from "@domains/events/components/ui/EventsPagination";
 import { useHostingEventsStore, type HostingEvent } from "@domains/events/state/useHostingEventsStore";
 import { useEventsStore } from "@domains/events/state/useEventsStore";
-import { mockHostingEvents } from "@domains/events/mock/mockHostingEvents";
 import { mockHomeEvents } from "@domains/home/mock/mockHomeEvents";
+import { mockHostingEvents } from "@domains/events/mock/mockHostingEvents";
 import { type Event } from "@domains/events/components/cards/EventCard";
-import { mockProfiles } from "@domains/discover/mock/mockProfiles";
 import { useEventDetailStore } from "@domains/events/state/useEventDetailStore";
+import eventsApis from "@shared/apis/eventsApis";
+import { mapApiEventToHostingEvent } from "@domains/events/utils/eventMappers";
 
 type GuestTab = "going" | "maybe" | "invited";
 
@@ -38,12 +39,6 @@ const TABS: { key: GuestTab; label: string }[] = [
 ];
 
 const DEFAULT_PAGE_SIZE = 10;
-
-const rotateProfiles = (offset: number) => {
-  const profiles = [...mockProfiles];
-  const shift = offset % profiles.length;
-  return profiles.slice(shift).concat(profiles.slice(0, shift));
-};
 
 const hashString = (input: string) => {
   let hash = 0;
@@ -60,11 +55,13 @@ const normalizeEvent = (item: HostingEvent | Event): HostingEvent => {
   }
 
   const base = item as Event;
+  const inferredLocationType =
+    base.location?.toLowerCase().includes("online") ? "online" : "in-person";
   return {
     id: base.id,
     title: base.title,
     location: base.location,
-    locationType: "in-person",
+    locationType: inferredLocationType,
     address: base.location,
     venueDetails: undefined,
     onlineUrl: undefined,
@@ -88,14 +85,15 @@ const computeBaselineCounts = (event: HostingEvent) => {
   return { baselineGoing, baselineMaybe };
 };
 
-const buildGuestLists = (eventId: string, invitedIds: string[], counts: { going: number; maybe: number }) => {
+const buildGuestLists = (
+  eventId: string,
+  invitedEmails: string[],
+  counts: { going: number; maybe: number },
+) => {
   const seed = hashString(eventId);
-  const rotated = rotateProfiles(seed);
-  const going = rotated.slice(0, Math.max(0, counts.going)).map((p) => p.fullName);
-  const maybe = rotated.slice(8, 8 + Math.max(0, counts.maybe)).map((p) => p.fullName);
-  const invited = invitedIds
-    .map((id) => mockProfiles.find((p) => p.id === id)?.fullName || `Guest ${id}`)
-    .filter(Boolean);
+  const going = Array.from({ length: Math.max(0, counts.going) }, (_, idx) => `Guest ${seed + idx}`);
+  const maybe = Array.from({ length: Math.max(0, counts.maybe) }, (_, idx) => `Guest ${seed + idx + 100}`);
+  const invited = invitedEmails.length ? invitedEmails : [];
 
   return { going, maybe, invited };
 };
@@ -108,8 +106,14 @@ export const EventGuestsPage = () => {
   const isHomePageContext = router.pathname.startsWith("/homepage");
 
   const hostingEvents = useHostingEventsStore((state) => state.events);
+  const hostingLoaded = useHostingEventsStore((state) => state.hasLoaded);
+  const hostingLoading = useHostingEventsStore((state) => state.isLoading);
+  const loadHostingEvents = useHostingEventsStore((state) => state.loadEvents);
   const invitations = useHostingEventsStore((state) => state.invitations);
   const discoverEvents = useEventsStore((state) => state.allEvents);
+  const discoverLoaded = useEventsStore((state) => state.hasLoaded);
+  const discoverLoading = useEventsStore((state) => state.isLoading);
+  const loadDiscoverEvents = useEventsStore((state) => state.loadDiscoverEvents);
   const guestStatsMap = useEventDetailStore((state) => state.guestStats);
   const initializeStats = useEventDetailStore((state) => state.initializeStats);
   const setInvitedCount = useEventDetailStore((state) => state.setInvitedCount);
@@ -124,23 +128,27 @@ export const EventGuestsPage = () => {
     maybe: DEFAULT_PAGE_SIZE,
     invited: DEFAULT_PAGE_SIZE,
   });
+  const [fetchedEvent, setFetchedEvent] = useState<HostingEvent | null>(null);
+  const [fetchError, setFetchError] = useState<string | null>(null);
 
   const event: HostingEvent | null = useMemo(() => {
     const id = Array.isArray(eventId) ? eventId[0] : eventId;
     if (!id) return null;
     const found =
-      hostingEvents.find((item) => item.id === id) ||
-      hostingEvents.find((item) => item.id === id) ||
       mockHostingEvents.find((item) => item.id === id) ||
+      hostingEvents.find((item) => item.id === id) ||
       discoverEvents.find((item) => item.id === id) ||
       mockHomeEvents.find((item) => item.id === id) ||
+      fetchedEvent ||
       null;
     return found ? normalizeEvent(found) : null;
-  }, [eventId, hostingEvents, discoverEvents]);
+  }, [eventId, hostingEvents, discoverEvents, fetchedEvent]);
 
-  const invitedIds = useMemo(() => {
+  const invitedEmails = useMemo(() => {
     if (!event) return [];
-    return invitations.filter((inv) => inv.eventId === event.id).map((inv) => inv.recipientId);
+    return invitations
+      .filter((inv) => inv.eventId === event.id)
+      .map((inv) => inv.recipientEmail);
   }, [event, invitations]);
 
   const baseline = useMemo(() => (event ? computeBaselineCounts(event) : { baselineGoing: 0, baselineMaybe: 0 }), [event]);
@@ -149,8 +157,47 @@ export const EventGuestsPage = () => {
   const maybeCount = guestStats?.maybe ?? baseline.baselineMaybe;
 
   useEffect(() => {
+    if (!hostingLoaded) {
+      void loadHostingEvents();
+    }
+    if (!discoverLoaded) {
+      void loadDiscoverEvents();
+    }
+  }, [hostingLoaded, loadHostingEvents, discoverLoaded, loadDiscoverEvents]);
+
+  useEffect(() => {
+    setFetchedEvent(null);
+    setFetchError(null);
+  }, [eventId]);
+
+  useEffect(() => {
+    const id = Array.isArray(eventId) ? eventId[0] : eventId;
+    if (!id || fetchedEvent || fetchError) return;
+    if (hostingLoading || discoverLoading) return;
+    if (event) return;
+
+    const loadEvent = async () => {
+      try {
+        const apiEvent = await eventsApis.getEventById(id);
+        setFetchedEvent(mapApiEventToHostingEvent(apiEvent));
+      } catch (error) {
+        setFetchError(error instanceof Error ? error.message : "Event not found");
+      }
+    };
+
+    void loadEvent();
+  }, [
+    eventId,
+    fetchedEvent,
+    fetchError,
+    hostingLoading,
+    discoverLoading,
+    event,
+  ]);
+
+  useEffect(() => {
     if (!event) return;
-    const invitedCount = invitedIds.length;
+    const invitedCount = invitedEmails.length;
     initializeStats(event.id, {
       going: goingCount,
       maybe: maybeCount,
@@ -158,12 +205,12 @@ export const EventGuestsPage = () => {
       rsvpStatus: guestStats?.rsvpStatus ?? "rsvp",
     });
     setInvitedCount(event.id, invitedCount);
-  }, [event, invitedIds, initializeStats, setInvitedCount, goingCount, maybeCount, guestStats?.rsvpStatus]);
+  }, [event, invitedEmails, initializeStats, setInvitedCount, goingCount, maybeCount, guestStats?.rsvpStatus]);
 
   const guestLists = useMemo(() => {
     if (!event) return { going: [], maybe: [], invited: [] };
-    return buildGuestLists(event.id, invitedIds, { going: goingCount, maybe: maybeCount });
-  }, [event, invitedIds, goingCount, maybeCount]);
+    return buildGuestLists(event.id, invitedEmails, { going: goingCount, maybe: maybeCount });
+  }, [event, invitedEmails, goingCount, maybeCount]);
 
   const activeTab: GuestTab = TABS.some((t) => t.key === tabParam) ? (tabParam as GuestTab) : "going";
 
@@ -178,6 +225,32 @@ export const EventGuestsPage = () => {
     router.push({ pathname: router.pathname, query }, undefined, { shallow: true });
     setCurrentPageByTab((prev) => ({ ...prev, [next]: 1 }));
   };
+
+  if (!event && (hostingLoading || discoverLoading)) {
+    return (
+      <div className="mx-auto max-w-6xl px-4 pb-10 pt-6 sm:px-6 lg:px-0">
+        <div className="rounded-3xl border border-slate-200 bg-white p-6 shadow-sm">
+          <p className="text-base font-semibold text-slate-900">Loading guests...</p>
+        </div>
+      </div>
+    );
+  }
+
+  if (!event && fetchError) {
+    return (
+      <div className="mx-auto max-w-6xl px-4 pb-10 pt-6 sm:px-6 lg:px-0">
+        <div className="rounded-3xl border border-slate-200 bg-white p-6 shadow-sm">
+          <p className="text-base font-semibold text-slate-900">{fetchError}</p>
+          <Link
+            href="/events"
+            className="mt-3 inline-flex h-10 items-center justify-center rounded-full bg-blue-600 px-4 text-sm font-semibold text-white transition hover:bg-blue-700"
+          >
+            Back to events
+          </Link>
+        </div>
+      </div>
+    );
+  }
 
   if (!event) {
     return (

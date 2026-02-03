@@ -9,8 +9,12 @@ import { Metadata } from '@/components/SEO/Metadata'
 
 // @domains - profile
 import { ProfileArtworkCard } from '@domains/profile/components/ProfileArtworkCard'
-import { profileOverviewData } from '@domains/profile/constants/mockProfileData'
 import { useProfileDraftData } from '@domains/profile/hooks/useProfileDraftData'
+import { useProfileOverview } from '@domains/profile/hooks/useProfileOverview'
+import profileApis from '@shared/apis/profileApis'
+import { mapMoodboardToProfileMoodboard } from '@domains/profile/utils/profileApiMapper'
+import { useEffect, useState } from 'react'
+import type { ProfileMoodboard } from '@domains/profile/types'
 
 type ProfileMoodboardDetailPageViewProps = {
   username?: string | string[]
@@ -21,13 +25,52 @@ export const ProfileMoodboardDetailPageView = ({
   username: _username,
   moodboardId: _moodboardId,
 }: ProfileMoodboardDetailPageViewProps) => {
-  const profileData = useProfileDraftData(profileOverviewData)
   const usernameFromRoute = Array.isArray(_username) ? _username[0] : _username
   const moodboardIdFromRoute = Array.isArray(_moodboardId) ? _moodboardId[0] : _moodboardId
-  const resolvedUsername = usernameFromRoute || profileData.user.username
-  const moodboard =
-    profileData.moodboards.find((board) => board.id === moodboardIdFromRoute) ||
-    profileData.moodboards[0]
+  const { data: baseData, isLoading, error, resolvedUsername } = useProfileOverview({
+    username: usernameFromRoute,
+  })
+  const profileData = useProfileDraftData(baseData)
+  const [selectedMoodboard, setSelectedMoodboard] = useState<ProfileMoodboard | null>(null)
+
+  useEffect(() => {
+    let isActive = true
+
+    const resolveMoodboard = async () => {
+      if (!moodboardIdFromRoute) {
+        setSelectedMoodboard(profileData.moodboards[0] ?? null)
+        return
+      }
+
+      const existing =
+        profileData.moodboards.find((board) => board.id === moodboardIdFromRoute) ?? null
+      if (existing) {
+        setSelectedMoodboard(existing)
+        return
+      }
+
+      try {
+        const moodboard = await profileApis.getMoodboard(moodboardIdFromRoute)
+        if (!isActive) return
+        if (moodboard) {
+          setSelectedMoodboard(mapMoodboardToProfileMoodboard(moodboard, profileData.user))
+          return
+        }
+        setSelectedMoodboard(null)
+      } catch {
+        if (!isActive) return
+        setSelectedMoodboard(null)
+      }
+    }
+
+    void resolveMoodboard()
+
+    return () => {
+      isActive = false
+    }
+  }, [moodboardIdFromRoute, profileData.moodboards, profileData.user])
+
+  const moodboard = selectedMoodboard
   const artworks = profileData.artworks.slice(0, 8)
   const featuringArtist = artworks[0]?.artistName
   const featuringSuffix = artworks.length > 1 ? ' and 1 other' : ''
@@ -38,6 +81,15 @@ export const ProfileMoodboardDetailPageView = ({
       <Metadata title={pageTitle} />
       <div className="min-h-screen bg-white">
         <div className="container py-10">
+          {isLoading ? (
+            <div className="rounded-2xl border border-slate-200 bg-white p-6 text-sm text-slate-500">
+              Loading moodboard...
+            </div>
+          ) : error ? (
+            <div className="rounded-2xl border border-rose-200 bg-rose-50 p-6 text-sm text-rose-600">
+              {error}
+            </div>
+          ) : null}
           <div className="relative">
             <button
               type="button"

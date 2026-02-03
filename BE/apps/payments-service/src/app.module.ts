@@ -39,9 +39,11 @@ import {
 import {
   CancelInvoiceHandler,
   CreateInvoiceHandler,
+  CreateInvoicePaymentIntentHandler,
   CreatePaymentHandler,
   CreatePayoutHandler,
   GetInvoiceHandler,
+  GetInvoiceByNumberHandler,
   GetInvoicesByCollectorHandler,
   GetInvoicesBySellerHandler,
   GetPaymentMethodsHandler,
@@ -53,6 +55,7 @@ import {
   ProcessPayoutHandler,
   ProcessRefundHandler,
   SaveInvoiceHandler,
+  SendInvoiceToBuyerHandler,
   SavePaymentMethodHandler,
   UpdateInvoiceHandler,
 } from './application';
@@ -78,10 +81,12 @@ import { PaymentsMicroserviceController } from './presentation/microservice';
 
 export const CommandHandlers = [
   CreateInvoiceHandler,
+  CreateInvoicePaymentIntentHandler,
   UpdateInvoiceHandler,
   CancelInvoiceHandler,
   MarkInvoiceAsPaidHandler,
   SaveInvoiceHandler,
+  SendInvoiceToBuyerHandler,
 
   CreatePaymentHandler,
   ProcessRefundHandler,
@@ -99,6 +104,7 @@ export const CommandHandlers = [
 
 export const QueryHandlers = [
   GetInvoiceHandler,
+  GetInvoiceByNumberHandler,
   GetInvoicesBySellerHandler,
   GetInvoicesByCollectorHandler,
 

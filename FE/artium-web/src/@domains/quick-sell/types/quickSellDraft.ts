@@ -45,7 +45,7 @@ export type QuickSellInvoiceDraft = {
   buyer: BuyerInfo
   items: QuickSellLineItem[]
   isApplySalesTax: boolean
-  taxPercent: number
+  taxPercent?: number
   taxZipCode: string
   shippingFee: number
   isArtistHandlesShipping: boolean
@@ -72,7 +72,7 @@ export const defaultInvoiceDraft: QuickSellInvoiceDraft = {
   buyer: defaultBuyerInfo,
   items: [],
   isApplySalesTax: false,
-  taxPercent: 0,
+  taxPercent: undefined,
   taxZipCode: '',
   shippingFee: 0,
   isArtistHandlesShipping: true,

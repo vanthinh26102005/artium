@@ -19,6 +19,14 @@ export type ArtworkApiItem = {
   createdAt?: string
   updatedAt?: string
   price?: number | string | null
+  currency?: string | null
+  materials?: string | null
+  dimensions?: {
+    width?: number
+    height?: number
+    depth?: number
+    unit?: string
+  } | null
   thumbnailUrl?: string | null
   images?: ArtworkImage[]
   folder?: ArtworkFolderRef | null

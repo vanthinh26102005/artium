@@ -16,9 +16,14 @@ import { OrdersController } from './presentation/http/controllers/orders.control
 import { PaymentsController } from './presentation/http/controllers/payment/payments.controller';
 import { InvoicesController } from './presentation/http/controllers/payment/invoices.controller';
 import { PayoutsController } from './presentation/http/controllers/payment/payouts.controller';
+import { QuickSellInvoicesController } from './presentation/http/controllers/payment/quick-sell-invoices.controller';
 import { TagsController } from './presentation/http/controllers/artwork/tags.controller';
 import { UploadController } from './presentation/http/controllers/artwork/upload.controller';
 import { MessagingGateway } from './presentation/http/gateways/messaging.gateway';
+import { EventsController } from './presentation/http/controllers/events/events.controller';
+import { CommunityMomentsController } from './presentation/http/controllers/community/moments.controller';
+import { CommunityMoodboardsController } from './presentation/http/controllers/community/moodboards.controller';
+import { FollowersController } from './presentation/http/controllers/community/followers.controller';
 
 @Module({
   imports: [
@@ -52,6 +57,14 @@ import { MessagingGateway } from './presentation/http/gateways/messaging.gateway
         name: MICROSERVICES.NOTIFICATIONS_SERVICE,
         ...getMicroserviceConfig(MICROSERVICES.NOTIFICATIONS_SERVICE),
       },
+      {
+        name: MICROSERVICES.EVENTS_SERVICE,
+        ...getMicroserviceConfig(MICROSERVICES.EVENTS_SERVICE),
+      },
+      {
+        name: MICROSERVICES.COMMUNITY_SERVICE,
+        ...getMicroserviceConfig(MICROSERVICES.COMMUNITY_SERVICE),
+      },
     ]),
   ],
   controllers: [
@@ -67,10 +80,15 @@ import { MessagingGateway } from './presentation/http/gateways/messaging.gateway
     PaymentsController,
     InvoicesController,
     PayoutsController,
+    QuickSellInvoicesController,
 
     OrdersController,
     MessagingController,
     NotificationsController,
+    EventsController,
+    CommunityMomentsController,
+    CommunityMoodboardsController,
+    FollowersController,
   ],
   providers: [MessagingGateway],
 })

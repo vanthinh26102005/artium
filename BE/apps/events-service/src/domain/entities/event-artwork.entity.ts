@@ -9,10 +9,10 @@ export class EventArtwork extends AbstractEntity {
   @PrimaryGeneratedColumn('uuid', { name: 'event_artwork_id' })
   id!: string;
 
-  @Column({ name: 'event_id', type: 'string' })
+  @Column({ name: 'event_id', type: 'uuid' })
   eventId!: string;
 
-  @Column({ name: 'artwork_id', type: 'string' })
+  @Column({ name: 'artwork_id', type: 'uuid' })
   artworkId!: string;
 
   @Column({ name: 'display_order', type: 'int', default: 0 })

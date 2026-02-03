@@ -319,11 +319,8 @@ export class IdentitySeeder {
 
       const safeDisplayName = displayName ?? 'item';
 
-      const slug =
-        safeDisplayName
-          .toLowerCase()
-          .replace(/[^a-z0-9]+/g, '-')
-          .replace(/^-|-$/g, '') + `-${i}`;
+      // Use email as slug for easy identification and search
+      const slug = seller.email;
 
       const profile = new SellerProfile();
       profile.userId = seller.id;

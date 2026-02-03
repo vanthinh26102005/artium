@@ -48,16 +48,20 @@ export const useCreateQuickSellInvoice = (): UseCreateQuickSellInvoiceReturn => 
 
         // Map to CheckoutInvoice and save to localStorage
         const checkoutInvoice: CheckoutInvoice = {
-          id: `invoice-${Date.now()}`,
+          id: response.id || `invoice-${Date.now()}`,
           invoiceCode: response.invoiceCode,
           status: 'UNPAID',
           items: response.invoiceItems.map((item, i) => ({
             id: item.id,
             type: item.type === 'Artium-artwork' ? 'artwork' : 'custom',
             name: item.artworkName || `Item ${i + 1}`,
+            title: item.artworkName,
             price: item.salePrice,
-            quantity: 1,
+            quantity: item.quantity || 1,
             discountPercent: item.discountPercentage,
+            imageUrl: item.artworkImageUrl,
+            artworkName: item.artworkName,
+            artworkImageUrl: item.artworkImageUrl,
           })),
           buyer: draft.buyer.name
             ? {

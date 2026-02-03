@@ -2,6 +2,7 @@
 import { useRouter } from 'next/router'
 import Link from 'next/link'
 import Image from 'next/image'
+import { useEffect, useMemo, useState } from 'react'
 
 // third-party
 import { Bookmark, Heart, Share2 } from 'lucide-react'
@@ -15,12 +16,17 @@ import {
   AccordionContent,
   AccordionItem,
   AccordionTrigger,
-} from '@shared/components/ui/Accordion'
+} from '@/@shared/components/ui/accordion'
 
 // @domains - profile
 import { MediaViewer } from '@domains/profile/components/MediaViewer'
-import { MOMENTS } from '@domains/profile/constants/moments'
-import { profileOverviewData } from '@domains/profile/constants/mockProfileData'
+import profileApis from '@shared/apis/profileApis'
+import { useProfileOverview } from '@domains/profile/hooks/useProfileOverview'
+import { mapCommentToMomentComment, mapMomentToProfileDetail } from '@domains/profile/utils/profileApiMapper'
+import type { Moment } from '@domains/profile/constants/moments'
+import { MomentComment } from '@domains/profile/types'
+import { useAuthStore } from '@domains/auth/stores/useAuthStore'
+import { cn } from '@shared/lib/utils'
 
 type ProfileMomentDetailPageViewProps = {
   username?: string | string[]
@@ -32,24 +38,236 @@ export const ProfileMomentDetailPageView = ({
   momentId: _momentId,
 }: ProfileMomentDetailPageViewProps) => {
   const router = useRouter()
-  const profileData = profileOverviewData
   const usernameFromRoute = Array.isArray(_username) ? _username[0] : _username
-  const resolvedUsername = usernameFromRoute || profileData.user.username
+  const { data: baseData, isLoading, error, resolvedUsername } = useProfileOverview({
+    username: usernameFromRoute,
+  })
+  const profileData = baseData
   const momentId = Array.isArray(_momentId) ? _momentId[0] : _momentId
-  const moment = MOMENTS.find((item) => item.id === momentId)
+  const [moment, setMoment] = useState<Moment | null>(null)
+  const [momentLoading, setMomentLoading] = useState(false)
+  const [comments, setComments] = useState<MomentComment[]>([])
+  const [commentsLoading, setCommentsLoading] = useState(false)
+  const [commentsError, setCommentsError] = useState<string | null>(null)
+  const [commentSubmitting, setCommentSubmitting] = useState(false)
+  const [commentDraft, setCommentDraft] = useState('')
+  const [isLiked, setIsLiked] = useState(false)
+  const [likePending, setLikePending] = useState(false)
+  const [likeError, setLikeError] = useState<string | null>(null)
+  const authUser = useAuthStore((state) => state.user)
+  const isAuthenticated = Boolean(authUser?.id)
+  const currentUser = useMemo(
+    () =>
+      isAuthenticated
+        ? {
+            id: authUser?.id,
+            username: authUser?.username || 'guest',
+            displayName: authUser?.displayName || authUser?.username || 'Guest',
+            avatarUrl: authUser?.avatarUrl || '/images/logo-dark-mode.png',
+          }
+        : undefined,
+    [authUser, isAuthenticated],
+  )
   const baseHref = `/profile/${resolvedUsername}/moments`
 
   const hasArtwork = moment?.artworkPreview !== undefined
+
+  useEffect(() => {
+    let isActive = true
+
+    const loadMoment = async () => {
+      if (!momentId) {
+        setMoment(null)
+        return
+      }
+
+      setMomentLoading(true)
+
+      try {
+        const response = await profileApis.getMoment(momentId)
+        if (!isActive) return
+        if (!response) {
+          setMoment(null)
+          return
+        }
+        setMoment(mapMomentToProfileDetail(response, profileData.user))
+      } catch {
+        if (!isActive) return
+        setMoment(null)
+      } finally {
+        if (isActive) {
+          setMomentLoading(false)
+        }
+      }
+    }
+
+    void loadMoment()
+
+    return () => {
+      isActive = false
+    }
+  }, [momentId, profileData.user])
+
+  useEffect(() => {
+    let isActive = true
+
+    const loadComments = async () => {
+      if (!momentId) {
+        setComments([])
+        return
+      }
+
+      setCommentsLoading(true)
+      setCommentsError(null)
+
+      try {
+        const response = await profileApis.listMomentComments(momentId, { take: 50 })
+        if (!isActive) return
+        const mapped = response.map((comment) => mapCommentToMomentComment(comment, currentUser))
+        setComments(mapped)
+      } catch {
+        if (!isActive) return
+        setCommentsError('Unable to load comments right now.')
+      } finally {
+        if (isActive) {
+          setCommentsLoading(false)
+        }
+      }
+    }
+
+    void loadComments()
+
+    return () => {
+      isActive = false
+    }
+  }, [momentId, currentUser])
+
+  useEffect(() => {
+    let isActive = true
+
+    const loadLikeStatus = async () => {
+      if (!momentId || !isAuthenticated) {
+        setIsLiked(false)
+        return
+      }
+
+      try {
+        const response = await profileApis.getMomentLikeStatus(momentId)
+        if (!isActive) return
+        setIsLiked(response.liked)
+      } catch {
+        if (!isActive) return
+      }
+    }
+
+    void loadLikeStatus()
+
+    return () => {
+      isActive = false
+    }
+  }, [momentId, isAuthenticated])
+
+  const handleToggleLike = async () => {
+    if (!moment || likePending) return
+    if (!isAuthenticated) {
+      setLikeError('Please sign in to like this moment.')
+      return
+    }
+
+    const nextLiked = !isLiked
+    const previousLiked = isLiked
+    const previousLikes = moment.likes ?? 0
+
+    setLikeError(null)
+    setLikePending(true)
+    setIsLiked(nextLiked)
+    setMoment((prev) =>
+      prev
+        ? {
+            ...prev,
+            likes: nextLiked ? (prev.likes ?? 0) + 1 : Math.max((prev.likes ?? 0) - 1, 0),
+          }
+        : prev,
+    )
+
+    try {
+      await profileApis.setMomentLikeStatus(moment.id, nextLiked)
+    } catch {
+      setIsLiked(previousLiked)
+      setMoment((prev) => (prev ? { ...prev, likes: previousLikes } : prev))
+      setLikeError('Unable to update like. Please try again.')
+    } finally {
+      setLikePending(false)
+    }
+  }
+
+  const handlePostComment = async (content: string) => {
+    if (!moment || !currentUser) {
+      setCommentsError('Please sign in to add a comment.')
+      return
+    }
+
+    if (commentSubmitting) {
+      return
+    }
+
+    const tempId = `temp-${moment.id}-${Date.now()}`
+    const optimistic: MomentComment = {
+      id: tempId,
+      author: currentUser,
+      content,
+      createdAt: new Date().toISOString(),
+      status: 'pending',
+    }
+
+    setCommentsError(null)
+    setCommentSubmitting(true)
+    setComments((prev) => [optimistic, ...prev])
+
+    try {
+      const created = await profileApis.createMomentComment(moment.id, { content })
+      const mapped = mapCommentToMomentComment(created, currentUser)
+      setComments((prev) => prev.map((item) => (item.id === tempId ? mapped : item)))
+      setMoment((prev) =>
+        prev
+          ? {
+              ...prev,
+              comments: (prev.comments ?? 0) + 1,
+            }
+          : prev,
+      )
+    } catch {
+      setComments((prev) => prev.filter((item) => item.id !== tempId))
+      setCommentsError('Unable to post comment. Please try again.')
+    } finally {
+      setCommentSubmitting(false)
+    }
+  }
+
+  const canSubmitComment =
+    commentDraft.trim().length > 0 && !commentSubmitting && isAuthenticated
 
   if (!momentId) {
     return null
   }
 
-  if (!moment) {
+  if (isLoading || momentLoading) {
     return (
       <div className="min-h-screen bg-slate-100">
         <div className="container space-y-6 py-10">
-          <h1 className="text-2xl font-semibold text-slate-900">Moment not found</h1>
+          <h1 className="text-2xl font-semibold text-slate-900">Loading moment...</h1>
+        </div>
+      </div>
+    )
+  }
+
+  if (error || !moment) {
+    return (
+      <div className="min-h-screen bg-slate-100">
+        <div className="container space-y-6 py-10">
+          <h1 className="text-2xl font-semibold text-slate-900">
+            {error ? 'Failed to load moment' : 'Moment not found'}
+          </h1>
           <p className="text-slate-600">
             The moment you are looking for does not exist or has been removed.
           </p>
@@ -108,12 +326,20 @@ export const ProfileMomentDetailPageView = ({
                     <p className="text-lg leading-snug font-medium text-slate-900">
                       {moment.caption}
                     </p>
-                    <div className="inline-flex items-center divide-x divide-slate-200 rounded-full border border-slate-200 bg-white">
+                  <div className="inline-flex items-center divide-x divide-slate-200 rounded-full border border-slate-200 bg-white">
                       <button
                         type="button"
-                        className="inline-flex items-center gap-2 px-4 py-2.5 text-sm text-slate-700 transition-colors first:rounded-l-full hover:bg-slate-50"
+                        onClick={handleToggleLike}
+                        disabled={likePending || !isAuthenticated}
+                        className={cn(
+                          'inline-flex items-center gap-2 px-4 py-2.5 text-sm transition-colors first:rounded-l-full',
+                          isLiked
+                            ? 'bg-rose-50 text-rose-600 hover:bg-rose-100'
+                            : 'text-slate-700 hover:bg-slate-50',
+                          (likePending || !isAuthenticated) && 'cursor-not-allowed opacity-60',
+                        )}
                       >
-                        <Heart className="h-4 w-4" />
+                        <Heart className={cn('h-4 w-4', isLiked && 'fill-current')} />
                         <span>{moment.likes ?? 0}</span>
                       </button>
                       <button
@@ -131,6 +357,9 @@ export const ProfileMomentDetailPageView = ({
                         <span>Share</span>
                       </button>
                     </div>
+                    {likeError ? (
+                      <p className="text-xs text-rose-500">{likeError}</p>
+                    ) : null}
                   </div>
                 </div>
 
@@ -194,30 +423,119 @@ export const ProfileMomentDetailPageView = ({
                         Comments
                       </AccordionTrigger>
                       <AccordionContent className="px-4 pt-4 pb-4 sm:px-6">
-                        <div className="mb-4 rounded-xl border border-dashed border-slate-200 p-4 text-sm text-slate-500">
-                          Comments are coming soon.
-                        </div>
-                        <div className="flex items-center gap-3 rounded-full border border-slate-200 bg-slate-50 px-4 py-3">
-                          <div className="relative h-8 w-8 overflow-hidden rounded-full bg-slate-200">
-                            <Image
-                              src={profileData.user.avatarUrl}
-                              alt={profileData.user.displayName}
-                              fill
-                              sizes="32px"
-                              className="object-cover"
-                            />
-                          </div>
-                          <input
-                            type="text"
-                            placeholder="Respond with your thoughts..."
-                            className="flex-1 bg-transparent text-sm text-slate-600 outline-none placeholder:text-slate-400"
-                          />
-                          <button
-                            type="button"
-                            className="text-sm font-semibold text-blue-600 hover:text-blue-700"
+                        <div className="space-y-4">
+                          {commentsLoading ? (
+                            <div className="space-y-3">
+                              {[1, 2, 3].map((item) => (
+                                <div key={item} className="flex gap-3">
+                                  <div className="h-9 w-9 animate-pulse rounded-full bg-slate-200" />
+                                  <div className="flex-1 space-y-2">
+                                    <div className="h-3 w-32 animate-pulse rounded bg-slate-200" />
+                                    <div className="h-3 w-4/5 animate-pulse rounded bg-slate-100" />
+                                  </div>
+                                </div>
+                              ))}
+                            </div>
+                          ) : commentsError ? (
+                            <div className="rounded-xl border border-rose-100 bg-rose-50 p-4 text-sm text-rose-600">
+                              {commentsError}
+                            </div>
+                          ) : comments.length === 0 ? (
+                            <div className="rounded-xl border border-dashed border-slate-200 p-4 text-sm text-slate-500">
+                              No comments yet. Be the first to share your thoughts.
+                            </div>
+                          ) : (
+                            <div className="space-y-4">
+                              {comments.map((comment) => (
+                                <div
+                                  key={comment.id}
+                                  className={cn(
+                                    'flex gap-3',
+                                    comment.status === 'pending' && 'opacity-60',
+                                  )}
+                                >
+                                  <div className="relative h-9 w-9 flex-shrink-0 overflow-hidden rounded-full bg-slate-200">
+                                    <Image
+                                      src={comment.author.avatarUrl}
+                                      alt={comment.author.displayName}
+                                      fill
+                                      sizes="36px"
+                                      className="object-cover"
+                                    />
+                                  </div>
+                                  <div className="flex-1 space-y-1">
+                                    <div className="flex items-center gap-2">
+                                      <p className="text-sm font-semibold text-slate-900">
+                                        {comment.author.displayName}
+                                      </p>
+                                      <span className="text-xs text-slate-500">
+                                        @{comment.author.username}
+                                      </span>
+                                      {comment.status === 'pending' && (
+                                        <span className="text-xs text-slate-400">Sending...</span>
+                                      )}
+                                    </div>
+                                    <p className="text-sm leading-relaxed text-slate-700">
+                                      {comment.content}
+                                    </p>
+                                    <p className="text-xs text-slate-400">
+                                      {new Date(comment.createdAt).toLocaleDateString('en-US', {
+                                        month: 'short',
+                                        day: 'numeric',
+                                        year: 'numeric',
+                                      })}
+                                    </p>
+                                  </div>
+                                </div>
+                              ))}
+                            </div>
+                          )}
+
+                          <form
+                            onSubmit={(event) => {
+                              event.preventDefault()
+                              if (!canSubmitComment) return
+                              void handlePostComment(commentDraft.trim())
+                              setCommentDraft('')
+                            }}
+                            className={cn(
+                              'flex items-center gap-3 rounded-full border border-slate-200 bg-slate-50 px-4 py-3',
+                              !isAuthenticated && 'opacity-70',
+                            )}
                           >
-                            Post
-                          </button>
+                            <div className="relative h-8 w-8 overflow-hidden rounded-full bg-slate-200">
+                              {currentUser ? (
+                                <Image
+                                  src={currentUser.avatarUrl}
+                                  alt={currentUser.displayName}
+                                  fill
+                                  sizes="32px"
+                                  className="object-cover"
+                                />
+                              ) : null}
+                            </div>
+                            <input
+                              type="text"
+                              value={commentDraft}
+                              onChange={(event) => setCommentDraft(event.target.value)}
+                              placeholder={
+                                isAuthenticated ? 'Respond with your thoughts...' : 'Sign in to comment.'
+                              }
+                              disabled={!isAuthenticated || commentSubmitting}
+                              className={cn(
+                                'flex-1 bg-transparent text-sm text-slate-600 outline-none placeholder:text-slate-400',
+                                (!isAuthenticated || commentSubmitting) &&
+                                  'cursor-not-allowed text-slate-400',
+                              )}
+                            />
+                            <button
+                              type="submit"
+                              disabled={!canSubmitComment}
+                              className="text-sm font-semibold text-blue-600 hover:text-blue-700 disabled:cursor-not-allowed disabled:text-slate-400"
+                            >
+                              {commentSubmitting ? 'Posting...' : 'Post'}
+                            </button>
+                          </form>
                         </div>
                       </AccordionContent>
                     </AccordionItem>

@@ -8,19 +8,20 @@ import { useRouter } from "next/router";
 import { X } from "lucide-react";
 
 // @shared
-import { cn } from "@shared/lib/utils";
 import { useDebounce } from "@shared/hooks/useDebounce";
 
 // @domains - events
+// @domains - events
 import { EventFiltersBar } from "@domains/events/components/filters/EventFiltersBar";
 import { EventCard, type EventStatus } from "@domains/events/components/cards/EventCard";
-import { useEventsStore, useDiscoverEvents } from "@domains/events/state/useEventsStore";
+import { useEventsStore } from "@domains/events/state/useEventsStore";
 import { InviteEventModal } from "@domains/events/modals/InviteEventModal";
 import { ShareEventModal } from "@domains/events/modals/ShareEventModal";
 import { EventsPagination } from "@domains/events/components/ui/EventsPagination";
 import { ToastPortal } from "@domains/events/components/ui/ToastPortal";
 import { type EventStatusValue } from "@domains/events/constants/eventFilterOptions";
 import { type EventsHostingSortValue } from "@domains/events/constants/hostingSortOptions";
+import { mockHomeEvents } from "@domains/home/mock/mockHomeEvents";
 
 const DEFAULT_STATUS_FILTER: EventStatusValue = "all";
 const DEFAULT_DATE_SORT: EventsHostingSortValue = "eventDateNewest";
@@ -45,7 +46,9 @@ export const DiscoverEventsSection = () => {
   const [shareModalEvent, setShareModalEvent] = useState<any>(null);
   const [toast, setToast] = useState<{ message: string; variant: "success" | "error" } | null>(null);
 
-  const events = useDiscoverEvents();
+  // Use mock data for events
+  const events = useMemo(() => mockHomeEvents, []);
+  const isLoading = false;
   const updateRsvpStatus = useEventsStore((state) => state.updateRsvpStatus);
 
   // Track previous page to detect actual page changes (not initial mount)
@@ -196,13 +199,17 @@ export const DiscoverEventsSection = () => {
       ) : null}
 
       {/* Events Grid */}
-      {paginatedEvents.length > 0 ? (
+      {isLoading && paginatedEvents.length === 0 ? (
+        <div className="mt-6 flex min-h-[240px] items-center justify-center rounded-2xl border border-slate-200 bg-slate-50 px-6 py-10 text-sm text-slate-600">
+          Loading events...
+        </div>
+      ) : paginatedEvents.length > 0 ? (
         <>
           <div className="mt-6 grid auto-rows-fr grid-cols-1 gap-4 lg:grid-cols-2 2xl:grid-cols-3">
             {paginatedEvents.map((event) => (
               <EventCard
                 key={event.id}
-                event={event}
+                event={event as any}
                 onRsvpChange={handleRsvpChange}
                 onInvite={(event) => {
                   setInviteModalEvent(event);
@@ -247,9 +254,9 @@ export const DiscoverEventsSection = () => {
           open={inviteModalOpen}
           onOpenChange={setInviteModalOpen}
           event={inviteModalEvent}
-          onInviteSuccess={(recipientIds) => {
+          onInviteSuccess={(recipientEmails) => {
             setToast({
-              message: `Invitations sent to ${recipientIds.length} ${recipientIds.length === 1 ? "person" : "people"}`,
+              message: `Invitations sent to ${recipientEmails.length} ${recipientEmails.length === 1 ? "person" : "people"}`,
               variant: "success",
             });
             window.setTimeout(() => setToast(null), 3000);

@@ -6,6 +6,7 @@ import { type DiscoverMoment } from '@domains/discover/mock/mockMoments'
 
 type MomentCardProps = {
   moment: DiscoverMoment
+  onClick?: (moment: DiscoverMoment) => void
 }
 
 const getMomentThumbnail = (moment: DiscoverMoment) => {
@@ -24,7 +25,7 @@ const getMomentThumbnail = (moment: DiscoverMoment) => {
   return 'https://picsum.photos/seed/moment-fallback/600/760'
 }
 
-export const MomentCard = ({ moment }: MomentCardProps) => {
+export const MomentCard = ({ moment, onClick }: MomentCardProps) => {
   // -- state --
 
   // -- derived --
@@ -33,8 +34,12 @@ export const MomentCard = ({ moment }: MomentCardProps) => {
   // -- handlers --
 
   // -- render --
+  // -- render --
   return (
-    <article className="overflow-hidden rounded-2xl border border-slate-200 bg-white shadow-[0_6px_16px_rgba(15,23,42,0.08)]">
+    <article
+      onClick={() => onClick?.(moment)}
+      className={`overflow-hidden rounded-2xl border border-slate-200 bg-white shadow-[0_6px_16px_rgba(15,23,42,0.08)] ${onClick ? 'cursor-pointer transition-transform hover:scale-[1.02]' : ''}`}
+    >
       {/* thumbnail */}
       <div className="relative aspect-4/5 w-full bg-slate-100">
         <img

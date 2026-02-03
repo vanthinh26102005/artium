@@ -26,6 +26,8 @@ import {
   IMoodboardRepository,
   IMoodboardArtworkRepository,
   IFollowerRepository,
+  ICommentRepository,
+  ILikeRepository,
 } from './domain';
 
 import {
@@ -33,6 +35,8 @@ import {
   MoodboardRepository,
   MoodboardArtworkRepository,
   FollowerRepository,
+  CommentRepository,
+  LikeRepository,
 } from './infrastructure';
 
 import {
@@ -46,6 +50,8 @@ import {
   RemoveArtworkFromMoodboardHandler,
   FollowUserHandler,
   UnfollowUserHandler,
+  CreateCommentHandler,
+  SetLikeStatusHandler,
 } from './application';
 
 import {
@@ -55,12 +61,16 @@ import {
   ListUserMoodboardsHandler,
   GetFollowersHandler,
   GetFollowingHandler,
+  ListCommentsByEntityHandler,
+  IsLikedHandler,
 } from './application';
 
 import {
   MomentsMicroserviceController,
   MoodboardsMicroserviceController,
   FollowersMicroserviceController,
+  CommentsMicroserviceController,
+  LikesMicroserviceController,
   HealthController,
 } from './presentation';
 
@@ -77,6 +87,9 @@ export const CommandHandlers = [
 
   FollowUserHandler,
   UnfollowUserHandler,
+
+  CreateCommentHandler,
+  SetLikeStatusHandler,
 ];
 
 export const QueryHandlers = [
@@ -88,6 +101,9 @@ export const QueryHandlers = [
 
   GetFollowersHandler,
   GetFollowingHandler,
+
+  ListCommentsByEntityHandler,
+  IsLikedHandler,
 ];
 
 export const Repositories = [
@@ -98,6 +114,8 @@ export const Repositories = [
     useClass: MoodboardArtworkRepository,
   },
   { provide: IFollowerRepository, useClass: FollowerRepository },
+  { provide: ICommentRepository, useClass: CommentRepository },
+  { provide: ILikeRepository, useClass: LikeRepository },
 ];
 
 export const Services = [
@@ -109,6 +127,8 @@ export const Controllers = [
   MomentsMicroserviceController,
   MoodboardsMicroserviceController,
   FollowersMicroserviceController,
+  CommentsMicroserviceController,
+  LikesMicroserviceController,
 ];
 
 @Module({

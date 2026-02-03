@@ -13,6 +13,8 @@ import {
   UpdateInvoiceCommand,
   CancelInvoiceCommand,
   SaveInvoiceCommand,
+  CreateInvoicePaymentIntentCommand,
+  SendInvoiceToBuyerCommand,
   // Payout Commands
   CreatePayoutCommand,
   // Payment Queries
@@ -21,6 +23,7 @@ import {
   GetPaymentMethodsQuery,
   // Invoice Queries
   GetInvoiceQuery,
+  GetInvoiceByNumberQuery,
   GetInvoicesBySellerQuery,
   GetInvoicesByCollectorQuery,
   // Payout Queries
@@ -37,8 +40,10 @@ import {
 } from '../../domain/dtos/stripe';
 import {
   CreateInvoiceDTO,
+  CreateInvoicePaymentIntentDTO,
   UpdateInvoiceDTO,
   SaveInvoiceDTO,
+  SendInvoiceToBuyerDTO,
 } from '../../domain/dtos/invoice';
 import { CreatePayoutDTO } from '../../domain/dtos/payout';
 
@@ -125,6 +130,18 @@ export class PaymentsMicroserviceController {
     return this.commandBus.execute(new CreateInvoiceCommand(data));
   }
 
+  @MessagePattern({ cmd: 'create_invoice_payment_intent' })
+  async createInvoicePaymentIntent(
+    @Payload() data: CreateInvoicePaymentIntentDTO,
+  ) {
+    this.logger.debug(
+      `Creating invoice payment intent for user: ${data.userId}`,
+    );
+    return this.commandBus.execute(
+      new CreateInvoicePaymentIntentCommand(data),
+    );
+  }
+
   @MessagePattern({ cmd: 'save_invoice' })
   async saveInvoice(@Payload() data: SaveInvoiceDTO) {
     this.logger.debug(`Saving invoice for seller: ${data.sellerId}`);
@@ -151,6 +168,20 @@ export class PaymentsMicroserviceController {
   async getInvoice(@Payload() data: { invoiceId: string }) {
     this.logger.debug(`Getting invoice: ${data.invoiceId}`);
     return this.queryBus.execute(new GetInvoiceQuery(data.invoiceId));
+  }
+
+  @MessagePattern({ cmd: 'get_invoice_by_number' })
+  async getInvoiceByNumber(@Payload() data: { invoiceNumber: string }) {
+    this.logger.debug(`Getting invoice by number: ${data.invoiceNumber}`);
+    return this.queryBus.execute(new GetInvoiceByNumberQuery(data.invoiceNumber));
+  }
+
+  @MessagePattern({ cmd: 'send_invoice_to_buyer' })
+  async sendInvoiceToBuyer(@Payload() data: SendInvoiceToBuyerDTO) {
+    this.logger.debug(
+      `Sending invoice: ${data.invoiceId || data.invoiceNumber}`,
+    );
+    return this.commandBus.execute(new SendInvoiceToBuyerCommand(data));
   }
 
   @MessagePattern({ cmd: 'get_invoices_by_seller' })

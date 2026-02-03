@@ -8,13 +8,13 @@ export class EventAttendee extends AbstractEntity {
   @PrimaryGeneratedColumn('uuid', { name: 'attendee_id' })
   id!: string;
 
-  @Column({ name: 'event_id', type: 'string' })
+  @Column({ name: 'event_id', type: 'uuid' })
   eventId!: string;
 
-  @Column({ name: 'user_id', type: 'string', nullable: true })
+  @Column({ name: 'user_id', type: 'uuid', nullable: true })
   userId?: string | null;
 
-  @Column({ name: 'rsvp_id', type: 'string', nullable: true })
+  @Column({ name: 'rsvp_id', type: 'uuid', nullable: true })
   rsvpId?: string | null;
 
   @Column({
@@ -50,7 +50,7 @@ export class EventAttendee extends AbstractEntity {
 
   @Column({
     name: 'checked_in_by',
-    type: 'string',
+    type: 'uuid',
     nullable: true,
     comment: 'Staff/organizer who checked in the attendee',
   })

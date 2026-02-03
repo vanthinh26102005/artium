@@ -1,11 +1,21 @@
 // next
-import { FC, useState } from 'react'
+import { FC, useCallback, useEffect, useMemo, useRef, useState } from 'react'
+import { useRouter } from 'next/router'
+
+// stripe
+import { loadStripe, type Stripe, type StripeElements } from '@stripe/stripe-js'
+import { Elements, ElementsConsumer, PaymentElement } from '@stripe/react-stripe-js'
 
 // quick-sell types
-import type { Invoice } from '../types/invoice'
+import type { CheckoutInvoice } from '../types/checkoutTypes'
+import { mapInvoiceResponseToCheckoutInvoice } from '../utils/mapInvoiceResponse'
+import { getInvoiceFromStorage, saveInvoiceToStorage } from '../utils/checkoutStorage'
 
-// quick-sell mock
-import { mockInvoice } from '../mock/mockInvoice'
+// shared
+import invoiceApis from '@shared/apis/invoiceApis'
+
+// auth
+import { useAuthStore } from '@domains/auth/stores/useAuthStore'
 
 export type CheckoutInvoicePageViewProps = {
     invoiceCode: string
@@ -16,18 +26,144 @@ export const CheckoutInvoicePageView: FC<CheckoutInvoicePageViewProps> = ({
     invoiceCode,
     quickSellInvoiceJustCreated,
 }) => {
+    const router = useRouter()
+    const { redirect_status } = router.query
+    const stripeRef = useRef<Stripe | null>(null)
+    const elementsRef = useRef<StripeElements | null>(null)
+    const user = useAuthStore((state) => state.user)
+    const isAuthenticated = useAuthStore((state) => state.isAuthenticated)
+
+    const stripePromise = useMemo(() => {
+        const key = process.env.NEXT_PUBLIC_STRIPE_PUBLISHABLE_KEY
+        return key ? loadStripe(key) : null
+    }, [])
+
     // -- state --
-    // TODO PR2: Fetch actual invoice data based on invoiceCode
-    const invoice = mockInvoice
+    const [isLoading, setIsLoading] = useState(true)
+    const [invoice, setInvoice] = useState<CheckoutInvoice | null>(null)
     const [viewMode, setViewMode] = useState<'artist' | 'buyer'>('artist')
+    const [clientSecret, setClientSecret] = useState<string | null>(null)
+    const [isProcessing, setIsProcessing] = useState(false)
+    const [paymentError, setPaymentError] = useState<string | null>(null)
 
     // -- derived --
     const isArtistView = viewMode === 'artist'
-    const isPaid = invoice.status === 'Paid'
+    const isPaid = invoice?.status === 'PAID'
+    const payButtonLabel = clientSecret ? 'Complete Payment' : 'Pay Now'
+
+    useEffect(() => {
+        let isMounted = true
+
+        const loadInvoice = async () => {
+            try {
+                const apiInvoice = await invoiceApis.getInvoiceByCode(invoiceCode)
+                const mapped = mapInvoiceResponseToCheckoutInvoice(apiInvoice)
+                if (!isMounted) return
+                setInvoice(mapped)
+                saveInvoiceToStorage(mapped)
+            } catch {
+                const stored = getInvoiceFromStorage(invoiceCode)
+                if (stored && isMounted) {
+                    setInvoice(stored)
+                }
+            } finally {
+                if (isMounted) setIsLoading(false)
+            }
+        }
+
+        loadInvoice()
+
+        return () => {
+            isMounted = false
+        }
+    }, [invoiceCode])
 
     // -- handlers --
+    const handlePayNow = useCallback(async () => {
+        if (!invoice) return
+        if (!stripePromise) {
+            setPaymentError('Stripe is not configured.')
+            return
+        }
+        if (!isAuthenticated) {
+            const returnUrl = encodeURIComponent(router.asPath)
+            router.push(`/login?returnUrl=${returnUrl}`)
+            return
+        }
+
+        const buyerEmail = invoice.buyer?.email || user?.email
+        if (!buyerEmail) {
+            setPaymentError('Please provide a buyer email before paying.')
+            return
+        }
+
+        try {
+            setIsProcessing(true)
+            setPaymentError(null)
+
+            if (!clientSecret) {
+                const intent = await invoiceApis.createQuickSellPaymentIntent(invoice.invoiceCode, {
+                    email: buyerEmail,
+                    name: invoice.buyer?.name || user?.username || 'N/A',
+                })
+                setClientSecret(intent.clientSecret)
+                setIsProcessing(false)
+                return
+            }
+
+            const stripe = stripeRef.current
+            const elements = elementsRef.current
+            if (!stripe || !elements) {
+                setPaymentError('Payment form is not ready yet.')
+                return
+            }
+
+            const returnUrl = `${window.location.origin}/artist/invoices/checkout/${invoice.invoiceCode}?buyer=true&redirect_status=success`
+            const result = await stripe.confirmPayment({
+                elements,
+                confirmParams: { return_url: returnUrl },
+                redirect: 'if_required',
+            })
+
+            if (result.error) {
+                setPaymentError(result.error.message || 'Payment failed. Please try again.')
+                return
+            }
+
+            if (result.paymentIntent?.status === 'succeeded') {
+                const updatedInvoice = { ...invoice, status: 'PAID' as const }
+                setInvoice(updatedInvoice)
+                saveInvoiceToStorage(updatedInvoice)
+            }
+        } catch (error) {
+            const message =
+                error && typeof error === 'object' && 'message' in error
+                    ? String((error as { message?: string }).message)
+                    : 'Payment failed. Please try again.'
+            setPaymentError(message)
+        } finally {
+            setIsProcessing(false)
+        }
+    }, [invoice, stripePromise, isAuthenticated, router, user?.email, user?.username, clientSecret])
 
     // -- render --
+    if (isLoading) {
+        return (
+            <div className="flex min-h-screen items-center justify-center text-sm text-slate-600">
+                Loading invoice...
+            </div>
+        )
+    }
+
+    if (!invoice) {
+        return (
+            <div className="flex min-h-screen items-center justify-center flex-col gap-2">
+                <h1 className="text-lg font-semibold text-slate-900">Invoice not found</h1>
+                <p className="text-sm text-slate-500">Please check the link or contact the seller.</p>
+            </div>
+        )
+    }
+
     return (
         <div className="min-h-screen bg-slate-50">
             {/* Header */}
@@ -119,7 +255,7 @@ export const CheckoutInvoicePageView: FC<CheckoutInvoicePageViewProps> = ({
                                 <div className="border-t border-slate-200 pt-3">
                                     <div className="flex justify-between text-base font-semibold">
                                         <span className="text-slate-900">Total:</span>
-                                        <span className="text-slate-900">${invoice.totalAmount.toFixed(2)}</span>
+                                        <span className="text-slate-900">${invoice.total.toFixed(2)}</span>
                                     </div>
                                 </div>
                             </div>
@@ -141,6 +277,18 @@ export const CheckoutInvoicePageView: FC<CheckoutInvoicePageViewProps> = ({
                             </div>
                         ) : (
                             <>
+                                {redirect_status === 'failed' && (
+                                    <div className="rounded-lg border border-red-200 bg-red-50 p-4">
+                                        <p className="font-medium text-red-900">Payment Failed</p>
+                                        <p className="text-sm text-red-700">Please try again or use a different card.</p>
+                                    </div>
+                                )}
+                                {redirect_status === 'success' && (
+                                    <div className="rounded-lg border border-green-200 bg-green-50 p-4">
+                                        <p className="font-medium text-green-900">Payment Processing</p>
+                                        <p className="text-sm text-green-700">Your payment is being confirmed.</p>
+                                    </div>
+                                )}
                                 {/* Buyer Information Form Placeholder */}
                                 <div className="rounded-lg border border-slate-200 bg-white p-6 shadow-sm">
                                     <h2 className="mb-4 text-lg font-semibold text-slate-900">
@@ -171,12 +319,35 @@ export const CheckoutInvoicePageView: FC<CheckoutInvoicePageViewProps> = ({
                                 {/* Payment Form Placeholder */}
                                 <div className="rounded-lg border border-slate-200 bg-white p-6 shadow-sm">
                                     <h2 className="mb-4 text-lg font-semibold text-slate-900">Payment Method</h2>
-                                    <div className="space-y-4">
-                                        <div className="h-32 rounded border border-slate-300 bg-slate-50"></div>
-                                    </div>
-                                    <p className="mt-3 text-sm text-slate-500">
-                                        Stripe Elements coming in PR2
-                                    </p>
+                                    {!stripePromise && (
+                                        <p className="text-sm text-slate-500">
+                                            Stripe is not configured. Please try again later.
+                                        </p>
+                                    )}
+                                    {stripePromise && (
+                                        <div className="space-y-4">
+                                            {clientSecret ? (
+                                                <Elements stripe={stripePromise} options={{ clientSecret }}>
+                                                    <ElementsConsumer>
+                                                        {({ stripe, elements }) => {
+                                                            if (stripe) stripeRef.current = stripe
+                                                            if (elements) elementsRef.current = elements
+                                                            return <PaymentElement />
+                                                        }}
+                                                    </ElementsConsumer>
+                                                </Elements>
+                                            ) : (
+                                                <div className="rounded border border-slate-200 bg-slate-50 p-4 text-sm text-slate-600">
+                                                    Click “Pay Now” to start the secure checkout.
+                                                </div>
+                                            )}
+                                        </div>
+                                    )}
+                                    {paymentError && (
+                                        <div className="mt-4 rounded-md border border-red-100 bg-red-50 p-3 text-sm text-red-600">
+                                            {paymentError}
+                                        </div>
+                                    )}
                                 </div>
 
                                 {/* Order Summary */}
@@ -198,13 +369,17 @@ export const CheckoutInvoicePageView: FC<CheckoutInvoicePageViewProps> = ({
                                         <div className="border-t border-slate-200 pt-3">
                                             <div className="flex justify-between text-lg font-semibold">
                                                 <span className="text-slate-900">Total:</span>
-                                                <span className="text-slate-900">${invoice.totalAmount.toFixed(2)}</span>
+                                                <span className="text-slate-900">${invoice.total.toFixed(2)}</span>
                                             </div>
                                         </div>
                                     </div>
 
-                                    <button className="mt-6 w-full rounded-md bg-blue-600 px-4 py-3 text-sm font-medium text-white hover:bg-blue-700">
-                                        Pay Now
+                                    <button
+                                        className="mt-6 w-full rounded-md bg-blue-600 px-4 py-3 text-sm font-medium text-white hover:bg-blue-700 disabled:opacity-50"
+                                        onClick={handlePayNow}
+                                        disabled={isProcessing}
+                                    >
+                                        {isProcessing ? 'Processing...' : payButtonLabel}
                                     </button>
                                 </div>
                             </>

@@ -1,4 +1,4 @@
-import { FindManyOptions, mapToTypeOrmWhere, WhereOperator } from '@app/common';
+import { FindManyOptions, FindOneOptions, mapToTypeOrmWhere, WhereOperator } from '@app/common';
 import { Injectable, Logger } from '@nestjs/common';
 import { InjectRepository } from '@nestjs/typeorm';
 import {
@@ -7,7 +7,6 @@ import {
   Repository,
   FindManyOptions as TypeOrmFindManyOptions,
   FindOneOptions as TypeOrmFindOneOptions,
-  FindOneOptions,
 } from 'typeorm';
 import {
   Testimonial,

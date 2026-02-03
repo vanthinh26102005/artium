@@ -8,6 +8,7 @@ import { Plus, MoreHorizontal, Search, Eye, Trash2, Mail, ExternalLink, Edit2, L
 
 // shared
 import { Button } from '@shared/components/ui/button'
+import invoiceApis from '@shared/apis/invoiceApis'
 import {
     DropdownMenu,
     DropdownMenuContent,
@@ -17,7 +18,7 @@ import {
 
 // types & utils
 import type { CheckoutInvoice } from '../types/checkoutTypes'
-import { getAllStoredInvoices, deleteInvoiceFromStorage } from '../utils/checkoutStorage'
+import { getAllStoredInvoices, deleteInvoiceFromStorage, saveInvoiceToStorage } from '../utils/checkoutStorage'
 import { formatMoney } from '../utils/pricing'
 
 import { QuickSellSendInvoiceModal } from '../components/modals/QuickSellSendInvoiceModal'
@@ -27,6 +28,7 @@ export const QuickSellInvoicesListView = () => {
     const [invoices, setInvoices] = useState<CheckoutInvoice[]>([])
     const [filter, setFilter] = useState<'ALL' | 'PAID' | 'UNPAID' | 'DRAFT'>('ALL')
     const [isLoading, setIsLoading] = useState(true)
+    const [isSending, setIsSending] = useState(false)
 
     // Send Modal State
     const [isSendModalOpen, setIsSendModalOpen] = useState(false)
@@ -48,8 +50,12 @@ export const QuickSellInvoicesListView = () => {
         return true
     })
 
-    const handleDelete = (code: string) => {
+    const handleDelete = (code: string, id?: string) => {
         if (confirm('Are you sure you want to delete this invoice?')) {
+            const isUuid = id && /^[0-9a-f]{8}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{12}$/i.test(id)
+            if (isUuid) {
+                invoiceApis.deleteInvoice(id).catch(() => undefined)
+            }
             deleteInvoiceFromStorage(code)
             setInvoices(prev => prev.filter(i => i.invoiceCode !== code))
         }
@@ -60,10 +66,41 @@ export const QuickSellInvoicesListView = () => {
         setIsSendModalOpen(true)
     }
 
-    const handleSendInvoice = (data: { name: string; email: string; message: string }) => {
-        console.log('Sending invoice:', selectedInvoice?.invoiceCode, data)
-        alert(`Invoice sent to ${data.email}!`)
-        // Logic to update invoice status or last sent time could go here
+    const handleSendInvoice = async (data: { name: string; email: string; message: string }) => {
+        if (!selectedInvoice) return
+
+        setIsSending(true)
+        try {
+            const invoiceUrl = `${window.location.origin}/artist/invoices/checkout/${selectedInvoice.invoiceCode}?buyer=true`
+            await invoiceApis.sendQuickSellInvoice(selectedInvoice.invoiceCode, {
+                ...data,
+                invoiceUrl,
+            })
+
+            const updatedInvoice: CheckoutInvoice = {
+                ...selectedInvoice,
+                buyer: {
+                    name: data.name,
+                    email: data.email,
+                    message: data.message,
+                },
+            }
+
+            saveInvoiceToStorage(updatedInvoice)
+            setInvoices(prev =>
+                prev.map(inv =>
+                    inv.invoiceCode === selectedInvoice.invoiceCode ? updatedInvoice : inv,
+                ),
+            )
+            setSelectedInvoice(updatedInvoice)
+
+            alert(`Invoice sent to ${data.email}!`)
+        } catch (error) {
+            console.error('Failed to send invoice:', error)
+            alert('Failed to send invoice. Please try again.')
+        } finally {
+            setIsSending(false)
+        }
     }
 
     return (
@@ -132,7 +169,7 @@ export const QuickSellInvoicesListView = () => {
                                 <InvoiceCard
                                     key={invoice.invoiceCode}
                                     invoice={invoice}
-                                    onDelete={() => handleDelete(invoice.invoiceCode)}
+                                    onDelete={() => handleDelete(invoice.invoiceCode, invoice.id)}
                                     onSendClick={() => handleOpenSendModal(invoice)}
                                 />
                             ))
@@ -146,6 +183,7 @@ export const QuickSellInvoicesListView = () => {
                 onClose={() => setIsSendModalOpen(false)}
                 invoice={selectedInvoice}
                 onSend={handleSendInvoice}
+                isSending={isSending}
             />
         </div>
     )

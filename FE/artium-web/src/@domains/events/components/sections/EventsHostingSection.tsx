@@ -15,7 +15,6 @@ import {
   SelectTrigger,
   SelectValue,
 } from "@shared/components/ui/select";
-import { cn } from "@shared/lib/utils";
 
 // @domains - events
 import { HostingEventCard } from "@domains/events/components/cards/HostingEventCard";
@@ -60,6 +59,9 @@ export const EventsHostingSection = () => {
   const [deleteModalOpen, setDeleteModalOpen] = useState(false);
   const [deleteTarget, setDeleteTarget] = useState<HostingEvent | null>(null);
   const events = useHostingEventsStore((state) => state.events);
+  const isLoading = useHostingEventsStore((state) => state.isLoading);
+  const hasLoaded = useHostingEventsStore((state) => state.hasLoaded);
+  const loadEvents = useHostingEventsStore((state) => state.loadEvents);
   const addEvent = useHostingEventsStore((state) => state.addEvent);
   const deleteEvent = useHostingEventsStore((state) => state.deleteEvent);
   const copyLink = useHostingEventsStore((state) => state.copyLink);
@@ -75,6 +77,12 @@ export const EventsHostingSection = () => {
       prevPageRef.current = currentPage;
     }
   }, [currentPage]);
+
+  useEffect(() => {
+    if (!hasLoaded) {
+      void loadEvents();
+    }
+  }, [hasLoaded, loadEvents]);
 
   // -- derived --
   const sortedEvents = useMemo(() => {
@@ -123,7 +131,7 @@ export const EventsHostingSection = () => {
   const handleCreateEvent = async (values: CreateEventFormValues) => {
     setIsCreating(true);
     try {
-      addEvent(values);
+      await addEvent(values);
       setToast({ message: "Event created successfully", variant: "success" });
       setIsCreateModalOpen(false);
       setEditingEvent(null);
@@ -139,7 +147,7 @@ export const EventsHostingSection = () => {
   const handleUpdateEvent = async (id: string, values: CreateEventFormValues) => {
     setIsCreating(true);
     try {
-      updateEventFromForm(id, values);
+      await updateEventFromForm(id, values);
       setToast({ message: "Event updated successfully", variant: "success" });
       setIsCreateModalOpen(false);
       setEditingEvent(null);
@@ -219,7 +227,11 @@ export const EventsHostingSection = () => {
         />
       ) : null}
 
-      {hasEvents ? (
+      {isLoading && !hasEvents ? (
+        <div className="mt-6 flex min-h-[240px] items-center justify-center rounded-2xl border border-slate-200 bg-slate-50 px-6 py-10 text-sm text-slate-600">
+          Loading events...
+        </div>
+      ) : hasEvents ? (
         <>
           <div className="mt-6 grid auto-rows-fr grid-cols-1 gap-4 lg:grid-cols-2 2xl:grid-cols-3">
             {paginatedEvents.map((event) => (
@@ -300,9 +312,9 @@ export const EventsHostingSection = () => {
           open={inviteModalOpen}
           onOpenChange={setInviteModalOpen}
           event={inviteModalEvent}
-          onInviteSuccess={(recipientIds) => {
+          onInviteSuccess={(recipientEmails) => {
             setToast({
-              message: `Invitations sent to ${recipientIds.length} ${recipientIds.length === 1 ? "person" : "people"}`,
+              message: `Invitations sent to ${recipientEmails.length} ${recipientEmails.length === 1 ? "person" : "people"}`,
               variant: "success",
             });
             window.setTimeout(() => setToast(null), 3000);
@@ -324,8 +336,8 @@ export const EventsHostingSection = () => {
           onOpenChange={setDeleteModalOpen}
           eventTitle={deleteTarget.title}
           onCancel={() => setDeleteTarget(null)}
-          onConfirm={() => {
-            deleteEvent(deleteTarget.id);
+          onConfirm={async () => {
+            await deleteEvent(deleteTarget.id);
             setToast({ message: "Event deleted", variant: "success" });
             window.setTimeout(() => setToast(null), 2200);
             setDeleteTarget(null);

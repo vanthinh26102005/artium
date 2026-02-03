@@ -39,5 +39,5 @@ export class CreateLikeInput {
   })
   @IsOptional()
   @IsString()
-  contentOwnerId?: string;
+  contentOwnerId: string | null;
 }

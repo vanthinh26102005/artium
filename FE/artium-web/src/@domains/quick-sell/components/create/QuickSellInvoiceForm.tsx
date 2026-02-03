@@ -19,7 +19,7 @@ import type {
 } from '../../types/quickSellDraft'
 import { createCustomLineItem, createArtworkLineItem } from '../../types/quickSellDraft'
 import { validateInvoiceDraft } from '../../types/quickSellValidation'
-import type { MockArtwork } from '../../mocks/mockArtworks'
+import type { QuickSellArtworkOption } from './QuickSellArtworkPickerModal'
 import { QuickSellCustomItemRow } from './QuickSellCustomItemRow'
 import { QuickSellArtworkItemRow } from './QuickSellArtworkItemRow'
 import { QuickSellArtworkPickerModal } from './QuickSellArtworkPickerModal'
@@ -66,7 +66,7 @@ export const QuickSellInvoiceForm = ({
     }, [draft, onChange])
 
     const handleSelectArtwork = useCallback(
-        (artwork: MockArtwork) => {
+        (artwork: QuickSellArtworkOption) => {
             const newItem = createArtworkLineItem({
                 id: artwork.id,
                 name: artwork.name,
@@ -119,8 +119,13 @@ export const QuickSellInvoiceForm = ({
 
     const handleTaxPercentChange = useCallback(
         (e: React.ChangeEvent<HTMLInputElement>) => {
-            const value = parseFloat(e.target.value) || 0
-            onChange({ ...draft, taxPercent: Math.min(100, Math.max(0, value)) })
+            const rawValue = e.target.value
+            if (rawValue === '') {
+                onChange({ ...draft, taxPercent: undefined })
+                return
+            }
+            const value = parseFloat(rawValue)
+            onChange({ ...draft, taxPercent: isNaN(value) ? 0 : Math.min(100, Math.max(0, value)) })
         },
         [draft, onChange],
     )
@@ -133,7 +138,7 @@ export const QuickSellInvoiceForm = ({
     )
 
     // -- render --
-    const sectionTitleClass = "mb-2 text-[11px] font-bold uppercase tracking-widest text-[#989898]"
+    const sectionTitleClass = "mb-2 text-[13px] font-extrabold uppercase tracking-widest text-[#191414]"
     const labelClass = "mb-1.5 block text-[10px] font-bold uppercase tracking-wide text-[#191414]"
     const inputClass = "h-[44px] rounded border-[#E5E5E5] bg-white px-4 text-[14px] text-[#191414] placeholder:text-[#989898] focus:border-black focus:ring-0"
 
@@ -258,8 +263,9 @@ export const QuickSellInvoiceForm = ({
                     <Button
                         type="button"
                         variant="outline"
+                        onClick={handleAddCustomItem}
                         disabled
-                        className="h-[44px] flex-1 rounded-full border border-[#E5E5E5] bg-white text-[13px] font-semibold text-[#989898] cursor-not-allowed opacity-50"
+                        className="h-[44px] flex-1 rounded-full border border-blue-600 bg-white text-[13px] font-semibold text-blue-600 hover:bg-blue-50 disabled:opacity-50 disabled:cursor-not-allowed"
                     >
                         Add a custom item
                     </Button>
@@ -313,7 +319,7 @@ export const QuickSellInvoiceForm = ({
                                 min="0"
                                 max="100"
                                 step="0.01"
-                                value={draft.taxPercent}
+                                value={draft.taxPercent ?? ''}
                                 onChange={handleTaxPercentChange}
                                 className={inputClass}
                             />

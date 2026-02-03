@@ -150,19 +150,35 @@ export const SideBar = () => {
     setIsUpgradeModalOpen(true)
   }
 
+  const user = useAuthStore((state) => state.user)
+  const profileHandle = user?.username ?? user?.email ?? 'profile'
+
   return (
     <>
       <aside className="fixed top-20 left-0 z-40 hidden h-[calc(100vh-80px)] w-[300px] flex-col border-r border-slate-200 bg-white lg:flex">
         <div className="flex-1 overflow-y-auto px-3 py-6">
           <div className="space-y-1">
-            {topItems.map((item) => (
-              <SidebarItem
-                key={item.label}
-                {...item}
-                onUpgradeRequired={handleUpgradeRequired}
-              />
-            ))}
+            {topItems.map((item) => {
+              if (item.label === 'Profile') {
+                return (
+                  <SidebarItem
+                    key={item.label}
+                    {...item}
+                    href={`/profile/${encodeURIComponent(profileHandle)}`}
+                    onUpgradeRequired={handleUpgradeRequired}
+                  />
+                )
+              }
+              return (
+                <SidebarItem
+                  key={item.label}
+                  {...item}
+                  onUpgradeRequired={handleUpgradeRequired}
+                />
+              )
+            })}
           </div>
+
 
           <div className="my-4 border-t border-slate-200" />
 

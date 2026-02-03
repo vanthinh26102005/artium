@@ -8,13 +8,13 @@ import { useRouter } from "next/router";
 import { X } from "lucide-react";
 
 // @shared
-import { cn } from "@shared/lib/utils";
 import { useDebounce } from "@shared/hooks/useDebounce";
 
 // @domains - events
+// @domains - events
 import { EventFiltersBar } from "@domains/events/components/filters/EventFiltersBar";
 import { EventCard, type EventStatus, type Event } from "@domains/events/components/cards/EventCard";
-import { useEventsStore, useYourEvents } from "@domains/events/state/useEventsStore";
+import { useEventsStore } from "@domains/events/state/useEventsStore";
 import { InviteEventModal } from "@domains/events/modals/InviteEventModal";
 import { ShareEventModal } from "@domains/events/modals/ShareEventModal";
 import { EventsPagination } from "@domains/events/components/ui/EventsPagination";
@@ -22,6 +22,7 @@ import { ToastPortal } from "@domains/events/components/ui/ToastPortal";
 import { type EventStatusValue } from "@domains/events/constants/eventFilterOptions";
 import { type EventsHostingSortValue } from "@domains/events/constants/hostingSortOptions";
 import { type HostingEvent } from "@domains/events/state/useHostingEventsStore";
+import { mockHomeEvents } from "@domains/home/mock/mockHomeEvents";
 
 const DEFAULT_STATUS_FILTER: EventStatusValue = "upcoming";
 const DEFAULT_DATE_SORT: EventsHostingSortValue = "eventDateNewest";
@@ -41,12 +42,14 @@ export const YourEventsSection = () => {
   const [currentPage, setCurrentPage] = useState(1);
   const [itemsPerPage, setItemsPerPage] = useState(DEFAULT_ITEMS_PER_PAGE);
   const [inviteModalOpen, setInviteModalOpen] = useState(false);
-  const [inviteModalEvent, setInviteModalEvent] = useState<HostingEvent | null>(null);
+  const [inviteModalEvent, setInviteModalEvent] = useState<any | null>(null);
   const [shareModalOpen, setShareModalOpen] = useState(false);
-  const [shareModalEvent, setShareModalEvent] = useState<HostingEvent | null>(null);
+  const [shareModalEvent, setShareModalEvent] = useState<any | null>(null);
   const [toast, setToast] = useState<{ message: string; variant: "success" | "error" } | null>(null);
 
-  const events = useYourEvents();
+  // Use mock data for events (filtered by 'going' status to simulate 'Your Events')
+  const events = useMemo(() => mockHomeEvents.filter((e: any) => e.rsvpStatus === 'going'), []);
+  const isLoading = false; // Mock data is always loaded
   const updateRsvpStatus = useEventsStore((state) => state.updateRsvpStatus);
 
   // Track previous page to detect actual page changes (not initial mount)
@@ -152,7 +155,7 @@ export const YourEventsSection = () => {
     setCurrentPage(1);
   };
 
-  const toHostingEvent = (event: Event): HostingEvent => ({
+  const toHostingEvent = (event: Event): any => ({
     id: event.id,
     title: event.title,
     location: event.location,
@@ -169,6 +172,7 @@ export const YourEventsSection = () => {
     attendees: event.attendees,
     coverImageUrl: event.coverImageUrl,
     createdAt: event.startDateTime,
+    rsvpStatus: event.rsvpStatus
   });
 
   // -- render --
@@ -216,13 +220,17 @@ export const YourEventsSection = () => {
       ) : null}
 
       {/* Events Grid */}
-      {paginatedEvents.length > 0 ? (
+      {isLoading && paginatedEvents.length === 0 ? (
+        <div className="mt-6 flex min-h-[240px] items-center justify-center rounded-2xl border border-slate-200 bg-slate-50 px-6 py-10 text-sm text-slate-600">
+          Loading your events...
+        </div>
+      ) : paginatedEvents.length > 0 ? (
         <>
           <div className="mt-6 grid auto-rows-fr grid-cols-1 gap-4 lg:grid-cols-2 2xl:grid-cols-3">
             {paginatedEvents.map((event) => (
               <EventCard
                 key={event.id}
-                event={event}
+                event={event as any}
                 onRsvpChange={handleRsvpChange}
                 onInvite={(event) => {
                   setInviteModalEvent(toHostingEvent(event));
@@ -267,9 +275,9 @@ export const YourEventsSection = () => {
           open={inviteModalOpen}
           onOpenChange={setInviteModalOpen}
           event={inviteModalEvent}
-          onInviteSuccess={(recipientIds) => {
+          onInviteSuccess={(recipientEmails) => {
             setToast({
-              message: `Invitations sent to ${recipientIds.length} ${recipientIds.length === 1 ? "person" : "people"}`,
+              message: `Invitations sent to ${recipientEmails.length} ${recipientEmails.length === 1 ? "person" : "people"}`,
               variant: "success",
             });
             window.setTimeout(() => setToast(null), 3000);

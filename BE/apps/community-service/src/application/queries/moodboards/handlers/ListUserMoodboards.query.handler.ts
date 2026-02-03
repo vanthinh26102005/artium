@@ -24,14 +24,14 @@ export class ListUserMoodboardsHandler implements IQueryHandler<
       return this.moodboardRepository.findByUserId(query.userId, {
         skip: options.skip,
         take: options.take ?? 20,
-        orderBy: { displayOrder: 'ASC', createdAt: 'DESC' },
+        orderBy: { displayOrder: 'asc', createdAt: 'desc' },
       });
     }
 
     return this.moodboardRepository.findPublicByUserId(query.userId, {
       skip: options.skip,
       take: options.take ?? 20,
-      orderBy: { displayOrder: 'ASC', createdAt: 'DESC' },
+      orderBy: { displayOrder: 'asc', createdAt: 'desc' },
     });
   }
 }

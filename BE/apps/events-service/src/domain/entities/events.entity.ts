@@ -10,7 +10,7 @@ export class Event extends AbstractEntity {
   @PrimaryGeneratedColumn('uuid', { name: 'event_id' })
   id!: string;
 
-  @Column({ name: 'creator_id', type: 'string' })
+  @Column({ name: 'creator_id', type: 'uuid' })
   creatorId!: string;
 
   @Column({ type: 'varchar', length: 512 })

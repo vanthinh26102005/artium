@@ -50,7 +50,7 @@ export const calculateInvoiceTotals = (draft: QuickSellInvoiceDraft): InvoiceTot
 
   // Tax: Apply tax percent to taxable amount
   const tax = draft.isApplySalesTax
-    ? roundToTwoDecimals(taxableAmount * (draft.taxPercent / 100))
+    ? roundToTwoDecimals(taxableAmount * ((draft.taxPercent || 0) / 100))
     : 0
 
   // Total: Subtotal - Discount + Shipping + Tax

@@ -24,6 +24,11 @@ type MomentDetailViewProps = {
   onLike?: () => void
   onSave?: () => void
   onShare?: () => void
+  commentsLoading?: boolean
+  commentsError?: string | null
+  isCommentSubmitting?: boolean
+  isLikeLoading?: boolean
+  isAuthenticated?: boolean
 }
 
 export const MomentDetailView = ({
@@ -34,6 +39,11 @@ export const MomentDetailView = ({
   onLike,
   onSave,
   onShare,
+  commentsLoading,
+  commentsError,
+  isCommentSubmitting,
+  isLikeLoading,
+  isAuthenticated = false,
 }: MomentDetailViewProps) => {
   return (
     <div className="font-['Inter']">
@@ -90,11 +100,13 @@ export const MomentDetailView = ({
                 <div className="flex items-center gap-2 px-6 py-4">
                   <button
                     onClick={onLike}
+                    disabled={!isAuthenticated || isLikeLoading}
                     className={cn(
                       'inline-flex items-center gap-2 rounded-full border px-4 py-2 text-sm font-medium transition-colors',
                       moment.isLiked
                         ? 'border-red-200 bg-red-50 text-red-600 hover:bg-red-100'
                         : 'border-slate-200 bg-white text-slate-700 hover:bg-slate-50',
+                      (!isAuthenticated || isLikeLoading) && 'cursor-not-allowed opacity-60',
                     )}
                   >
                     <Heart className={cn('h-4 w-4', moment.isLiked && 'fill-current')} />
@@ -135,6 +147,10 @@ export const MomentDetailView = ({
                   momentId={moment.id}
                   currentUser={currentUser}
                   onAddComment={onAddComment}
+                  isLoading={commentsLoading}
+                  isSubmitting={isCommentSubmitting}
+                  error={commentsError}
+                  disabled={!isAuthenticated}
                 />
               </div>
             </div>

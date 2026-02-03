@@ -19,6 +19,7 @@ import {
   PaymentRefundedEvent,
   PaymentSucceededEvent,
 } from '../../../domain/events';
+import { IInvoiceRepository } from '../../../domain/interfaces';
 import { IPaymentTransactionRepository } from '../../../domain/interfaces/payment-transaction.repository.interface';
 import { StripeService } from '../../../infrastructure/services/stripe.service';
 
@@ -33,6 +34,8 @@ export class StripeWebhookController {
     private readonly configService: ConfigService,
     @Inject(IPaymentTransactionRepository)
     private readonly transactionRepo: IPaymentTransactionRepository,
+    @Inject(IInvoiceRepository)
+    private readonly invoiceRepo: IInvoiceRepository,
     private readonly outboxService: OutboxService,
   ) {
     this.webhookSecret =
@@ -138,6 +141,13 @@ export class StripeWebhookController {
         processedAt: new Date(),
         completedAt: new Date(),
       });
+
+      if (transaction.invoiceId) {
+        await this.invoiceRepo.markAsPaid(
+          transaction.invoiceId,
+          transaction.id,
+        );
+      }
 
       const event = new PaymentSucceededEvent(
         transaction.id,

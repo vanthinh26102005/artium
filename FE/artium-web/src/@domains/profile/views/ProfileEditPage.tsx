@@ -22,11 +22,14 @@ import { BasicInformationSection } from '@domains/profile/components/edit-profil
 import { EditProfileHeader } from '@domains/profile/components/edit-profile/EditProfileHeader'
 import { SaveStatusToast } from '@domains/profile/components/edit-profile/SaveStatusToast'
 import { WhatInspiresMeSection } from '@domains/profile/components/edit-profile/WhatInspiresMeSection'
-import { profileOverviewData } from '@domains/profile/constants/mockProfileData'
 import { useProfileDraftData } from '@domains/profile/hooks/useProfileDraftData'
+import { useProfileOverview } from '@domains/profile/hooks/useProfileOverview'
 import { FormValues } from '@domains/profile/types/editProfile'
 import { ProfileAbout, ProfileUser } from '@domains/profile/types'
 import { saveProfileDraft } from '@domains/profile/utils/profileDraftStorage'
+import profileApis, { type SellerProfilePayload } from '@shared/apis/profileApis'
+import artworkUploadApi from '@shared/apis/artworkUploadApi'
+import { useAuthStore } from '@domains/auth/stores/useAuthStore'
 
 type ProfileEditPageViewProps = {
   username?: string | string[]
@@ -47,20 +50,22 @@ const buildInitialValues = (
   user: ProfileUser,
   about: ProfileAbout,
   resolvedUsername: string,
+  sellerProfile?: SellerProfilePayload | null,
 ): FormValues => {
   const { firstName, lastName } = splitName(user.displayName)
+  const businessAddress = sellerProfile?.businessAddress ?? null
   return {
     avatarUrl: user.avatarUrl || '',
     username: resolvedUsername || user.username || '',
     firstName,
     lastName,
-    phoneNumber: '+84901234567',
-    addressLine1: '',
-    addressLine2: '',
-    district: '',
-    province: '',
-    country: 'VN',
-    postalCode: '',
+    phoneNumber: sellerProfile?.businessPhone || '',
+    addressLine1: businessAddress?.line1 || '',
+    addressLine2: businessAddress?.line2 || '',
+    district: businessAddress?.city || '',
+    province: businessAddress?.state || '',
+    country: businessAddress?.country || 'VN',
+    postalCode: businessAddress?.postalCode || '',
     headline: user.headline || '',
     biography: about.biography || user.bio || '',
     websiteUrl: about.websiteUrl || '',
@@ -87,13 +92,16 @@ const buildInitialValues = (
 }
 
 export const ProfileEditPageView = ({ username: _username }: ProfileEditPageViewProps) => {
-  const profileData = useProfileDraftData(profileOverviewData)
   const usernameFromRoute = Array.isArray(_username) ? _username[0] : _username
-  const resolvedUsername = profileData.user.username || usernameFromRoute || ''
+  const { data: baseData, sellerProfile, isLoading, error, resolvedUsername } = useProfileOverview({
+    username: usernameFromRoute,
+  })
+  const profileData = useProfileDraftData(baseData)
+  const finalUsername = resolvedUsername || profileData.user.username || ''
   const pageTitle = `Edit Profile | ${profileData.user.displayName}`
   const initialValues = useMemo(
-    () => buildInitialValues(profileData.user, profileData.about, resolvedUsername),
-    [profileData.user, profileData.about, resolvedUsername],
+    () => buildInitialValues(profileData.user, profileData.about, finalUsername, sellerProfile),
+    [profileData.user, profileData.about, finalUsername, sellerProfile],
   )
   const formKey = useMemo(
     () =>
@@ -109,21 +117,36 @@ export const ProfileEditPageView = ({ username: _username }: ProfileEditPageView
   return (
     <>
       <Metadata title={pageTitle} />
-      <ProfileEditForm key={formKey} initialValues={initialValues} />
+      {isLoading ? (
+        <div className="container py-10 text-sm text-slate-500">Loading profile...</div>
+      ) : error ? (
+        <div className="container py-10 text-sm text-rose-600">{error}</div>
+      ) : (
+        <ProfileEditForm
+          key={formKey}
+          initialValues={initialValues}
+          sellerProfile={sellerProfile}
+        />
+      )}
     </>
   )
 }
 
 type ProfileEditFormProps = {
   initialValues: FormValues
+  sellerProfile: SellerProfilePayload | null
 }
 
-const ProfileEditForm = ({ initialValues }: ProfileEditFormProps) => {
+const ProfileEditForm = ({ initialValues, sellerProfile }: ProfileEditFormProps) => {
   const router = useRouter()
+  const authUser = useAuthStore((state) => state.user)
+  const refreshMe = useAuthStore((state) => state.refreshMe)
 
   const [showExitConfirm, setShowExitConfirm] = useState(false)
   const [saveStatus, setSaveStatus] = useState<SaveStatus>('idle')
+  const [submitError, setSubmitError] = useState<string | null>(null)
   const [avatarPreview, setAvatarPreview] = useState<string | null>(null)
+  const [avatarUploading, setAvatarUploading] = useState(false)
   const avatarInputRef = useRef<HTMLInputElement>(null)
   const pendingRouteRef = useRef<string | null>(null)
   const saveTimerRef = useRef<number | null>(null)
@@ -227,34 +250,105 @@ const ProfileEditForm = ({ initialValues }: ProfileEditFormProps) => {
     }
   }, [showExitConfirm])
 
+  const normalizeUrl = (value: string) => {
+    const trimmed = value.trim()
+    if (!trimmed) return ''
+    if (trimmed.startsWith('http://') || trimmed.startsWith('https://')) {
+      return trimmed
+    }
+    return `https://${trimmed}`
+  }
+
+  const buildLocation = (district: string, province: string, country: string) => {
+    const parts = [district.trim(), province.trim(), country.trim()].filter(Boolean)
+    return parts.length > 0 ? parts.join(', ') : undefined
+  }
+
   const handleFormSubmit: SubmitHandler<FormValues> = async (data) => {
-    const payload = { ...data }
+    if (!sellerProfile) {
+      setSubmitError('Seller profile not found. Please reload and try again.')
+      return
+    }
+
+    const sellerProfileId = sellerProfile.profileId ?? sellerProfile.id
+    if (!sellerProfileId) {
+      setSubmitError('Seller profile ID not found. Please reload and try again.')
+      return
+    }
+
+    if (!authUser?.id) {
+      setSubmitError('Please log in to update your profile.')
+      return
+    }
+
     setSaveStatus('saving')
+    setSubmitError(null)
+
     if (saveTimerRef.current) {
       window.clearTimeout(saveTimerRef.current)
     }
     if (toastTimerRef.current) {
       window.clearTimeout(toastTimerRef.current)
     }
-    await new Promise<void>((resolve) => {
-      saveTimerRef.current = window.setTimeout(() => {
-        resolve()
-      }, 1200)
-    })
-    reset(payload, { keepSubmitCount: true })
-    saveProfileDraft(
-      {
-        avatarUrl: payload.avatarUrl,
-        username: payload.username.trim(),
-        firstName: payload.firstName.trim(),
-        lastName: payload.lastName.trim(),
-      },
-      { emit: false },
-    )
-    setSaveStatus('success')
-    toastTimerRef.current = window.setTimeout(() => {
+
+    try {
+      const displayName = [data.firstName.trim(), data.lastName.trim()].filter(Boolean).join(' ')
+      const slug = data.username.trim()
+      const businessAddress = {
+        line1: data.addressLine1?.trim() || null,
+        line2: data.addressLine2?.trim() || null,
+        city: data.district?.trim() || null,
+        state: data.province?.trim() || null,
+        postalCode: data.postalCode?.trim() || null,
+        country: data.country?.trim() || null,
+      }
+
+      const payload = {
+        displayName: displayName || sellerProfile.displayName,
+        slug: slug || sellerProfile.slug,
+        bio: data.biography?.trim() || null,
+        profileImageUrl: data.avatarUrl || null,
+        websiteUrl: data.websiteUrl ? normalizeUrl(data.websiteUrl) : null,
+        instagramUrl: data.instagram ? normalizeUrl(data.instagram) : null,
+        twitterUrl: data.twitter ? normalizeUrl(data.twitter) : null,
+        location: buildLocation(data.district, data.province, data.country) ?? null,
+        businessPhone: data.phoneNumber?.trim() || null,
+        businessAddress,
+        metaDescription: data.headline?.trim() || null,
+      }
+
+      await profileApis.updateSellerProfile(sellerProfileId, payload)
+      await refreshMe()
+
+      reset(data, { keepSubmitCount: true })
+      saveProfileDraft(
+        {
+          avatarUrl: data.avatarUrl,
+          username: data.username.trim(),
+          firstName: data.firstName.trim(),
+          lastName: data.lastName.trim(),
+        },
+        { emit: false },
+      )
+      setSaveStatus('success')
+
+      // If slug changed, redirect to new edit URL
+      if (slug && slug !== sellerProfile.slug) {
+        window.setTimeout(() => {
+          void router.replace(`/profile/${encodeURIComponent(slug)}/edit`, undefined, {
+            shallow: true,
+          })
+        }, 1000)
+      }
+
+      toastTimerRef.current = window.setTimeout(() => {
+        setSaveStatus('idle')
+      }, 2400)
+    } catch (err) {
+      const message = err instanceof Error ? err.message : 'Failed to update profile.'
+      setSubmitError(message)
       setSaveStatus('idle')
-    }, 2400)
+    }
   }
 
   const handleFormSubmitEvent = (event: FormEvent<HTMLFormElement>) => {
@@ -265,6 +359,9 @@ const ProfileEditForm = ({ initialValues }: ProfileEditFormProps) => {
     if (saveStatus === 'success') {
       setSaveStatus('idle')
     }
+    if (submitError) {
+      setSubmitError(null)
+    }
   }
 
   const handleAvatarPick = () => {
@@ -274,14 +371,33 @@ const ProfileEditForm = ({ initialValues }: ProfileEditFormProps) => {
   const handleAvatarChange = (event: ChangeEvent<HTMLInputElement>) => {
     const file = event.target.files?.[0]
     if (!file) return
-    const reader = new FileReader()
-    reader.onload = () => {
-      const result = typeof reader.result === 'string' ? reader.result : ''
-      if (!result) return
-      setAvatarPreview(result)
-      avatarField.onChange(result)
+    const targetUserId = authUser?.id || sellerProfile?.userId
+    if (!targetUserId) {
+      setSubmitError('Please log in to upload an avatar.')
+      return
     }
-    reader.readAsDataURL(file)
+
+    const localPreview = URL.createObjectURL(file)
+    setAvatarPreview(localPreview)
+    setAvatarUploading(true)
+
+    void (async () => {
+      try {
+        const response = await artworkUploadApi.uploadAvatar({
+          file,
+          userId: targetUserId,
+        })
+        const uploadedUrl = response.secureUrl || response.url
+        setAvatarPreview(uploadedUrl)
+        avatarField.onChange(uploadedUrl)
+      } catch (err) {
+        const message = err instanceof Error ? err.message : 'Failed to upload avatar.'
+        setSubmitError(message)
+        setAvatarPreview(null)
+      } finally {
+        setAvatarUploading(false)
+      }
+    })()
   }
 
   const handleAvatarRemove = () => {
@@ -318,6 +434,16 @@ const ProfileEditForm = ({ initialValues }: ProfileEditFormProps) => {
           className="container py-8 lg:py-10"
         >
           <EditProfileHeader isDirty={isDirty} isSaving={isSaving} />
+          {submitError ? (
+            <div className="mt-4 rounded-2xl border border-rose-200 bg-rose-50 px-4 py-3 text-sm text-rose-600">
+              {submitError}
+            </div>
+          ) : null}
+          {avatarUploading ? (
+            <div className="mt-4 rounded-2xl border border-slate-200 bg-white px-4 py-3 text-sm text-slate-600">
+              Uploading avatar...
+            </div>
+          ) : null}
 
           <div className="mt-6 flex flex-col gap-6 lg:grid lg:grid-cols-2 lg:gap-6">
             <div className="space-y-6">

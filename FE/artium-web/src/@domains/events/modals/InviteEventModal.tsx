@@ -15,7 +15,7 @@ type InviteEventModalProps = {
   open: boolean;
   onOpenChange: (open: boolean) => void;
   event: HostingEvent;
-  onInviteSuccess?: (recipientIds: string[]) => void;
+  onInviteSuccess?: (recipientEmails: string[]) => void;
 };
 
 export function InviteEventModal({
@@ -25,20 +25,19 @@ export function InviteEventModal({
   onInviteSuccess,
 }: InviteEventModalProps) {
   const [previewOpen, setPreviewOpen] = useState(false);
-  const [previewRecipientIds, setPreviewRecipientIds] = useState<string[]>([]);
+  const [previewRecipientEmails, setPreviewRecipientEmails] = useState<string[]>([]);
   const sendInvitations = useHostingEventsStore((state) => state.sendInvitations);
 
-  const handlePreview = (recipientIds: string[]) => {
-    setPreviewRecipientIds(recipientIds);
+  const handlePreview = (recipientEmails: string[]) => {
+    setPreviewRecipientEmails(recipientEmails);
     setPreviewOpen(true);
   };
 
-  const handleSubmit = async (recipientIds: string[]) => {
-    // Send invitations via store (mock implementation)
-    await sendInvitations(event.id, recipientIds);
+  const handleSubmit = async (recipientEmails: string[], message?: string) => {
+    await sendInvitations(event.id, recipientEmails, message);
 
     // Call success callback
-    onInviteSuccess?.(recipientIds);
+    onInviteSuccess?.(recipientEmails);
 
     // Close modal
     onOpenChange(false);
@@ -54,12 +53,12 @@ export function InviteEventModal({
             </EventDialogTitle>
             <p className="mt-2 text-sm text-slate-600">{event.title}</p>
           </div>
-          <InviteEventForm
-            event={event}
-            onCancel={() => onOpenChange(false)}
-            onPreview={handlePreview}
-            onSubmitSuccess={handleSubmit}
-          />
+        <InviteEventForm
+          event={event}
+          onCancel={() => onOpenChange(false)}
+          onPreview={handlePreview}
+          onSubmitSuccess={handleSubmit}
+        />
         </EventDialogContent>
       </EventDialog>
 
@@ -67,7 +66,7 @@ export function InviteEventModal({
         open={previewOpen}
         onOpenChange={setPreviewOpen}
         event={event}
-        recipientIds={previewRecipientIds}
+        recipientEmails={previewRecipientEmails}
       />
     </>
   );
