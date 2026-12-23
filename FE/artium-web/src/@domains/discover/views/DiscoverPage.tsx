@@ -9,22 +9,50 @@ import { useRouter } from 'next/router'
 import { Metadata } from '@/components/SEO/Metadata'
 
 // @domains - discover
-import { ArtworksGrid } from '@domains/discover/components/artworks/ArtworksGrid'
 import { DiscoverTabs } from '@domains/discover/components/DiscoverTabs'
 import { DiscoverToolbar } from '@domains/discover/components/DiscoverToolbar'
-import { EventsGrid } from '@domains/discover/components/events/EventsGrid'
-import { InspireGrid } from '@domains/discover/components/inspire/InspireGrid'
-import { MomentsGrid } from '@domains/discover/components/moments/MomentsGrid'
-import { ProfilesGrid } from '@domains/discover/components/profiles/ProfilesGrid'
 import { DISCOVER_TABS, type DiscoverTabKey } from '@domains/discover/constants/discoverTabs'
 import { useDiscoverState } from '@domains/discover/state/useDiscoverState'
+
+// @shared
+import { useDebounce } from '@shared/hooks/useDebounce'
+
+const DiscoverTabLoading = () => (
+  <section
+    className="mt-6 min-h-[560px] rounded-2xl bg-slate-50"
+    aria-label="Loading discover tab"
+  />
+)
 
 const TopPicksMasonry = dynamic(
   () =>
     import('@domains/discover/components/topPicks/TopPicksMasonry').then(
       (mod) => mod.TopPicksMasonry,
     ),
-  { ssr: false },
+  { ssr: false, loading: DiscoverTabLoading },
+)
+const ArtworksGrid = dynamic(
+  () =>
+    import('@domains/discover/components/artworks/ArtworksGrid').then((mod) => mod.ArtworksGrid),
+  { ssr: false, loading: DiscoverTabLoading },
+)
+const ProfilesGrid = dynamic(
+  () =>
+    import('@domains/discover/components/profiles/ProfilesGrid').then((mod) => mod.ProfilesGrid),
+  { ssr: false, loading: DiscoverTabLoading },
+)
+const MomentsGrid = dynamic(
+  () =>
+    import('@domains/discover/components/moments/MomentsGrid').then((mod) => mod.MomentsGrid),
+  { ssr: false, loading: DiscoverTabLoading },
+)
+const EventsGrid = dynamic(
+  () => import('@domains/discover/components/events/EventsGrid').then((mod) => mod.EventsGrid),
+  { ssr: false, loading: DiscoverTabLoading },
+)
+const InspireGrid = dynamic(
+  () => import('@domains/discover/components/inspire/InspireGrid').then((mod) => mod.InspireGrid),
+  { ssr: false, loading: DiscoverTabLoading },
 )
 
 const DEFAULT_TAB_KEY = DISCOVER_TABS[0].key
@@ -38,8 +66,8 @@ export const DiscoverPage = () => {
   const {
     searchQuery,
     setSearchQuery,
-    isImageSearch,
-    setIsImageSearch,
+    filters,
+    setFilters,
     openFilters,
     setOpenFilters,
   } = useDiscoverState()
@@ -48,12 +76,16 @@ export const DiscoverPage = () => {
   const tabParam = typeof router.query.tab === 'string' ? router.query.tab : ''
   const activeTabKey = isValidTabKey(tabParam) ? tabParam : DEFAULT_TAB_KEY
   const activeTab = DISCOVER_TABS.find((tab) => tab.key === activeTabKey) ?? DISCOVER_TABS[0]
+  const debouncedSearchQuery = useDebounce(searchQuery, 350)
+  const debouncedFilters = useDebounce(filters, 350)
 
   // -- handlers --
   const handleTabChange = (nextTab: DiscoverTabKey) => {
     if (nextTab === activeTabKey) {
       return
     }
+
+    setOpenFilters(false)
 
     void router.push(
       {
@@ -86,7 +118,7 @@ export const DiscoverPage = () => {
       undefined,
       { shallow: true, scroll: false },
     )
-  }, [router.isReady, router.pathname, router.query, tabParam])
+  }, [router, router.isReady, router.pathname, router.query, tabParam])
 
   // -- render --
   return (
@@ -94,14 +126,14 @@ export const DiscoverPage = () => {
       <Metadata title="Discover | Artium" />
       <div className="w-full pt-1 pb-25">
         {/* header */}
-        <div className="grid grid-cols-1 gap-4 py-3 xl:grid-cols-[1fr_auto] xl:items-center">
+        <div className="flex flex-col gap-4 py-3 xl:flex-row xl:items-center xl:gap-6">
           <DiscoverTabs activeTabKey={activeTabKey} onTabChange={handleTabChange} />
           <DiscoverToolbar
             activeTabKey={activeTabKey}
             searchQuery={searchQuery}
             onSearchChange={setSearchQuery}
-            isImageSearch={isImageSearch}
-            onToggleImageSearch={() => setIsImageSearch((prev) => !prev)}
+            filters={filters}
+            onFiltersChange={setFilters}
             openFilters={openFilters}
             onToggleFilters={handleToggleFilterPanel}
           />
@@ -111,34 +143,31 @@ export const DiscoverPage = () => {
         {activeTabKey === 'top-picks' ? (
           <>
             {/* top picks */}
-            <TopPicksMasonry />
+            <TopPicksMasonry searchQuery={debouncedSearchQuery} />
           </>
         ) : null}
         {activeTabKey === 'artworks' ? (
           <>
             {/* artworks */}
-            <ArtworksGrid
-              isImageSearch={isImageSearch}
-              onExitImageSearch={() => setIsImageSearch(false)}
-            />
+            <ArtworksGrid searchQuery={debouncedSearchQuery} filters={debouncedFilters} />
           </>
         ) : null}
         {activeTabKey === 'profiles' ? (
           <>
             {/* profiles */}
-            <ProfilesGrid />
+            <ProfilesGrid searchQuery={debouncedSearchQuery} />
           </>
         ) : null}
         {activeTabKey === 'moments' ? (
           <>
             {/* moments */}
-            <MomentsGrid />
+            <MomentsGrid searchQuery={debouncedSearchQuery} />
           </>
         ) : null}
         {activeTabKey === 'events' ? (
           <>
             {/* events */}
-            <EventsGrid />
+            <EventsGrid searchQuery={debouncedSearchQuery} />
           </>
         ) : null}
         {activeTabKey === 'get-inspired' ? (

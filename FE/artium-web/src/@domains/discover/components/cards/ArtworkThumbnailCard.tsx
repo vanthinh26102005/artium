@@ -1,8 +1,12 @@
 // next
+import Image from 'next/image'
 import { useRouter } from 'next/router'
 
 // @domains - discover
 import { type TopPicksArtwork } from '@domains/discover/mock/mockTopPicksArtworks'
+
+// @shared
+import { UserAvatar } from '@shared/components/ui/user-avatar'
 
 type ArtworkThumbnailCardProps = {
   artwork: TopPicksArtwork
@@ -30,11 +34,12 @@ export const ArtworkThumbnailCard = ({ artwork }: ArtworkThumbnailCardProps) => 
       <div className="overflow-hidden rounded-2xl border border-slate-200 bg-white shadow-[0_6px_16px_rgba(15,23,42,0.08)] transition duration-200 ease-out group-hover:-translate-y-0.5 group-hover:shadow-[0_10px_24px_rgba(15,23,42,0.12)]">
         {/* media */}
         <div className="relative w-full bg-slate-100" style={{ height: artwork.height }}>
-          <img
+          <Image
             src={artwork.imageUrl}
             alt={artwork.title}
-            loading="lazy"
-            className="h-full w-full object-cover"
+            fill
+            sizes="(min-width: 1280px) 160px, (min-width: 768px) 20vw, 50vw"
+            className="object-cover"
           />
 
           {/* trending badge */}
@@ -59,10 +64,11 @@ export const ArtworkThumbnailCard = ({ artwork }: ArtworkThumbnailCardProps) => 
 
           {/* creator */}
           <div className="flex items-center gap-2 text-sm text-slate-600">
-            <img
+            <UserAvatar
               src={artwork.avatarUrl}
-              alt={artwork.username}
-              className="h-6 w-6 rounded-full border border-white object-cover"
+              name={artwork.username}
+              size="sm"
+              className="border border-white"
             />
             <span className="font-medium">@{artwork.username}</span>
             <img src="/images/discover/verified-icon.svg" alt="Verified" className="h-4 w-4" />

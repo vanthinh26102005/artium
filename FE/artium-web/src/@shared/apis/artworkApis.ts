@@ -1,8 +1,10 @@
-import { apiFetch } from '@shared/services/apiClient'
+import { apiFetch, type ApiFetchOptions } from '@shared/services/apiClient'
 
 type ArtworkImage = {
   url?: string
   secureUrl?: string
+  width?: number
+  height?: number
 }
 
 type ArtworkFolderRef = {
@@ -14,6 +16,12 @@ export type ArtworkApiItem = {
   sellerId: string
   title: string
   description?: string | null
+  creationYear?: number | null
+  editionRun?: string | null
+  quantity?: number
+  isPublished?: boolean
+  weight?: { value?: number; unit?: string } | null
+  likeCount?: number
   creatorName?: string | null
   displayStatus?: 'Draft' | 'Hidden'
   status?: string
@@ -173,16 +181,18 @@ const artworkApis = {
     )
     return normalizeArtworkList(response)
   },
-  listArtworksPaginated: async (params?: ListArtworksParams) => {
+  listArtworksPaginated: async (params?: ListArtworksParams, requestOptions?: ApiFetchOptions) => {
     const response = await apiWithBase<ArtworkApiItem[] | ArtworkListResponse>(
       `/artworks${buildQuery(params)}`,
       {
+        ...requestOptions,
         cache: 'no-store',
       },
     )
     return normalizeArtworkPage(response)
   },
-  getArtworkById: (id: string) => apiWithBase<ArtworkApiItem | null>(`/artworks/${id}`),
+  getArtworkById: (id: string) =>
+    apiWithBase<ArtworkApiItem | null>(`/artworks/${encodeURIComponent(id)}`),
   createArtwork: (input: CreateArtworkInput) =>
     apiWithBase<ArtworkApiItem>('/artworks', {
       method: 'POST',

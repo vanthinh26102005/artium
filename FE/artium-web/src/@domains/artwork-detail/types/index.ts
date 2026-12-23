@@ -8,6 +8,7 @@ export type ArtworkDetailImage = {
 }
 
 export type ArtworkDetailCreator = User & {
+    slug?: string | null
     verified?: boolean
     buyers?: number
     worksSold?: number
@@ -15,6 +16,8 @@ export type ArtworkDetailCreator = User & {
 }
 
 export type ArtworkDetail = Artwork & {
+    sellerId?: string
+    priceAmount?: number
     year?: number
     medium?: string
     dimensions?: string

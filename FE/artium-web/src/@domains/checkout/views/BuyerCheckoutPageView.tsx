@@ -5,7 +5,6 @@ import { useRouter } from 'next/router'
 // @domains - checkout
 import { BuyerCheckoutLayout } from '../components/BuyerCheckoutLayout'
 import { BuyerCheckoutContactForm } from '../components/BuyerCheckoutContactForm'
-import { BuyerCheckoutPaymentForm, type CardData } from '../components/BuyerCheckoutPaymentForm'
 import { BuyerCheckoutOrderSummary } from '../components/BuyerCheckoutOrderSummary'
 import {
     defaultBuyerCheckoutDraft,
@@ -20,52 +19,94 @@ import {
 // @domains - auth
 import { useAuthStore } from '@domains/auth/stores/useAuthStore'
 
-// @domains - artwork detail
-import { getArtworkDetailById } from '@domains/artwork-detail/mock/mockArtworkDetail'
-import { ArtworkDetail } from '@domains/artwork-detail/types'
+// @shared - apis
+import artworkApis, { type ArtworkApiItem } from '@shared/apis/artworkApis'
+import messagingApis from '@shared/apis/messagingApis'
 
 type BuyerCheckoutPageViewProps = {
     artworkId: string
 }
 
-const artworkDetailToCheckout = (artwork: ArtworkDetail): ArtworkForCheckout => {
-    const numericPriceMatch = artwork.priceLabel.match(/[\d.,]+/)
-    const price = numericPriceMatch
-        ? parseFloat(numericPriceMatch[0].replace(/,/g, ''))
-        : 0
+const mapArtworkForCheckout = (artwork: ArtworkApiItem): ArtworkForCheckout => {
+    const price = Number(artwork.price) || 0
 
     return {
         id: artwork.id,
+        sellerId: artwork.sellerId,
+        isSold: artwork.status !== 'ACTIVE',
         title: artwork.title,
-        artistName: artwork.artistName,
+        artistName: artwork.creatorName || 'Artist',
         price,
-        priceLabel: artwork.priceLabel,
-        coverUrl: artwork.coverUrl,
-        medium: artwork.medium,
-        dimensions: artwork.dimensions,
+        priceLabel: `$${price.toLocaleString('en-US')}`,
+        coverUrl:
+            artwork.thumbnailUrl || artwork.images?.[0]?.secureUrl || artwork.images?.[0]?.url || '',
+        medium: artwork.materials ?? undefined,
     }
+}
+
+// Payment happens later: the seller answers the request with a Quick Sell invoice.
+const buildPurchaseRequest = (
+    artwork: ArtworkForCheckout,
+    pricing: CheckoutPricing,
+    { contact, deliveryMethod, shippingAddress }: BuyerCheckoutDraft,
+) => {
+    const address = [
+        shippingAddress.addressLine1,
+        shippingAddress.addressLine2,
+        shippingAddress.city,
+        shippingAddress.state,
+        shippingAddress.postalCode,
+        shippingAddress.country,
+    ]
+        .filter(Boolean)
+        .join(', ')
+
+    return [
+        `Purchase request: "${artwork.title}"`,
+        `Total with shipping: $${pricing.total.toLocaleString('en-US', { maximumFractionDigits: 2 })}`,
+        `Name: ${contact.firstName} ${contact.lastName}`,
+        `Email: ${contact.email}`,
+        `Phone: ${contact.phoneCountryCode} ${contact.phone}`,
+        deliveryMethod === 'pickup' ? 'Delivery: pickup' : `Ship to: ${address}`,
+        `${window.location.origin}/artworks/${artwork.id}`,
+    ].join('\n')
 }
 
 export const BuyerCheckoutPageView = ({ artworkId }: BuyerCheckoutPageViewProps) => {
     const router = useRouter()
-    const { user, isAuthenticated } = useAuthStore()
+    const { user, isAuthenticated, isHydrated } = useAuthStore()
 
     // -- state --
-    const [step, setStep] = useState(1)
     const [draft, setDraft] = useState<BuyerCheckoutDraft>(defaultBuyerCheckoutDraft)
+    const [artwork, setArtwork] = useState<ArtworkForCheckout | null>(null)
+    const [isFetching, setIsFetching] = useState(true)
     const [isLoading, setIsLoading] = useState(false)
-    const [cardData, setCardData] = useState<CardData>({
-        cardNumber: '',
-        expiryDate: '',
-        cvc: '',
-    })
-    const [paymentCountry, setPaymentCountry] = useState('VN')
+    const [error, setError] = useState<string | null>(null)
 
-    // -- find artwork --
-    const artwork: ArtworkForCheckout | null = useMemo(() => {
-        const detail = getArtworkDetailById(artworkId)
-        if (!detail) return null
-        return artworkDetailToCheckout(detail)
+    useEffect(() => {
+        if (isHydrated && !isAuthenticated) {
+            void router.replace(`/login?returnUrl=${encodeURIComponent(`/checkout/${artworkId}`)}`)
+        }
+    }, [artworkId, isAuthenticated, isHydrated, router])
+
+    useEffect(() => {
+        let cancelled = false
+
+        artworkApis
+            .getArtworkById(artworkId)
+            .then((item) => {
+                if (!cancelled) setArtwork(item ? mapArtworkForCheckout(item) : null)
+            })
+            .catch(() => {
+                if (!cancelled) setArtwork(null)
+            })
+            .finally(() => {
+                if (!cancelled) setIsFetching(false)
+            })
+
+        return () => {
+            cancelled = true
+        }
     }, [artworkId])
 
     // -- effect: prefill user info --
@@ -96,7 +137,7 @@ export const BuyerCheckoutPageView = ({ artworkId }: BuyerCheckoutPageViewProps)
         // 5% shipping for domestic, 8% for international
         const shippingRate = draft.shippingAddress.country === 'US' ? 0.05 : 0.08
         const shippingFee = draft.deliveryMethod === 'ship_by_platform' ? artworkPrice * shippingRate : 0
-        const discount = 0 // TODO: implement promo code logic
+        const discount = 0
         const total = artworkPrice + shippingFee - discount
 
         return { artworkPrice, shippingFee, discount, total }
@@ -115,71 +156,12 @@ export const BuyerCheckoutPageView = ({ artworkId }: BuyerCheckoutPageViewProps)
         setDraft((prev) => ({ ...prev, shippingAddress }))
     }, [])
 
-    const handlePromoCodeChange = useCallback((promoCode: string) => {
-        setDraft((prev) => ({ ...prev, promoCode }))
-    }, [])
-
-    const handleApplyPromo = useCallback(() => {
-        // TODO: Validate promo code
-        alert('Promo code applied!')
-    }, [])
-
-    const handleCardChange = useCallback((data: CardData) => {
-        setCardData(data)
-    }, [])
-
     const handleCancel = useCallback(() => {
-        if (step === 2) {
-            // Go back to step 1
-            setStep(1)
-            return
-        }
-        if (confirm('Are you sure you want to cancel? Your order will not be saved.')) {
-            router.back()
-        }
-    }, [router, step])
+        router.back()
+    }, [router])
 
-    const handleContinue = useCallback(async () => {
-        if (step === 1) {
-            // Validate required fields for step 1
-            const { contact, deliveryMethod, shippingAddress } = draft
-
-            if (!contact.firstName || !contact.lastName || !contact.email || !contact.phone) {
-                alert('Please fill in all contact information fields.')
-                return
-            }
-
-            if (deliveryMethod === 'ship_by_platform') {
-                if (!shippingAddress.addressLine1 || !shippingAddress.city || !shippingAddress.state || !shippingAddress.postalCode) {
-                    alert('Please fill in all shipping address fields.')
-                    return
-                }
-            }
-
-            // Go to step 2
-            setStep(2)
-            return
-        }
-
-        // Step 2: Process payment
-        if (!cardData.cardNumber || !cardData.expiryDate || !cardData.cvc) {
-            alert('Please fill in all card information.')
-            return
-        }
-
-        setIsLoading(true)
-
-        // TODO: Process actual payment
-        // For now, simulate processing
-        setTimeout(() => {
-            setIsLoading(false)
-            alert('Payment successful! Thank you for your purchase.')
-            router.push('/discover')
-        }, 2000)
-    }, [draft, step, cardData, router])
-
-    // -- validation for step 1 --
-    const isStep1Valid = useMemo(() => {
+    // -- validation --
+    const isFormValid = useMemo(() => {
         const { contact, deliveryMethod, shippingAddress } = draft
         const contactValid = !!(contact.firstName && contact.lastName && contact.email && contact.phone)
 
@@ -194,10 +176,31 @@ export const BuyerCheckoutPageView = ({ artworkId }: BuyerCheckoutPageViewProps)
         return contactValid && addressValid
     }, [draft])
 
-    // -- validation for step 2 --
-    const isStep2Valid = useMemo(() => {
-        return !!(cardData.cardNumber && cardData.expiryDate && cardData.cvc)
-    }, [cardData])
+    const handleSubmit = async () => {
+        if (!artwork || !user?.id) return
+
+        setIsLoading(true)
+        setError(null)
+
+        try {
+            const conversation = await messagingApis.createConversation({
+                participantIds: [user.id, artwork.sellerId],
+            })
+            await messagingApis.sendMessage({
+                senderId: user.id,
+                conversationId: conversation.id,
+                content: buildPurchaseRequest(artwork, pricing, draft),
+            })
+            await router.push('/messages')
+        } catch (err) {
+            setError(err instanceof Error ? err.message : 'Could not send your request.')
+            setIsLoading(false)
+        }
+    }
+
+    if (isFetching) {
+        return <div className="flex min-h-screen items-center justify-center">Loading...</div>
+    }
 
     // -- not found --
     if (!artwork) {
@@ -217,44 +220,37 @@ export const BuyerCheckoutPageView = ({ artworkId }: BuyerCheckoutPageViewProps)
         )
     }
 
-    const isFormValid = step === 1 ? isStep1Valid : isStep2Valid
+    const isOwnArtwork = artwork.sellerId === user?.id
 
     return (
         <BuyerCheckoutLayout
-            step={step}
-            totalSteps={2}
-            reservationMinutes={20}
             onCancel={handleCancel}
-            onContinue={handleContinue}
-            continueLabel={step === 1 ? 'Continue to Payment' : 'Pay Now'}
-            isContinueDisabled={!isFormValid}
+            onContinue={handleSubmit}
+            continueLabel="Send purchase request"
+            isContinueDisabled={!isFormValid || artwork.isSold || isOwnArtwork}
             isLoading={isLoading}
-            orderSummary={
-                <BuyerCheckoutOrderSummary
-                    artwork={artwork}
-                    pricing={pricing}
-                    promoCode={draft.promoCode}
-                    onPromoCodeChange={handlePromoCodeChange}
-                    onApplyPromo={handleApplyPromo}
-                />
-            }
+            orderSummary={<BuyerCheckoutOrderSummary artwork={artwork} pricing={pricing} />}
         >
-            {step === 1 ? (
-                <BuyerCheckoutContactForm
-                    contact={draft.contact}
-                    deliveryMethod={draft.deliveryMethod}
-                    shippingAddress={draft.shippingAddress}
-                    onContactChange={handleContactChange}
-                    onDeliveryMethodChange={handleDeliveryMethodChange}
-                    onShippingAddressChange={handleShippingAddressChange}
-                />
-            ) : (
-                <BuyerCheckoutPaymentForm
-                    onCardChange={handleCardChange}
-                    selectedCountry={paymentCountry}
-                    onCountryChange={setPaymentCountry}
-                />
+            <p className="rounded-2xl bg-blue-50 p-4 text-sm text-slate-700">
+                {artwork.isSold
+                    ? 'This artwork is no longer available.'
+                    : isOwnArtwork
+                      ? 'This is your own artwork.'
+                      : 'You are not charged now. Your details are sent to the seller, who replies with an invoice to pay.'}
+            </p>
+            {error && (
+                <p role="alert" className="text-sm text-rose-600">
+                    {error}
+                </p>
             )}
+            <BuyerCheckoutContactForm
+                contact={draft.contact}
+                deliveryMethod={draft.deliveryMethod}
+                shippingAddress={draft.shippingAddress}
+                onContactChange={handleContactChange}
+                onDeliveryMethodChange={handleDeliveryMethodChange}
+                onShippingAddressChange={handleShippingAddressChange}
+            />
         </BuyerCheckoutLayout>
     )
 }

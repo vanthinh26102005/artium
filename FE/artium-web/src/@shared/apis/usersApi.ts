@@ -52,6 +52,11 @@ const usersApi = {
       body: JSON.stringify(input),
     }),
   getMe: () => apiFetch<UserPayload>('/identity/users/me', { auth: true, cache: 'no-store' }),
+  getUserById: (userId: string) =>
+    apiFetch<{ slug?: string | null; fullName?: string | null; avatarUrl?: string | null }>(
+      `/identity/users/${encodeURIComponent(userId)}`,
+      { auth: false, cache: 'no-store' },
+    ),
 }
 
 export default usersApi
