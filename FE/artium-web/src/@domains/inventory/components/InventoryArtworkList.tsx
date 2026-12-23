@@ -44,6 +44,7 @@ type FolderWithCount = InventoryFolder & { itemCount: number }
 type InventoryArtworkListProps = {
   artworks: InventoryArtwork[]
   folders?: FolderWithCount[]
+  forceFlatList?: boolean
   onEdit: (artwork: InventoryArtwork) => void
   onDelete: (artwork: InventoryArtwork) => void
   onMove: (artwork: InventoryArtwork) => void
@@ -59,6 +60,7 @@ type InventoryArtworkListProps = {
 export const InventoryArtworkList = ({
   artworks,
   folders = [],
+  forceFlatList = false,
   onEdit,
   onDelete,
   onMove,
@@ -114,8 +116,8 @@ export const InventoryArtworkList = ({
 
   // Artworks without folder (root level)
   const rootArtworks = useMemo(() => {
-    return artworksByFolder.get(null) || []
-  }, [artworksByFolder])
+    return forceFlatList ? artworks : artworksByFolder.get(null) || []
+  }, [artworks, artworksByFolder, forceFlatList])
 
   // -- handlers --
   const toggleFolderExpanded = (folderId: string) => {

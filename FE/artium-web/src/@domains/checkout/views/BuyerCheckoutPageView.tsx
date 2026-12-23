@@ -178,24 +178,6 @@ export const BuyerCheckoutPageView = ({ artworkId }: BuyerCheckoutPageViewProps)
         }, 2000)
     }, [draft, step, cardData, router])
 
-    // -- not found --
-    if (!artwork) {
-        return (
-            <div className="flex min-h-screen items-center justify-center">
-                <div className="text-center">
-                    <h1 className="text-xl font-bold text-[#191414]">Artwork Not Found</h1>
-                    <p className="mt-2 text-[#595959]">The artwork you're looking for doesn't exist.</p>
-                    <button
-                        onClick={() => router.push('/discover')}
-                        className="mt-4 text-[#0066FF] hover:underline"
-                    >
-                        Go to Discover
-                    </button>
-                </div>
-            </div>
-        )
-    }
-
     // -- validation for step 1 --
     const isStep1Valid = useMemo(() => {
         const { contact, deliveryMethod, shippingAddress } = draft
@@ -216,6 +198,24 @@ export const BuyerCheckoutPageView = ({ artworkId }: BuyerCheckoutPageViewProps)
     const isStep2Valid = useMemo(() => {
         return !!(cardData.cardNumber && cardData.expiryDate && cardData.cvc)
     }, [cardData])
+
+    // -- not found --
+    if (!artwork) {
+        return (
+            <div className="flex min-h-screen items-center justify-center">
+                <div className="text-center">
+                    <h1 className="text-xl font-bold text-[#191414]">Artwork Not Found</h1>
+                    <p className="mt-2 text-[#595959]">The artwork you're looking for doesn't exist.</p>
+                    <button
+                        onClick={() => router.push('/discover')}
+                        className="mt-4 text-[#0066FF] hover:underline"
+                    >
+                        Go to Discover
+                    </button>
+                </div>
+            </div>
+        )
+    }
 
     const isFormValid = step === 1 ? isStep1Valid : isStep2Valid
 

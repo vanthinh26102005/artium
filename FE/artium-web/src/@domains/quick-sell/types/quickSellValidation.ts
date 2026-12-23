@@ -81,7 +81,8 @@ export const validateTaxSettings = (draft: QuickSellInvoiceDraft): ValidationErr
   const errors: ValidationError[] = []
 
   if (draft.isApplySalesTax) {
-    if (draft.taxPercent < 0 || draft.taxPercent > 100) {
+    const taxPercent = draft.taxPercent ?? 0
+    if (taxPercent < 0 || taxPercent > 100) {
       errors.push({
         field: 'taxPercent',
         message: 'Tax percent must be between 0 and 100',
