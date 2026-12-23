@@ -13,6 +13,7 @@ export type ArtworkApiItem = {
   id: string
   sellerId: string
   title: string
+  description?: string | null
   creatorName?: string | null
   displayStatus?: 'Draft' | 'Hidden'
   status?: string

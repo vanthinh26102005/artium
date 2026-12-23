@@ -4,6 +4,7 @@ export type InventoryArtwork = {
   id: string
   title: string
   creatorName: string
+  description?: string
   status: InventoryArtworkStatus
   backendStatus?: string
   createdAt?: string

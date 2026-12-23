@@ -40,6 +40,7 @@ export const mapArtworkToInventory = (item: ArtworkApiItem): InventoryArtwork =>
     id: item.id,
     title: item.title,
     creatorName: item.creatorName ?? 'Unknown artist',
+    description: item.description ?? undefined,
     status: resolveDisplayStatus(item),
     backendStatus: item.status,
     createdAt: item.createdAt,

@@ -327,7 +327,7 @@ services:
       EVENTS_SERVICE_PORT: 3107
       COMMUNITY_SERVICE_HOST: community-service
       COMMUNITY_SERVICE_PORT: 3108
-      JWT_SECRET: REMOVED_SECRET
+      JWT_SECRET: ${JWT_SECRET:?JWT_SECRET must be set in environment}
       TZ: Asia/Ho_Chi_Minh
     volumes:
       - .:/app
@@ -381,10 +381,10 @@ services:
       DB_NAME: identity_db
       REDIS_HOST: redis
       REDIS_PORT: 6379
-      JWT_SECRET: REMOVED_SECRET
+      JWT_SECRET: ${JWT_SECRET:?JWT_SECRET must be set in environment}
       JWT_EXPIRES_IN: 1d
-      GOOGLE_CLIENT_ID: 873456140774-gi4pt3aq0m3gpd5f10uv4ivv59lvbgej.apps.googleusercontent.com
-      GOOGLE_CLIENT_SECRET: REMOVED_SECRET
+      GOOGLE_CLIENT_ID: ${GOOGLE_CLIENT_ID:-}
+      GOOGLE_CLIENT_SECRET: ${GOOGLE_CLIENT_SECRET:-}
       RABBITMQ_URI: amqp://myuser:mypassword@rabbitmq:5672
       TZ: Asia/Ho_Chi_Minh
     volumes:
@@ -432,8 +432,8 @@ services:
       DB_NAME: notifications_db
       REDIS_HOST: redis
       REDIS_PORT: 6379
-      GOOGLE_CLIENT_ID: 873456140774-gi4pt3aq0m3gpd5f10uv4ivv59lvbgej.apps.googleusercontent.com
-      GOOGLE_CLIENT_SECRET: REMOVED_SECRET
+      GOOGLE_CLIENT_ID: ${GOOGLE_CLIENT_ID:-}
+      GOOGLE_CLIENT_SECRET: ${GOOGLE_CLIENT_SECRET:-}
       RABBITMQ_URI: amqp://myuser:mypassword@rabbitmq:5672
       SMTP_HOST: mailhog
       SMTP_PORT: 1025
@@ -606,8 +606,8 @@ services:
       REDIS_HOST: redis
       REDIS_PORT: 6379
       RABBITMQ_URI: amqp://myuser:mypassword@rabbitmq:5672
-      STRIPE_API_KEY: ${STRIPE_API_KEY:-REMOVED_SECRET}
-      STRIPE_WEBHOOK_SECRET: ${STRIPE_WEBHOOK_SECRET:-whsec_example}
+      STRIPE_API_KEY: ${STRIPE_API_KEY:?STRIPE_API_KEY must be set in environment}
+      STRIPE_WEBHOOK_SECRET: ${STRIPE_WEBHOOK_SECRET:?STRIPE_WEBHOOK_SECRET must be set in environment}
       TZ: Asia/Ho_Chi_Minh
     volumes:
       - .:/app
