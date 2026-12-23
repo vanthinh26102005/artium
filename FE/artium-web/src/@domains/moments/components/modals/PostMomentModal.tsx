@@ -1,4 +1,6 @@
 import { useState } from 'react'
+import messagingApis from '@shared/apis/messagingApis'
+import profileApis from '@shared/apis/profileApis'
 import { Dialog, DialogContent } from '@shared/components/ui/dialog'
 import { Button } from '@shared/components/ui/button'
 import { VideoPicker } from '@domains/inventory-upload/components/step-1/VideoPicker'
@@ -15,6 +17,7 @@ export const PostMomentModal = ({ open, onOpenChange }: PostMomentModalProps) =>
     const [caption, setCaption] = useState('')
     const [videoType, setVideoType] = useState('')
     const [isSubmitting, setIsSubmitting] = useState(false)
+    const [error, setError] = useState<string | null>(null)
 
     const handleSelectVideo = (file: File) => {
         setVideoFile(file)
@@ -36,16 +39,22 @@ export const PostMomentModal = ({ open, onOpenChange }: PostMomentModalProps) =>
         if (!videoFile) return
 
         setIsSubmitting(true)
+        setError(null)
 
-        // TODO: Implement actual API call
-        console.log('Posting moment:', { videoFile, caption, videoType })
-
-        // Simulate API delay
-        await new Promise(resolve => setTimeout(resolve, 1500))
-
-        setIsSubmitting(false)
-        handleRemoveVideo()
-        onOpenChange(false)
+        try {
+            const { url } = await messagingApis.uploadFile(videoFile)
+            await profileApis.createMoment({
+                mediaUrl: url,
+                mediaType: 'video',
+                caption: caption.trim() || undefined,
+            })
+            handleRemoveVideo()
+            onOpenChange(false)
+        } catch (err) {
+            setError(err instanceof Error ? err.message : 'Failed to post your moment.')
+        } finally {
+            setIsSubmitting(false)
+        }
     }
 
     return (
@@ -79,6 +88,12 @@ export const PostMomentModal = ({ open, onOpenChange }: PostMomentModalProps) =>
                         onSelect={handleSelectVideo}
                         onRemove={handleRemoveVideo}
                     />
+
+                    {error && (
+                        <p role="alert" className="mt-4 text-sm text-rose-600">
+                            {error}
+                        </p>
+                    )}
 
                     {videoFile && (
                         <div className="mt-8 flex justify-end">

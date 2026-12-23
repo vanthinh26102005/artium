@@ -1,4 +1,4 @@
-import { apiFetch } from '@shared/services/apiClient'
+import { apiFetch, type ApiFetchOptions } from '@shared/services/apiClient'
 
 type SellerProfilePayload = {
   profileId?: string  // DTO field name
@@ -209,8 +209,9 @@ export const profileApis = {
       method: 'PUT',
       body: JSON.stringify(input),
     }),
-  listUserMoments: (userId: string, options?: { skip?: number; take?: number; includeArchived?: boolean }) =>
+  listUserMoments: (userId: string, options?: { skip?: number; take?: number; includeArchived?: boolean }, requestOptions?: ApiFetchOptions) =>
     apiFetch<MomentApiItem[]>(`/community/moments/user/${userId}${buildQuery(options)}`, {
+      ...requestOptions,
       auth: false,
       cache: 'no-store',
     }),
@@ -269,10 +270,11 @@ export const profileApis = {
       body: JSON.stringify(input),
       auth: true,
     }),
-  searchSellerProfiles: (searchQuery: string, options?: { skip?: number; take?: number }) =>
+  searchSellerProfiles: (searchQuery: string, options?: { skip?: number; take?: number }, requestOptions?: ApiFetchOptions) =>
     apiFetch<SearchSellerProfilesResponse>(
       `/identity/seller-profiles${buildQuery({ searchQuery, ...options })}`,
       {
+        ...requestOptions,
         auth: false,
         cache: 'no-store',
       },

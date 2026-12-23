@@ -1,79 +1,107 @@
+// react
+import { useCallback } from 'react'
+
 // third-party
 import { Masonry } from 'masonic'
 
 // @domains - discover
 import { DiscoveryArtworkCard } from '@domains/discover/components/cards/DiscoveryArtworkCard'
-import { mockArtworks, type DiscoverArtwork } from '@domains/discover/mock/mockArtworks'
+import type { ArtworkFilters } from '@domains/discover/state/useDiscoverState'
+import type { DiscoverArtwork } from '@domains/discover/mock/mockArtworks'
 import { ArtworkSkeleton } from '@domains/discover/components/skeletons/DiscoverSkeletons'
+import { mapArtworkToDiscover } from '@domains/discover/utils/discoverMappers'
 
 // @shared
-import { useMockInfiniteScroll } from '@shared/hooks/useMockInfiniteScroll'
+import artworkApis from '@shared/apis/artworkApis'
+import { useApiInfiniteScroll } from '@shared/hooks/useApiInfiniteScroll'
 import { InfiniteScrollSentinel } from '@shared/components/ui/InfiniteScrollSentinel'
 
 type ArtworksGridProps = {
-  isImageSearch: boolean
-  onExitImageSearch: () => void
+  searchQuery?: string
+  filters: ArtworkFilters
+}
+
+const DISCOVER_CLIENT_CACHE_OPTIONS = {
+  auth: false,
 }
 
 const MasonryCard = ({ data }: { data: DiscoverArtwork }) => {
   return <DiscoveryArtworkCard artwork={data} />
 }
 
-export const ArtworksGrid = ({ isImageSearch, onExitImageSearch }: ArtworksGridProps) => {
-  // -- state --
-  const { displayedItems, isLoading, hasMore, loadMore } = useMockInfiniteScroll({
-    allItems: mockArtworks,
-    initialCount: 18,
-    loadMoreCount: 12,
+export const ArtworksGrid = ({ searchQuery = '', filters }: ArtworksGridProps) => {
+  // -- fetch --
+  const { minPrice, maxPrice, sort } = filters
+  const fetchPage = useCallback(
+    async (skip: number, take: number, signal?: AbortSignal) => {
+      const [sortBy, sortOrder] = sort ? sort.split(':') : []
+      const result = await artworkApis.listArtworksPaginated(
+        {
+          skip,
+          take,
+          q: searchQuery || undefined,
+          status: 'ACTIVE',
+          minPrice: minPrice ? Number(minPrice) : undefined,
+          maxPrice: maxPrice ? Number(maxPrice) : undefined,
+          sortBy,
+          sortOrder,
+        },
+        {
+          ...DISCOVER_CLIENT_CACHE_OPTIONS,
+          signal,
+        },
+      )
+      return {
+        data: result.data.map(mapArtworkToDiscover),
+        hasMore: result.pagination.hasNext,
+      }
+    },
+    [searchQuery, minPrice, maxPrice, sort],
+  )
+
+  const { displayedItems, isLoading, hasMore, loadMore, error } = useApiInfiniteScroll({
+    fetchPage,
+    pageSize: 18,
+    searchQuery,
   })
 
-  // -- derived --
-
-  // -- handlers --
-
   // -- render --
-  if (isImageSearch) {
+  if (error) {
     return (
-      <section className="mt-6">
-        {/* image search */}
-        <div className="flex justify-center">
-          <div className="w-full max-w-2xl rounded-2xl border border-slate-200 bg-white p-8 text-center shadow-[0_6px_16px_rgba(15,23,42,0.08)]">
-            <p className="text-lg font-semibold text-slate-900">
-              Image search mode (mock). Upload/choose image later.
-            </p>
-            <p className="mt-2 text-sm text-slate-600">
-              We will add image matching and upload flow in a future PR.
-            </p>
-            <button
-              type="button"
-              onClick={onExitImageSearch}
-              className="mt-6 inline-flex items-center justify-center rounded-full border border-slate-200 bg-white px-5 py-2 text-sm font-semibold text-slate-800 shadow-sm transition hover:border-slate-300"
-            >
-              Exit image search
-            </button>
-          </div>
-        </div>
-      </section>
+      <div className="mt-6 text-center text-sm text-red-500">
+        Failed to load artworks. Please try again later.
+      </div>
+    )
+  }
+
+  if (!isLoading && displayedItems.length === 0) {
+    return (
+      <div className="mt-6 text-center text-sm text-slate-500">
+        No artworks found{searchQuery ? ` for "${searchQuery}"` : ''}.
+      </div>
     )
   }
 
   return (
     <div className="mt-6">
       {/* masonry */}
-      <Masonry
-        items={displayedItems}
-        columnWidth={160}
-        columnGutter={16}
-        rowGutter={16}
-        overscanBy={2}
-        maxColumnCount={6}
-        scrollFps={12}
-        render={MasonryCard}
-        itemKey={(item) => item.id}
-        className="w-full"
-        ssrWidth={1200}
-        ssrHeight={800}
-      />
+      {displayedItems.length > 0 && (
+        <Masonry
+          key={`${searchQuery}|${minPrice}|${maxPrice}|${sort}`}
+          items={displayedItems}
+          columnWidth={160}
+          columnGutter={16}
+          rowGutter={16}
+          overscanBy={2}
+          maxColumnCount={6}
+          scrollFps={12}
+          render={MasonryCard}
+          itemKey={(item) => item.id}
+          className="w-full"
+          ssrWidth={1200}
+          ssrHeight={800}
+        />
+      )}
 
       {/* skeletons */}
       {isLoading && (
@@ -89,4 +117,3 @@ export const ArtworksGrid = ({ isImageSearch, onExitImageSearch }: ArtworksGridP
     </div>
   )
 }
-

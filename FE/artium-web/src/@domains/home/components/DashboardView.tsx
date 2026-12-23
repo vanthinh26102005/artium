@@ -4,34 +4,19 @@ import { EventCard, Event, EventStatus } from '@domains/events/components/cards/
 import { InviteEventModal } from '@domains/events/modals/InviteEventModal'
 import { ShareEventModal } from '@domains/events/modals/ShareEventModal'
 import { HostingEvent } from '@domains/events/state/useHostingEventsStore'
-import { useEventsStore } from '@domains/events/state/useEventsStore'
-import { useShallow } from 'zustand/react/shallow'
+import { useDiscoverEvents, useEventsStore } from '@domains/events/state/useEventsStore'
 import { ChevronRight } from 'lucide-react'
 import { useRouter } from 'next/router'
 import { useState } from 'react'
-import { mockHomeArtworks } from '@domains/home/mock/mockHomeArtworks'
-import { mockHomeEvents } from '@domains/home/mock/mockHomeEvents'
+import type { DiscoverArtwork } from '@domains/discover/mock/mockArtworks'
+import { useNewArtworks } from '@domains/home/hooks/useNewArtworks'
 import { ToastPortal } from '@domains/events/components/ui/ToastPortal'
-
-// --- Mock Data ---
 
 const priceFormatter = new Intl.NumberFormat('en-US', {
     style: 'currency',
     currency: 'USD',
     maximumFractionDigits: 0,
 })
-
-// Multiple event images for variety
-const MOCK_EVENT_IMAGES = [
-    'https://images.unsplash.com/photo-1501281668745-f7f57925c3b4?auto=format&fit=crop&q=80&w=600&h=400',
-    'https://images.unsplash.com/photo-1540575467063-178a50c2df87?auto=format&fit=crop&q=80&w=600&h=400',
-    'https://images.unsplash.com/photo-1492684223066-81342ee5ff30?auto=format&fit=crop&q=80&w=600&h=400',
-    'https://images.unsplash.com/photo-1514525253161-7a46d19cd819?auto=format&fit=crop&q=80&w=600&h=400',
-    'https://images.unsplash.com/photo-1459749411175-04bf5292ceea?auto=format&fit=crop&q=80&w=600&h=400',
-    'https://images.unsplash.com/photo-1470229722913-7c0e2dbbafd3?auto=format&fit=crop&q=80&w=600&h=400',
-    'https://images.unsplash.com/photo-1429962714451-bb934ecdc4ec?auto=format&fit=crop&q=80&w=600&h=400',
-    'https://images.unsplash.com/photo-1506157786151-b8491531f063?auto=format&fit=crop&q=80&w=600&h=400',
-]
 
 // Mock avatar images
 const MOCK_AVATARS = [
@@ -53,10 +38,6 @@ const EDITORIALS = EDITORIAL_ITEMS.slice(0, 10).map((item, index) => ({
     imageUrl: item.imageUrl,
     avatarUrl: MOCK_AVATARS[index % MOCK_AVATARS.length],
 }))
-
-// MOCK_EVENT_IMAGES and EVENTS definitions removed as we now use mockHomeEvents
-
-const NEW_ARTWORKS = mockHomeArtworks.slice(0, 12)
 
 // --- Components ---
 
@@ -117,7 +98,7 @@ const EditorialCard = ({
 }
 
 
-const ArtworkCard = ({ item }: { item: (typeof NEW_ARTWORKS)[0] }) => {
+const ArtworkCard = ({ item }: { item: DiscoverArtwork }) => {
     const router = useRouter()
     const priceLabel = item.isSold ? 'Sold' : priceFormatter.format(item.price)
 
@@ -198,10 +179,8 @@ const DiscoverBanner = () => (
 
 export const DashboardView = () => {
     const router = useRouter()
-    // Subscribe to home events from the store
-    const events = useEventsStore(useShallow(state =>
-        state.allEvents.filter(e => e.id.startsWith('home-ev-'))
-    ))
+    const events = useDiscoverEvents()
+    const newArtworks = useNewArtworks(12)
     const updateRsvpStatus = useEventsStore(state => state.updateRsvpStatus)
 
     // State for modals - using HostingEvent type for modal compatibility
@@ -306,7 +285,7 @@ export const DashboardView = () => {
                         <ChevronRight className="h-6 w-6 text-slate-400 transition-colors group-hover:text-slate-900" />
                     </div>
                     <div className="no-scrollbar -mr-6 flex gap-6 overflow-x-auto pb-4 pr-6">
-                        {NEW_ARTWORKS.map((artwork) => (
+                        {newArtworks.map((artwork) => (
                             <ArtworkCard key={artwork.id} item={artwork} />
                         ))}
                     </div>
