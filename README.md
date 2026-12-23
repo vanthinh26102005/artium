@@ -1,13 +1,13 @@
 # Artium Web Application (SE347 - Group 16)
 
-## 👥 Group Members
+## 👥 Team
 
-| No. | Full Name         | Student ID (MSSV) |
-| --- | ----------------- | ----------------- |
-| 1   | Hồ Vương Tường Vy | 23521827          |
-| 2   | Phan Hữu Trí      | 23521647          |
-| 3   | Ngô Văn Thịnh     | 23521500          |
-| 4   | Dương Phước Thịnh | 23521497          |
+| Member | Student ID | Role | Main contributions |
+| --- | --- | --- | --- |
+| **Ngô Văn Thịnh** ([vanthinh26102005](https://github.com/vanthinh26102005)) | 23521500 | **Project Manager, Team Lead**, Full-stack | Project setup and coding conventions; inventory and artwork upload; Quick Sell invoices and checkout UI; authentication (email, Google, password reset); Discover and homepage |
+| Phan Hữu Trí ([HuxTris](https://github.com/HuxTris)) | 23521647 | Front-end | Artist profiles, moments and moodboards; events (create, host, RSVP, guests); artwork detail page; landing page |
+| Dương Phước Thịnh ([nouu188](https://github.com/nouu188)) | 23521497 | Back-end | NestJS microservices and API gateway; artwork, identity, payments, community, events, notification and messaging services; Stripe and cloud image upload; data seeding |
+| Hồ Vương Tường Vy ([vitaminvy](https://github.com/vitaminvy)) | 23521827 | Front-end | Pricing page; editorial and blog pages; hosted events in Discover |
 
 ---
 
